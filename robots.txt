@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://yibai2175-ai.github.io/sitemap.xml

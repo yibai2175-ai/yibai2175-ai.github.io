@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Yibai Studio × ActionBridge Labs — Python STEM Animations, SymPy Audits &amp; Remote MCP</title>
+  <meta name="description" content="Pure-Python physics &amp; CS visualization kits with verified Google Colab notebooks, a 6-model 60fps browser lab, deterministic LaTeX auto-fixer, and a zero-key Streamable HTTP Remote MCP server." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/" />
+  <meta property="og:title" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:description" content="Zero-TeXLive Python physics animations, SymPy referee audits, 60fps browser lab &amp; zero-key Remote MCP server." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Yibai Studio × ActionBridge Labs",
+    "url": "https://yibai2175-ai.github.io/",
+    "email": "yibai2175@gmail.com",
+    "sameAs": [
+      "https://github.com/yibai2175-ai",
+      "https://yibai4.gumroad.com",
+      "https://dev.to/yibai2175",
+      "https://actionbridge-mcp-hf3mflzhvq-de.a.run.app"
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 20% 0%,#0c1e3d 0%,var(--bg) 52%); color:var(--text); line-height:1.55; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1080px; margin:0 auto; padding:44px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:36px; border-bottom:1px solid var(--border); padding-bottom:18px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:18px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:16px; font-size:14px; }
+    .hero h1 { font-size:clamp(28px,4.5vw,44px); line-height:1.15; margin:8px 0 14px; max-width:820px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--cyan); text-transform:uppercase; }
+    .lead { color:var(--muted); font-size:17px; max-width:760px; margin:0 0 24px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:30px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:20px 0 38px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; }
+    h2 { font-size:22px; margin:40px 0 16px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card h3 { margin:0 0 6px; font-size:17px; color:#fff; }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .price { font-weight:800; color:#fff; font-size:16px; margin-bottom:8px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    ul.guides { list-style:none; padding:0; margin:0; display:grid; gap:10px; }
+    ul.guides li { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px 16px; font-size:14px; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">Yibai Studio × ActionBridge Labs</div>
+      <nav>
+        <a href="/lab/">60fps Lab</a>
+        <a href="/mcp/">MCP Workbench</a>
+        <a href="/store/">Store (10 Kits)</a>
+        <a href="/claim/">Claim Order</a>
+        <a href="https://github.com/yibai2175-ai">GitHub</a>
+        <a href="https://dev.to/yibai2175">Dev.to</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="kicker">Pure Python · SymPy Verified · Zero-LLM Deterministic MCP</div>
+      <h1>Broadcast-grade STEM animations, physics verification suites &amp; remote MCP tooling.</h1>
+      <p class="lead">
+        Zero TeXLive setup. Explore 6 real-time 60fps physics simulations with 5s WebM export and 1-click LaTeX Auto-Fix, grab our free verified Google Colab starter pack, or connect our public Streamable HTTP MCP server in one command.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/lab/">Launch 60fps Lab &amp; LaTeX Auto-Fix</a>
+        <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/adsbb">Get Free $0+ Starter Pack (Colab)</a>
+        <a class="btn" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/showcase">Watch 1080p Reels</a>
+        <a class="btn" href="/mcp/">ActionBridge MCP v1.3.1</a>
+      </div>
+    </section>
+
+    <section>
+      <div class="kicker">Public Zero-Key Remote MCP Server · Official Registry</div>
+      <div class="code-box">claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp</div>
+      <p style="color:var(--muted);font-size:14px;margin-top:-26px;">
+        Exposes 3 deterministic read-only tools: <code>diagnose_openapi_mcp_migration</code>, <code>audit_physics_latex</code>, and <code>autofix_physics_latex</code>.
+        Namespace: <code>io.github.yibai2175-ai/actionbridge-mcp</code>.
+      </p>
+    </section>
+
+    <h2>Interactive 60fps Browser Lab v2.0 (Free)</h2>
+    <div class="grid">
+      <div class="card"><div><span class="tag">01 · PHOTONICS</span><h3>Photonic Time-Reflection</h3><p>Abrupt refractive index jump conserving wavevector <em>k</em> with live forward &amp; time-reversed echo packets.</p></div><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=photonic">Open Model →</a></div>
+      <div class="card"><div><span class="tag">02 · AERODYNAMICS</span><h3>Joukowsky Airfoil Lift</h3><p>Conformal mapping streamlines, Kutta-condition snap, and live circulation telemetry.</p></div><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=joukowsky">Open Model →</a></div>
+      <div class="card"><div><span class="tag">03 · GRAPHICS &amp; DSP</span><h3>8×8 2D DCT Basis Synthesis</h3><p>Interactive Zig-Zag cosine reconstruction with real-time PSNR and Parseval energy bars.</p></div><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=dct">Open Model →</a></div>
+      <div class="card"><div><span class="tag">04 · QUANTUM</span><h3>Bloch Sphere &amp; Lindblad</h3><p>Rabi precession, relaxation/dephasing dynamics, purity Tr(ρ²), and coherence decay.</p></div><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=bloch">Open Model →</a></div>
+      <div class="card"><div><span class="tag">05 · TOPOLOGY</span><h3>1D SSH Winding &amp; Edge Modes</h3><p>Momentum-space Bloch loop paired with an exact N=16 Jacobi symmetric eigensolver.</p></div><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=ssh">Open Model →</a></div>
+      <div class="card"><div><span class="tag">06 · REFEREE TOOL</span><h3>8-Check LaTeX Auto-Fixer</h3><p>Zero-LLM repair for vector mixing, Greek variants, italic differentials, labels &amp; column overflow.</p></div><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab#linter">Open Linter →</a></div>
+    </div>
+
+    <h2>All 10 Gumroad Kits, Passes &amp; Custom Reels</h2>
+    <div class="grid">
+      <div class="card"><div><span class="tag">FREE LEAD MAGNET</span><h3>Free STEM &amp; MCP Starter Pack</h3><div class="price">$0+ <span>Pay what you want</span></div><p>Verified Colab sampler (DCT + Photonics + LaTeX linter), 2 MIT Python teasers &amp; remote MCP quickstart.</p></div><a href="https://yibai4.gumroad.com/l/adsbb">Download Free →</a></div>
+      <div class="card"><div><span class="tag">BEST VALUE · 58% OFF</span><h3>All-Access Mega-Bundle (01–05)</h3><div class="price">$45 <span>w/ BUNDLE45 (reg. $59)</span></div><p>Every Yibai Studio kit + 4 verified Google Colab .ipynb notebooks in one instant ZIP.</p></div><a href="https://yibai4.gumroad.com/l/hrtmnw">Get Bundle →</a></div>
+      <div class="card"><div><span class="tag">PACK 01</span><h3>STEM Visual Explainer Kit</h3><div class="price">$19 <span>w/ EARLY19 (reg. $29)</span></div><p>5 pure-Python physics/math scenes (16:9 + 9:16, Dark &amp; Paper) + Colab .ipynb.</p></div><a href="https://yibai4.gumroad.com/l/zndgil">Get Pack 01 →</a></div>
+      <div class="card"><div><span class="tag">PACK 02</span><h3>AI Physics Referee SymPy Suite</h3><div class="price">$24 <span>One-time</span></div><p>SSH winding, Haldane FHS Chern number, LaTeX linter, SOP + Colab .ipynb.</p></div><a href="https://yibai4.gumroad.com/l/lekie">Get Pack 02 →</a></div>
+      <div class="card"><div><span class="tag">PACK 03</span><h3>Visual Algorithms &amp; Quantum</h3><div class="price">$14 <span>w/ ALGO14 (reg. $19)</span></div><p>64-wave DCT, RANDU vs Xoshiro FFT, 180° shutter, Bloch phasors, 2.5D bokeh + Colab.</p></div><a href="https://yibai4.gumroad.com/l/nvhfdx">Get Pack 03 →</a></div>
+      <div class="card"><div><span class="tag">PACK 04</span><h3>AP/IB/Olympiad LaTeX + Python</h3><div class="price">$14 <span>w/ CALC14 (reg. $19)</span></div><p>4 editable .tex workbooks, PDFs, 60-pt teacher rubric, sims + Colab .ipynb.</p></div><a href="https://yibai4.gumroad.com/l/evgdqu">Get Pack 04 →</a></div>
+      <div class="card"><div><span class="tag">PACK 05</span><h3>72-Animation Dual PPTX Pack</h3><div class="price">$9 <span>w/ DECK9 (reg. $15)</span></div><p>Ivory Editorial + Obsidian Neon Cinema 8-slide native decks (90 F5 effects/deck).</p></div><a href="https://yibai4.gumroad.com/l/gngmvv">Get Pack 05 →</a></div>
+      <div class="card"><div><span class="tag">CUSTOM SERVICE</span><h3>48h Custom STEM Animation</h3><div class="price">$79 / $149 <span>15s / 30–45s</span></div><p>SymPy-verified bespoke 1080p MP4 animations (16:9 and/or 9:16, Dark or Paper).</p></div><a href="https://yibai4.gumroad.com/l/kodakm">Commission Reel →</a></div>
+      <div class="card"><div><span class="tag">MCP MIGRATION</span><h3>ActionBridge Pass (9-File .ZIP)</h3><div class="price">$29 <span>One-time</span></div><p>Node 22 OAuth 2.1 PKCE server, Cloudflare Worker, SKILL.md, Cursor config + 1 BYOK portal.</p></div><a href="https://yibai4.gumroad.com/l/axmezq">Get Pass →</a></div>
+      <div class="card"><div><span class="tag">HOSTED SAAS</span><h3>Hosted Remote MCP Pro</h3><div class="price">$19/mo <span>Up to 10 endpoints</span></div><p>10 live Streamable HTTP /mcp/:slug endpoints + 10 zero-key BYOK client portals.</p></div><a href="https://yibai4.gumroad.com/l/yjrbd">Subscribe Pro →</a></div>
+    </div>
+
+    <h2>Open-Source Repositories &amp; Technical Guides</h2>
+    <ul class="guides">
+      <li><a href="https://github.com/yibai2175-ai/actionbridge-mcp">yibai2175-ai/actionbridge-mcp</a> — Offline 8-check OpenAPI-to-MCP CLI linter, 9-file bundle exporter &amp; live remote MCP server (MIT)</li>
+      <li><a href="https://github.com/yibai2175-ai/python-stem-physics-animations">yibai2175-ai/python-stem-physics-animations</a> — Zero-TeXLive pure-Python physics &amp; math visualization teasers (MIT)</li>
+      <li><a href="https://github.com/yibai2175-ai/visual-algorithms-python">yibai2175-ai/visual-algorithms-python</a> — 8×8 2D DCT wave synthesis &amp; visual algorithms teasers (MIT)</li>
+      <li><a href="https://dev.to/yibai2175/migrating-retired-custom-gpts-and-gemini-gems-to-oauth-21-remote-mcp-servers-and-byok-portals-2oc5">Dev.to Guide 01: Migrating Retired Custom GPTs &amp; Gemini Gems to OAuth 2.1 Remote MCP</a></li>
+      <li><a href="https://dev.to/yibai2175/broadcast-grade-physics-animations-in-pure-python-without-texlive-bloom-computer-modern-32p7">Dev.to Guide 02: Broadcast-Grade Physics Animations in Pure Python Without TeXLive</a></li>
+      <li><a href="https://dev.to/yibai2175/catching-llm-physics-hallucinations-with-sympy-symbolic-residuals-and-deterministic-latex-linting-3oaa">Dev.to Guide 03: Catching LLM Physics Hallucinations with SymPy &amp; LaTeX Linting</a></li>
+      <li><a href="https://dev.to/yibai2175/jpeg-64-wave-2d-dct-prng-spectral-artifacts-and-180-degree-shutter-motion-blur-from-scratch-in-41om">Dev.to Guide 04: JPEG 64-Wave 2D DCT, PRNG Artifacts &amp; 180° Shutter Motion Blur</a></li>
+      <li><a href="https://dev.to/yibai2175/building-a-6-model-browser-physics-lab-and-zero-key-remote-mcp-server-for-scientific-auditing-2379">Dev.to Guide 05: 6-Model Browser Physics Lab &amp; Zero-Key Remote MCP Server</a></li>
+    </ul>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/claim/">Order Claim Portal</a></span>
+    </footer>
+  </div>
+</body>
+</html>

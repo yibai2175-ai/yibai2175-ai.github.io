@@ -42,8 +42,9 @@ Verified live read-only tools (`readOnlyHint: true`, `destructiveHint: false`, `
 1. `diagnose_openapi_mcp_migration` — Audits OpenAI Custom GPT, Gemini Gem, or OpenAPI 3.x specs (JSON/YAML up to 60,000 chars) with recursive `$ref`/`allOf`/`oneOf`/`anyOf` resolution across 9 deterministic checks (`RETIRED_HOST_LINK`, `OPENAPI_PRESENT`/`OPENAPI_VALID`, `HTTPS_UPSTREAM`, `STATIC_API_KEY_BLOCKER`, `OPERATION_IDS`, `MCP_ANNOTATIONS`, `SKILL_INSTRUCTIONS`, `OAUTH_DISCOVERY`, `RFC9728_CANONICAL_PROBE`).
 2. `audit_physics_latex` — Deterministically lints physics/math LaTeX source (up to 60,000 chars) across 9 checks (`MATH_DELIMITERS`, `SYMBOL_DRIFT`, `VECTOR_NOTATION`, `DIFFERENTIAL_OPERATOR`, `BRACKET_COMMUTATOR`, `EQUATION_LABELS`, `COLUMN_OVERFLOW`, `PHYSICAL_UNITS`, `NUMERIC_IDENTITY_SANITY`) with 3-state verdict (`VERIFIED` / `REFUTED` / `UNDECIDED`).
 3. `autofix_physics_latex` — Applies deterministic repairs (vector notation consistency, Greek variants, upright `\mathrm{d}x` differentials, equation labels, wide fraction formatting, delimiter closure) and returns repaired LaTeX plus before/after scores and verdicts.
+4. `generate_mcp_migration_plan` — Generates a deterministic step-by-step migration roadmap from a retired Custom GPT Action or Gemini Gem to an OAuth 2.1 (PKCE S256 + RFC 9728) Remote MCP server, including estimated DIY effort vs. Pack 06 v2.0 (`$19 w/ MCP19`) vs. 48h Done-For-You Sprint (`$149`).
 
-(Note: The v1.5.0 platform roadmap spans 4 MCP tool capabilities alongside the 10-model `/lab` and 12-SKU `/showcase`; check live `POST /mcp` `tools/list` for the exact active tool schema at runtime.)
+(Live in `v1.5.0` on Cloud Run `actionbridge-mcp-00009-brm` and Official MCP Registry `io.github.yibai2175-ai/actionbridge-mcp` `1.5.0`.)
 
 ### All 10 Interactive 60fps Browser Lab Models (`/lab`)
 1. `photonic` (`?model=photonic`) — **Photonic Time-Reflection:** Abrupt refractive index jump conserving wavevector k with live forward & time-reversed echo packets.

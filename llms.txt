@@ -3,9 +3,9 @@
 > Two focused engineering toolkits: **ActionBridge Labs** (OAuth 2.1 Remote MCP migration tooling, RFC 9728 discovery guides, and production MCP server templates) and **Yibai Studio** (zero-TeXLive pure-Python STEM physics animations, a 10-model 60fps browser lab, and a 9-check deterministic LaTeX auto-fixer).
 
 - Canonical hub: https://yibai2175-ai.github.io/
-- Live Cloud Run app (`v1.5.0` ecosystem): https://actionbridge-mcp-hf3mflzhvq-de.a.run.app
-- Zero-key Remote MCP endpoint: `https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp`
-- Official MCP Registry namespace: `io.github.yibai2175-ai/actionbridge-mcp`
+- Live Cloud Run app (`v1.5.0`, `actionbridge-mcp-00009-brm`): https://actionbridge-mcp-hf3mflzhvq-de.a.run.app
+- Zero-key Remote MCP endpoint (4 tools: `diagnose_openapi_mcp_migration`, `audit_physics_latex`, `autofix_physics_latex`, `generate_mcp_migration_plan`): `https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp`
+- Official MCP Registry namespace: `io.github.yibai2175-ai/actionbridge-mcp` (`v1.5.0`, active)
 - Full LLM reference: https://yibai2175-ai.github.io/llms-full.txt
 - Contact: yibai2175@gmail.com
 - Storefront: https://yibai4.gumroad.com

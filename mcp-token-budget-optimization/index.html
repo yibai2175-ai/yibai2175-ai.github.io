@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MCP Token Budget Optimization: 8 Checks for Schema Bloat &amp; Context Waste | ActionBridge Labs</title>
+  <meta name="description" content="Cut MCP tool schema token waste across Claude Code, Cursor, and enterprise agents with 8 deterministic checks. Links 11th MIT repo mcp-token-budget-guard, 8th live /mcp tool audit_mcp_token_budget, free /tools/mcp-token-budget-calculator/, Pack 06 v5.0 ($19 w/ MCP19), and $149 Sprint." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/mcp-token-budget-optimization/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/mcp-token-budget-optimization/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/mcp-token-budget/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/mcp-token-budget-optimization/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="MCP Token Budget Optimization — 8 Deterministic Checks for Tool Schema Bloat" />
+  <meta property="og:description" content="Audit MCP tools/list and .mcp.json payloads for oversized schemas, verbose descriptions, missing pagination, unbounded fields, duplicate verbs, and multi-server overload." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/mcp-token-budget-optimization/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="8-Check MCP Token Budget Optimization Guide | ActionBridge Labs" />
+  <meta name="twitter:description" content="11th MIT repo mcp-token-budget-guard, 8th live /mcp tool audit_mcp_token_budget, free calculator, Pack 06 v5.0 ($19 w/ MCP19), and $149 48h Sprint." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "MCP Token Budget Optimization: 8 Deterministic Checks to Eliminate Tool Schema Bloat",
+    "description": "Engineering guide detailing 8 deterministic token-budget checks for Model Context Protocol (MCP) tools/list payloads and .mcp.json configs, referencing 11th MIT repo mcp-token-budget-guard, free browser calculator /tools/mcp-token-budget-calculator/, 8th live /mcp tool audit_mcp_token_budget, Pack 06 v5.0 (20 templates / 60 tools), and the $149 48h Sprint.",
+    "url": "https://yibai2175-ai.github.io/mcp-token-budget-optimization/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/mcp-token-budget-optimization/",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "MCP Token Budget",
+      "Context Window Optimization",
+      "Model Context Protocol",
+      "JSON Schema",
+      "Claude Code",
+      "Cursor"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Why do MCP servers silently waste tens of thousands of context tokens?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Every connected MCP server injects its full tools/list JSON definitions—descriptions, property names, enums, examples, and nested schemas—into the system prompt on every turn. Verbose prose, unpaginated responses, and attaching 40+ tools across multiple servers routinely consume 10% or more of a 200k context window before a user even sends a message."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What are the 3 ways to run the 8-check token budget audit?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Use the zero-backend browser calculator at /tools/mcp-token-budget-calculator/, invoke the 8th live read-only /mcp tool audit_mcp_token_budget on actionbridge-mcp, or run the 11th MIT repository yibai2175-ai/mcp-token-budget-guard locally or as a composite GitHub Action in CI."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do Pack 06 v5.0 templates stay slim and pagination-safe?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. All 20 templates (60 tools) in Pack 06 v5.0 ($19 with code MCP19, reg. $29) keep concise descriptions, strict additionalProperties: false schemas, bounded read-only previews, and dry_run guards on mutating operations—or book the $149 48h Sprint for custom API optimization."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 20% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.65; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(28px,4.4vw,42px); line-height:1.15; margin:8px 0 14px; max-width:880px; }
+    h2 { font-size:23px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:17px; max-width:810px; margin:0 0 22px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .callout { background:#081a30; border:1px solid rgba(56,189,248,0.4); border-left:4px solid var(--cyan); border-radius:12px; padding:14px 18px; margin:16px 0 26px; font-size:14.5px; color:#e0f2fe; }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; line-height:1.55; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-violet { background:#1b1740; color:var(--violet); }
+    .table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:12px; margin:14px 0 24px; }
+    table { width:100%; border-collapse:collapse; background:var(--panel); font-size:13.5px; }
+    th, td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel-alt); color:#e2e8f0; font-weight:700; }
+    tr:last-child td { border-bottom:none; }
+    .sev-high { color:var(--rose); font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .sev-med { color:var(--amber); font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .price { font-weight:800; color:#fff; font-size:18px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .faq-item { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+    .faq-item p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/">Hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/tools/">13 Free Tools</a>
+        <a href="/mcp/">MCP Workbench</a>
+        <a href="/lab/">18-Model Lab</a>
+        <a href="https://github.com/yibai2175-ai">GitHub</a>
+        <a href="/jp/mcp-token-budget/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / MCP Token Budget Optimization</div>
+
+    <section>
+      <div class="kicker">Track A · 11th MIT Repo · 8th Live /mcp Tool</div>
+      <h1>MCP Token Budget Optimization: 8 Deterministic Checks to Eliminate Schema Bloat</h1>
+      <p class="lead">
+        Connected Model Context Protocol (MCP) servers pay a hidden tax on every turn: bloated <code>tools/list</code> descriptions, deeply nested schemas, unpaginated list endpoints, and 40+ overlapping tools quietly drain your 128k or 200k context window. Use our 8-check deterministic framework—across the 11th MIT repo <code>mcp-token-budget-guard</code>, free browser calculator, and 8th live <code>/mcp</code> tool <code>audit_mcp_token_budget</code>—to cut token overhead before it hits production.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/tools/mcp-token-budget-calculator/">Open Token Budget Calculator →</a>
+        <a class="btn" href="https://github.com/yibai2175-ai/mcp-token-budget-guard">MIT Repo: mcp-token-budget-guard →</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v5.0 ($19 w/ MCP19) →</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/tzjabr">$149 48h Sprint →</a>
+      </div>
+      <div class="callout">
+        <strong>Context-budget rule of thumb:</strong> Keep combined MCP tool schemas well under <strong>10%</strong> of your target model's context window (default <code>200000</code> tokens; configurable for <code>128000</code>). Every redundant enum item or missing <code>limit</code> parameter compounds across multi-turn agent loops.
+      </div>
+    </section>
+
+    <h2>The 8 Deterministic Token-Budget Checks</h2>
+    <p>Every check below runs identically in the zero-dependency Node 22 CLI/GitHub Action (<code>yibai2175-ai/mcp-token-budget-guard</code>), the client-side browser calculator (<code>/tools/mcp-token-budget-calculator/</code>), and the 8th live read-only <code>/mcp</code> tool (<code>audit_mcp_token_budget</code>).</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Check ID</th>
+            <th>Impact</th>
+            <th>Threshold / What It Flags</th>
+            <th>Optimization Fix</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td><code>CONTEXT_BUDGET_EXCEEDED</code></td>
+            <td><span class="sev-high">HIGH</span></td>
+            <td>Total estimated schema tokens exceed configurable <code>contextWindow</code> budget (flags &gt;10% of <code>200k</code> / <code>128k</code>).</td>
+            <td>Prune unused servers per workspace and move rare workflows into lazy-loaded tools or skills.</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td><code>VERBOSE_DESCRIPTION</code></td>
+            <td><span class="sev-med">MEDIUM</span></td>
+            <td>Tool descriptions longer than <code>300</code> characters repeating marketing prose or full API docs.</td>
+            <td>Keep concise imperative summaries (&lt;180 chars) and put long guides in server resources or docs.</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td><code>OVERSIZED_SCHEMA</code></td>
+            <td><span class="sev-high">HIGH</span></td>
+            <td>Input schemas with more than <code>12</code> properties or nesting depth greater than <code>3</code> levels.</td>
+            <td>Split multi-purpose super-tools into focused single-action tools with flat parameter objects.</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td><code>MISSING_PAGINATION</code></td>
+            <td><span class="sev-high">HIGH</span></td>
+            <td><code>list</code>, <code>search</code>, <code>fetch</code>, or <code>query</code> tools lacking <code>limit</code>, <code>cursor</code>, <code>page</code>, or <code>offset</code>.</td>
+            <td>Add bounded pagination defaults (e.g., <code>limit</code> max <code>50</code>) so tool responses never dump megabytes.</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td><code>UNBOUNDED_FIELDS</code></td>
+            <td><span class="sev-med">MEDIUM</span></td>
+            <td>String or array input fields omitting <code>maxLength</code> or <code>maxItems</code> constraints.</td>
+            <td>Set explicit upper bounds on free-text queries, SQL filters, and batch ID arrays.</td>
+          </tr>
+          <tr>
+            <td>6</td>
+            <td><code>DUPLICATE_TOOL_VERBS</code></td>
+            <td><span class="sev-med">MEDIUM</span></td>
+            <td>Overlapping or redundant tool names/verbs causing tool-selection ambiguity and wasted retries.</td>
+            <td>Consolidate near-duplicate endpoints behind canonical verb-noun names (e.g., <code>list_bq_datasets</code>).</td>
+          </tr>
+          <tr>
+            <td>7</td>
+            <td><code>REDUNDANT_BLOAT</code></td>
+            <td><span class="sev-med">MEDIUM</span></td>
+            <td>Oversized <code>enum</code> lists (&gt;20 items), large <code>examples</code> arrays, or verbose <code>default</code> dumps.</td>
+            <td>Reference dynamic lookup tools or tighten enums to actively supported values only.</td>
+          </tr>
+          <tr>
+            <td>8</td>
+            <td><code>MULTI_SERVER_OVERLOAD</code></td>
+            <td><span class="sev-high">HIGH</span></td>
+            <td>More than <code>40</code> total tools registered simultaneously across attached MCP servers.</td>
+            <td>Profile per-task <code>.mcp.json</code> bundles instead of enabling every SaaS server globally.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Three Ways to Audit Your MCP Token Budget</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag">OPTION 1 · BROWSER TOOL #12</span>
+          <h3>Token Budget Calculator</h3>
+          <p>Paste <code>tools/list</code> JSON or <code>.mcp.json</code> locally. Switch between Clean Pack 06, Bloated Enterprise, and Multi-Server Overload presets with 128k/200k windows, bar chart, and JSON report export.</p>
+        </div>
+        <a class="btn btn-primary" href="/tools/mcp-token-budget-calculator/">Launch Calculator →</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">OPTION 2 · LIVE /mcp TOOL #8</span>
+          <h3><code>audit_mcp_token_budget</code></h3>
+          <p>Call our zero-key remote MCP endpoint directly inside Claude Code, Cursor, or the <a href="/tools/mcp-jsonrpc-tester/">JSON-RPC 2.0 Tester</a> to return score (0–100), verdict, estimated tokens, and savings %.</p>
+        </div>
+        <a class="btn" href="/tools/mcp-jsonrpc-tester/">Test via JSON-RPC →</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag tag-violet">OPTION 3 · 11TH MIT REPO</span>
+          <h3>CLI &amp; GitHub Action</h3>
+          <p>Zero-dependency Node 22 ESM CLI, library, and composite GitHub Action with 3 fixtures (<code>clean-slim</code>, <code>bloated-enterprise</code>, <code>overloaded-mcp-json</code>) and 16+ self-test assertions.</p>
+        </div>
+        <a class="btn" href="https://github.com/yibai2175-ai/mcp-token-budget-guard">View on GitHub →</a>
+      </div>
+    </div>
+
+    <div class="code-box"># 1. Connect to ActionBridge Remote MCP v1.9.0 (8 live read-only tools)
+claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp
+
+# 2. Run the zero-dependency MIT CLI locally or in CI
+git clone https://github.com/yibai2175-ai/mcp-token-budget-guard.git
+node mcp-token-budget-guard/bin/mcp-token-budget-guard.mjs examples/bloated-enterprise-tools.json
+node mcp-token-budget-guard/bin/mcp-token-budget-guard.mjs --self-test</div>
+
+    <h2>Pair Token Efficiency with 10-Check Security &amp; Pack 06 v5.0</h2>
+    <p>
+      Schema hygiene pairs directly with security auditing: combine <a href="/mcp-security-audit-guide/">10-check <code>mcp-security-audit</code></a> (tool poisoning, SSRF, secrets, PKCE) with <code>mcp-token-budget-guard</code> in every pull request. Need ready-to-deploy slim OAuth 2.1 servers?
+    </p>
+    <div class="grid">
+      <div class="card card-featured">
+        <div>
+          <span class="tag tag-amber">PACK 06 v5.0 · 20 TEMPLATES / 60 TOOLS</span>
+          <h3>Production MCP OAuth 2.1 Server Kit</h3>
+          <p>Now expanded to 20 templates / 60 tools—including new #17 AWS S3 read-only, #18 Cloudflare Workers/KV, #19 BigQuery cost-preview, and #20 Gmail read-only triage. All pass RFC 9728, PKCE <code>S256</code>, security, and token-hygiene conventions.</p>
+          <div class="price">$19 <span>w/ MCP19 (reg. $29)</span></div>
+        </div>
+        <a class="btn btn-amber" href="/pack06-20-mcp-oauth-templates/">Explore All 20 Templates →</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag">DONE-FOR-YOU · 48H SLA</span>
+          <h3>48h MCP Migration &amp; Audit Sprint</h3>
+          <p>Fixed-scope conversion of your Custom GPT, Gemini Gem, or OpenAPI 3.x spec into a lean, RFC 9728-verified, security-audited and token-budgeted OAuth 2.1 Remote MCP server with <code>/claim</code> intake.</p>
+          <div class="price">$149 <span>Fixed scope</span></div>
+        </div>
+        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/tzjabr">Book $149 Sprint →</a>
+      </div>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item">
+      <h3>What exit codes does <code>mcp-token-budget-guard</code> return in GitHub Actions?</h3>
+      <p>The CLI exits <code>0</code> for <code>PASS</code>, <code>1</code> for <code>WARN</code>, and <code>2</code> for <code>FAIL</code>, and outputs human-readable, JSON, or Markdown reports so pull requests can block schema bloat automatically.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Can I inspect multiple MCP servers together in a single <code>.mcp.json</code>?</h3>
+      <p>Yes. The <code>MULTI_SERVER_OVERLOAD</code> check flags configurations registering more than <code>40</code> combined tools, helping teams split global configs into lean per-repository profiles.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Is <code>audit_mcp_token_budget</code> free to call on the public <code>/mcp</code> server?</h3>
+      <p>Yes. All 8 tools on <code>https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp</code> are read-only, deterministic, and require no API key.</p>
+    </div>
+
+    <h2>Related Guides &amp; Tools</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/tools/mcp-token-budget-calculator/">Token Budget Calculator →</a>
+      <a class="pill-link" href="/pack06-20-mcp-oauth-templates/">Pack 06 v5.0 (20 Templates) →</a>
+      <a class="pill-link" href="/mcp-security-audit-guide/">10-Check Security Audit →</a>
+      <a class="pill-link" href="/tools/mcp-security-scanner/">MCP Security Scanner →</a>
+      <a class="pill-link" href="/tools/claude-cursor-mcp-config-builder/">Config Builder →</a>
+      <a class="pill-link" href="/jp/mcp-token-budget/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;&#29256; /jp/mcp-token-budget/ →</a>
+    </div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/tools/">13 Free Tools</a> · <a href="/guides/">Guides Hub</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pack 06 v5.0 Catalog: 20 Production MCP OAuth 2.1 Server Templates (60 Tools) | ActionBridge Labs</title>
+  <meta name="description" content="Complete catalog of all 20 Node 22 + Cloudflare Worker OAuth 2.1 MCP server templates (60 tools) in Pack 06 v5.0—featuring new #17 AWS S3 read-only, #18 Cloudflare Workers/KV, #19 BigQuery read-only, and #20 Gmail read-only triage. RFC 9728 + PKCE S256, $19 with MCP19 (reg. $29)." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/pack06-20-mcp-oauth-templates/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/pack06-20-mcp-oauth-templates/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/pack06-20-mcp-templates/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/pack06-20-mcp-oauth-templates/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="Pack 06 v5.0 — 20 Production MCP OAuth 2.1 Templates / 60 Tools ($19 w/ MCP19)" />
+  <meta property="og:description" content="Stripe, Notion, GitHub, Shopify, Postgres, Slack, Linear, HubSpot, Airtable, Jira, Zendesk, Supabase, Google Calendar, Salesforce, Discord, Sentry + NEW AWS S3, Cloudflare Workers/KV, BigQuery &amp; Gmail read-only triage." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/pack06-20-mcp-oauth-templates/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Pack 06 v5.0: 20 MCP OAuth 2.1 Templates / 60 Tools | ActionBridge Labs" />
+  <meta name="twitter:description" content="RFC 9728 + PKCE S256 + dry_run safety + 20/20 self-tests. Includes new AWS S3, Cloudflare Workers/KV, BigQuery &amp; Gmail read-only triage. $19 w/ MCP19." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Pack 06 v5.0 Complete Catalog: 20 Production MCP OAuth 2.1 Server Templates (60 Tools)",
+    "description": "Deep-dive catalog covering all 20 Node 22 and Cloudflare Worker Streamable HTTP MCP server templates (60 tools) in Pack 06 v5.0, highlighting new cloud and data templates #17 AWS S3 read-only, #18 Cloudflare Workers/KV, #19 BigQuery read-only, and #20 Gmail read-only triage with RFC 9728, PKCE S256, and MCP19 ($19).",
+    "url": "https://yibai2175-ai.github.io/pack06-20-mcp-oauth-templates/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/pack06-20-mcp-oauth-templates/",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "MCP Server Templates",
+      "OAuth 2.1",
+      "RFC 9728",
+      "PKCE S256",
+      "AWS S3",
+      "Cloudflare Workers",
+      "BigQuery",
+      "Gmail Triage"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What 4 new templates were added in Pack 06 v5.0?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Pack 06 v5.0 adds 4 cloud, edge, warehouse, and inbox templates (12 new tools): #17 AWS S3 Read-Only (list_s3_buckets, inspect_s3_object_metadata, plan_s3_lifecycle_audit), #18 Cloudflare Workers & KV (list_cf_workers, inspect_kv_namespace, dry_run_cache_purge), #19 BigQuery Read-Only (list_bq_datasets, estimate_bq_query_cost_dry_run, run_readonly_bq_preview), and #20 Gmail Read-Only Triage (search_readonly_inbox, summarize_email_thread, compose_local_draft_plan)."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can the Gmail template send emails automatically?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Template #20 (20-gmail-readonly-triage-mcp) is strictly read-only plus local draft planning (compose_local_draft_plan) with zero auto-send capability and explicit readOnlyHint/destructiveHint annotations."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How much does Pack 06 v5.0 cost with promo code MCP19?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Pack 06 v5.0 is $29 regular price, or $19 one-time with promo code MCP19 on Gumroad. All 20 templates include Node 22 + Cloudflare Worker entrypoints, strict additionalProperties: false schemas, RFC 9728 discovery, PKCE S256, and 20/20 automated self-tests."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 20% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.65; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1060px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--amber); text-transform:uppercase; }
+    h1 { font-size:clamp(28px,4.4vw,42px); line-height:1.15; margin:8px 0 14px; max-width:880px; }
+    h2 { font-size:23px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:17px; max-width:820px; margin:0 0 22px; }
+    .callout { background:#081a30; border:1px solid rgba(245,158,11,0.45); border-left:4px solid var(--amber); border-radius:12px; padding:14px 18px; margin:16px 0 26px; font-size:14.5px; color:#fef3c7; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:12px; margin:14px 0 24px; }
+    table { width:100%; border-collapse:collapse; background:var(--panel); font-size:13.5px; }
+    th, td { text-align:left; padding:10px 13px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel-alt); color:#e2e8f0; font-weight:700; }
+    tr:last-child td { border-bottom:none; }
+    .price { font-weight:800; color:#fff; font-size:19px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .faq-item { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+    .faq-item p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/">Hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/tools/">13 Free Tools</a>
+        <a href="/mcp/">MCP Workbench</a>
+        <a href="/lab/">18-Model Lab</a>
+        <a href="https://github.com/yibai2175-ai">GitHub</a>
+        <a href="/jp/pack06-20-mcp-templates/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / Pack 06 v5.0 — 20 MCP OAuth 2.1 Templates</div>
+
+    <section>
+      <div class="kicker">Pack 06 v5.0 · 20 Production Templates / 60 Tools · 20/20 Self-Tests</div>
+      <h1>Pack 06 v5.0: All 20 Production MCP OAuth 2.1 Server Templates (60 Tools)</h1>
+      <p class="lead">
+        Deploy RFC 9728-compliant, PKCE <code>S256</code> Remote MCP servers on Node 22 or Cloudflare Workers in minutes. Version <code>5.0</code> expands the kit from 16 to <strong>20 templates (60 tools)</strong> by adding cloud storage, edge KV, data warehouse cost-preview, and read-only inbox triage—each carrying explicit MCP safety annotations, strict <code>additionalProperties: false</code> schemas, and <code>dry_run</code> write guards.
+      </p>
+      <div class="callout">
+        <strong>Launch promo <code>MCP19</code>:</strong> Enter code <code>MCP19</code> at Gumroad checkout to drop Pack 06 <code>v5.0</code> from <code>$29</code> to <strong><code>$19</code> one-time</strong> ($0.95 per production template).
+      </div>
+      <div class="cta-row">
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v5.0 ($19 w/ MCP19) →</a>
+        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/tzjabr">Book $149 48h Sprint →</a>
+        <a class="btn" href="/tools/mcp-token-budget-calculator/">Check Token Budget →</a>
+      </div>
+    </section>
+
+    <h2>4 New Cloud, Edge &amp; Triage Templates in v5.0</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">NEW #17 · AWS S3</span>
+          <h3><code>17-aws-s3-readonly-mcp</code></h3>
+          <p><code>list_s3_buckets</code>, <code>inspect_s3_object_metadata</code>, and <code>plan_s3_lifecycle_audit</code>. Zero destructive deletes, strict bucket/prefix scoping, and read-only object inspection.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">NEW #18 · CLOUDFLARE</span>
+          <h3><code>18-cloudflare-workers-kv-mcp</code></h3>
+          <p><code>list_cf_workers</code>, <code>inspect_kv_namespace</code>, and <code>dry_run_cache_purge</code>. Inspect edge deployments and KV state safely with dry-run-first cache purge planning.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">NEW #19 · BIGQUERY</span>
+          <h3><code>19-bigquery-readonly-mcp</code></h3>
+          <p><code>list_bq_datasets</code>, <code>estimate_bq_query_cost_dry_run</code>, and <code>run_readonly_bq_preview</code>. Estimate bytes billed before running bounded read-only SQL previews.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">NEW #20 · GMAIL TRIAGE</span>
+          <h3><code>20-gmail-readonly-triage-mcp</code></h3>
+          <p><code>search_readonly_inbox</code>, <code>summarize_email_thread</code>, and <code>compose_local_draft_plan</code>. Strictly read-only plus local draft planning—<strong>zero auto-send</strong>.</p>
+        </div>
+      </div>
+    </div>
+
+    <h2>Complete 20-Template / 60-Tool Catalog</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Template</th>
+            <th>Representative Tools (3 Each)</th>
+            <th>Safety Profile</th>
+            <th>Release</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>01</td><td><strong>Stripe</strong></td><td>Charge/customer lookup, refund preview</td><td><code>dry_run</code> guard</td><td>v1–v4</td></tr>
+          <tr><td>02</td><td><strong>Notion</strong></td><td>Page search, DB query, page create</td><td><code>dry_run</code> guard</td><td>v1–v4</td></tr>
+          <tr><td>03</td><td><strong>GitHub</strong></td><td>Issue/PR search, file read, comment create</td><td><code>dry_run</code> guard</td><td>v1–v4</td></tr>
+          <tr><td>04</td><td><strong>Shopify</strong></td><td>Order/product lookup, inventory check, draft update</td><td><code>dry_run</code> guard</td><td>v1–v4</td></tr>
+          <tr><td>05</td><td><strong>Postgres</strong></td><td>Read-only SQL, schema list, row-bounded query</td><td>Read-only</td><td>v1–v4</td></tr>
+          <tr><td>06</td><td><strong>Slack</strong></td><td>Channel search, history read, message post</td><td><code>dry_run</code> guard</td><td>v1–v4</td></tr>
+          <tr><td>07</td><td><strong>Linear</strong></td><td>Issue list, status inspect, ticket create</td><td><code>dry_run</code> guard</td><td>v1–v4</td></tr>
+          <tr><td>08</td><td><strong>HubSpot</strong></td><td>Contact search, deal lookup, note create</td><td><code>dry_run</code> guard</td><td>v1–v4</td></tr>
+          <tr><td>09</td><td><strong>Airtable</strong></td><td>Base list, record search, row insert</td><td><code>dry_run</code> guard</td><td>v1–v4</td></tr>
+          <tr><td>10</td><td><strong>Jira</strong></td><td>JQL search, issue inspect, comment/create</td><td><code>dry_run</code> guard</td><td>v1–v4</td></tr>
+          <tr><td>11</td><td><strong>Zendesk</strong></td><td>Ticket list, thread inspect, reply draft</td><td><code>dry_run</code> guard</td><td>v1–v4</td></tr>
+          <tr><td>12</td><td><strong>Supabase</strong></td><td>Read-only table query, RPC inspect, RLS-first</td><td>Read-only</td><td>v1–v4</td></tr>
+          <tr><td>13</td><td><strong>Google Calendar</strong></td><td>Event list, free/busy check, event create</td><td><code>dry_run</code> guard</td><td>v4.0</td></tr>
+          <tr><td>14</td><td><strong>Salesforce CRM</strong></td><td>Read-only SOQL, account lookup, task create</td><td><code>dry_run</code> guard</td><td>v4.0</td></tr>
+          <tr><td>15</td><td><strong>Discord Ops</strong></td><td>History read, member audit, alert post</td><td><code>dry_run</code> guard</td><td>v4.0</td></tr>
+          <tr><td>16</td><td><strong>Sentry Triage</strong></td><td>Issue list, stacktrace read, resolve/assign</td><td><code>dry_run</code> guard</td><td>v4.0</td></tr>
+          <tr><td>17</td><td><strong>AWS S3 Read-Only</strong></td><td><code>list_s3_buckets</code>, <code>inspect_s3_object_metadata</code>, <code>plan_s3_lifecycle_audit</code></td><td>Read-only</td><td><span class="tag tag-emerald">v5.0 NEW</span></td></tr>
+          <tr><td>18</td><td><strong>Cloudflare Workers/KV</strong></td><td><code>list_cf_workers</code>, <code>inspect_kv_namespace</code>, <code>dry_run_cache_purge</code></td><td><code>dry_run</code> guard</td><td><span class="tag tag-emerald">v5.0 NEW</span></td></tr>
+          <tr><td>19</td><td><strong>BigQuery Read-Only</strong></td><td><code>list_bq_datasets</code>, <code>estimate_bq_query_cost_dry_run</code>, <code>run_readonly_bq_preview</code></td><td>Read-only + cost cap</td><td><span class="tag tag-emerald">v5.0 NEW</span></td></tr>
+          <tr><td>20</td><td><strong>Gmail Read-Only Triage</strong></td><td><code>search_readonly_inbox</code>, <code>summarize_email_thread</code>, <code>compose_local_draft_plan</code></td><td>Read-only / no send</td><td><span class="tag tag-emerald">v5.0 NEW</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Built-In Security &amp; Protocol Guarantees</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag">RFC 9728 + 401</span>
+          <h3>Discovery &amp; Metadata</h3>
+          <p>Exact <code>/.well-known/oauth-protected-resource</code> metadata, canonical no-trailing-slash <code>/mcp</code> matching, and HTTP <code>401 WWW-Authenticate: Bearer resource_metadata="..."</code>.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">PKCE S256</span>
+          <h3>Zero Static Secrets</h3>
+          <p>Mandates RFC 7636 <code>code_challenge_method=S256</code> and keeps upstream API keys isolated in server environment variables or Worker secrets.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag tag-amber">20/20 SELF-TESTS</span>
+          <h3>Annotations &amp; Slim Schemas</h3>
+          <p>Every tool ships explicit <code>readOnlyHint</code>, <code>destructiveHint</code>, <code>idempotentHint</code>, and <code>openWorldHint</code> annotations plus strict <code>additionalProperties: false</code> schemas.</p>
+        </div>
+      </div>
+    </div>
+
+    <h2>Choose Your Starting Point</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">FREE · MIT</span>
+          <h3><code>mcp-oauth21-starter</code></h3>
+          <div class="price">$0 <span>Single reference server</span></div>
+          <p>Read-only Hacker News starter implementation plus 11 other MIT CLI repos including <code>mcp-security-audit</code> and <code>mcp-token-budget-guard</code>.</p>
+        </div>
+        <a class="btn" href="https://github.com/yibai2175-ai/mcp-oauth21-starter">View on GitHub →</a>
+      </div>
+      <div class="card card-featured">
+        <div>
+          <span class="tag tag-amber">BEST VALUE · 20 / 60</span>
+          <h3>Pack 06 v5.0 Server Kit</h3>
+          <div class="price">$19 <span>w/ MCP19 (reg. $29)</span></div>
+          <p>All 20 templates (60 tools), Node 22 + Cloudflare Worker entrypoints, mock mode, <code>DEPLOY_GUIDE.md</code>, and 20/20 self-test runner.</p>
+        </div>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v5.0 →</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag">DONE-FOR-YOU · 48H</span>
+          <h3>48h MCP Migration Sprint</h3>
+          <div class="price">$149 <span>Fixed scope</span></div>
+          <p>We convert your retired Custom GPT, Gemini Gem, or OpenAPI 3.x spec into an RFC 9728-verified, security-audited, token-budgeted OAuth 2.1 MCP server.</p>
+        </div>
+        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/tzjabr">Book Sprint ($149) →</a>
+      </div>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item">
+      <h3>Do all 20 templates run on both Node.js 22 and Cloudflare Workers?</h3>
+      <p>Yes. Each template includes a zero-dependency Node 22 Streamable HTTP server alongside Cloudflare Worker deployment files, plus a mock mode for local testing without live SaaS credentials.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Can I audit Pack 06 schemas before deploying?</h3>
+      <p>Yes. Run our free <a href="/tools/mcp-security-scanner/">10-check MCP Security Scanner</a> and <a href="/tools/mcp-token-budget-calculator/">8-check Token Budget Calculator</a> in the browser, or wire the MIT CLIs into GitHub Actions.</p>
+    </div>
+
+    <h2>Related Guides &amp; Tools</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/mcp-token-budget-optimization/">Token Budget Guide →</a>
+      <a class="pill-link" href="/tools/mcp-token-budget-calculator/">Token Budget Calculator →</a>
+      <a class="pill-link" href="/mcp-security-audit-guide/">10-Check Security Audit →</a>
+      <a class="pill-link" href="/claude-mcp-server-templates/">Starter vs Pack 06 Comparison →</a>
+      <a class="pill-link" href="/claude-code-mcp-oauth-setup/">Claude Code / Cursor Setup →</a>
+      <a class="pill-link" href="/jp/pack06-20-mcp-templates/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;&#29256; /jp/pack06-20-mcp-templates/ →</a>
+    </div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/tools/">13 Free Tools</a> · <a href="/guides/">Guides Hub</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

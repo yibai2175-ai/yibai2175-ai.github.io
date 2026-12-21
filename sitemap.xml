@@ -5,9 +5,15 @@
   <url><loc>https://yibai2175-ai.github.io/tools/</loc><priority>0.95</priority></url>
   <url><loc>https://yibai2175-ai.github.io/jp/</loc><priority>0.95</priority></url>
   <url><loc>https://yibai2175-ai.github.io/jp/tools/</loc><priority>0.95</priority></url>
+  <url><loc>https://yibai2175-ai.github.io/mcp-token-budget-optimization/</loc><priority>0.9</priority></url>
+  <url><loc>https://yibai2175-ai.github.io/pack06-20-mcp-oauth-templates/</loc><priority>0.9</priority></url>
+  <url><loc>https://yibai2175-ai.github.io/maxwell-fdtd-and-quantum-oscillator-lab/</loc><priority>0.9</priority></url>
   <url><loc>https://yibai2175-ai.github.io/mcp-security-audit-guide/</loc><priority>0.9</priority></url>
   <url><loc>https://yibai2175-ai.github.io/sympy-quantum-physics-verification/</loc><priority>0.9</priority></url>
   <url><loc>https://yibai2175-ai.github.io/black-hole-lensing-and-normal-modes-lab/</loc><priority>0.9</priority></url>
+  <url><loc>https://yibai2175-ai.github.io/jp/mcp-token-budget/</loc><priority>0.9</priority></url>
+  <url><loc>https://yibai2175-ai.github.io/jp/pack06-20-mcp-templates/</loc><priority>0.9</priority></url>
+  <url><loc>https://yibai2175-ai.github.io/jp/maxwell-quantum-lab/</loc><priority>0.9</priority></url>
   <url><loc>https://yibai2175-ai.github.io/jp/mcp-security-audit/</loc><priority>0.9</priority></url>
   <url><loc>https://yibai2175-ai.github.io/jp/sympy-physics-verification/</loc><priority>0.9</priority></url>
   <url><loc>https://yibai2175-ai.github.io/jp/free-physics-lab/</loc><priority>0.9</priority></url>
@@ -37,6 +43,8 @@
   <url><loc>https://yibai2175-ai.github.io/tools/claude-cursor-mcp-config-builder/</loc><priority>0.9</priority></url>
   <url><loc>https://yibai2175-ai.github.io/tools/mcp-security-scanner/</loc><priority>0.9</priority></url>
   <url><loc>https://yibai2175-ai.github.io/tools/latex-physics-template-generator/</loc><priority>0.9</priority></url>
+  <url><loc>https://yibai2175-ai.github.io/tools/mcp-token-budget-calculator/</loc><priority>0.9</priority></url>
+  <url><loc>https://yibai2175-ai.github.io/tools/fresnel-and-qho-calculator/</loc><priority>0.9</priority></url>
   <url><loc>https://yibai2175-ai.github.io/lab/</loc><priority>0.9</priority></url>
   <url><loc>https://yibai2175-ai.github.io/store/</loc><priority>0.9</priority></url>
   <url><loc>https://yibai2175-ai.github.io/mcp/</loc><priority>0.9</priority></url>

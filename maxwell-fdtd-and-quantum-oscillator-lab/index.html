@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>1D Yee-Grid Maxwell FDTD &amp; Quantum Harmonic Oscillator 60fps Lab v5.0 | Yibai Studio</title>
+  <meta name="description" content="Explore Models 17 and 18 in our free 18-model 60fps browser lab v5.0: 1D Yee-grid FDTD Maxwell EM wave propagation (Fresnel R+T, Mur ABC, Snell/Brewster) and Quantum Harmonic Oscillator eigenstates &amp; coherent states. Links 12th MIT repo stem-animation-qa-cli, /tools/fresnel-and-qho-calculator/, Free Starter v3.0, and Mega-Bundle v4.0." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/maxwell-fdtd-and-quantum-oscillator-lab/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/maxwell-fdtd-and-quantum-oscillator-lab/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/maxwell-quantum-lab/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/maxwell-fdtd-and-quantum-oscillator-lab/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="Maxwell FDTD EM Wave &amp; Quantum Harmonic Oscillator — 18-Model Lab v5.0" />
+  <meta property="og:description" content="Real-time 1D Yee-grid FDTD dielectric slab reflection/transmission and Hermite-Gaussian QHO eigenstates/coherent states at 60fps with free WebM export and Fresnel/QHO calculator." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/maxwell-fdtd-and-quantum-oscillator-lab/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Maxwell FDTD &amp; QHO Coherent States Lab v5.0 | Yibai Studio" />
+  <meta name="twitter:description" content="Models 17 &amp; 18 in 18-model /lab v5.0, 12th MIT repo stem-animation-qa-cli, /tools/fresnel-and-qho-calculator/, Free Starter v3.0 &amp; Mega-Bundle v4.0 ($45 w/ BUNDLE45)." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "1D Yee-Grid Maxwell FDTD & Quantum Harmonic Oscillator Coherent States in /lab v5.0",
+    "description": "Mathematical walkthrough and interactive ?model= deep links for Models 17 (maxwell_em_wave) and 18 (quantum_harmonic_oscillator) in Yibai Studio's 18-model 60fps browser lab v5.0, plus 12th MIT repo stem-animation-qa-cli, free /tools/fresnel-and-qho-calculator/, Free Starter v3.0, and Mega-Bundle v4.0.",
+    "url": "https://yibai2175-ai.github.io/maxwell-fdtd-and-quantum-oscillator-lab/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/maxwell-fdtd-and-quantum-oscillator-lab/",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": {
+      "@type": "Organization",
+      "name": "Yibai Studio",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "Maxwell Equations",
+      "FDTD Yee Grid",
+      "Fresnel Reflection",
+      "Quantum Harmonic Oscillator",
+      "Coherent States",
+      "Hermite-Gaussian Wavefunctions",
+      "STEM Animation QA"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What numerical scheme powers Model 17 (maxwell_em_wave) in /lab v5.0?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Model 17 solves Maxwell's curl equations in 1D using a staggered Yee-grid FDTD leapfrog update for E_z and H_y across a dielectric slab, bounded by 1st-order Mur absorbing boundary conditions. Live sliders control refractive index n_2, wavelength, and slab width while the HUD tracks Fresnel R, T, R+T energy conservation, critical angle, and Brewster angle."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What does Model 18 (quantum_harmonic_oscillator) display?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Model 18 switches between stationary Hermite-Gaussian eigenstates (n = 0..6) and oscillating coherent-state wavepackets inside a harmonic potential parabola, rendering probability density |psi(x,t)|^2 plus real/imaginary parts, <x>(t), <E>, and the Heisenberg uncertainty ratio dx*dp/hbar."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How does the 12th MIT repo stem-animation-qa-cli verify STEM renders?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "stem-animation-qa-cli is a pure-Python CLI and GitHub Action with 5 QA modules: LaTeX/matplotlib mathtext pitfalls, 16:9 and 9:16 safe-zone margins, numerical sanity (NaN/Inf and energy drift), audio loudness/clipping (-6 dBFS target, 48kHz), and Unicode/font glyph coverage."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 22% 0%,#082528 0%,var(--bg) 52%); color:var(--text); line-height:1.65; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--emerald); text-transform:uppercase; }
+    h1 { font-size:clamp(28px,4.4vw,42px); line-height:1.15; margin:8px 0 14px; max-width:880px; }
+    h2 { font-size:23px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:17px; max-width:820px; margin:0 0 22px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--emerald); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; line-height:1.55; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-violet { background:#1b1740; color:var(--violet); }
+    .price { font-weight:800; color:#fff; font-size:18px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .faq-item { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+    .faq-item p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/">Hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/lab/">18-Model Lab</a>
+        <a href="/free-physics-simulation-lab/">Lab Directory</a>
+        <a href="/tools/">13 Free Tools</a>
+        <a href="/jp/maxwell-quantum-lab/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / Maxwell FDTD &amp; Quantum Harmonic Oscillator Lab</div>
+
+    <section>
+      <div class="kicker">Track B · New in /lab v5.0 · Models 17 &amp; 18 · 12th MIT Repo</div>
+      <h1>1D Yee-Grid Maxwell FDTD &amp; Quantum Harmonic Oscillator Coherent States at 60fps</h1>
+      <p class="lead">
+        Two flagship physics engines join our free 18-model HTML5 Canvas lab (<code>v5.0</code>): real-time electromagnetic wave propagation across a dielectric slab using a staggered Yee-grid FDTD leapfrog solver, and interactive Hermite-Gaussian quantum harmonic oscillator eigenstates (<code>n = 0..6</code>) plus oscillating coherent-state wavepackets—paired with our new Fresnel &amp; QHO calculator and 12th MIT repo <code>stem-animation-qa-cli</code>.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=maxwell_em_wave">Launch Model 17: Maxwell FDTD →</a>
+        <a class="btn btn-accent" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=quantum_harmonic_oscillator">Launch Model 18: QHO →</a>
+        <a class="btn" href="/tools/fresnel-and-qho-calculator/">Open Fresnel &amp; QHO Calculator →</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Mega-Bundle v4.0 ($45) →</a>
+      </div>
+    </section>
+
+    <h2>Models 17 &amp; 18 — Deep-Dive Physics &amp; Live Controls</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag">MODEL 17 · ELECTRODYNAMICS</span>
+          <h3>1D Yee-Grid FDTD Maxwell EM Wave</h3>
+          <p>Updates staggered electric (<code>E_z</code>) and magnetic (<code>H_y</code>) fields via FDTD leapfrog across a dielectric slab with 1st-order Mur absorbing boundary conditions. Live HUD displays Fresnel reflectance <code>R</code>, transmittance <code>T</code>, energy check <code>R+T</code>, plus Snell critical and Brewster angles.</p>
+          <p><strong>Controls:</strong> refractive index <code>n₂</code>, wavelength <code>λ</code>, slab width, pulse/CW toggle, play/pause/reset.</p>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=maxwell_em_wave&amp;theme=dark">Dark Cinema →</a>
+          <a class="btn" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=maxwell_em_wave&amp;theme=paper">Lecture Paper →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag tag-violet">MODEL 18 · QUANTUM MECHANICS</span>
+          <h3>Quantum Harmonic Oscillator &amp; Coherent States</h3>
+          <p>Renders probability density <code>|ψ(x,t)|²</code> alongside real and imaginary wavefunction components inside the parabolic potential <code>V(x) = ½mω²x²</code>. Toggle between stationary eigenstates (<code>n = 0..6</code>) and coherent-state wavepackets (<code>⟨n⟩ = |α|²</code>) with live <code>⟨x⟩(t)</code>, <code>⟨E⟩</code>, and <code>ΔxΔp/ħ</code> readouts.</p>
+          <p><strong>Controls:</strong> eigenstate/coherent toggle, quantum number <code>n</code>, displacement <code>|α|</code>, frequency <code>ω</code>, play/pause.</p>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-accent" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=quantum_harmonic_oscillator&amp;theme=dark">Dark Cinema →</a>
+          <a class="btn" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=quantum_harmonic_oscillator&amp;theme=paper">Lecture Paper →</a>
+        </div>
+      </div>
+    </div>
+
+    <h2>Core Equations &amp; Free Dual-Tab Calculator</h2>
+    <div class="code-box"># Model 17 — 1D Yee-Grid FDTD &amp; Normal-Incidence Fresnel Check
+dE_z/dt =  (1 / eps) * dH_y/dx      dH_y/dt = (1 / mu_0) * dE_z/dx
+R = ((n_1 - n_2) / (n_1 + n_2))^2   T = 4*n_1*n_2 / (n_1 + n_2)^2   (R + T = 1)
+theta_B = atan(n_2 / n_1)           theta_c = asin(n_2 / n_1)  [n_1 &gt; n_2]
+
+# Model 18 — Quantum Harmonic Oscillator Eigenstates &amp; Coherent State
+E_n = (n + 1/2) * hbar * omega      &lt;n&gt; = |alpha|^2
+&lt;x&gt;(t) = sqrt(2*hbar/(m*omega)) * Re(alpha * exp(-i*omega*t))
+Delta_x * Delta_p = hbar / 2        # Minimum uncertainty saturated for n=0 &amp; |alpha&gt;</div>
+    <p>Explore angle-dependent <code>R_s, R_p, T_s, T_p</code> curves and Hermite-Gaussian plots interactively in our new zero-backend <a href="/tools/fresnel-and-qho-calculator/">Fresnel Optics &amp; QHO Calculator</a> (Tool #13, complete with LaTeX copy button).</p>
+
+    <h2>12th MIT Repo: <code>stem-animation-qa-cli</code> (Pure-Python Render QA)</h2>
+    <p>Automated quality control before publishing any Python physics video or lecture animation. Zero required third-party packages (optional <code>fontTools</code> / <code>numpy</code> extras), composite GitHub Action, and <code>16+</code> unit tests covering 5 modules:</p>
+    <div class="grid">
+      <div class="card"><div><span class="tag tag-emerald">MODULE 1–2</span><h3>Mathtext &amp; Safe Zones</h3><p>Catches matplotlib mathtext pitfalls (<code>\pmod</code>, unescaped <code>%</code>, unmatched <code>$</code>, unsupported <code>\operatorname</code> / <code>\xrightarrow</code>) and validates <code>16:9</code> (<code>1920×1080</code>) &amp; <code>9:16</code> (<code>1080×1920</code>) title/HUD/caption margins.</p></div></div>
+      <div class="card"><div><span class="tag">MODULE 3–4</span><h3>Numerics &amp; Audio QA</h3><p>Checks NaN/Inf, finiteness, and relative energy drift <code>|ΔE/E₀| ≤ tol</code>, plus stereo <code>48000 Hz</code> audio loudness (<code>-6 dBFS</code> target window) and <code>0 dBFS</code> clipping counts.</p></div></div>
+      <div class="card"><div><span class="tag tag-violet">MODULE 5 · CI</span><h3>Glyph Coverage &amp; Action</h3><p>Flags missing font glyphs via <code>fontTools</code> or unsupported BMP code points for clean ASCII-safe assets. Install directly from GitHub.</p></div><a class="btn" href="https://github.com/yibai2175-ai/stem-animation-qa-cli">View MIT Repo →</a></div>
+    </div>
+
+    <h2>Starter &amp; Upgrade Paths</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">FREE LEAD MAGNET · v3.0</span>
+          <h3>Free STEM &amp; MCP Starter Pack v3.0</h3>
+          <p>Download the verified 6-scene Google Colab notebook, offline LaTeX referee quickstart, and index to all 12 MIT repositories.</p>
+          <div class="price">$0+ <span>Pay what you want</span></div>
+        </div>
+        <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/adsbb">Download Starter v3.0 →</a>
+      </div>
+      <div class="card card-featured">
+        <div>
+          <span class="tag tag-amber">BEST VALUE · ALL 5 PACKS v2.0</span>
+          <h3>All-Access STEM Mega-Bundle v4.0</h3>
+          <p>Every Yibai Studio STEM pack upgraded to <code>v2.0</code> (Packs 01–05): 8 dual-theme Python scenes, 5 SymPy verifiers + LaTeX CLI, 7 algorithm scripts, 6 LaTeX workbooks, and 10-slide animated decks.</p>
+          <div class="price">$45 <span>w/ BUNDLE45 (reg. $59)</span></div>
+        </div>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Get Mega-Bundle v4.0 →</a>
+      </div>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item">
+      <h3>Can I project Models 17 &amp; 18 on a bright classroom screen?</h3>
+      <p>Yes. Append <code>&amp;theme=paper</code> to either URL for high-contrast Lecture Paper mode, and export 1080p PNG snapshots or 5-second WebM loops free with zero login.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Does <code>stem-animation-qa-cli</code> need TeXLive or FFmpeg to run its Python tests?</h3>
+      <p>No. Core checks run on pure Python stdlib with optional <code>fontTools</code> and <code>numpy</code> extras.</p>
+    </div>
+
+    <h2>Explore More Interactive Labs &amp; Guides</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/tools/fresnel-and-qho-calculator/">Fresnel &amp; QHO Calculator →</a>
+      <a class="pill-link" href="/free-physics-simulation-lab/">All 18 Models Directory →</a>
+      <a class="pill-link" href="/black-hole-lensing-and-normal-modes-lab/">Black Hole &amp; Normal Modes →</a>
+      <a class="pill-link" href="/sympy-quantum-physics-verification/">SymPy Verification Guide →</a>
+      <a class="pill-link" href="/spring-2027-stem-lecture-kit/">Spring 2027 Lecture Kit →</a>
+      <a class="pill-link" href="/jp/maxwell-quantum-lab/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;&#29256; /jp/maxwell-quantum-lab/ →</a>
+    </div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/lab/">18-Model Lab v5.0</a> · <a href="/guides/">Guides Hub</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

@@ -2,6 +2,13 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://yibai2175-ai.github.io/</loc><priority>1.0</priority></url>
   <url><loc>https://yibai2175-ai.github.io/guides/</loc><priority>0.95</priority></url>
+  <url><loc>https://yibai2175-ai.github.io/jp/</loc><priority>0.95</priority></url>
+  <url><loc>https://yibai2175-ai.github.io/jp/custom-gpt-mcp-migration/</loc><priority>0.9</priority></url>
+  <url><loc>https://yibai2175-ai.github.io/jp/python-physics-lab/</loc><priority>0.9</priority></url>
+  <url><loc>https://yibai2175-ai.github.io/openapi-to-mcp-converter/</loc><priority>0.9</priority></url>
+  <url><loc>https://yibai2175-ai.github.io/free-physics-simulation-lab/</loc><priority>0.9</priority></url>
+  <url><loc>https://yibai2175-ai.github.io/tools/rfc9728-generator/</loc><priority>0.9</priority></url>
+  <url><loc>https://yibai2175-ai.github.io/tools/migration-roi-calculator/</loc><priority>0.9</priority></url>
   <url><loc>https://yibai2175-ai.github.io/lab/</loc><priority>0.9</priority></url>
   <url><loc>https://yibai2175-ai.github.io/store/</loc><priority>0.9</priority></url>
   <url><loc>https://yibai2175-ai.github.io/mcp/</loc><priority>0.9</priority></url>

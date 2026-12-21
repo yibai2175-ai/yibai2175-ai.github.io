@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TeXLive不要の純Python物理アニメーション &amp; 10モデル60fps実験室・LaTeX自動検証ガイド | Yibai Studio</title>
+  <meta name="description" content="4 GBのTeXLiveやManimを導入せず、Matplotlib内蔵Computer ModernとNumPy/Pillowだけで高品質な物理アニメーションを生成。全10モデル60fpsブラウザ実験室（WebM書き出し可）と9チェックLaTeX自動修正ツールの日本語完全ガイド。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/python-physics-lab/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/python-physics-lab/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/python-physics-animations/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/python-physics-animations/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="TeXLive不要の純Python物理アニメ &amp; 10モデル60fps実験室ガイド" />
+  <meta property="og:description" content="純Python数式レンダリング、10モデル60fpsブラウザ実験室（photonic〜saddle）、physics-latex-referee（CLI + GitHub Action）、無料Colab v2.0、Mega-Bundle v2.0（約¥6,800）。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/python-physics-lab/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="TeXLive不要の純Python物理アニメ &amp; LaTeX自動検証ガイド" />
+  <meta name="twitter:description" content="Google Colabですぐ動く純Python物理アニメーションと、LLMの数式ミスを検出する9チェック決定論的LaTeX自動修正。" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "TeXLive不要の純Python物理アニメーション & 10モデル60fpsブラウザ実験室・LaTeX自動検証ガイド",
+    "description": "Matplotlib内蔵Computer Modern mathtextによるゼロTeXLive物理アニメーション制作、全10モデル60fpsブラウザ実験室、9チェックLaTeX自動修正CLI/GitHub Action、検証済みColabキットの総合解説。",
+    "url": "https://yibai2175-ai.github.io/jp/python-physics-lab/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/jp/python-physics-lab/",
+    "inLanguage": "ja",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": {
+      "@type": "Organization",
+      "name": "Yibai Studio",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "本当にTeXLiveやManimをインストールせずに数式動画が作れますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "はい。Matplotlib標準の mathtext.fontset=\"cm\"（Computer Modern互換）とNumPy・Pillow・FFmpegのみで動作するため、数GBのTeXLive導入なしで美しい数式アニメーションをレンダリングできます。Google Colab .ipynbノートブックでもそのまま実行可能です。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "10モデル60fpsブラウザ実験室から動画や画像は書き出せますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "はい。全10モデルでDark Cinema / Lecture Paperテーマ切り替え、パラメータ共有URL（?model=...&theme=...）、1080p PNG書き出し、および5秒WebM動画録画にブラウザ単体で対応しています。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "physics-latex-referee の3値判定とは何ですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "LLMを使わず決定論的ルールと有理数恒等式検証でLaTeXを監査し、VERIFIED（検証済）・REFUTED（明確な矛盾や規定違反あり）・UNDECIDED（警告のみで追加確認推奨）の3状態を返します。明確な数式矛盾（例：sin²+cos²=2 や負の確率）は自動修正で勝手に書き換えません。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 20% 0%,#082528 0%,var(--bg) 52%); color:var(--text); line-height:1.7; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12.5px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.1em; color:var(--emerald); text-transform:uppercase; }
+    h1 { font-size:clamp(25px,4vw,38px); line-height:1.25; margin:8px 0 14px; max-width:880px; }
+    h2 { font-size:22px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:16.5px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:16.5px; max-width:800px; margin:0 0 22px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 26px; }
+    .btn { display:inline-block; padding:10px 16px; border-radius:10px; font-weight:700; font-size:13.5px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--emerald); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bbf7d0; white-space:pre; line-height:1.55; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(275px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#06281e; color:var(--emerald); margin-bottom:8px; }
+    .tag-cyan { background:#102546; color:var(--cyan); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-violet { background:#1b1740; color:var(--violet); }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; margin:14px 0 24px; background:var(--panel); border:1px solid var(--border); border-radius:12px; overflow:hidden; font-size:13.5px; }
+    th, td { text-align:left; padding:12px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel-alt); color:#fff; font-weight:700; }
+    tr:last-child td { border-bottom:none; }
+    .faq-item { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+    .faq-item p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/jp/">JPハブ</a>
+        <a href="/jp/custom-gpt-mcp-migration/">MCP移行ガイド</a>
+        <a href="/lab/">60fps実験室</a>
+        <a href="/free-physics-simulation-lab/">実験室一覧(EN)</a>
+        <a href="/tools/rfc9728-generator/">無料ツール</a>
+        <a href="/python-physics-animations/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / TeXLive不要の純Python物理アニメ &amp; 10モデル60fps実験室ガイド</div>
+
+    <section>
+      <div class="kicker">Track B · ゼロTeXLive · 10モデル60fps実験室 · 9チェック決定論的LaTeX自動検証</div>
+      <h1>TeXLive不要の純Python物理アニメーション &amp; 10モデル60fpsブラウザ実験室・LaTeX自動検証ガイド</h1>
+      <p class="lead">
+        数GBのTeXLiveや複雑な環境構築なしで、Computer Modern品質の数式アニメーションをGoogle ColabやローカルPythonで高速生成。さらに全10モデルの無料60fpsブラウザ実験室と、論文・教材の数式ハルシネーションを検出する<code>physics-latex-referee</code>（CLI + GitHub Action）まで一気通貫で活用できます。
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-accent" href="/lab/">10モデル60fps実験室を開く</a>
+        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/adsbb">無料Colabスターター v2.0 (¥0+)</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/hrtmnw">Mega-Bundle v2.0（約¥6,800 / $45）</a>
+      </div>
+    </section>
+
+    <h2>1. なぜ「TeXLive不要」の純Pythonパイプラインが速いのか</h2>
+    <p style="color:var(--muted);font-size:14.5px;">
+      Matplotlib標準の<code>mathtext.fontset="cm"</code>を使えば、<code>LaTeX</code>バイナリを外部呼び出しすることなくComputer Modern互換の数式スプライトを生成できます。Pillowの2段階ガウシアンブルーム合成と組み合わせることで、ダークシネマ調・論文ペーパー調のどちらにも対応可能です。
+    </p>
+    <div class="code-box">import matplotlib as mpl
+mpl.rcParams["mathtext.fontset"] = "cm"
+mpl.rcParams["font.family"] = "STIXGeneral"
+
+# Zero TeXLive / zero external LaTeX binary — runs cleanly in Google Colab
+# Run with strict warning check:
+# python3 -W error::RuntimeWarning your_scene.py</div>
+
+    <h2>2. 全10モデル60fpsブラウザ実験室（直接ディープリンク）</h2>
+    <p style="color:var(--muted);font-size:14.5px;">講義やSNSデモ向けに、各モデルへ直接アクセスして5秒WebM動画・1080p PNGを書き出せます（<code>?theme=paper</code>で論文ペーパー配色）。</p>
+    <div class="grid">
+      <div class="card"><div><span class="tag tag-cyan">01 · PHOTONICS</span><h3>Photonic Time-Reflection</h3><p>屈折率ジャンプによる波数保存と時間反転エコー。</p></div><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=photonic">起動 (?model=photonic) →</a></div>
+      <div class="card"><div><span class="tag tag-cyan">02 · FLUIDS</span><h3>Joukowsky Airfoil Lift</h3><p>等角写像流線・クッタ条件・循環シミュレーション。</p></div><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=joukowsky">起動 (?model=joukowsky) →</a></div>
+      <div class="card"><div><span class="tag tag-cyan">03 · CALCULUS</span><h3>Shifted Extrema &amp; Conic</h3><p>極値シフトと円錐曲線の焦点弦調和不変量。</p></div><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=calculus">起動 (?model=calculus) →</a></div>
+      <div class="card"><div><span class="tag tag-cyan">04 · DSP / IMAGE</span><h3>8×8 2D DCT Basis Synthesis</h3><p>JPEGジグザグ合成・PSNR・パーセバルエネルギー。</p></div><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=dct">起動 (?model=dct) →</a></div>
+      <div class="card"><div><span class="tag">05 · QUANTUM</span><h3>Bloch Sphere &amp; Lindblad</h3><p>ラビ振動とT₁/T₂*緩和による純度Tr(ρ²)減衰。</p></div><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=bloch">起動 (?model=bloch) →</a></div>
+      <div class="card"><div><span class="tag">06 · TOPOLOGY</span><h3>1D SSH Winding &amp; Edge Modes</h3><p>トポロジカル巻数とN=16ゼロエネルギー端モード。</p></div><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=ssh">起動 (?model=ssh) →</a></div>
+      <div class="card"><div><span class="tag">07 · FRACTAL QM</span><h3>Hofstadter Butterfly</h3><p>ハーパー方程式の固有値フラクタルE(α)とギャップ。</p></div><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=hofstadter">起動 (?model=hofstadter) →</a></div>
+      <div class="card"><div><span class="tag">08 · CRYPTO</span><h3>Elliptic Curve Crypto (ECC)</h3><p>実数楕円曲線上のP+Q=R加算とスカラー倍k·P。</p></div><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=ecc">起動 (?model=ecc) →</a></div>
+      <div class="card"><div><span class="tag tag-amber">09 · MECHANICS</span><h3>Mohr's Circle &amp; Buckling</h3><p>主応力・最大せん断応力とオイラー臨界座屈荷重。</p></div><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=mohr">起動 (?model=mohr) →</a></div>
+      <div class="card"><div><span class="tag tag-violet">10 · ML / OPT</span><h3>Neural Saddle Escape</h3><p>鞍点上での通常SGD停滞 vs 重球モメンタム脱出。</p></div><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=saddle">起動 (?model=saddle) →</a></div>
+    </div>
+
+    <h2>3. 決定論的LaTeX自動検証（physics-latex-referee &amp; /lab#linter）</h2>
+    <p style="color:var(--muted);font-size:14.5px;">
+      LLMが生成した物理・数学ドラフトによく混ざるベクトル表記ゆれ・微分の斜体<code>dx</code>・未閉じデリミタ・数値恒等式の矛盾（例：<code>\sin^2+\cos^2=2</code> や負のノルム）を、LLM非依存の9チェックで検出します。
+      <a href="https://github.com/yibai2175-ai/physics-latex-referee">yibai2175-ai/physics-latex-referee（MIT公開）</a>をCIに組み込めば、PRごとに<code>VERIFIED</code> / <code>REFUTED</code> / <code>UNDECIDED</code>判定レポートを出力できます。
+    </p>
+    <div class="code-box"># GitHub Actions での自動チェック例（詳細は MIT repo を参照）
+uses: yibai2175-ai/physics-latex-referee@v1.0.0
+with:
+  path: paper/
+
+# ブラウザ単体での即時テスト:
+# https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab#linter</div>
+
+    <h2>4. キット・バンドル・カスタム動画（円換算参考価格）</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>商品</th><th>価格目安（USD決済）</th><th>主な収録内容</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><a href="https://yibai4.gumroad.com/l/adsbb">Free Starter Pack v2.0</a></td><td>¥0+ ($0+)</td><td>実行検証済みColab 4シーン + オフラインLaTeX linter + MCPクイックスタート</td></tr>
+          <tr><td><a href="https://yibai4.gumroad.com/l/zndgil">Pack 01 — Visual Explainer Kit</a></td><td>約¥2,900 ($19 w/ <code>EARLY19</code>)</td><td>純Python物理・数学5シーン（16:9 + 9:16、Dark &amp; Paper）+ Colab</td></tr>
+          <tr><td><a href="https://yibai4.gumroad.com/l/lekie">Pack 02 v2.0 — AI Physics Referee</a></td><td>約¥3,600 ($24)</td><td>5本のSymPy検証スクリプト（SSH/Haldane/Lindblad/Mohr）+ 9チェックLaTeXレフェリー</td></tr>
+          <tr><td><a href="https://yibai4.gumroad.com/l/nvhfdx">Pack 03 — Visual Algorithms &amp; Quantum</a></td><td>約¥2,100 ($14 w/ <code>ALGO14</code>)</td><td>64波DCT・PRNG FFT・180°シャッター・ブロッホ位相子・2.5Dボケ</td></tr>
+          <tr><td><a href="https://yibai4.gumroad.com/l/evgdqu">Pack 04 — AP/IB/五輪 LaTeX + Python</a></td><td>約¥2,100 ($14 w/ <code>CALC14</code>)</td><td>編集可能.tex問題集4冊・PDF・60点採点基準・Colab</td></tr>
+          <tr><td><a href="https://yibai4.gumroad.com/l/gngmvv">Pack 05 — 72アニメ Dual PPTX</a></td><td>約¥1,400 ($9 w/ <code>DECK9</code>)</td><td>Ivory / Neon 8スライドPowerPointネイティブデッキ（各90エフェクト）</td></tr>
+          <tr><td><a href="https://yibai4.gumroad.com/l/hrtmnw">Mega-Bundle v2.0（Packs 01–05）</a></td><td>約¥6,800 ($45 w/ <code>BUNDLE45</code>)</td><td>全5キット（Pack 02 v2.0収録）＋検証済みColab .ipynb 4本一括ZIP</td></tr>
+          <tr><td><a href="https://yibai4.gumroad.com/l/kodakm">48h カスタム1080p動画制作</a></td><td>約¥12,000 / ¥22,800 ($79 / $149)</td><td>SymPy検証済みオーダーメイド物理アニメーション（15秒 / 30–45秒）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>5. よくある質問（FAQ）</h2>
+    <div class="faq-item">
+      <h3>オープンソースのサンプルコードはありますか？</h3>
+      <p><a href="https://github.com/yibai2175-ai/python-stem-physics-animations">python-stem-physics-animations</a>・<a href="https://github.com/yibai2175-ai/visual-algorithms-python">visual-algorithms-python</a>・<a href="https://github.com/yibai2175-ai/physics-latex-referee">physics-latex-referee</a>の3リポジトリをMITライセンスで公開しています。</p>
+    </div>
+    <div class="faq-item">
+      <h3>動画の縦型（9:16）と横型（16:9）の両方が作れますか？</h3>
+      <p>はい。Pack 01（約¥2,900）とPack 03（約¥2,100）はYouTube向け16:9およびShorts/TikTok向け9:16の両レイアウトと、Dark / Paper両テーマに対応しています。</p>
+    </div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span><a href="/jp/">JPハブ</a> · <a href="/jp/custom-gpt-mcp-migration/">MCP移行ガイド</a> · <a href="/guides/">全ガイド</a> · <a href="/python-physics-animations/" hreflang="en" lang="en">English Version</a></span>
+    </footer>
+  </div>
+</body>
+</html>

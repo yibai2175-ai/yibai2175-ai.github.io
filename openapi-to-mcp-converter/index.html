@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OpenAPI 3.x to Streamable HTTP MCP Converter &amp; 9-Check RFC 9728 Linter | ActionBridge Labs</title>
+  <meta name="description" content="Convert OpenAPI 3.x JSON/YAML specs into OAuth 2.1 Streamable HTTP (/mcp) servers with recursive $ref resolution, tool safety annotations, and the 9-check RFC 9728 linter. Includes free browser RFC 9728/PKCE generator and ROI calculator." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/openapi-to-mcp-converter/" />
+  <meta property="og:site_name" content="Yibai Studio x ActionBridge Labs" />
+  <meta property="og:title" content="OpenAPI 3.x to Streamable HTTP MCP Converter &amp; 9-Check RFC 9728 Linter" />
+  <meta property="og:description" content="Audit OpenAPI 3.x specs against all 9 deterministic MCP migration checks incl. RFC9728_CANONICAL_PROBE, generate OAuth 2.1 Node 22 + Cloudflare Worker bundles, and estimate ROI." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/openapi-to-mcp-converter/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="OpenAPI 3.x to Streamable HTTP MCP Converter" />
+  <meta name="twitter:description" content="9-check RFC 9728 linter, recursive $ref/allOf/oneOf resolution, free PKCE S256 generator, ROI calculator, Pack 06 v2.0 (8 templates), and $149 48h Sprint." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "OpenAPI 3.x to Streamable HTTP MCP Converter & 9-Check RFC 9728 Linter Guide",
+    "description": "Engineering guide to converting OpenAPI 3.x JSON/YAML specifications into OAuth 2.1 PKCE S256 Streamable HTTP MCP servers with recursive $ref resolution and 9 deterministic compliance checks.",
+    "url": "https://yibai2175-ai.github.io/openapi-to-mcp-converter/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/openapi-to-mcp-converter/",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio x ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "OpenAPI 3.x",
+      "Model Context Protocol",
+      "Streamable HTTP",
+      "RFC 9728",
+      "OAuth 2.1"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How does ActionBridge handle $ref, allOf, oneOf, and anyOf in OpenAPI 3.x specs?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Both the browser workbench (/mcp/) and the offline MIT CLI (node bin/actionbridge-lint.mjs) recursively resolve internal JSON Schema $ref pointers and compose allOf/oneOf/anyOf fragments into clean MCP tool inputSchema objects before generating the 9-file Node 22 + Cloudflare Worker bundle."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What are the 9 checks in the OpenAPI-to-MCP linter?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The 9 deterministic checks are RETIRED_HOST_LINK, OPENAPI_PRESENT/OPENAPI_VALID, HTTPS_UPSTREAM, STATIC_API_KEY_BLOCKER, OPERATION_IDS, MCP_ANNOTATIONS, SKILL_INSTRUCTIONS, OAUTH_DISCOVERY, and RFC9728_CANONICAL_PROBE."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I generate RFC 9728 metadata and PKCE S256 values directly in the browser?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Use the free zero-backend RFC 9728 & PKCE S256 Generator at /tools/rfc9728-generator/ to produce Protected Resource Metadata JSON, HTTP 401 WWW-Authenticate headers, SHA-256 PKCE challenges, claude mcp add commands, and Cursor .mcp.json snippets."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is the fastest way to ship production OAuth 2.1 MCP servers for common SaaS APIs?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Pack 06 v2.0 ($19 with promo code MCP19, reg. $29) ships 8 working Node 22 + Cloudflare Worker OAuth 2.1 MCP servers (Stripe, Notion, GitHub, Shopify, Postgres read-only, Slack, Linear, and HubSpot). For custom internal APIs, the fixed-scope $149 48h Done-For-You Migration Sprint delivers a verified server in 48 hours."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.62; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(27px,4.3vw,42px); line-height:1.15; margin:8px 0 14px; max-width:860px; }
+    h2 { font-size:22px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:17px; max-width:790px; margin:0 0 22px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:10px 17px; border-radius:10px; font-weight:700; font-size:13.5px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 22px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; margin:14px 0 24px; background:var(--panel); border:1px solid var(--border); border-radius:12px; overflow:hidden; font-size:13.5px; }
+    th, td { text-align:left; padding:12px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel-alt); color:#fff; font-weight:700; }
+    tr:last-child td { border-bottom:none; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(275px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .faq-item { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+    .faq-item p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio x ActionBridge Labs</a>
+      <nav>
+        <a href="/guides/">Guides</a>
+        <a href="/tools/rfc9728-generator/">Free Tools</a>
+        <a href="/mcp/">MCP Workbench</a>
+        <a href="/lab/">60fps Lab</a>
+        <a href="/store/">Store</a>
+        <a href="/jp/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / OpenAPI 3.x to Streamable HTTP MCP Converter</div>
+
+    <section>
+      <div class="kicker">Track A · OpenAPI 3.x Conversion · 9-Check RFC 9728 Linter</div>
+      <h1>Convert OpenAPI 3.x Specs to Streamable HTTP MCP Servers</h1>
+      <p class="lead">
+        Stop hand-wiring fragile MCP wrappers for legacy Custom GPT Actions and REST APIs. Parse OpenAPI 3.x JSON/YAML with recursive <code>$ref</code> resolution, enforce all 9 deterministic RFC 9728 and OAuth 2.1 checks, and ship clean Node 22 + Cloudflare Worker servers.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/tools/rfc9728-generator/">Open RFC 9728 &amp; PKCE Generator</a>
+        <a class="btn btn-accent" href="/tools/migration-roi-calculator/">Open Migration ROI Calculator</a>
+        <a class="btn" href="/mcp/">Launch Live /mcp Auditor</a>
+      </div>
+    </section>
+
+    <h2>Free Browser Tools &amp; Live Endpoints</h2>
+    <div class="grid">
+      <div class="card">
+        <div><span class="tag">FREE BROWSER TOOL</span><h3>RFC 9728 &amp; PKCE S256 Generator</h3><p>Generate compliant <code>/.well-known/oauth-protected-resource</code> JSON, <code>401 WWW-Authenticate</code> headers, real WebCrypto SHA-256 PKCE challenges, and Cursor <code>.mcp.json</code>.</p></div>
+        <a href="/tools/rfc9728-generator/">Launch Generator →</a>
+      </div>
+      <div class="card">
+        <div><span class="tag tag-amber">FREE BROWSER TOOL</span><h3>MCP Migration ROI Calculator</h3><p>Estimate DIY build hours vs. Pack 06 v2.0 (<code>$19 w/ MCP19</code>) vs. 48h Done-For-You Sprint (<code>$149</code>) and copy an executive approval brief.</p></div>
+        <a href="/tools/migration-roi-calculator/">Calculate ROI →</a>
+      </div>
+      <div class="card">
+        <div><span class="tag tag-emerald">ZERO-KEY REMOTE MCP</span><h3>4 Live Read-Only MCP Tools</h3><p>Run <code>diagnose_openapi_mcp_migration</code> and <code>generate_mcp_migration_plan</code> directly inside Claude Code or Cursor with zero API keys.</p></div>
+        <a href="/mcp/">Open Workbench →</a>
+      </div>
+    </div>
+
+    <h2>All 9 Deterministic OpenAPI-to-MCP Linter Checks</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Check ID</th><th>What It Audits</th><th>Remediation Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td><code>RETIRED_HOST_LINK</code></td><td>Legacy Custom GPT / retired host links inside specs or instructions.</td><td>Replace with canonical Streamable HTTP <code>/mcp</code> endpoint.</td></tr>
+          <tr><td>2</td><td><code>OPENAPI_PRESENT</code> / <code>OPENAPI_VALID</code></td><td>Valid JSON/YAML parsing, paths, HTTP methods, and OpenAPI 3.x structure.</td><td>Fix malformed YAML/JSON and supply an explicit <code>paths</code> map.</td></tr>
+          <tr><td>3</td><td><code>HTTPS_UPSTREAM</code></td><td>Ensures upstream API base URLs enforce TLS (no plain <code>http://</code> in prod).</td><td>Switch server URLs to <code>https://</code> before generating bundles.</td></tr>
+          <tr><td>4</td><td><code>STATIC_API_KEY_BLOCKER</code></td><td>Flags <code>X-API-Key</code>, shared Bearer tokens, or query-string keys in client specs.</td><td>Isolate upstream keys strictly in server env behind OAuth 2.1.</td></tr>
+          <tr><td>5</td><td><code>OPERATION_IDS</code></td><td>Checks unique, deterministic <code>operationId</code> names for MCP tool registration.</td><td>Add snake_case <code>operationId</code> values to every exposed operation.</td></tr>
+          <tr><td>6</td><td><code>MCP_ANNOTATIONS</code></td><td>Checks protocol-level hints (<code>readOnlyHint</code>, <code>destructiveHint</code>, <code>idempotentHint</code>, <code>openWorldHint</code>).</td><td>Derive safe defaults from HTTP verbs and review write routes explicitly.</td></tr>
+          <tr><td>7</td><td><code>SKILL_INSTRUCTIONS</code></td><td>Validates portable system-prompt / <code>SKILL.md</code> YAML frontmatter readiness.</td><td>Export standalone <code>SKILL.md</code> instructions detached from proprietary UI.</td></tr>
+          <tr><td>8</td><td><code>OAUTH_DISCOVERY</code></td><td>Checks OAuth 2.1 Authorization Code + PKCE <code>S256</code> readiness.</td><td>Reject <code>plain</code> PKCE and implicit flow; advertise <code>S256</code>.</td></tr>
+          <tr><td>9</td><td><code>RFC9728_CANONICAL_PROBE</code></td><td>Validates exact no-trailing-slash <code>/mcp</code> resource URI and <code>401 WWW-Authenticate</code> metadata probe.</td><td>Remove trailing slash from <code>resource</code> and emit <code>resource_metadata</code> on 401.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>One-Command CLI Audit &amp; Remote MCP Quickstart</h2>
+    <div class="code-box"># 1. Connect Claude Code to the live zero-key MCP auditor (4 read-only tools)
+claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp
+
+# 2. Run the offline 9-check linter locally (MIT repo: yibai2175-ai/actionbridge-mcp)
+node bin/actionbridge-lint.mjs --input ./openapi.yaml --bundle ./dist-mcp</div>
+
+    <h2>Conversion Path: Free Starter vs. Pack 06 v2.0 vs. $149 Sprint</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Option</th><th>Price</th><th>Best For</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><a href="https://github.com/yibai2175-ai/mcp-oauth21-starter">mcp-oauth21-starter (MIT)</a></td><td>$0</td><td>Learning RFC 9728 + OAuth 2.1 PKCE with a clean Hacker News reader in Node 22 + Cloudflare Worker.</td></tr>
+          <tr><td><a href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v2.0 (8 SaaS Templates)</a></td><td>$19 w/ <code>MCP19</code> (reg. $29)</td><td>Teams shipping Stripe, Notion, GitHub, Shopify, Postgres, Slack, Linear, or HubSpot MCP servers today.</td></tr>
+          <tr><td><a href="https://yibai4.gumroad.com/l/axmezq">ActionBridge Pass (9-File .ZIP)</a></td><td>$29 one-time</td><td>Exporting a custom Node 22 + Worker + <code>SKILL.md</code> bundle + 1 zero-key BYOK portal from your OpenAPI spec.</td></tr>
+          <tr><td><a href="https://yibai4.gumroad.com/l/yjrbd">Hosted Remote MCP Pro</a></td><td>$19/mo</td><td>Running up to 10 live <code>/mcp/:slug</code> endpoints and 10 BYOK client portals without managing infra.</td></tr>
+          <tr><td><a href="https://yibai4.gumroad.com/l/tzjabr">48h Done-For-You Migration Sprint</a></td><td>$149 fixed</td><td>Offloading a Custom GPT / Gemini Gem + OpenAPI migration to a verified OAuth 2.1 server in 48 hours.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item">
+      <h3>Does the converter support nested OpenAPI <code>$ref</code> and <code>allOf</code> schemas?</h3>
+      <p>Yes. The engine recursively resolves internal <code>$ref</code> pointers and flattens <code>allOf</code> / <code>oneOf</code> / <code>anyOf</code> definitions into clean MCP tool <code>inputSchema</code> objects.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Can I preview how much time our team saves before buying?</h3>
+      <p>Yes. Open the free <a href="/tools/migration-roi-calculator/">Migration ROI Calculator</a> to compare DIY engineering hours against Pack 06 v2.0 (<code>$19 w/ MCP19</code>) and the <code>$149</code> 48h Migration Sprint.</p>
+    </div>
+
+    <footer>
+      <span>&copy; 2026 Yibai Studio x ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/guides/">Guides Hub</a> · <a href="/rfc-9728-oauth-mcp-guide/">RFC 9728 Guide</a> · <a href="/jp/custom-gpt-mcp-migration/" hreflang="ja" lang="ja">JP Guide</a></span>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RFC 9728 Metadata &amp; PKCE S256 Generator for Remote MCP | ActionBridge Labs</title>
+  <meta name="description" content="Free zero-backend RFC 9728 /.well-known/oauth-protected-resource JSON generator, HTTP 401 WWW-Authenticate header builder, WebCrypto SHA-256 PKCE S256 verifier/challenge generator, claude mcp add CLI command, and Cursor .mcp.json snippet." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/tools/rfc9728-generator/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="RFC 9728 Protected Resource Metadata &amp; PKCE S256 Generator" />
+  <meta property="og:description" content="Generate compliant RFC 9728 JSON, 401 WWW-Authenticate Bearer headers, real WebCrypto SHA-256 PKCE S256 pairs, claude mcp add commands, and Cursor .mcp.json configs right in your browser." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/tools/rfc9728-generator/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="RFC 9728 Metadata &amp; PKCE S256 Generator for MCP" />
+  <meta name="twitter:description" content="Zero-backend browser tool for Streamable HTTP Remote MCP servers: RFC 9728 JSON, 401 probe header, WebCrypto SHA-256 PKCE S256, Claude CLI &amp; Cursor .mcp.json." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "RFC 9728 Protected Resource Metadata & PKCE S256 Generator",
+    "url": "https://yibai2175-ai.github.io/tools/rfc9728-generator/",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Any (client-side web browser)",
+    "browserRequirements": "Requires JavaScript and Web Crypto API",
+    "isAccessibleForFree": true,
+    "description": "Zero-backend browser utility that generates RFC 9728 /.well-known/oauth-protected-resource metadata JSON, HTTP 401 WWW-Authenticate headers, WebCrypto SHA-256 PKCE S256 code_verifier and 43-character base64url code_challenge pairs, claude mcp add commands, and Cursor .mcp.json snippets.",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "featureList": [
+      "RFC 9728 /.well-known/oauth-protected-resource JSON generator with canonical no-trailing-slash normalization",
+      "HTTP 401 WWW-Authenticate Bearer resource_metadata header builder",
+      "Real WebCrypto SHA-256 PKCE S256 code_verifier and 43-char base64url code_challenge generator",
+      "claude mcp add --transport http CLI command generator",
+      "Cursor .mcp.json configuration snippet generator",
+      "Live RFC 9728 & OAuth 2.1 compliance checks"
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.55; min-height:100vh; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code { font-family:ui-monospace,SFMono-Regular,monospace; font-size:0.92em; color:#bae6fd; }
+    .wrap { max-width:1100px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:28px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(26px,4.2vw,40px); line-height:1.15; margin:8px 0 12px; max-width:860px; color:#fff; }
+    h2 { font-size:20px; margin:0 0 10px; color:#fff; }
+    h3 { font-size:15px; margin:0; color:#fff; }
+    .lead { color:var(--muted); font-size:16px; max-width:780px; margin:0 0 20px; }
+    .privacy-pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; padding:4px 10px; border-radius:999px; background:#06281e; border:1px solid rgba(52,211,153,0.35); color:var(--emerald); margin-bottom:18px; }
+    .tool-layout { display:grid; grid-template-columns:minmax(290px,380px) 1fr; gap:20px; align-items:start; margin-top:10px; }
+    .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:16px; padding:20px; }
+    .panel-sticky { position:sticky; top:18px; }
+    .field { margin-bottom:16px; }
+    .field label { display:block; font-size:13px; font-weight:700; color:#e2e8f0; margin-bottom:6px; }
+    .field-hint { font-size:12px; color:var(--muted); margin-top:5px; line-height:1.4; }
+    input[type="text"], input[type="url"] { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:#030a18; color:#f8fafc; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; outline:none; transition:border-color 0.15s ease, box-shadow 0.15s ease; }
+    input[type="text"]:focus, input[type="url"]:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(56,189,248,0.16); }
+    .presets { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+    .preset-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:999px; padding:5px 11px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; }
+    .preset-btn:hover { border-color:var(--cyan); color:#fff; }
+    .checks { margin-top:18px; padding-top:14px; border-top:1px solid var(--border); }
+    .checks-title { font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; text-transform:uppercase; letter-spacing:0.1em; color:var(--muted); margin-bottom:10px; }
+    .check-list { list-style:none; margin:0; padding:0; display:grid; gap:7px; font-size:12.5px; }
+    .check-item { display:flex; align-items:flex-start; gap:8px; color:#cbd5e1; }
+    .check-badge { flex-shrink:0; font-family:ui-monospace,SFMono-Regular,monospace; font-size:11px; font-weight:700; padding:1px 6px; border-radius:6px; min-width:44px; text-align:center; }
+    .badge-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.35); }
+    .badge-warn { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.4); }
+    .badge-fail { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.4); }
+    .outputs { display:grid; gap:16px; min-width:0; }
+    .out-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; min-width:0; }
+    .out-card-accent { border-top:3px solid var(--cyan); }
+    .out-card-emerald { border-top:3px solid var(--emerald); }
+    .out-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
+    .out-meta { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; color:var(--muted); }
+    .code-box { margin:0; background:#030a18; border:1px solid var(--border); border-radius:10px; padding:14px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12.5px; line-height:1.5; color:#bae6fd; white-space:pre-wrap; word-break:break-all; }
+    .code-box.nowrap { white-space:pre; word-break:normal; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 13px; border-radius:9px; font-weight:700; font-size:12.5px; border:1px solid var(--border); color:#fff; background:var(--panel-alt); cursor:pointer; font-family:inherit; text-decoration:none; transition:border-color 0.15s ease, background 0.15s ease; }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-lg { padding:11px 18px; font-size:14px; border-radius:10px; }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-primary:hover { background:#7dd3fc; border-color:#7dd3fc; }
+    .btn-emerald { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-emerald:hover { background:#6ee7b7; border-color:#6ee7b7; }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-amber:hover { background:#fbbf24; border-color:#fbbf24; }
+    .btn-copied { background:#06281e; border-color:var(--emerald); color:var(--emerald); }
+    .pkce-grid { display:grid; gap:10px; margin-top:12px; }
+    .pkce-row { background:#030a18; border:1px solid var(--border); border-radius:10px; padding:10px 12px; }
+    .pkce-row-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; }
+    .pkce-label { font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; text-transform:uppercase; letter-spacing:0.08em; color:var(--cyan); }
+    .pkce-val { font-family:ui-monospace,SFMono-Regular,monospace; font-size:12.5px; color:#f1f5f9; word-break:break-all; }
+    .pkce-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px; }
+    .notice-bar { margin-top:10px; padding:9px 12px; border-radius:9px; font-size:12.5px; background:#2a1d06; border:1px solid rgba(245,158,11,0.45); color:#fde68a; display:none; }
+    .notice-bar.visible { display:block; }
+    .cta-band { margin-top:36px; display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }
+    .cta-card { background:linear-gradient(160deg,#12203f 0%,#0b152a 100%); border:1px solid var(--border); border-radius:16px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; }
+    .cta-card-featured { border-color:rgba(245,158,11,0.65); }
+    .cta-card p { color:var(--muted); font-size:14px; margin:6px 0 14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .price { font-weight:800; color:#fff; font-size:22px; margin:2px 0 4px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .cta-btns { display:flex; flex-wrap:wrap; gap:10px; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:860px) {
+      .tool-layout { grid-template-columns:1fr; }
+      .panel-sticky { position:static; }
+    }
+    @media (max-width:600px) {
+      .wrap { padding:24px 14px 56px; }
+      .panel, .out-card, .cta-card { padding:16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav aria-label="Primary navigation">
+        <a href="/">Hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/rfc-9728-oauth-mcp-guide/">RFC 9728 Guide</a>
+        <a href="/tools/migration-roi-calculator/">ROI Calculator</a>
+        <a href="/mcp/">MCP Workbench</a>
+        <a href="/store/">Store</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / RFC 9728 &amp; PKCE S256 Generator</div>
+
+    <section>
+      <div class="kicker">Interactive Spec Tool · RFC 9728 · OAuth 2.1 · WebCrypto PKCE S256</div>
+      <h1>RFC 9728 Metadata &amp; PKCE <code>S256</code> Generator for Remote MCP</h1>
+      <p class="lead">
+        Generate spec-compliant <code>/.well-known/oauth-protected-resource</code> JSON, HTTP <code>401 WWW-Authenticate</code> headers, real WebCrypto SHA-256 PKCE <code>S256</code> pairs, <code>claude mcp add</code> CLI commands, and Cursor <code>.mcp.json</code> configs for Streamable HTTP MCP servers.
+      </p>
+      <div class="privacy-pill">100% Client-Side · Zero Backend · Zero Data Leaves Your Browser</div>
+    </section>
+
+    <main class="tool-layout">
+      <section class="panel panel-sticky" aria-label="Generator inputs">
+        <h2>Server Configuration</h2>
+        <div class="presets" aria-label="Quick presets">
+          <button type="button" class="preset-btn" data-preset="same-origin">Same-Origin</button>
+          <button type="button" class="preset-btn" data-preset="external-idp">External IdP</button>
+          <button type="button" class="preset-btn" data-preset="stripe">Stripe SaaS</button>
+        </div>
+
+        <div class="field">
+          <label for="resource-url">Resource Server URL (<code>/mcp</code> endpoint)</label>
+          <input id="resource-url" type="url" value="https://api.example.com/mcp" autocomplete="off" spellcheck="false" />
+          <div class="field-hint">Canonical Streamable HTTP endpoint (HTTPS, no trailing slash).</div>
+          <div id="resource-notice" class="notice-bar" role="status"></div>
+        </div>
+
+        <div class="field">
+          <label for="issuer-url">Authorization Server Issuer URL</label>
+          <input id="issuer-url" type="url" value="https://api.example.com" autocomplete="off" spellcheck="false" />
+          <div class="field-hint">Your OAuth 2.1 issuer advertising <code>/.well-known/oauth-authorization-server</code>.</div>
+        </div>
+
+        <div class="field">
+          <label for="scopes-input">Scopes (comma-separated)</label>
+          <input id="scopes-input" type="text" value="mcp:read, mcp:tools" autocomplete="off" spellcheck="false" />
+          <div class="field-hint">Example: <code>mcp:read, mcp:tools, billing:read</code></div>
+        </div>
+
+        <div class="field">
+          <label for="server-name">MCP Server Name</label>
+          <input id="server-name" type="text" value="my-remote-mcp" autocomplete="off" spellcheck="false" />
+          <div class="field-hint">Normalized slug used in CLI &amp; <code>.mcp.json</code>: <code id="slug-preview">my-remote-mcp</code></div>
+        </div>
+
+        <div class="checks">
+          <div class="checks-title">Live Compliance Checks</div>
+          <ul id="compliance-list" class="check-list" aria-live="polite"></ul>
+        </div>
+      </section>
+
+      <section class="outputs" aria-label="Generated outputs">
+        <article class="out-card out-card-accent">
+          <div class="out-head">
+            <div>
+              <h3>1. RFC 9728 Protected Resource Metadata JSON</h3>
+              <div class="out-meta" id="metadata-path-label">GET /.well-known/oauth-protected-resource</div>
+            </div>
+            <button type="button" class="btn copy-btn" data-copy-target="out-rfc9728">Copy JSON</button>
+          </div>
+          <pre id="out-rfc9728" class="code-box nowrap"></pre>
+        </article>
+
+        <article class="out-card">
+          <div class="out-head">
+            <div>
+              <h3>2. HTTP <code>401 WWW-Authenticate</code> Challenge</h3>
+              <div class="out-meta">Return on unauthenticated POST /mcp requests</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn copy-btn" data-copy-target="out-www-header">Copy Header</button>
+              <button type="button" class="btn copy-btn" data-copy-target="out-401-block">Copy Full 401</button>
+            </div>
+          </div>
+          <pre id="out-www-header" class="code-box" style="margin-bottom:10px;"></pre>
+          <pre id="out-401-block" class="code-box nowrap"></pre>
+        </article>
+
+        <article class="out-card out-card-emerald">
+          <div class="out-head">
+            <div>
+              <h3>3. Real WebCrypto SHA-256 PKCE <code>S256</code> Generator</h3>
+              <div class="out-meta" id="pkce-status">Generates RFC 7636 verifier + 43-char base64url S256 challenge</div>
+            </div>
+            <button type="button" id="btn-gen-pkce" class="btn btn-emerald">Generate New PKCE S256</button>
+          </div>
+
+          <div class="pkce-grid">
+            <div class="pkce-row">
+              <div class="pkce-row-head">
+                <span class="pkce-label">code_verifier (<span id="verifier-len">0</span> chars · CSPRNG)</span>
+                <button type="button" class="btn copy-btn" data-copy-target="pkce-verifier">Copy</button>
+              </div>
+              <div id="pkce-verifier" class="pkce-val">Generating...</div>
+            </div>
+
+            <div class="pkce-row">
+              <div class="pkce-row-head">
+                <span class="pkce-label">code_challenge (<span id="challenge-len">0</span> chars · base64url SHA-256)</span>
+                <button type="button" class="btn copy-btn" data-copy-target="pkce-challenge">Copy</button>
+              </div>
+              <div id="pkce-challenge" class="pkce-val">Generating...</div>
+            </div>
+
+            <div class="pkce-row">
+              <div class="pkce-row-head">
+                <span class="pkce-label">Authorize Query Snippet (code_challenge_method=S256)</span>
+                <button type="button" class="btn copy-btn" data-copy-target="pkce-query">Copy</button>
+              </div>
+              <div id="pkce-query" class="pkce-val">Generating...</div>
+            </div>
+          </div>
+
+          <div class="pkce-actions">
+            <span id="pkce-verify-badge" class="check-badge badge-pass">WAIT</span>
+            <span id="pkce-verify-text" class="out-meta">Waiting for WebCrypto SHA-256 digest...</span>
+          </div>
+        </article>
+
+        <article class="out-card">
+          <div class="out-head">
+            <div>
+              <h3>4. Claude Code CLI Command</h3>
+              <div class="out-meta">Streamable HTTP transport registration</div>
+            </div>
+            <button type="button" class="btn copy-btn" data-copy-target="out-claude-cli">Copy Command</button>
+          </div>
+          <pre id="out-claude-cli" class="code-box"></pre>
+        </article>
+
+        <article class="out-card">
+          <div class="out-head">
+            <div>
+              <h3>5. Cursor <code>.mcp.json</code> Snippet</h3>
+              <div class="out-meta">Drop into project root or ~/.cursor/mcp.json</div>
+            </div>
+            <button type="button" class="btn copy-btn" data-copy-target="out-cursor-json">Copy .mcp.json</button>
+          </div>
+          <pre id="out-cursor-json" class="code-box nowrap"></pre>
+        </article>
+      </section>
+    </main>
+
+    <section class="cta-band" aria-label="Next steps and production templates">
+      <div class="cta-card cta-card-featured">
+        <div>
+          <span class="tag tag-amber">PACK 06 v2.0 · 8 SAAS TEMPLATES</span>
+          <h2>Skip writing OAuth 2.1 boilerplate by hand</h2>
+          <div class="price">$19 <span>w/ code MCP19 (reg. $29)</span></div>
+          <p>
+            8 verified Node.js 22 + Cloudflare Worker MCP servers (Stripe, Notion, GitHub, Shopify, Postgres, Slack, Linear, HubSpot) with RFC 9728 discovery, <code>401</code> probes, PKCE <code>S256</code>, dry-run mocks, and <code>SKILL.md</code> bundles.
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v2.0 →</a>
+          <a class="btn btn-lg" href="https://github.com/yibai2175-ai/mcp-oauth21-starter">Free MIT Starter</a>
+        </div>
+      </div>
+
+      <div class="cta-card">
+        <div>
+          <span class="tag">DONE-FOR-YOU · 48H DELIVERY</span>
+          <h2>48h MCP Migration Sprint</h2>
+          <div class="price">$149 <span>Fixed scope · End-to-end verified</span></div>
+          <p>
+            Need a Custom GPT, Gemini Gem, or OpenAPI 3.x spec converted into a live, audited OAuth 2.1 Remote MCP server with RFC 9728 compliance? We deliver the full repo, tests, and deployment guide in 48 hours.
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-primary" href="https://yibai4.gumroad.com/l/tzjabr">Book 48h Sprint ($149) →</a>
+          <a class="btn btn-lg" href="/tools/migration-roi-calculator/">Estimate Migration ROI</a>
+        </div>
+      </div>
+    </section>
+
+    <div id="copy-live" class="sr-only" aria-live="polite"></div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/guides/">Guides Hub</a> · <a href="/llms.txt">llms.txt</a> · <a href="/claim/">Order Claim Portal</a></span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const elResource = document.getElementById("resource-url");
+      const elIssuer = document.getElementById("issuer-url");
+      const elScopes = document.getElementById("scopes-input");
+      const elServerName = document.getElementById("server-name");
+      const elSlugPreview = document.getElementById("slug-preview");
+      const elResourceNotice = document.getElementById("resource-notice");
+      const elComplianceList = document.getElementById("compliance-list");
+      const elMetaPathLabel = document.getElementById("metadata-path-label");
+
+      const outRfc9728 = document.getElementById("out-rfc9728");
+      const outWwwHeader = document.getElementById("out-www-header");
+      const out401Block = document.getElementById("out-401-block");
+      const outClaudeCli = document.getElementById("out-claude-cli");
+      const outCursorJson = document.getElementById("out-cursor-json");
+
+      const elBtnGenPkce = document.getElementById("btn-gen-pkce");
+      const elPkceVerifier = document.getElementById("pkce-verifier");
+      const elPkceChallenge = document.getElementById("pkce-challenge");
+      const elPkceQuery = document.getElementById("pkce-query");
+      const elVerifierLen = document.getElementById("verifier-len");
+      const elChallengeLen = document.getElementById("challenge-len");
+      const elPkceVerifyBadge = document.getElementById("pkce-verify-badge");
+      const elPkceVerifyText = document.getElementById("pkce-verify-text");
+      const elCopyLive = document.getElementById("copy-live");
+
+      const PRESETS = {
+        "same-origin": {
+          resource: "https://api.example.com/mcp",
+          issuer: "https://api.example.com",
+          scopes: "mcp:read, mcp:tools",
+          name: "my-remote-mcp"
+        },
+        "external-idp": {
+          resource: "https://mcp.acme-ops.io/mcp",
+          issuer: "https://auth.acme-ops.io",
+          scopes: "openid, offline_access, mcp:read, mcp:tools",
+          name: "acme-ops-mcp"
+        },
+        "stripe": {
+          resource: "https://stripe-mcp.yourcompany.dev/mcp",
+          issuer: "https://stripe-mcp.yourcompany.dev",
+          scopes: "mcp:read, billing:invoices, billing:customers",
+          name: "stripe-billing-mcp"
+        }
+      };
+
+      let lastChallengeValid = false;
+
+      function parseUrlSafe(raw) {
+        try {
+          const trimmed = (raw || "").trim();
+          if (!trimmed) return null;
+          return new URL(trimmed);
+        } catch (_err) {
+          return null;
+        }
+      }
+
+      function stripTrailingSlashes(urlStr) {
+        return urlStr.replace(/\/+$/, "");
+      }
+
+      function slugifyServerName(raw) {
+        const cleaned = (raw || "")
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9_-]+/g, "-")
+          .replace(/^-+|-+$/g, "");
+        return cleaned || "remote-mcp";
+      }
+
+      function parseScopes(raw) {
+        const seen = new Set();
+        const result = [];
+        const parts = (raw || "").split(",");
+        for (let i = 0; i < parts.length; i += 1) {
+          const s = parts[i].trim().replace(/\s+/g, " ");
+          if (s && !seen.has(s)) {
+            seen.add(s);
+            result.push(s);
+          }
+        }
+        return result;
+      }
+
+      function addCheckItem(level, label, detail) {
+        const li = document.createElement("li");
+        li.className = "check-item";
+        const badge = document.createElement("span");
+        badge.className = "check-badge " + (level === "PASS" ? "badge-pass" : level === "WARN" ? "badge-warn" : "badge-fail");
+        badge.textContent = level;
+        const text = document.createElement("span");
+        text.textContent = label + " — " + detail;
+        li.appendChild(badge);
+        li.appendChild(text);
+        elComplianceList.appendChild(li);
+      }
+
+      function updateOutputs() {
+        const rawResource = elResource.value.trim();
+        const rawIssuer = elIssuer.value.trim();
+        const scopes = parseScopes(elScopes.value);
+        const slug = slugifyServerName(elServerName.value);
+        elSlugPreview.textContent = slug;
+
+        const parsedRes = parseUrlSafe(rawResource);
+        const parsedIss = parseUrlSafe(rawIssuer);
+
+        const hadTrailingSlash = Boolean(parsedRes && parsedRes.pathname.length > 1 && parsedRes.pathname.endsWith("/"));
+        const isRootSlashOnly = Boolean(parsedRes && parsedRes.pathname === "/");
+        const canonicalResource = parsedRes
+          ? (isRootSlashOnly ? parsedRes.origin : stripTrailingSlashes(parsedRes.origin + parsedRes.pathname))
+          : stripTrailingSlashes(rawResource || "https://api.example.com/mcp");
+
+        const metadataOrigin = parsedRes ? parsedRes.origin : "https://api.example.com";
+        const metadataUrl = metadataOrigin + "/.well-known/oauth-protected-resource";
+        const canonicalIssuer = parsedIss
+          ? stripTrailingSlashes(parsedIss.origin + (parsedIss.pathname === "/" ? "" : parsedIss.pathname))
+          : stripTrailingSlashes(rawIssuer || metadataOrigin);
+
+        const noticeMessages = [];
+        if (hadTrailingSlash) {
+          noticeMessages.push("Trailing slash stripped automatically to canonical RFC 9728 URI: " + canonicalResource);
+        }
+        if (parsedRes && parsedRes.protocol !== "https:" && parsedRes.hostname !== "localhost" && parsedRes.hostname !== "127.0.0.1") {
+          noticeMessages.push("Non-HTTPS scheme detected. Production Remote MCP clients require https://.");
+        }
+        if (noticeMessages.length > 0) {
+          elResourceNotice.textContent = noticeMessages.join(" ");
+          elResourceNotice.classList.add("visible");
+        } else {
+          elResourceNotice.textContent = "";
+          elResourceNotice.classList.remove("visible");
+        }
+
+        elMetaPathLabel.textContent = "GET " + metadataUrl;
+
+        const rfcDoc = {
+          resource: canonicalResource,
+          authorization_servers: [canonicalIssuer],
+          bearer_methods_supported: ["header"],
+          scopes_supported: scopes,
+          resource_documentation: "https://yibai2175-ai.github.io/rfc-9728-oauth-mcp-guide/"
+        };
+        outRfc9728.textContent = JSON.stringify(rfcDoc, null, 2);
+
+        const headerLine = 'WWW-Authenticate: Bearer resource_metadata="' + metadataUrl + '"';
+        outWwwHeader.textContent = headerLine;
+
+        const errorPayload = {
+          error: "invalid_token",
+          error_description: "Missing Bearer token"
+        };
+        if (scopes.length > 0) {
+          errorPayload.scope = scopes.join(" ");
+        }
+        out401Block.textContent = [
+          "HTTP/1.1 401 Unauthorized",
+          "Content-Type: application/json",
+          headerLine,
+          "",
+          JSON.stringify(errorPayload)
+        ].join("\n");
+
+        outClaudeCli.textContent = "claude mcp add --transport http " + slug + " " + canonicalResource;
+
+        const cursorObj = {
+          mcpServers: {}
+        };
+        cursorObj.mcpServers[slug] = {
+          url: canonicalResource,
+          type: "http"
+        };
+        outCursorJson.textContent = JSON.stringify(cursorObj, null, 2);
+
+        updatePkceQueryOnly(canonicalResource, scopes);
+
+        while (elComplianceList.firstChild) {
+          elComplianceList.removeChild(elComplianceList.firstChild);
+        }
+
+        if (!parsedRes) {
+          addCheckItem("FAIL", "Resource URL", "Enter a valid absolute URL (e.g. https://api.example.com/mcp)");
+        } else if (parsedRes.protocol === "https:") {
+          addCheckItem("PASS", "Transport TLS", "HTTPS origin verified");
+        } else if (parsedRes.hostname === "localhost" || parsedRes.hostname === "127.0.0.1") {
+          addCheckItem("WARN", "Transport TLS", "Localhost HTTP ok for dev only; use HTTPS in production");
+        } else {
+          addCheckItem("FAIL", "Transport TLS", "Remote MCP requires HTTPS");
+        }
+
+        if (hadTrailingSlash) {
+          addCheckItem("WARN", "Canonical URI", "Input had trailing slash; normalized to " + canonicalResource);
+        } else if (parsedRes && parsedRes.pathname.endsWith("/mcp")) {
+          addCheckItem("PASS", "Canonical URI", "Exact no-trailing-slash /mcp resource path");
+        } else if (parsedRes) {
+          addCheckItem("WARN", "Canonical URI", "Custom path used; ensure exact match in token audience");
+        }
+
+        if (!parsedIss) {
+          addCheckItem("FAIL", "Auth Issuer", "Enter a valid Authorization Server issuer URL");
+        } else if (parsedIss.protocol === "https:" || parsedIss.hostname === "localhost" || parsedIss.hostname === "127.0.0.1") {
+          addCheckItem("PASS", "Auth Issuer", "Issuer URL valid (" + canonicalIssuer + ")");
+        } else {
+          addCheckItem("FAIL", "Auth Issuer", "Issuer URL must use HTTPS");
+        }
+
+        if (scopes.length > 0) {
+          addCheckItem("PASS", "Scopes", scopes.length + " scope" + (scopes.length === 1 ? "" : "s") + " advertised");
+        } else {
+          addCheckItem("WARN", "Scopes", "No scopes listed; consider adding mcp:read");
+        }
+
+        if (lastChallengeValid) {
+          addCheckItem("PASS", "PKCE S256", "43-char base64url SHA-256 challenge ready");
+        } else {
+          addCheckItem("WARN", "PKCE S256", "Pending WebCrypto generation");
+        }
+      }
+
+      let currentVerifier = "";
+      let currentChallenge = "";
+
+      function updatePkceQueryOnly(canonicalResource, scopes) {
+        if (!currentChallenge) return;
+        const parsedIss = parseUrlSafe(elIssuer.value.trim());
+        const issuerBase = parsedIss
+          ? stripTrailingSlashes(parsedIss.origin + (parsedIss.pathname === "/" ? "" : parsedIss.pathname))
+          : "https://api.example.com";
+        const params = new URLSearchParams({
+          response_type: "code",
+          client_id: "YOUR_CLIENT_ID",
+          redirect_uri: "https://client.example.com/oauth/callback",
+          resource: canonicalResource || "https://api.example.com/mcp",
+          scope: scopes.length > 0 ? scopes.join(" ") : "mcp:read",
+          code_challenge: currentChallenge,
+          code_challenge_method: "S256"
+        });
+        elPkceQuery.textContent = issuerBase + "/authorize?" + params.toString();
+      }
+
+      function bytesToBase64Url(bytes) {
+        let binary = "";
+        for (let i = 0; i < bytes.length; i += 1) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+
+      async function generatePkcePair() {
+        const b64urlRegex = /^[A-Za-z0-9\-_]{43}$/;
+        if (!window.crypto || !window.crypto.subtle || !window.crypto.getRandomValues) {
+          lastChallengeValid = false;
+          elPkceVerifier.textContent = "Web Crypto API unavailable in this browser context.";
+          elPkceChallenge.textContent = "Use HTTPS or localhost to enable crypto.subtle SHA-256.";
+          elPkceVerifyBadge.className = "check-badge badge-fail";
+          elPkceVerifyBadge.textContent = "ERROR";
+          elPkceVerifyText.textContent = "crypto.subtle is required for real SHA-256 PKCE S256.";
+          updateOutputs();
+          return;
+        }
+
+        // 48 CSPRNG bytes -> 64-char base64url code_verifier (strictly within RFC 7636 43..128 chars)
+        const randomBytes = new Uint8Array(48);
+        window.crypto.getRandomValues(randomBytes);
+        currentVerifier = bytesToBase64Url(randomBytes);
+
+        // SHA-256 digest (32 bytes) -> exact 43-char base64url code_challenge
+        const encoded = new TextEncoder().encode(currentVerifier);
+        const digestBuffer = await window.crypto.subtle.digest("SHA-256", encoded);
+        currentChallenge = bytesToBase64Url(new Uint8Array(digestBuffer));
+
+        elPkceVerifier.textContent = currentVerifier;
+        elPkceChallenge.textContent = currentChallenge;
+        elVerifierLen.textContent = String(currentVerifier.length);
+        elChallengeLen.textContent = String(currentChallenge.length);
+
+        const isValid = b64urlRegex.test(currentChallenge) && currentVerifier.length >= 43 && currentVerifier.length <= 128;
+        lastChallengeValid = isValid;
+
+        if (isValid) {
+          elPkceVerifyBadge.className = "check-badge badge-pass";
+          elPkceVerifyBadge.textContent = "S256 OK";
+          elPkceVerifyText.textContent = "Verified via WebCrypto SHA-256: 43-char base64url challenge matches verifier.";
+        } else {
+          elPkceVerifyBadge.className = "check-badge badge-fail";
+          elPkceVerifyBadge.textContent = "INVALID";
+          elPkceVerifyText.textContent = "Generated PKCE pair failed RFC 7636 format check.";
+        }
+
+        updateOutputs();
+      }
+
+      async function copyText(text, btn) {
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch (_err) {
+            copied = false;
+          }
+        }
+        if (!copied) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "readonly");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            copied = document.execCommand("copy");
+          } catch (_err) {
+            copied = false;
+          }
+          document.body.removeChild(ta);
+        }
+        const orig = btn.dataset.origLabel || btn.textContent;
+        btn.dataset.origLabel = orig;
+        btn.textContent = copied ? "Copied!" : "Copy failed";
+        if (copied) {
+          btn.classList.add("btn-copied");
+          elCopyLive.textContent = "Copied to clipboard.";
+        }
+        window.setTimeout(function () {
+          btn.textContent = orig;
+          btn.classList.remove("btn-copied");
+        }, 1400);
+      }
+
+      document.querySelectorAll(".copy-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const targetId = btn.getAttribute("data-copy-target");
+          const target = targetId ? document.getElementById(targetId) : null;
+          if (!target) return;
+          copyText(target.textContent || "", btn);
+        });
+      });
+
+      document.querySelectorAll(".preset-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const key = btn.getAttribute("data-preset");
+          const preset = key ? PRESETS[key] : null;
+          if (!preset) return;
+          elResource.value = preset.resource;
+          elIssuer.value = preset.issuer;
+          elScopes.value = preset.scopes;
+          elServerName.value = preset.name;
+          updateOutputs();
+        });
+      });
+
+      [elResource, elIssuer, elScopes, elServerName].forEach(function (input) {
+        input.addEventListener("input", updateOutputs);
+      });
+
+      elBtnGenPkce.addEventListener("click", function () {
+        generatePkcePair();
+      });
+
+      updateOutputs();
+      generatePkcePair();
+    })();
+  </script>
+</body>
+</html>

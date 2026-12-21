@@ -3,24 +3,27 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Engineering Guides &amp; Deep-Dives Hub (8 SEO Guides + 7 Dev.to Articles) | Yibai Studio × ActionBridge Labs</title>
-  <meta name="description" content="Central index of all 8 SEO engineering playbooks (RFC 9728, Custom GPT/Gemini Gem migration, MCP templates, Spring 2027 STEM lecture prep, LaTeX linting, Python animations) and all 7 published Dev.to technical articles." />
+  <title>Engineering Guides &amp; Deep-Dives Hub (10 EN + 3 JP + 2 Free Tools) | Yibai Studio × ActionBridge Labs</title>
+  <meta name="description" content="Central index of all 10 English engineering guides &amp; pages, 3 Japanese-language SEO guides, 2 free zero-backend browser tools (RFC 9728/PKCE generator &amp; ROI calculator), 5 MIT repos, and all 7 published Dev.to technical articles." />
   <link rel="canonical" href="https://yibai2175-ai.github.io/guides/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/guides/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/guides/" />
   <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
   <meta property="og:title" content="Engineering Guides &amp; Deep-Dives Hub | Yibai Studio × ActionBridge Labs" />
-  <meta property="og:description" content="Browse every OAuth 2.1 Remote MCP guide, RFC 9728 checklist, pure-Python STEM animation playbook, and all 7 Dev.to technical deep-dives in one place." />
+  <meta property="og:description" content="Browse all 10 EN guides, 3 JP guides, 2 free browser tools, 5 MIT repos, and all 7 Dev.to technical deep-dives in one place." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://yibai2175-ai.github.io/guides/" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Guides Hub — Yibai Studio × ActionBridge Labs" />
-  <meta name="twitter:description" content="8 SEO playbooks + 7 Dev.to deep-dives + AI crawler discovery files (llms.txt / llms-full.txt)." />
+  <meta name="twitter:description" content="10 EN guides + 3 JP guides + 2 free browser tools + 5 MIT repos + 7 Dev.to deep-dives + llms.txt / llms-full.txt." />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     "name": "Engineering Guides & Deep-Dives Hub — Yibai Studio × ActionBridge Labs",
     "url": "https://yibai2175-ai.github.io/guides/",
-    "description": "Central directory linking all 8 SEO engineering pages, 7 Dev.to technical articles, 4 MIT GitHub repositories, and AI search discovery files.",
+    "description": "Central directory linking all 10 English SEO guides, 3 Japanese-language guides, 2 free browser tools, 7 Dev.to technical articles, 5 MIT GitHub repositories, and AI search discovery files.",
     "publisher": {
       "@type": "Organization",
       "name": "Yibai Studio × ActionBridge Labs",
@@ -29,13 +32,20 @@
     },
     "hasPart": [
       { "@type": "WebPage", "name": "Studio Hub", "url": "https://yibai2175-ai.github.io/" },
+      { "@type": "TechArticle", "name": "OpenAPI 3.x to Streamable HTTP MCP Converter", "url": "https://yibai2175-ai.github.io/openapi-to-mcp-converter/" },
       { "@type": "TechArticle", "name": "RFC 9728 OAuth 2.1 MCP Guide", "url": "https://yibai2175-ai.github.io/rfc-9728-oauth-mcp-guide/" },
       { "@type": "TechArticle", "name": "Claude MCP Server Templates Comparison", "url": "https://yibai2175-ai.github.io/claude-mcp-server-templates/" },
       { "@type": "TechArticle", "name": "Migrate Custom GPT Actions to MCP", "url": "https://yibai2175-ai.github.io/migrate-custom-gpt-to-mcp/" },
       { "@type": "TechArticle", "name": "Migrate Gemini Gems to SKILL.md & MCP", "url": "https://yibai2175-ai.github.io/migrate-gemini-gems-to-mcp/" },
+      { "@type": "CollectionPage", "name": "Free 60fps Physics Simulation Lab Directory", "url": "https://yibai2175-ai.github.io/free-physics-simulation-lab/" },
       { "@type": "CollectionPage", "name": "Spring 2027 STEM Lecture Kit", "url": "https://yibai2175-ai.github.io/spring-2027-stem-lecture-kit/" },
       { "@type": "TechArticle", "name": "Deterministic Physics LaTeX Checker", "url": "https://yibai2175-ai.github.io/physics-latex-checker/" },
-      { "@type": "TechArticle", "name": "Pure Python Physics Animations Without TeXLive", "url": "https://yibai2175-ai.github.io/python-physics-animations/" }
+      { "@type": "TechArticle", "name": "Pure Python Physics Animations Without TeXLive", "url": "https://yibai2175-ai.github.io/python-physics-animations/" },
+      { "@type": "WebPage", "name": "Japanese Hub (JA)", "url": "https://yibai2175-ai.github.io/jp/" },
+      { "@type": "TechArticle", "name": "Custom GPT & Gemini Gem to MCP Migration Guide (JA)", "url": "https://yibai2175-ai.github.io/jp/custom-gpt-mcp-migration/" },
+      { "@type": "TechArticle", "name": "Pure Python Physics & 10-Model Lab Guide (JA)", "url": "https://yibai2175-ai.github.io/jp/python-physics-lab/" },
+      { "@type": "WebApplication", "name": "RFC 9728 & PKCE S256 Generator", "url": "https://yibai2175-ai.github.io/tools/rfc9728-generator/" },
+      { "@type": "WebApplication", "name": "MCP Migration ROI Calculator", "url": "https://yibai2175-ai.github.io/tools/migration-roi-calculator/" }
     ]
   }
   </script>
@@ -77,26 +87,56 @@
       <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
       <nav>
         <a href="/">Hub</a>
+        <a href="/tools/rfc9728-generator/">Free Tools</a>
         <a href="/mcp/">MCP Workbench</a>
         <a href="/lab/">60fps Lab</a>
         <a href="/store/">Store</a>
         <a href="/claim/">Claim</a>
         <a href="https://github.com/yibai2175-ai">GitHub</a>
+        <a href="/jp/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;</a>
       </nav>
     </header>
 
     <div class="breadcrumb"><a href="/">Home</a> / Engineering Guides &amp; Deep-Dives Hub</div>
 
     <section>
-      <div class="kicker">8 SEO Playbooks &amp; Pages · 7 Dev.to Technical Articles · 4 MIT Repos</div>
+      <div class="kicker">10 EN Guides &amp; Pages · 3 JP Guides · 2 Free Browser Tools · 5 MIT Repos · 7 Dev.to Articles</div>
       <h1>Guides &amp; Technical Reference Hub</h1>
       <p class="lead">
-        Every playbook, protocol specification, migration checklist, and pure-Python visual guide published by Yibai Studio × ActionBridge Labs — indexed for humans and AI search engines.
+        Every playbook, protocol specification, free browser tool, Japanese guide, and pure-Python visual reference published by Yibai Studio × ActionBridge Labs — indexed for humans and AI search engines.
       </p>
     </section>
 
-    <h2>Track A — OAuth 2.1 Remote MCP &amp; Migration Guides (4 Playbooks)</h2>
+    <h2>Free Zero-Backend Browser Tools (2 Apps)</h2>
     <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag">TOOL 01 · WEBCRYPTO</span>
+          <h3>RFC 9728 &amp; PKCE S256 Generator</h3>
+          <p>Live <code>/.well-known/oauth-protected-resource</code> JSON, <code>401 WWW-Authenticate</code> header, real SHA-256 PKCE generator, <code>claude mcp add</code>, and Cursor <code>.mcp.json</code>.</p>
+        </div>
+        <a href="/tools/rfc9728-generator/">Open Generator →</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag tag-amber">TOOL 02 · EXECUTIVE BRIEF</span>
+          <h3>MCP Migration ROI Calculator</h3>
+          <p>Compare DIY migration hours against Pack 06 v2.0 (<code>$19 w/ MCP19</code>) and the <code>$149</code> 48h Sprint, with 1-click Copy Executive Markdown Brief.</p>
+        </div>
+        <a href="/tools/migration-roi-calculator/">Open Calculator →</a>
+      </div>
+    </div>
+
+    <h2>Track A — OAuth 2.1 Remote MCP &amp; Migration Guides (5 EN Playbooks)</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag">OPENAPI CONVERTER</span>
+          <h3>OpenAPI 3.x to Streamable HTTP MCP</h3>
+          <p>Recursive <code>$ref</code> resolution, all 9 deterministic linter checks incl. <code>RFC9728_CANONICAL_PROBE</code>, and links to free browser tools.</p>
+        </div>
+        <a href="/openapi-to-mcp-converter/">Read Converter Guide →</a>
+      </div>
       <div class="card">
         <div>
           <span class="tag">RFC 9728 SPEC</span>
@@ -131,13 +171,21 @@
       </div>
     </div>
 
-    <h2>Track B — STEM Visuals, LaTeX Auditing &amp; Faculty Prep (4 Pages)</h2>
+    <h2>Track B — STEM Visuals, 10-Model Lab &amp; LaTeX Auditing (5 EN Pages)</h2>
     <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">10-MODEL DIRECTORY</span>
+          <h3>Free 60fps Physics Simulation Lab</h3>
+          <p>Direct <code>?model=</code> deep links to all 10 live Canvas simulations (<code>photonic</code> through <code>saddle</code>) in Dark Cinema &amp; Lecture Paper themes.</p>
+        </div>
+        <a href="/free-physics-simulation-lab/">Open Lab Directory →</a>
+      </div>
       <div class="card">
         <div>
           <span class="tag tag-amber">SPRING 2027 PREP</span>
           <h3>Spring 2027 STEM Lecture Kit</h3>
-          <p>Course-to-demo mapping across all 10 live <code>/lab</code> models, Packs 01–05, <code>$45</code> Mega-Bundle (<code>BUNDLE45</code>), and <code>$79/$149</code> Custom 1080p Reels.</p>
+          <p>Course-to-demo mapping across all 10 live <code>/lab</code> models, Packs 01–05, <code>$45</code> Mega-Bundle v2.0 (<code>BUNDLE45</code>), and <code>$79/$149</code> Custom 1080p Reels.</p>
         </div>
         <a href="/spring-2027-stem-lecture-kit/">Open Lecture Kit →</a>
       </div>
@@ -145,7 +193,7 @@
         <div>
           <span class="tag tag-emerald">REFEREE TOOL</span>
           <h3>Physics LaTeX Linter &amp; Auto-Fixer</h3>
-          <p>All 9 deterministic checks, 3-state verdict (<code>VERIFIED</code> / <code>REFUTED</code> / <code>UNDECIDED</code>), <code>/lab#linter</code> browser sandbox, and remote MCP usage.</p>
+          <p>All 9 deterministic checks, 3-state verdict (<code>VERIFIED</code> / <code>REFUTED</code> / <code>UNDECIDED</code>), <code>/lab#linter</code>, and MIT <code>physics-latex-referee</code> CLI + GitHub Action.</p>
         </div>
         <a href="/physics-latex-checker/">Open Guide →</a>
       </div>
@@ -161,9 +209,37 @@
         <div>
           <span class="tag tag-emerald">DUAL-TRACK HUB</span>
           <h3>Yibai Studio × ActionBridge Home</h3>
-          <p>Main dual-track landing hub with MCP quickstart, 10-model <code>/lab</code> showcase, all 12 Gumroad SKUs, and 4 open-source repos.</p>
+          <p>Main dual-track landing hub with 4-tool MCP quickstart, 10-model <code>/lab</code> showcase, all 12 Gumroad SKUs, and 5 open-source MIT repos.</p>
         </div>
         <a href="/">Visit Main Hub →</a>
+      </div>
+    </div>
+
+    <h2>Japanese Edition — Localized Guides &amp; Storefront (3 JP Pages)</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag tag-amber">JA · STOREFRONT HUB</span>
+          <h3>Japanese Hub (All 12 SKUs)</h3>
+          <p>Japanese-language storefront and overview with JPY reference pricing, 4 live <code>/mcp</code> tools, 10-model <code>/lab</code>, free <code>/tools/</code>, and 5 MIT repos.</p>
+        </div>
+        <a href="/jp/" hreflang="ja" lang="ja">Open /jp/ →</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag">JA · MCP MIGRATION</span>
+          <h3>Custom GPT &amp; Gemini Gem to MCP (JA)</h3>
+          <p>Complete Japanese migration playbook covering RFC 9728, HTTP <code>401 WWW-Authenticate</code>, PKCE <code>S256</code>, and Pack 06 v2.0 (8 templates).</p>
+        </div>
+        <a href="/jp/custom-gpt-mcp-migration/" hreflang="ja" lang="ja">Open JP MCP Guide →</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">JA · PYTHON LAB</span>
+          <h3>Pure Python Physics &amp; 10-Model Lab (JA)</h3>
+          <p>Zero-TeXLive Computer Modern Python animations, all 10 <code>/lab</code> models, <code>physics-latex-referee</code> CI, and Mega-Bundle v2.0 pricing.</p>
+        </div>
+        <a href="/jp/python-physics-lab/" hreflang="ja" lang="ja">Open JP Lab Guide →</a>
       </div>
     </div>
 
@@ -178,10 +254,11 @@
       <li><a href="https://dev.to/yibai2175/physically-based-thin-lens-bokeh-and-5-layer-25d-volumetric-parallax-from-scratch-in-numpy-ln">Dev.to Guide 07: Physically Based Thin-Lens Bokeh and 5-Layer 2.5D Volumetric Parallax from Scratch in NumPy</a></li>
     </ul>
 
-    <h2>Open-Source Repos &amp; AI Search Discovery</h2>
+    <h2>Open-Source Repos (5 MIT) &amp; AI Search Discovery</h2>
     <div class="cross-links">
       <a class="pill-link" href="https://github.com/yibai2175-ai/actionbridge-mcp">actionbridge-mcp (MIT) →</a>
       <a class="pill-link" href="https://github.com/yibai2175-ai/mcp-oauth21-starter">mcp-oauth21-starter (MIT) →</a>
+      <a class="pill-link" href="https://github.com/yibai2175-ai/physics-latex-referee">physics-latex-referee (MIT) →</a>
       <a class="pill-link" href="https://github.com/yibai2175-ai/python-stem-physics-animations">python-stem-physics-animations (MIT) →</a>
       <a class="pill-link" href="https://github.com/yibai2175-ai/visual-algorithms-python">visual-algorithms-python (MIT) →</a>
       <a class="pill-link" href="/llms.txt">llms.txt →</a>
@@ -191,7 +268,7 @@
 
     <footer>
       <span>© 2026 Yibai Studio × ActionBridge Labs</span>
-      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/claim/">Order Claim Portal</a></span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/claim/">Order Claim Portal</a> · <a href="/jp/" hreflang="ja" lang="ja">JP Hub</a></span>
     </footer>
   </div>
 </body>

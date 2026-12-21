@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Custom GPT・Gemini Gem終了 → OAuth 2.1 (PKCE S256 + RFC 9728) MCP移行完全ガイド | ActionBridge Labs</title>
+  <meta name="description" content="2026年12月以降のCustom GPT Actions / Gemini Gems廃止・移行に備え、RFC 9728保護リソースメタデータ、401 WWW-Authenticate、PKCE S256対応のStreamable HTTP Remote MCPサーバーへ安全に移行するための日本語技術ガイド。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/custom-gpt-mcp-migration/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/custom-gpt-mcp-migration/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/migrate-custom-gpt-to-mcp/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/migrate-custom-gpt-to-mcp/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="Custom GPT / Gemini Gem 終了 → OAuth 2.1 MCP 移行完全ガイド" />
+  <meta property="og:description" content="RFC 9728・401 WWW-Authenticate・PKCE S256の実装要件、9チェック自動診断、無料ジェネレーター、Pack 06 v2.0（8テンプレート・約¥2,900）、48h移行代行（約¥22,800）。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/custom-gpt-mcp-migration/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Custom GPT・Gemini Gem → OAuth 2.1 MCP移行完全ガイド" />
+  <meta name="twitter:description" content="静的APIキーが2026年MCPコネクタで弾かれる理由と、RFC 9728 + PKCE S256対応サーバーへの最短移行手順。" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Custom GPT / Gemini Gem 終了 → OAuth 2.1 (PKCE S256 + RFC 9728) MCP 移行完全ガイド",
+    "description": "Custom GPT Actions（2026年12月11日 / 2027年2月28日）とGemini Gems（2026年12月17日 / 2027年3月）の移行要件、RFC 9728メタデータJSON、401 WWW-Authenticateプローブ、PKCE S256、9チェック自動診断の手順解説。",
+    "url": "https://yibai2175-ai.github.io/jp/custom-gpt-mcp-migration/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/jp/custom-gpt-mcp-migration/",
+    "inLanguage": "ja",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "なぜOpenAPIのX-API-Keyや共有Bearerトークンをそのまま移行してはいけないのですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "クライアント側OpenAPIやチャットプロンプトへ静的APIキーを埋め込む構成は漏洩リスクが高く、Claude Custom Connectors・ChatGPT Connectors・Cursorの2026年OAuth 2.1標準ハンドシェイク（RFC 9728）でも拒否されます。キーはOAuth保護ゲートウェイ背後のサーバー環境変数のみに隔離してください。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "RFC 9728で必須となる2つの要件は何ですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "1) /.well-known/oauth-protected-resource が末尾スラッシュなしの正規URI（例：https://example.com/mcp）とauthorization_servers配列をJSONで返すこと。2) 未認証の POST /mcp に対して HTTP 401 と WWW-Authenticate: Bearer resource_metadata=\"...\" ヘッダを返すことです。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "自社のOpenAPI仕様がMCP移行要件を満たすか無料で診断できますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "はい。ActionBridge MCP診断ワークベンチ（/mcp/）または公開Remote MCPの diagnose_openapi_mcp_migration / generate_mcp_migration_plan ツールをログイン・APIキー不要で利用できます。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "社内の稟議・工数比較に使える資料はありますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "無料のMCP移行ROIシミュレーター（/tools/migration-roi-calculator/）にGPT/Gem数とエンジニア時給を入力すると、内製工数・コストとPack 06 v2.0（約¥2,900）または48h代行スプリント（約¥22,800）の差額比較と稟議用Markdownブリーフを1クリックで生成できます。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.7; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12.5px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.1em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(25px,4vw,38px); line-height:1.25; margin:8px 0 14px; max-width:880px; }
+    h2 { font-size:22px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:16.5px; max-width:800px; margin:0 0 22px; }
+    .callout { background:#081a30; border:1px solid rgba(56,189,248,0.4); border-left:4px solid var(--cyan); border-radius:12px; padding:14px 18px; margin:18px 0 24px; font-size:14px; color:#e0f2fe; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 26px; }
+    .btn { display:inline-block; padding:10px 16px; border-radius:10px; font-weight:700; font-size:13.5px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; line-height:1.55; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; margin:14px 0 24px; background:var(--panel); border:1px solid var(--border); border-radius:12px; overflow:hidden; font-size:13.5px; }
+    th, td { text-align:left; padding:12px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel-alt); color:#fff; font-weight:700; }
+    tr:last-child td { border-bottom:none; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(275px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .faq-item { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+    .faq-item p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/jp/">JPハブ</a>
+        <a href="/jp/python-physics-lab/">Python物理ラボ</a>
+        <a href="/tools/rfc9728-generator/">RFC 9728ツール</a>
+        <a href="/tools/migration-roi-calculator/">ROI試算</a>
+        <a href="/mcp/">MCP診断</a>
+        <a href="/migrate-custom-gpt-to-mcp/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / Custom GPT・Gemini Gem → OAuth 2.1 MCP移行完全ガイド</div>
+
+    <section>
+      <div class="kicker">Track A · OAuth 2.1 / PKCE S256 / RFC 9728 移行プレイブック</div>
+      <h1>Custom GPT・Gemini Gem終了から OAuth 2.1 Remote MCP への完全移行ガイド</h1>
+      <p class="lead">
+        OpenAI Custom GPT ActionsやGoogle Gemini Gemsで運用してきた社内・顧客向けAPI連携を、Claude・ChatGPT・Cursor共通の<strong>Streamable HTTP (<code>/mcp</code>) + OAuth 2.1 (PKCE S256) + RFC 9728</strong>およびポータブルな<code>SKILL.md</code>へ置き換えるための実装チェックリストとツール一覧です。
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/tools/rfc9728-generator/">無料：RFC 9728 &amp; PKCE生成ツール</a>
+        <a class="btn btn-accent" href="/tools/migration-roi-calculator/">無料：移行ROI・工数シミュレーター</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v2.0（約¥2,900 / $19）</a>
+      </div>
+    </section>
+
+    <h2>1. 移行スケジュールと既存構成のリスク</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>対象プラットフォーム</th><th>主な移行マイルストーン</th><th>推奨移行先アーキテクチャ</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Custom GPT Actions</strong>（個人・一般）</td><td>2026年12月11日以降 順次終了・互換喪失</td><td>Streamable HTTP <code>/mcp</code> + OAuth 2.1 PKCE <code>S256</code> + RFC 9728</td></tr>
+          <tr><td><strong>Custom GPT Actions</strong>（Enterprise等）</td><td>2027年2月28日 移行期限</td><td>サーバー側シークレット隔離ゲートウェイ + 監査可能なツールアノテーション</td></tr>
+          <tr><td><strong>Google Gemini Gems</strong>（個人 / Workspace）</td><td>2026年12月17日 / 2027年3月 移行フェーズ</td><td>ポータブルYAML <code>SKILL.md</code> + BYOKクライアントポータル + Remote MCP</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>2. RFC 9728 準拠の必須3要件（つまずきポイント）</h2>
+    <p style="color:var(--muted);font-size:14.5px;">2026年以降のMCPクライアント接続で最も失敗しやすい原因は、<code>resource</code> URIの末尾スラッシュ不一致と未認証<code>401</code>ヘッダ欠落です。</p>
+
+    <h3>(1) 保護リソースメタデータJSON</h3>
+    <div class="code-box">GET /.well-known/oauth-protected-resource HTTP/1.1
+Content-Type: application/json
+
+{
+  "resource": "https://your-mcp.example.com/mcp",
+  "authorization_servers": ["https://auth.example.com"],
+  "bearer_methods_supported": ["header"],
+  "scopes_supported": ["mcp:tools", "mcp:prompts"]
+}</div>
+    <div class="callout">
+      <strong>重要：</strong> <code>resource</code> は末尾スラッシュなしの正規URI（<code>/mcp</code>）に統一してください。<code>/mcp/</code> との1文字のズレだけでOAuthトークンのaudience検証やDynamic Client Registrationが失敗します。
+    </div>
+
+    <h3>(2) 未認証 POST /mcp に対する HTTP 401 チャレンジ</h3>
+    <div class="code-box">HTTP/1.1 401 Unauthorized
+WWW-Authenticate: Bearer resource_metadata="https://your-mcp.example.com/.well-known/oauth-protected-resource"</div>
+
+    <h3>(3) OAuth 2.1 PKCE S256 &amp; ツールアノテーション</h3>
+    <p style="color:var(--muted);font-size:14.5px;">
+      Authorization Codeフローでは<code>code_challenge_method=S256</code>（SHA-256）を必須とし、<code>plain</code>や暗黙フローを拒否します。各MCPツールには<code>readOnlyHint</code>・<code>destructiveHint</code>・<code>idempotentHint</code>・<code>openWorldHint</code>を明示し、静的APIキーはサーバー環境変数側のみに配置してください。
+    </p>
+
+    <h2>3. 無料診断：9チェック自動監査と公開Remote MCP</h2>
+    <div class="code-box">claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp</div>
+    <p style="color:var(--muted);font-size:14.5px;">
+      公開エンドポイントはAPIキー不要で4つの読み取り専用ツールを提供します：
+      <code>diagnose_openapi_mcp_migration</code>（<code>RETIRED_HOST_LINK</code>、<code>STATIC_API_KEY_BLOCKER</code>、<code>RFC9728_CANONICAL_PROBE</code>を含む9チェック）、
+      <code>generate_mcp_migration_plan</code>（移行計画と工数比較）、
+      <code>audit_physics_latex</code>、<code>autofix_physics_latex</code>。
+      CLIでローカル監査する場合はMIT公開の <a href="https://github.com/yibai2175-ai/actionbridge-mcp">actionbridge-mcp</a> を利用できます。
+    </p>
+
+    <h2>4. 導入オプション比較（無料MIT・テンプレート・移行代行）</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>プラン / 商品</th><th>価格目安（USD決済）</th><th>内容・向いているケース</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><a href="https://github.com/yibai2175-ai/mcp-oauth21-starter">mcp-oauth21-starter</a></td><td>無料（MIT）</td><td>Node 22 + Cloudflare Worker単体リファレンス（Hacker Newsリーダー実装）。自前実装の学習・PoC向け。</td></tr>
+          <tr><td><a href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v2.0（8テンプレート）</a></td><td>約¥2,900 ($19 w/ <code>MCP19</code>)</td><td>Stripe・Notion・GitHub・Shopify・Postgres・Slack・Linear・HubSpotの8種OAuth 2.1 MCPサーバー。最短で本番基盤を構築したい開発者向け。</td></tr>
+          <tr><td><a href="https://yibai4.gumroad.com/l/axmezq">ActionBridge Pass</a></td><td>約¥4,400 ($29 買い切り)</td><td>診断済みOpenAPIから9ファイル.ZIP出力（Node 22 / Worker / SKILL.md / Cursor設定）＋BYOKポータル1枠。</td></tr>
+          <tr><td><a href="https://yibai4.gumroad.com/l/yjrbd">Hosted Remote MCP Pro</a></td><td>約¥2,900/月 ($19/mo)</td><td>最大10本のマネージド<code>/mcp/:slug</code>エンドポイント＋キー非保存型BYOKクライアントポータル10枠。</td></tr>
+          <tr><td><a href="https://yibai4.gumroad.com/l/tzjabr">48h MCP移行代行スプリント</a></td><td>約¥22,800 ($149 固定)</td><td>既存のCustom GPT / Gemini GemとOpenAPI仕様を、検証済みOAuth 2.1 MCPサーバーとして48時間以内に移行納品。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid">
+      <div class="card"><div><span class="tag">FREE TOOL</span><h3>RFC 9728 設定・PKCE生成</h3><p>保護リソースJSON、<code>401</code>ヘッダ、WebCrypto SHA-256 PKCEチャレンジ、Cursor設定をブラウザだけで作成。</p></div><a href="/tools/rfc9728-generator/">今すぐ使う →</a></div>
+      <div class="card"><div><span class="tag tag-amber">FREE TOOL</span><h3>移行ROI・稟議メモ作成</h3><p>チーム時給とアシスタント数から内製工数を自動試算し、そのままSlack/Jiraに貼れるMarkdownを出力。</p></div><a href="/tools/migration-roi-calculator/">試算する →</a></div>
+      <div class="card"><div><span class="tag tag-emerald">EN DEEP-DIVE</span><h3>OpenAPI → MCP 変換ガイド（英語）</h3><p>9チェック<code>RFC9728_CANONICAL_PROBE</code>の詳細と再帰<code>$ref</code>解決仕様。</p></div><a href="/openapi-to-mcp-converter/">英語ガイドを見る →</a></div>
+    </div>
+
+    <h2>5. よくある質問（FAQ）</h2>
+    <div class="faq-item">
+      <h3>静的APIキー（X-API-Key等）をそのまま移行してはいけない理由は？</h3>
+      <p>クライアント設定やプロンプトへの鍵埋め込みは漏洩リスクが高く、2026年以降の主要MCPコネクタのOAuth 2.1発見仕様でも拒否されます。上流APIキーはゲートウェイ側の環境変数のみに保持してください。</p>
+    </div>
+    <div class="faq-item">
+      <h3>Gumroadでの購入後に日本語で仕様を確認できますか？</h3>
+      <p>はい。ライセンスや48hスプリントのブリーフ送付は<a href="/claim/">注文受取ポータル</a>または <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> で受け付けています。なお決済通貨はUSDで、円価格は参考目安です。</p>
+    </div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span><a href="/jp/">JPハブ</a> · <a href="/jp/python-physics-lab/">Python物理ラボ</a> · <a href="/guides/">全ガイド</a> · <a href="/migrate-custom-gpt-to-mcp/" hreflang="en" lang="en">English Version</a></span>
+    </footer>
+  </div>
+</body>
+</html>

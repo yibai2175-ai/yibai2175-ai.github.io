@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Claude MCP Server Templates (2026): Free Starter vs. 8 SaaS Templates vs. $149 Sprint | ActionBridge Labs</title>
+  <meta name="description" content="Compare three production-ready OAuth 2.1 Remote MCP options for Claude, ChatGPT &amp; Cursor: free MIT mcp-oauth21-starter (HN reader), Pack 06 v2.0 (8 SaaS templates for $19 w/ MCP19), and our $149 48h Done-For-You Migration Sprint." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/claude-mcp-server-templates/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="Claude MCP Server Templates: Free Starter vs. Pack 06 v2.0 vs. $149 Sprint" />
+  <meta property="og:description" content="Choose the right OAuth 2.1 + RFC 9728 Streamable HTTP MCP foundation: free Hacker News starter repo, 8 production SaaS templates ($19 w/ MCP19), or a 48h done-for-you migration." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/claude-mcp-server-templates/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Claude MCP Server Templates: Free vs. Pack 06 v2.0 (8 Templates) vs. Sprint" />
+  <meta name="twitter:description" content="Zero-dependency Node 22 + Cloudflare Worker MCP servers with RFC 9728 discovery, 401 WWW-Authenticate, and PKCE S256." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Pack 06 v2.0 — Production MCP OAuth 2.1 Server Starter Kit (8 Templates)",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Cross-platform (Node.js 22, Cloudflare Workers, Docker)",
+    "url": "https://yibai2175-ai.github.io/claude-mcp-server-templates/",
+    "downloadUrl": "https://yibai4.gumroad.com/l/wzhtph",
+    "softwareVersion": "2.0.0",
+    "description": "Comparison of three OAuth 2.1 RFC 9728 Streamable HTTP MCP options: free MIT mcp-oauth21-starter, Pack 06 v2.0 (8 SaaS templates), and the 48h Done-For-You Migration Sprint.",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "offers": [
+      {
+        "@type": "Offer",
+        "name": "mcp-oauth21-starter (MIT Open Source — Hacker News Reader)",
+        "price": "0",
+        "priceCurrency": "USD",
+        "url": "https://github.com/yibai2175-ai/mcp-oauth21-starter"
+      },
+      {
+        "@type": "Offer",
+        "name": "Pack 06 v2.0 — 8 Production MCP Templates (promo MCP19, reg. $29)",
+        "price": "19",
+        "priceCurrency": "USD",
+        "url": "https://yibai4.gumroad.com/l/wzhtph"
+      },
+      {
+        "@type": "Offer",
+        "name": "48h Done-For-You MCP Migration Sprint",
+        "price": "149",
+        "priceCurrency": "USD",
+        "url": "https://yibai4.gumroad.com/l/tzjabr"
+      }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Which 8 SaaS templates are included in Pack 06 v2.0?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Pack 06 v2.0 includes Stripe Billing, Notion Workspace, GitHub Ops, Shopify Commerce, Postgres Read-Only, Slack Ops, Linear Issues, and HubSpot CRM — each delivered in both zero-dependency Node.js 22 and Cloudflare Worker runtimes with dry-run mock modes."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How is the free mcp-oauth21-starter repo different from Pack 06 v2.0?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "mcp-oauth21-starter is a free MIT template implementing one public read-only Hacker News / Algolia reader (hn_search_stories, hn_get_story_comments, hn_front_page). Pack 06 v2.0 adds 8 commercial SaaS integrations with OAuth scopes, SQL/rate-limit safety guards, SKILL.md bundles, Dockerfiles, and an automated 8-server self-test suite."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I test the Pack 06 v2.0 templates before adding real API keys?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Every template ships with a dry-run mock mode activated automatically when upstream API environment variables are omitted, plus run_all_selftests.mjs to verify RFC 9728 metadata, 401 WWW-Authenticate, PKCE S256, and tool execution locally in seconds."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "When should I book the $149 48h Done-For-You Migration Sprint?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Book the $149 fixed-scope sprint if you already have a Custom GPT, Gemini Gem, or internal OpenAPI 3.x spec and want ActionBridge Labs to deliver a tested, deployment-ready OAuth 2.1 MCP server with RFC 9728 discovery in 48 hours."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.6; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1060px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--amber); text-transform:uppercase; }
+    h1 { font-size:clamp(27px,4.4vw,42px); line-height:1.15; margin:8px 0 14px; max-width:860px; }
+    h2 { font-size:23px; margin:42px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:17px; max-width:780px; margin:0 0 24px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; margin:14px 0 24px; background:var(--panel); border:1px solid var(--border); border-radius:12px; overflow:hidden; font-size:14px; }
+    th, td { text-align:left; padding:12px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel-alt); color:#fff; font-size:13px; letter-spacing:0.03em; text-transform:uppercase; }
+    tr:last-child td { border-bottom:none; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:15px; }
+    .tier-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:16px; margin-top:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#12203f 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-violet { background:#1b1740; color:var(--violet); }
+    .price { font-weight:800; color:#fff; font-size:22px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:14px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; }
+    details.faq { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-bottom:10px; }
+    details.faq summary { cursor:pointer; font-weight:700; color:#fff; font-size:15px; }
+    details.faq p { margin:10px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } th, td { padding:10px; font-size:13px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/">Hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/mcp/">MCP Workbench</a>
+        <a href="/lab/">60fps Lab</a>
+        <a href="/store/">Store</a>
+        <a href="/claim/">Claim</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / Claude MCP Server Templates</div>
+
+    <section>
+      <div class="kicker">Node.js 22 + Cloudflare Workers · OAuth 2.1 · RFC 9728</div>
+      <h1>Claude MCP Server Templates: Free Starter vs. Pack 06 v2.0 (8 Templates) vs. $149 Sprint</h1>
+      <p class="lead">
+        Pick the fastest path to a compliant Streamable HTTP Remote MCP server. Start free with our MIT Hacker News reader repo, ship 8 SaaS integrations in minutes with Pack 06 v2.0, or hand off your Custom GPT/OpenAPI spec for a 48-hour fixed-scope migration.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v2.0 — $19 w/ MCP19</a>
+        <a class="btn btn-accent" href="https://github.com/yibai2175-ai/mcp-oauth21-starter">Free MIT Starter Repo</a>
+        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/tzjabr">Book $149 Migration Sprint</a>
+      </div>
+    </section>
+
+    <section>
+      <h2>1. Side-by-Side Comparison</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>Free <code>mcp-oauth21-starter</code></th>
+              <th>Pack 06 v2.0 (8 Templates)</th>
+              <th>48h Migration Sprint (DFY)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Price</strong></td>
+              <td><strong>$0</strong> (MIT open source)</td>
+              <td><strong>$19 w/ <code>MCP19</code></strong> (reg. $29)</td>
+              <td><strong>$149</strong> fixed scope</td>
+            </tr>
+            <tr>
+              <td><strong>Target Integrations</strong></td>
+              <td>1 public read-only Hacker News / Algolia reader</td>
+              <td><strong>8 SaaS templates:</strong> Stripe, Notion, GitHub, Shopify, Postgres, Slack, Linear, HubSpot</td>
+              <td>Your custom OpenAPI 3.x spec, Custom GPT, or Gemini Gem</td>
+            </tr>
+            <tr>
+              <td><strong>Runtimes Included</strong></td>
+              <td>Node.js 22 + Cloudflare Worker</td>
+              <td>Node.js 22 + Cloudflare Worker + Dockerfiles</td>
+              <td>Node.js 22 + Cloudflare Worker (tailored)</td>
+            </tr>
+            <tr>
+              <td><strong>RFC 9728 &amp; 401 Probe</strong></td>
+              <td>Yes (<code>REQUIRE_AUTH=1</code> toggle)</td>
+              <td>Yes (enforced across all 8 servers)</td>
+              <td>Yes (live-verified on your target)</td>
+            </tr>
+            <tr>
+              <td><strong>OAuth 2.1 PKCE <code>S256</code></strong></td>
+              <td>Yes</td>
+              <td>Yes + scopes &amp; replay protection</td>
+              <td>Yes + upstream secret injection</td>
+            </tr>
+            <tr>
+              <td><strong>Dry-Run Mock Mode</strong></td>
+              <td>Live public HN API + mock test</td>
+              <td>Yes (test all 8 without API keys)</td>
+              <td>Custom smoke tests included</td>
+            </tr>
+            <tr>
+              <td><strong>Automated Self-Tests</strong></td>
+              <td><code>test/selftest.mjs</code></td>
+              <td><code>run_all_selftests.mjs</code> (8/8 suite)</td>
+              <td>Verified handoff checklist</td>
+            </tr>
+            <tr>
+              <td><strong>Portable Configs</strong></td>
+              <td><code>SKILL.md</code> + <code>.mcp.json</code></td>
+              <td>8× <code>SKILL.md</code>, <code>.mcp.json</code>, <code>DEPLOY_GUIDE.md</code></td>
+              <td>Ready-to-paste client configs</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Inside Pack 06 v2.0 — All 8 Production MCP Server Templates</h2>
+      <div class="grid">
+        <div class="card"><div><span class="tag">01 · BILLING</span><h3>Stripe Billing MCP</h3><p>Invoice summaries, active subscription listing, and guarded refund review tools with OAuth scoping.</p></div></div>
+        <div class="card"><div><span class="tag">02 · DOCS</span><h3>Notion Workspace MCP</h3><p>Workspace page search, property inspection, and controlled action-item appending.</p></div></div>
+        <div class="card"><div><span class="tag">03 · DEVOPS</span><h3>GitHub Ops MCP</h3><p>Open PR listing, CI run summaries, and issue label triage ready for engineering teams.</p></div></div>
+        <div class="card"><div><span class="tag">04 · COMMERCE</span><h3>Shopify Commerce MCP</h3><p>Order fulfillment status, SKU inventory checks, and deterministic refund quote calculation.</p></div></div>
+        <div class="card"><div><span class="tag tag-emerald">05 · DATABASE</span><h3>Postgres Read-Only MCP</h3><p>Schema inspection, strict read-only SQL validator blocking writes, and query plan explanations.</p></div></div>
+        <div class="card"><div><span class="tag tag-amber">06 · NEW IN v2.0</span><h3>Slack Ops MCP</h3><p>Channel digests, thread search, guarded message posting, OAuth scopes, and rate-limit handling.</p></div></div>
+        <div class="card"><div><span class="tag tag-amber">07 · NEW IN v2.0</span><h3>Linear Issues MCP</h3><p>GraphQL issue search, sprint triage, and comment/state transitions for product teams.</p></div></div>
+        <div class="card"><div><span class="tag tag-amber">08 · NEW IN v2.0</span><h3>HubSpot CRM MCP</h3><p>Contact, deal, and pipeline search plus deal-desk note creation with dry-run mocks.</p></div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. Choose Your Tier</h2>
+      <div class="tier-grid">
+        <div class="card">
+          <div>
+            <span class="tag tag-emerald">LEARN &amp; PROTOTYPE</span>
+            <h3>Free <code>mcp-oauth21-starter</code></h3>
+            <div class="price">$0 <span>MIT License</span></div>
+            <p>Ideal if you want to study a minimal zero-dependency Node 22 + Cloudflare Worker MCP server using the public Hacker News API (<code>hn_search_stories</code>, <code>hn_get_story_comments</code>, <code>hn_front_page</code>).</p>
+          </div>
+          <a class="btn btn-accent" href="https://github.com/yibai2175-ai/mcp-oauth21-starter">Open GitHub Repo →</a>
+        </div>
+        <div class="card card-featured">
+          <div>
+            <span class="tag tag-amber">BEST FOR BUILDERS &amp; AGENCIES</span>
+            <h3>Pack 06 v2.0 (8 Templates)</h3>
+            <div class="price">$19 <span>w/ MCP19 (reg. $29)</span></div>
+            <p>Ship internal tools and client demos immediately with 8 verified commercial SaaS MCP servers, dry-run mocks, Dockerfiles, and commercial license.</p>
+          </div>
+          <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v2.0 →</a>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag tag-violet">ZERO ENGINEERING TIME</span>
+            <h3>48h Migration Sprint</h3>
+            <div class="price">$149 <span>Fixed scope</span></div>
+            <p>Submit your OpenAPI spec or retired Custom GPT/Gem brief at <code>/claim</code> after checkout. Receive a verified OAuth 2.1 MCP server bundle in 48 hours.</p>
+          </div>
+          <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/tzjabr">Book Sprint ($149) →</a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>4. Also Need Hosted Multi-Tenant Endpoints or a Custom Exporter?</h2>
+      <div class="code-box">claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp</div>
+      <p style="color:var(--muted);font-size:14.5px;">
+        Prefer generating a custom 9-file <code>.ZIP</code> directly from your own OpenAPI file? Use the <a href="https://yibai4.gumroad.com/l/axmezq">ActionBridge Pass ($29 one-time)</a>. Need managed hosting for up to 10 live <code>/mcp/:slug</code> endpoints and 10 BYOK client portals? Choose <a href="https://yibai4.gumroad.com/l/yjrbd">Hosted Remote MCP Pro ($19/mo)</a>.
+      </p>
+    </section>
+
+    <section>
+      <h2>5. Frequently Asked Questions</h2>
+      <details class="faq" open>
+        <summary>Which 8 SaaS templates are included in Pack 06 v2.0?</summary>
+        <p>Stripe Billing, Notion Workspace, GitHub Ops, Shopify Commerce, Postgres Read-Only, Slack Ops, Linear Issues, and HubSpot CRM — all supporting both Node.js 22 and Cloudflare Workers.</p>
+      </details>
+      <details class="faq">
+        <summary>How is the free mcp-oauth21-starter repo different from Pack 06 v2.0?</summary>
+        <p><code>mcp-oauth21-starter</code> is a single public read-only Hacker News / Algolia reader under MIT. Pack 06 v2.0 provides 8 commercial SaaS integrations with OAuth scopes, rate-limit/SQL safety guards, Dockerfiles, and an automated 8-server self-test suite.</p>
+      </details>
+      <details class="faq">
+        <summary>Can I test the templates before adding real API keys?</summary>
+        <p>Yes. Every template includes automatic dry-run mock mode when upstream env vars are omitted, plus <code>run_all_selftests.mjs</code> to validate the entire OAuth 2.1 + MCP handshake locally.</p>
+      </details>
+    </section>
+
+    <section>
+      <h2>Related Guides &amp; Resources</h2>
+      <div class="cross-links">
+        <a class="pill-link" href="/rfc-9728-oauth-mcp-guide/">RFC 9728 OAuth 2.1 Deep-Dive →</a>
+        <a class="pill-link" href="/migrate-custom-gpt-to-mcp/">Custom GPT → OAuth 2.1 MCP →</a>
+        <a class="pill-link" href="/migrate-gemini-gems-to-mcp/">Gemini Gems → SKILL.md &amp; MCP →</a>
+        <a class="pill-link" href="/guides/">All Guides Hub →</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/claim/">Order Claim Portal</a></span>
+    </footer>
+  </div>
+</body>
+</html>

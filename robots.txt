@@ -1,3 +1,26 @@
+# robots.txt for https://yibai2175-ai.github.io/
+# Yibai Studio x ActionBridge Labs — welcoming search engines and AI search crawlers.
+
 User-agent: *
 Allow: /
+
+# OpenAI Search & Training Bots
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+# Anthropic Claude Crawler
+User-agent: ClaudeBot
+Allow: /
+
+# Perplexity AI Search Crawler
+User-agent: PerplexityBot
+Allow: /
+
+# Google AI / Gemini Extended Crawler
+User-agent: Google-Extended
+Allow: /
+
 Sitemap: https://yibai2175-ai.github.io/sitemap.xml

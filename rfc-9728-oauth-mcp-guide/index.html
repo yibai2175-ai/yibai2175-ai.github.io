@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RFC 9728 OAuth 2.1 MCP Guide: Metadata, 401 WWW-Authenticate &amp; PKCE S256 | ActionBridge Labs</title>
+  <meta name="description" content="Complete engineering guide to RFC 9728 Protected Resource Metadata, HTTP 401 WWW-Authenticate challenges, canonical no-trailing-slash /mcp URIs, and OAuth 2.1 PKCE S256 for Streamable HTTP MCP servers in Node.js 22 and Cloudflare Workers." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/rfc-9728-oauth-mcp-guide/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="RFC 9728 OAuth 2.1 MCP Guide: Protected Resource Metadata &amp; PKCE S256" />
+  <meta property="og:description" content="Implement compliant /.well-known/oauth-protected-resource, 401 WWW-Authenticate resource_metadata probes, canonical /mcp URI matching, and PKCE S256 in Node 22 and Cloudflare Workers." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/rfc-9728-oauth-mcp-guide/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="RFC 9728 OAuth 2.1 MCP Guide: 401 Probe &amp; PKCE S256" />
+  <meta name="twitter:description" content="Stop failing Claude, ChatGPT, and Cursor connector handshakes. Exact RFC 9728 JSON schema, WWW-Authenticate header format, and PKCE S256 checklist." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "RFC 9728 OAuth 2.1 MCP Guide: Protected Resource Metadata, 401 WWW-Authenticate & PKCE S256",
+    "description": "Engineering guide covering RFC 9728 Protected Resource Metadata discovery, HTTP 401 WWW-Authenticate headers, canonical no-trailing-slash /mcp resource URIs, and OAuth 2.1 PKCE S256 for Streamable HTTP MCP servers.",
+    "url": "https://yibai2175-ai.github.io/rfc-9728-oauth-mcp-guide/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/rfc-9728-oauth-mcp-guide/",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "RFC 9728",
+      "OAuth 2.1",
+      "PKCE S256",
+      "Model Context Protocol",
+      "Streamable HTTP"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What does RFC 9728 require for a Remote MCP server?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "RFC 9728 requires exposing a JSON metadata document at /.well-known/oauth-protected-resource with a canonical resource URI matching your exact /mcp endpoint (no trailing slash), an authorization_servers array, and supported bearer_methods_supported (typically [\"header\"])."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What exact HTTP header must an unauthenticated POST /mcp request return?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Return HTTP 401 Unauthorized with WWW-Authenticate: Bearer resource_metadata=\"https://your-host/.well-known/oauth-protected-resource\". Claude Custom Connectors, ChatGPT Connectors, and Cursor follow that URL automatically to begin OAuth 2.1 discovery."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why does a trailing slash on /mcp/ break OAuth discovery?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "RFC 9728 resource identifier validation uses exact URI string matching. If metadata advertises https://example.com/mcp while the client posts to https://example.com/mcp/, token audience checks and Dynamic Client Registration (DCR) fail. Reject or normalize trailing slashes explicitly."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is PKCE S256 mandatory in OAuth 2.1 for MCP?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. OAuth 2.1 mandates Authorization Code with PKCE using SHA-256 (code_challenge_method=S256). Plain PKCE challenges and the legacy implicit flow must be rejected at /authorize and /token."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Where can I find a free working RFC 9728 MCP implementation?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Clone the MIT-licensed repository github.com/yibai2175-ai/mcp-oauth21-starter for a working Node.js 22 and Cloudflare Worker Hacker News reader, or run ActionBridge's 9-check linter (RFC9728_CANONICAL_PROBE) at actionbridge-mcp-hf3mflzhvq-de.a.run.app."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.6; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(27px,4.4vw,42px); line-height:1.15; margin:8px 0 14px; max-width:860px; }
+    h2 { font-size:23px; margin:42px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:17px; max-width:780px; margin:0 0 24px; }
+    .callout { background:#081a30; border:1px solid rgba(56,189,248,0.4); border-left:4px solid var(--cyan); border-radius:12px; padding:14px 18px; margin:18px 0 26px; font-size:14px; color:#e0f2fe; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:14px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; margin:14px 0 24px; background:var(--panel); border:1px solid var(--border); border-radius:12px; overflow:hidden; font-size:14px; }
+    th, td { text-align:left; padding:12px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel-alt); color:#fff; font-size:13px; letter-spacing:0.03em; text-transform:uppercase; }
+    tr:last-child td { border-bottom:none; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .price { font-weight:800; color:#fff; font-size:20px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    ul.clean { padding-left:20px; color:var(--muted); font-size:15px; }
+    ul.clean li { margin-bottom:8px; }
+    ul.clean strong { color:#fff; }
+    details.faq { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-bottom:10px; }
+    details.faq summary { cursor:pointer; font-weight:700; color:#fff; font-size:15px; }
+    details.faq p { margin:10px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } th, td { padding:10px; font-size:13px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/">Hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/mcp/">MCP Workbench</a>
+        <a href="/lab/">60fps Lab</a>
+        <a href="/store/">Store</a>
+        <a href="/claim/">Claim</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / RFC 9728 OAuth 2.1 MCP Guide</div>
+
+    <section>
+      <div class="kicker">Protocol Spec Guide · RFC 9728 · HTTP 401 Probe · PKCE S256</div>
+      <h1>RFC 9728 Protected Resource Metadata, <code>401 WWW-Authenticate</code> &amp; OAuth 2.1 PKCE for MCP</h1>
+      <p class="lead">
+        Most Remote MCP connector failures happen before a single tool call runs. This reference walks through the exact discovery document, <code>401</code> challenge header, canonical no-trailing-slash <code>/mcp</code> URI match, and PKCE <code>S256</code> verification required by Claude, ChatGPT Connectors, and Cursor.
+      </p>
+
+      <div class="callout">
+        <strong>Rule of Thumb:</strong> Never rely on static <code>X-API-Key</code> headers inside client configs. Terminate OAuth 2.1 + PKCE <code>S256</code> at your Streamable HTTP <code>/mcp</code> gateway, advertise RFC 9728 metadata, and inject upstream vendor API keys strictly server-side.
+      </div>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/mcp/">Run Free 9-Check Linter</a>
+        <a class="btn btn-accent" href="https://github.com/yibai2175-ai/mcp-oauth21-starter">Free MIT Starter Repo →</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v2.0 (8 Templates · $19 w/ MCP19)</a>
+      </div>
+    </section>
+
+    <section>
+      <h2>1. The 4-Step RFC 9728 Discovery Handshake</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Step</th>
+              <th>Client Request</th>
+              <th>Required Server Response</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Unauthenticated Probe</strong></td>
+              <td><code>POST /mcp</code> (no <code>Authorization</code> header)</td>
+              <td>HTTP <code>401 Unauthorized</code> + <code>WWW-Authenticate: Bearer resource_metadata="https://your-host/.well-known/oauth-protected-resource"</code></td>
+            </tr>
+            <tr>
+              <td><strong>2. Protected Resource Metadata</strong></td>
+              <td><code>GET /.well-known/oauth-protected-resource</code></td>
+              <td>HTTP <code>200</code> JSON with canonical no-trailing-slash <code>"resource": "https://your-host/mcp"</code> and <code>authorization_servers</code></td>
+            </tr>
+            <tr>
+              <td><strong>3. Authorization Code + PKCE</strong></td>
+              <td><code>GET /authorize?code_challenge=...&amp;code_challenge_method=S256</code></td>
+              <td>Redirect with single-use authorization code; reject <code>plain</code> challenges and mismatched <code>redirect_uri</code></td>
+            </tr>
+            <tr>
+              <td><strong>4. Token Exchange &amp; Tool Call</strong></td>
+              <td><code>POST /token</code> with <code>code_verifier</code>, then <code>POST /mcp</code></td>
+              <td>Verify <code>BASE64URL(SHA256(code_verifier)) === code_challenge</code>, issue scoped bearer token, allow JSON-RPC 2.0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Exact RFC 9728 Metadata JSON &amp; <code>401</code> Header</h2>
+      <p style="color:var(--muted);font-size:15px;">
+        Notice there is <strong>no trailing slash</strong> on the <code>resource</code> field. The URL must match the exact endpoint the MCP client invokes:
+      </p>
+      <div class="code-box">HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+WWW-Authenticate: Bearer resource_metadata="https://api.example.com/.well-known/oauth-protected-resource"
+
+{"error":"invalid_token","error_description":"Missing Bearer token"}</div>
+      <div class="code-box">GET /.well-known/oauth-protected-resource HTTP/1.1
+
+{
+  "resource": "https://api.example.com/mcp",
+  "authorization_servers": ["https://api.example.com"],
+  "bearer_methods_supported": ["header"],
+  "scopes_supported": ["mcp:read", "mcp:tools"],
+  "resource_documentation": "https://yibai2175-ai.github.io/rfc-9728-oauth-mcp-guide/"
+}</div>
+    </section>
+
+    <section>
+      <h2>3. PKCE <code>S256</code> Verification Helper (Zero-Dependency Node 22 &amp; Web Crypto)</h2>
+      <p style="color:var(--muted);font-size:15px;">
+        Both Node.js 22 and Cloudflare Workers support standard Web Crypto APIs so you can ship one deterministic PKCE verifier with zero npm dependencies:
+      </p>
+      <div class="code-box">export async function verifyPkceS256(codeVerifier, expectedChallenge) {
+  const bytes = new TextEncoder().encode(codeVerifier);
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  let binary = "";
+  for (const b of digest) binary += String.fromCharCode(b);
+  const computed = btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return computed.length === expectedChallenge.length &amp;&amp; computed === expectedChallenge;
+}</div>
+      <p style="color:var(--muted);font-size:14px;">
+        In production, compare the UTF-8 byte arrays in constant time (e.g. <code>crypto.timingSafeEqual</code> in Node 22) and delete the authorization code immediately upon first exchange to block replay attacks.
+      </p>
+    </section>
+
+    <section>
+      <h2>4. 6 Common Failures Caught by <code>RFC9728_CANONICAL_PROBE</code></h2>
+      <ul class="clean">
+        <li><strong>Trailing-slash mismatch:</strong> Advertising <code>/mcp</code> while serving <code>/mcp/</code> causes silent audience verification failures.</li>
+        <li><strong>Missing <code>resource_metadata</code> parameter:</strong> Returning a bare <code>401 Unauthorized</code> without <code>WWW-Authenticate: Bearer resource_metadata="..."</code> stalls auto-discovery in Claude and ChatGPT.</li>
+        <li><strong>HTTP instead of HTTPS upstream:</strong> Non-TLS endpoints or SSRF targets (<code>127.0.0.1</code>, <code>169.254.169.254</code>, RFC1918) are blocked.</li>
+        <li><strong>Allowing PKCE <code>plain</code>:</strong> OAuth 2.1 requires <code>code_challenge_method=S256</code> strictly; reject downgrade attempts.</li>
+        <li><strong>Reusable auth codes:</strong> Failing to invalidate codes after the first <code>/token</code> call creates a replay window.</li>
+        <li><strong>Missing safety hints:</strong> Always declare <code>readOnlyHint</code>, <code>destructiveHint</code>, and <code>idempotentHint</code> on every tool returned by <code>tools/list</code>.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>5. Verify Your Endpoint Right Now</h2>
+      <div class="code-box"># 1. Probe metadata endpoint
+curl -sS https://your-host/.well-known/oauth-protected-resource | jq .
+
+# 2. Verify unauthenticated 401 + WWW-Authenticate header
+curl -i -sS -X POST https://your-host/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize"}'
+
+# 3. Connect ActionBridge's public zero-key reference server in Claude Code
+claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp</div>
+    </section>
+
+    <section>
+      <h2>6. Starter Code, 8 Production Templates &amp; Done-For-You</h2>
+      <div class="grid">
+        <div class="card">
+          <div>
+            <span class="tag tag-emerald">FREE · MIT</span>
+            <h3>mcp-oauth21-starter</h3>
+            <div class="price">$0 <span>Open source</span></div>
+            <p>Node 22 + Cloudflare Worker Hacker News MCP reader with RFC 9728 metadata, configurable <code>REQUIRE_AUTH=1</code> <code>401</code> header, and PKCE <code>S256</code>.</p>
+          </div>
+          <a class="btn btn-accent" href="https://github.com/yibai2175-ai/mcp-oauth21-starter">Clone Starter →</a>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag tag-amber">PACK 06 v2.0 · 8 TEMPLATES</span>
+            <h3>Production MCP Server Kit</h3>
+            <div class="price">$19 <span>w/ MCP19 (reg. $29)</span></div>
+            <p>8 verified Node 22 + Worker templates: Stripe, Notion, GitHub, Shopify, Postgres, Slack, Linear &amp; HubSpot — with dry-run mocks &amp; self-tests.</p>
+          </div>
+          <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v2.0 →</a>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag">DONE-FOR-YOU</span>
+            <h3>48h MCP Migration Sprint</h3>
+            <div class="price">$149 <span>Fixed scope</span></div>
+            <p>We convert your Custom GPT, Gemini Gem, or OpenAPI 3.x spec into an RFC 9728-verified OAuth 2.1 MCP server in 48 hours.</p>
+          </div>
+          <a class="btn" href="https://yibai4.gumroad.com/l/tzjabr">Book Sprint ($149) →</a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>7. Frequently Asked Questions</h2>
+      <details class="faq" open>
+        <summary>What does RFC 9728 require for a Remote MCP server?</summary>
+        <p>Expose a JSON document at <code>/.well-known/oauth-protected-resource</code> containing a canonical <code>resource</code> URI matching your exact no-trailing-slash <code>/mcp</code> endpoint, an <code>authorization_servers</code> array, and <code>bearer_methods_supported</code>.</p>
+      </details>
+      <details class="faq">
+        <summary>What exact HTTP header must an unauthenticated POST /mcp request return?</summary>
+        <p>Return HTTP <code>401 Unauthorized</code> with <code>WWW-Authenticate: Bearer resource_metadata="https://your-host/.well-known/oauth-protected-resource"</code>.</p>
+      </details>
+      <details class="faq">
+        <summary>Why does a trailing slash on /mcp/ break OAuth discovery?</summary>
+        <p>RFC 9728 checks exact URI string equality. Advertising <code>/mcp</code> while handling <code>/mcp/</code> breaks token audience matching and DCR flows. Normalize or return <code>400</code> on mismatched trailing slashes.</p>
+      </details>
+      <details class="faq">
+        <summary>Is PKCE S256 mandatory in OAuth 2.1 for MCP?</summary>
+        <p>Yes. Authorization Code + PKCE with <code>code_challenge_method=S256</code> is required. Reject <code>plain</code> challenges and single-use code replays.</p>
+      </details>
+    </section>
+
+    <section>
+      <h2>Related Guides &amp; Resources</h2>
+      <div class="cross-links">
+        <a class="pill-link" href="/claude-mcp-server-templates/">Compare MCP Server Templates →</a>
+        <a class="pill-link" href="/migrate-custom-gpt-to-mcp/">Custom GPT → OAuth 2.1 MCP →</a>
+        <a class="pill-link" href="/migrate-gemini-gems-to-mcp/">Gemini Gems → SKILL.md &amp; MCP →</a>
+        <a class="pill-link" href="/guides/">All Guides Hub →</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/claim/">Order Claim Portal</a></span>
+    </footer>
+  </div>
+</body>
+</html>

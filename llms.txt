@@ -1,0 +1,57 @@
+# Yibai Studio × ActionBridge Labs
+
+> Two focused engineering toolkits: **ActionBridge Labs** (OAuth 2.1 Remote MCP migration tooling, RFC 9728 discovery guides, and production MCP server templates) and **Yibai Studio** (zero-TeXLive pure-Python STEM physics animations, a 10-model 60fps browser lab, and a 9-check deterministic LaTeX auto-fixer).
+
+- Canonical hub: https://yibai2175-ai.github.io/
+- Live Cloud Run app (`v1.5.0` ecosystem): https://actionbridge-mcp-hf3mflzhvq-de.a.run.app
+- Zero-key Remote MCP endpoint: `https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp`
+- Official MCP Registry namespace: `io.github.yibai2175-ai/actionbridge-mcp`
+- Full LLM reference: https://yibai2175-ai.github.io/llms-full.txt
+- Contact: yibai2175@gmail.com
+- Storefront: https://yibai4.gumroad.com
+
+## Quickstart (Claude Code / Cursor / Streamable HTTP)
+
+```bash
+claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp
+```
+
+## Core Interactive Hubs
+
+- [MCP Diagnostic Workbench](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app): Free browser OpenAPI-to-MCP 9-check auditor, bundle exporter, and BYOK portal builder (redirected from https://yibai2175-ai.github.io/mcp/).
+- [10-Model 60fps STEM Lab](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab): Real-time HTML5 Canvas lab with Dark Cinema & Lecture Paper themes, WebM export, and `#linter` 9-check LaTeX auto-fixer (redirected from https://yibai2175-ai.github.io/lab/).
+- [Showcase & 12-SKU Store](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/showcase): Interactive product catalog & Gumroad storefront mirror (redirected from https://yibai2175-ai.github.io/store/).
+- [Order Claim & Intake Vault](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/claim): License lookup, downloads, and 48h sprint brief intake (redirected from https://yibai2175-ai.github.io/claim/).
+
+## SEO Guides & Engineering Playbooks
+
+- [Guides Hub](https://yibai2175-ai.github.io/guides/): Central index of all 8 SEO pages and 7 Dev.to technical deep-dives.
+- [RFC 9728 OAuth 2.1 MCP Guide](https://yibai2175-ai.github.io/rfc-9728-oauth-mcp-guide/): Protected Resource Metadata, `401 WWW-Authenticate`, canonical no-trailing-slash `/mcp` URI alignment, and PKCE `S256`.
+- [Claude MCP Server Templates Comparison](https://yibai2175-ai.github.io/claude-mcp-server-templates/): Free `mcp-oauth21-starter` (HN reader) vs. Pack 06 v2.0 (8 SaaS Templates, `$19 w/ MCP19`) vs. `$149` 48h Migration Sprint.
+- [Migrate Custom GPT Actions to MCP](https://yibai2175-ai.github.io/migrate-custom-gpt-to-mcp/): Dec 11, 2026 consumer & Feb 28, 2027 Enterprise cutoffs, 9-check offline CLI, and 9-file Node 22 + Cloudflare Worker bundle.
+- [Migrate Gemini Gems to SKILL.md & MCP](https://yibai2175-ai.github.io/migrate-gemini-gems-to-mcp/): Dec 17, 2026 / March 2027 transition playbook, portable YAML `SKILL.md`, and BYOK portals.
+- [Spring 2027 STEM Lecture Kit](https://yibai2175-ai.github.io/spring-2027-stem-lecture-kit/): Faculty and TA prep combining the 10-model `/lab`, Packs 01–05, `$45` Mega-Bundle (`BUNDLE45`), and `$79/$149` Custom Reels.
+- [Deterministic Physics LaTeX Checker](https://yibai2175-ai.github.io/physics-latex-checker/): 9 deterministic checks, 3-state verdict (`VERIFIED` / `REFUTED` / `UNDECIDED`), and 1-click auto-fix.
+- [Pure Python Physics Animations](https://yibai2175-ai.github.io/python-physics-animations/): Broadcast-grade Computer Modern Matplotlib animations without TeXLive + Google Colab kits.
+
+## Open-Source GitHub Repositories (MIT)
+
+- [actionbridge-mcp](https://github.com/yibai2175-ai/actionbridge-mcp): Offline 9-check OpenAPI-to-MCP CLI linter, 9-file bundle exporter, and live remote MCP server.
+- [mcp-oauth21-starter](https://github.com/yibai2175-ai/mcp-oauth21-starter): Standalone MIT OAuth 2.1 + RFC 9728 starter (Node 22 + Cloudflare Worker) with public Hacker News reader tools.
+- [python-stem-physics-animations](https://github.com/yibai2175-ai/python-stem-physics-animations): Pure-Python zero-TeXLive physics & math animation teasers.
+- [visual-algorithms-python](https://github.com/yibai2175-ai/visual-algorithms-python): 8×8 2D DCT wave synthesis, PRNG spectra, thin-lens bokeh & visual algorithms teasers.
+
+## Key Paid & Free Offers (12 Gumroad SKUs)
+
+- Free STEM & MCP Starter Pack (`$0+`): https://yibai4.gumroad.com/l/adsbb
+- Pack 06 v2.0 — 8 Production MCP OAuth 2.1 Templates (`$19 w/ MCP19`, reg. `$29`): https://yibai4.gumroad.com/l/wzhtph
+- 48h Done-For-You MCP Migration Sprint (`$149` fixed): https://yibai4.gumroad.com/l/tzjabr
+- ActionBridge Pass — 9-File `.ZIP` (`$29` one-time): https://yibai4.gumroad.com/l/axmezq
+- Hosted Remote MCP Pro (`$19/mo`, 10 endpoints): https://yibai4.gumroad.com/l/yjrbd
+- All-Access STEM Mega-Bundle, Packs 01–05 (`$45 w/ BUNDLE45`, reg. `$59`): https://yibai4.gumroad.com/l/hrtmnw
+- 48h Custom 1080p STEM Animation Reel (`$79 / $149`): https://yibai4.gumroad.com/l/kodakm
+
+## Optional
+
+- [Complete Technical Reference (`llms-full.txt`)](https://yibai2175-ai.github.io/llms-full.txt)
+- [XML Sitemap](https://yibai2175-ai.github.io/sitemap.xml)

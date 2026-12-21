@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RFC 9728 OAuth 2.1 MCP完全ガイド：401 WWW-Authenticate・PKCE S256・10項目検査 | ActionBridge Labs</title>
+  <meta name="description" content="Streamable HTTP Remote MCPサーバーに必須のRFC 9728保護リソースメタデータ、HTTP 401 WWW-Authenticate応答、末尾スラッシュなし正規/mcp URI、OAuth 2.1 PKCE S256、およびMIT製10チェックCLI mcp-rfc9728-probeの日本語実装ガイド。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/rfc-9728-oauth-mcp-guide/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/rfc-9728-oauth-mcp-guide/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/rfc-9728-oauth-mcp-guide/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/rfc-9728-oauth-mcp-guide/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="RFC 9728 OAuth 2.1 MCP完全ガイド（日本語版）" />
+  <meta property="og:description" content="Claude / ChatGPT / CursorのMCPコネクタ接続エラーを解消。RFC 9728 JSONスキーマ、401プローブ、PKCE S256検証、無料ジェネレーター、Pack 06 v3.0（12テンプレート・約¥2,900）解説。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/rfc-9728-oauth-mcp-guide/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="RFC 9728 OAuth 2.1 MCP完全ガイド — ActionBridge Labs" />
+  <meta name="twitter:description" content="401 WWW-Authenticate・PKCE S256・末尾スラッシュ問題とmcp-rfc9728-probe 10チェック検査の日本語解説。" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "RFC 9728 OAuth 2.1 MCP完全ガイド：保護リソースメタデータ、401 WWW-Authenticate、PKCE S256",
+    "description": "RFC 9728保護リソースメタデータJSON、HTTP 401 WWW-Authenticate応答、末尾スラッシュなし/mcp URIの厳密一致、OAuth 2.1 PKCE S256実装、mcp-rfc9728-probeによる10チェック検査の日本語ガイド。",
+    "url": "https://yibai2175-ai.github.io/jp/rfc-9728-oauth-mcp-guide/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/jp/rfc-9728-oauth-mcp-guide/",
+    "inLanguage": "ja",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "RFC 9728",
+      "OAuth 2.1",
+      "PKCE S256",
+      "Model Context Protocol",
+      "Streamable HTTP"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "RFC 9728でRemote MCPサーバーに必須となるJSONフィールドは何ですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "/.well-known/oauth-protected-resource で末尾スラッシュなしの正規resource URI（例：https://example.com/mcp）、authorization_servers配列、bearer_methods_supported（通常[\"header\"]）を返す必要があります。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "未認証の POST /mcp にはどのようなHTTPヘッダを返すべきですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "HTTP 401 Unauthorized とともに WWW-Authenticate: Bearer resource_metadata=\"https://your-host/.well-known/oauth-protected-resource\" を返します。Claude・ChatGPT・CursorはこのURLを自動取得してOAuth 2.1フローを開始します。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "末尾スラッシュ /mcp/ はなぜエラーになるのですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "RFC 9728はresource識別子を完全一致で検証するため、メタデータが /mcp なのに /mcp/ へアクセスまたはリダイレクトされるとトークンaudience検証やDCRが失敗します。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "自社のMCPサーバーがRFC 9728に準拠しているか自動でテストできますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "はい。MIT公開の mcp-rfc9728-probe（CLI & GitHub Action）で10項目を自動検査できるほか、ブラウザ上の無料RFC 9728ジェネレーター（/tools/rfc9728-generator/）とJSON-RPCテスター（/tools/mcp-jsonrpc-tester/）も利用できます。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.7; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12.5px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.1em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(25px,4vw,38px); line-height:1.25; margin:8px 0 14px; max-width:880px; }
+    h2 { font-size:22px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:16.5px; max-width:800px; margin:0 0 22px; }
+    .callout { background:#081a30; border:1px solid rgba(56,189,248,0.4); border-left:4px solid var(--cyan); border-radius:12px; padding:14px 18px; margin:18px 0 24px; font-size:14px; color:#e0f2fe; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 26px; }
+    .btn { display:inline-block; padding:10px 16px; border-radius:10px; font-weight:700; font-size:13.5px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; line-height:1.55; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; margin:14px 0 24px; background:var(--panel); border:1px solid var(--border); border-radius:12px; overflow:hidden; font-size:13.5px; }
+    th, td { text-align:left; padding:12px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel-alt); color:#fff; font-weight:700; }
+    tr:last-child td { border-bottom:none; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .price { font-weight:800; color:#fff; font-size:19px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:12.5px; font-weight:600; display:block; margin-top:2px; }
+    ul.clean { padding-left:20px; color:var(--muted); font-size:14.5px; }
+    ul.clean li { margin-bottom:8px; }
+    ul.clean strong { color:#fff; }
+    details.faq { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-bottom:10px; }
+    details.faq summary { cursor:pointer; font-weight:700; color:#fff; font-size:15px; }
+    details.faq p { margin:10px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } th, td { padding:10px; font-size:12.5px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/jp/">JPハブ</a>
+        <a href="/jp/custom-gpt-mcp-migration/">MCP移行ガイド</a>
+        <a href="/jp/python-physics-lab/">Python物理ラボ</a>
+        <a href="/tools/">無料ツール</a>
+        <a href="/mcp/">MCP診断</a>
+        <a href="/guides/">全ガイド</a>
+        <a href="/rfc-9728-oauth-mcp-guide/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / RFC 9728 OAuth 2.1 MCP完全ガイド</div>
+
+    <section>
+      <div class="kicker">プロトコル仕様ガイド · RFC 9728 · HTTP 401プローブ · PKCE S256</div>
+      <h1>RFC 9728 保護リソースメタデータ・<code>401 WWW-Authenticate</code>・OAuth 2.1 PKCE 完全実装ガイド</h1>
+      <p class="lead">
+        Remote MCPコネクタ（Claude・ChatGPT Connectors・Cursor）の接続失敗の大半は、ツール実行前のOAuth 2.1ディスカバリー段階で起きています。本記事では、必須のメタデータJSON、<code>401</code>レスポンスヘッダ、末尾スラッシュなしの正規<code>/mcp</code>一致、PKCE <code>S256</code>検証、そしてMIT公開の10項目検査ツール<code>mcp-rfc9728-probe</code>の使い方を解説します。
+      </p>
+
+      <div class="callout">
+        <strong>重要原則：</strong> クライアント設定やOpenAPI仕様へ静的<code>X-API-Key</code>を埋め込まないでください。Streamable HTTP <code>/mcp</code>ゲートウェイでOAuth 2.1 + PKCE <code>S256</code>を終端し、外部APIキーはサーバー側の環境変数のみに隔離します。
+      </div>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/tools/rfc9728-generator/">無料RFC 9728ジェネレーターを開く</a>
+        <a class="btn btn-accent" href="https://github.com/yibai2175-ai/mcp-rfc9728-probe">MIT: mcp-rfc9728-probe →</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v3.0（12テンプレート・約¥2,900）</a>
+      </div>
+    </section>
+
+    <section>
+      <h2>1. RFC 9728 ディスカバリーの4ステップ</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ステップ</th>
+              <th>クライアントリクエスト</th>
+              <th>必須のサーバーレスポンス</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. 未認証プローブ</strong></td>
+              <td><code>POST /mcp</code>（<code>Authorization</code>ヘッダなし）</td>
+              <td>HTTP <code>401 Unauthorized</code> + <code>WWW-Authenticate: Bearer resource_metadata="https://your-host/.well-known/oauth-protected-resource"</code></td>
+            </tr>
+            <tr>
+              <td><strong>2. メタデータ取得</strong></td>
+              <td><code>GET /.well-known/oauth-protected-resource</code></td>
+              <td>HTTP <code>200</code> JSON。末尾スラッシュなしの正規<code>"resource": "https://your-host/mcp"</code>と<code>authorization_servers</code>配列を含める</td>
+            </tr>
+            <tr>
+              <td><strong>3. 認可コード + PKCE</strong></td>
+              <td><code>GET /authorize?code_challenge=...&amp;code_challenge_method=S256</code></td>
+              <td>使い捨て認可コードを返却。<code>plain</code>方式や不一致の<code>redirect_uri</code>は必ず拒否</td>
+            </tr>
+            <tr>
+              <td><strong>4. トークン交換とツール実行</strong></td>
+              <td><code>POST /token</code>（<code>code_verifier</code>付き）→ <code>POST /mcp</code></td>
+              <td><code>BASE64URL(SHA256(code_verifier)) === code_challenge</code>を定数時間比較で検証し、スコープ付きトークン発行</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. 必須の <code>401</code> ヘッダと保護リソースJSON</h2>
+      <p style="color:var(--muted);font-size:14.5px;">
+        ブラウザで即座に自分のドメイン用のJSON・ヘッダ・PKCEペアを生成したい場合は、<a href="/tools/rfc9728-generator/">無料RFC 9728 &amp; PKCE S256ジェネレーター</a>を利用できます。
+      </p>
+      <div class="code-box">HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+WWW-Authenticate: Bearer resource_metadata="https://api.example.com/.well-known/oauth-protected-resource"
+
+{"error":"invalid_token","error_description":"Missing Bearer token"}</div>
+      <div class="code-box">GET /.well-known/oauth-protected-resource HTTP/1.1
+
+{
+  "resource": "https://api.example.com/mcp",
+  "authorization_servers": ["https://api.example.com"],
+  "bearer_methods_supported": ["header"],
+  "scopes_supported": ["mcp:read", "mcp:tools"],
+  "resource_documentation": "https://yibai2175-ai.github.io/jp/rfc-9728-oauth-mcp-guide/"
+}</div>
+    </section>
+
+    <section>
+      <h2>3. <code>mcp-rfc9728-probe</code> で10項目を自動検査（MIT / 依存関係ゼロ）</h2>
+      <p style="color:var(--muted);font-size:14.5px;">
+        Node.js 22標準モジュールのみで動作する<a href="https://github.com/yibai2175-ai/mcp-rfc9728-probe">mcp-rfc9728-probe</a>を使えば、HTTPS正規化・<code>401</code>ヘッダ・メタデータ完全一致・PKCE <code>S256</code>・CORSプリフライト・<code>Mcp-Session-Id</code>公開・<code>initialize</code>・<code>tools/list</code>安全アノテーション・<code>-32600</code>エラー応答・<code>/mcp/</code>末尾スラッシュ処理の全10項目をCLIおよびGitHub Actionで自動検査できます。
+      </p>
+      <div class="code-box"># CLIでリモートMCPエンドポイントを検査
+node bin/mcp-rfc9728-probe.mjs https://your-host/mcp --markdown
+
+# 公開・読み取り専用の参考エンドポイントをブラウザで試す
+# /tools/mcp-jsonrpc-tester/ または Claude Code から直接接続：
+claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp</div>
+    </section>
+
+    <section>
+      <h2>4. よくある接続エラー6選（<code>RFC9728_CANONICAL_PROBE</code>で検出）</h2>
+      <ul class="clean">
+        <li><strong>末尾スラッシュの不一致：</strong> メタデータが<code>/mcp</code>なのにサーバーが<code>/mcp/</code>を返す・301転送するとaudience検証が破綻します。</li>
+        <li><strong><code>resource_metadata</code>欠落：</strong> 裸の<code>401 Unauthorized</code>だけではClaude / ChatGPTの自動ディスカバリーが開始されません。</li>
+        <li><strong>非HTTPS / SSRF対象URL：</strong> TLSなしやローカルアドレス（<code>127.0.0.1</code>, <code>169.254.169.254</code>）は拒否されます。</li>
+        <li><strong>PKCE <code>plain</code>の許可：</strong> OAuth 2.1では<code>S256</code>のみ必須です。ダウングレード試行は弾いてください。</li>
+        <li><strong>認可コードの再利用：</strong> 初回<code>/token</code>交換後に即座に無効化しないとリプレイ攻撃の隙が生まれます。</li>
+        <li><strong>ツール安全アノテーション欠落：</strong> <code>readOnlyHint</code>・<code>destructiveHint</code>・<code>idempotentHint</code>を全ツールに明示してください。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>5. 無料ツール・本番12テンプレート・48h移行代行</h2>
+      <div class="grid">
+        <div class="card">
+          <div>
+            <span class="tag tag-emerald">無料 · MIT公開</span>
+            <h3>mcp-rfc9728-probe &amp; スターター</h3>
+            <div class="price">¥0 ($0) <span>OSS / 依存関係ゼロ</span></div>
+            <p>10チェックRFC 9728検査CLI（GitHub Action対応）と、Node 22 + Cloudflare WorkerのOAuth 2.1参考実装（<code>mcp-oauth21-starter</code>）。</p>
+          </div>
+          <a class="btn btn-accent" href="https://github.com/yibai2175-ai/mcp-rfc9728-probe">GitHubで見る →</a>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag tag-amber">PACK 06 v3.0 · 全12テンプレート</span>
+            <h3>Production MCP Server Kit v3.0</h3>
+            <div class="price">約¥2,900 ($19) <span>コード MCP19（通常 $29 / 約¥4,400）</span></div>
+            <p>Stripe・Notion・GitHub・Shopify・Postgres・Slack・Linear・HubSpot・Airtable・Jira・Zendesk・Supabase（読取専用）の12サーバー（36ツール）。Node 22 + Cloudflare Worker両対応。</p>
+          </div>
+          <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v3.0を入手 →</a>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag">丸投げ代行 · 48時間納品</span>
+            <h3>48h MCP移行代行スプリント</h3>
+            <div class="price">約¥22,800 ($149) <span>固定価格（米ドル決済）</span></div>
+            <p>お使いのCustom GPT / Gemini GemやOpenAPI 3.x仕様を、RFC 9728検証済みOAuth 2.1 MCPサーバーへ48時間以内に移行納品します。</p>
+          </div>
+          <a class="btn" href="https://yibai4.gumroad.com/l/tzjabr">スプリントを予約 ($149) →</a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>6. よくある質問（FAQ）</h2>
+      <details class="faq" open>
+        <summary>RFC 9728でRemote MCPサーバーに必須となるJSONフィールドは何ですか？</summary>
+        <p><code>/.well-known/oauth-protected-resource</code> で末尾スラッシュなしの正規<code>resource</code> URI（例：<code>https://example.com/mcp</code>）、<code>authorization_servers</code>配列、<code>bearer_methods_supported</code>を返します。</p>
+      </details>
+      <details class="faq">
+        <summary>未認証の POST /mcp にはどのようなHTTPヘッダを返すべきですか？</summary>
+        <p>HTTP <code>401 Unauthorized</code> とともに <code>WWW-Authenticate: Bearer resource_metadata="https://your-host/.well-known/oauth-protected-resource"</code> を返します。</p>
+      </details>
+      <details class="faq">
+        <summary>日本円での価格表記は実際の請求額と同じですか？</summary>
+        <p>Gumroadでの決済通貨は米ドル（USD）です。<code>約¥2,900 ($19)</code> や <code>約¥22,800 ($149)</code> は為替参考目安であり、実際の請求額は決済時点のレートに基づきます。</p>
+      </details>
+    </section>
+
+    <section>
+      <h2>関連ガイド・無料ブラウザツール</h2>
+      <div class="cross-links">
+        <a class="pill-link" href="/tools/rfc9728-generator/">RFC 9728ジェネレーター →</a>
+        <a class="pill-link" href="/tools/mcp-jsonrpc-tester/">JSON-RPC 2.0テスター →</a>
+        <a class="pill-link" href="/tools/migration-roi-calculator/">移行ROIシミュレーター →</a>
+        <a class="pill-link" href="/jp/custom-gpt-mcp-migration/">Custom GPT / Gem移行ガイド(JA) →</a>
+        <a class="pill-link" href="/mcp-compliance-checklist/">2026 MCPチェックリスト(EN) →</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>お問い合わせ: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/jp/">JPハブ</a> · <a href="/rfc-9728-oauth-mcp-guide/" hreflang="en" lang="en">English Version</a></span>
+    </footer>
+  </div>
+</body>
+</html>

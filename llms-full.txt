@@ -4,6 +4,8 @@ Last updated: 2026-12-21
 Publisher: Yibai Studio × ActionBridge Labs
 Contact: yibai2175@gmail.com
 Primary Hub: https://yibai2175-ai.github.io/
+Japanese Hub: https://yibai2175-ai.github.io/jp/
+Free Browser Tools Hub: https://yibai2175-ai.github.io/tools/
 Live App Host: https://actionbridge-mcp-hf3mflzhvq-de.a.run.app
 Storefront: https://yibai4.gumroad.com
 GitHub Org/User: https://github.com/yibai2175-ai
@@ -42,7 +44,7 @@ Verified live read-only tools (`readOnlyHint: true`, `destructiveHint: false`, `
 1. `diagnose_openapi_mcp_migration` — Audits OpenAI Custom GPT, Gemini Gem, or OpenAPI 3.x specs (JSON/YAML up to 60,000 chars) with recursive `$ref`/`allOf`/`oneOf`/`anyOf` resolution across 9 deterministic checks (`RETIRED_HOST_LINK`, `OPENAPI_PRESENT`/`OPENAPI_VALID`, `HTTPS_UPSTREAM`, `STATIC_API_KEY_BLOCKER`, `OPERATION_IDS`, `MCP_ANNOTATIONS`, `SKILL_INSTRUCTIONS`, `OAUTH_DISCOVERY`, `RFC9728_CANONICAL_PROBE`).
 2. `audit_physics_latex` — Deterministically lints physics/math LaTeX source (up to 60,000 chars) across 9 checks (`MATH_DELIMITERS`, `SYMBOL_DRIFT`, `VECTOR_NOTATION`, `DIFFERENTIAL_OPERATOR`, `BRACKET_COMMUTATOR`, `EQUATION_LABELS`, `COLUMN_OVERFLOW`, `PHYSICAL_UNITS`, `NUMERIC_IDENTITY_SANITY`) with 3-state verdict (`VERIFIED` / `REFUTED` / `UNDECIDED`).
 3. `autofix_physics_latex` — Applies deterministic repairs (vector notation consistency, Greek variants, upright `\mathrm{d}x` differentials, equation labels, wide fraction formatting, delimiter closure) and returns repaired LaTeX plus before/after scores and verdicts.
-4. `generate_mcp_migration_plan` — Generates a deterministic step-by-step migration roadmap from a retired Custom GPT Action or Gemini Gem to an OAuth 2.1 (PKCE S256 + RFC 9728) Remote MCP server, including estimated DIY effort vs. Pack 06 v2.0 (`$19 w/ MCP19`) vs. 48h Done-For-You Sprint (`$149`).
+4. `generate_mcp_migration_plan` — Generates a deterministic step-by-step migration roadmap from a retired Custom GPT Action or Gemini Gem to an OAuth 2.1 (PKCE S256 + RFC 9728) Remote MCP server, including estimated DIY effort vs. Pack 06 v3.0 (`$19 w/ MCP19`) vs. 48h Done-For-You Sprint (`$149`).
 
 (Live in `v1.5.0` on Cloud Run `actionbridge-mcp-00009-brm` and Official MCP Registry `io.github.yibai2175-ai/actionbridge-mcp` `1.5.0`.)
 
@@ -62,17 +64,19 @@ Plus `#linter` — Deterministic 9-check Physics LaTeX Auto-Fixer with 3-state v
 
 ---
 
-## 3. Open-Source GitHub Repositories (5 MIT Repos)
+## 3. Open-Source GitHub Repositories (6 MIT Repos)
 
 1. **`yibai2175-ai/actionbridge-mcp`** — https://github.com/yibai2175-ai/actionbridge-mcp
    Offline 9-check OpenAPI-to-MCP CLI linter (`node bin/actionbridge-lint.mjs`), 9-file Node 22 + Cloudflare Worker bundle exporter, deterministic 9-check physics LaTeX linter, and live Cloud Run remote MCP server (`io.github.yibai2175-ai/actionbridge-mcp`).
 2. **`yibai2175-ai/mcp-oauth21-starter`** — https://github.com/yibai2175-ai/mcp-oauth21-starter
    Standalone MIT OAuth 2.1 + RFC 9728 starter template (`v1.0.0`) shipping BOTH `node-server/server.mjs` (zero-dependency Node 22 Streamable HTTP) and `cloudflare-worker/src/index.ts` implementing a public read-only Hacker News / Algolia JSON API MCP reader (`hn_search_stories`, `hn_get_story_comments`, `hn_front_page`), configurable `REQUIRE_AUTH` `401 WWW-Authenticate` header, PKCE `S256` verifier, `SKILL.md`, `.mcp.json`, and self-test suite.
-3. **`yibai2175-ai/physics-latex-referee`** — https://github.com/yibai2175-ai/physics-latex-referee
+3. **`yibai2175-ai/mcp-rfc9728-probe`** — https://github.com/yibai2175-ai/mcp-rfc9728-probe
+   Standalone MIT zero-dependency Node 22 CLI (`bin/mcp-rfc9728-probe.mjs`) and reusable composite GitHub Action (`action.yml`) probing any Streamable HTTP MCP endpoint across 10 compliance checks: canonical HTTPS `/mcp`, `401 WWW-Authenticate: Bearer resource_metadata=...`, `/.well-known/oauth-protected-resource` JSON exact match, `authorization_servers` PKCE `S256`, `OPTIONS` CORS preflight, `Access-Control-Expose-Headers: Mcp-Session-Id`, `POST /mcp` `initialize`, `tools/list` annotations, `-32600` invalid JSON-RPC error handling, and `/mcp/` trailing-slash safety.
+4. **`yibai2175-ai/physics-latex-referee`** — https://github.com/yibai2175-ai/physics-latex-referee
    Standalone MIT deterministic 9-check physics LaTeX linter & auto-fixer CLI (`bin/physics-latex-referee.mjs` with `--fix`, `--in-place`, `--json`, `--markdown`, `--strict`, recursive `.tex` scan) plus reusable composite Node 22 GitHub Action (`action.yml`) writing Markdown audit reports to `$GITHUB_STEP_SUMMARY`.
-4. **`yibai2175-ai/python-stem-physics-animations`** — https://github.com/yibai2175-ai/python-stem-physics-animations
+5. **`yibai2175-ai/python-stem-physics-animations`** — https://github.com/yibai2175-ai/python-stem-physics-animations
    Pure-Python zero-TeXLive physics & math animation teasers (Computer Modern mathtext, NumPy, Matplotlib, Pillow, ffmpeg).
-5. **`yibai2175-ai/visual-algorithms-python`** — https://github.com/yibai2175-ai/visual-algorithms-python
+6. **`yibai2175-ai/visual-algorithms-python`** — https://github.com/yibai2175-ai/visual-algorithms-python
    8×8 2D DCT wave synthesis, PRNG spectral artifacts, thin-lens bokeh, neural saddle momentum, and visual algorithms teasers.
 
 ---
@@ -81,9 +85,9 @@ Plus `#linter` — Deterministic 9-check Physics LaTeX Auto-Fixer with 3-state v
 
 | # | SKU / Product | Price | Promo Code | Direct URL | Track | Contents |
 |---:|---|---:|---|---|---|---|
-| 1 | Free STEM & MCP Starter Pack v2.0 | `$0+` | — | https://yibai4.gumroad.com/l/adsbb | Both | Verified 4-scene Colab notebook (DCT, Photonics, Hofstadter, Saddle), offline `latex-audit.mjs` quickstart, `RFC9728_MCP_QUICKSTART.md`, coupon vault & 5-repo catalog |
-| 2 | All-Access Mega-Bundle v2.0 (Packs 01–05) | `$45` | `BUNDLE45` (reg. `$59`) | https://yibai4.gumroad.com/l/hrtmnw | Track B | All 5 Yibai Studio STEM kits (now incl. Pack 02 v2.0) + 4 verified Google Colab `.ipynb` notebooks in one ZIP |
-| 3 | Pack 01 — STEM Visual Explainer Kit | `$19` | `EARLY19` (reg. `$29`) | https://yibai4.gumroad.com/l/zndgil | Track B | 5 pure-Python physics/math scenes (16:9 + 9:16, Dark & Paper) + Colab `.ipynb` |
+| 1 | Free STEM & MCP Starter Pack v2.0 | `$0+` | — | https://yibai4.gumroad.com/l/adsbb | Both | Verified 4-scene Colab notebook (DCT, Photonics, Hofstadter, Saddle), offline `latex-audit.mjs` quickstart, `RFC9728_MCP_QUICKSTART.md`, coupon vault & MIT repo catalog |
+| 2 | All-Access Mega-Bundle v3.0 (Packs 01–05) | `$45` | `BUNDLE45` (reg. `$59`) | https://yibai4.gumroad.com/l/hrtmnw | Track B | All 5 Yibai Studio STEM kits (now incl. Pack 01 v2.0 8 Scenes + Pack 02 v2.0 5 SymPy + LaTeX CLI) + verified Google Colab `.ipynb` notebooks in one ZIP |
+| 3 | Pack 01 v2.0 — STEM Visual Explainer Kit | `$19` | `EARLY19` (reg. `$29`) | https://yibai4.gumroad.com/l/zndgil | Track B | 8 pure-Python dual-theme physics/math scenes (16:9 + 9:16, Dark & Paper; incl. Mohr/Euler buckling, SSH edge modes, Bloch/Lindblad decoherence) + Colab `.ipynb` |
 | 4 | Pack 02 v2.0 — AI Physics Referee SymPy Suite | `$24` | — | https://yibai4.gumroad.com/l/lekie | Track B | 5 SymPy verifiers (SSH winding, Haldane FHS Chern, Bloch/Lindblad CPTP positivity, Mohr/Euler buckling) + offline 9-check 3-state LaTeX referee (`latex-audit.mjs` & `run_latex_referee.mjs`) + Colab `.ipynb` |
 | 5 | Pack 03 — Visual Algorithms & Quantum | `$14` | `ALGO14` (reg. `$19`) | https://yibai4.gumroad.com/l/nvhfdx | Track B | 64-wave DCT, RANDU vs Xoshiro FFT, 180° shutter, Bloch phasors, 2.5D bokeh + Colab |
 | 6 | Pack 04 — AP/IB/Olympiad LaTeX + Python | `$14` | `CALC14` (reg. `$19`) | https://yibai4.gumroad.com/l/evgdqu | Track B | 4 editable `.tex` workbooks, PDFs, 60-pt teacher rubric, Python sims + Colab `.ipynb` |
@@ -91,43 +95,50 @@ Plus `#linter` — Deterministic 9-check Physics LaTeX Auto-Fixer with 3-state v
 | 8 | 48h Custom 1080p STEM Animation Reel | `$79 / $149` | — | https://yibai4.gumroad.com/l/kodakm | Track B | SymPy-verified bespoke 1080p MP4 animations (`15s` / `30–45s`, 16:9 and/or 9:16, Dark or Paper) |
 | 9 | ActionBridge Pass (9-File `.ZIP`) | `$29` | — | https://yibai4.gumroad.com/l/axmezq | Track A | Node 22 OAuth 2.1 PKCE server, Cloudflare Worker, `SKILL.md`, Cursor config, RFC 9728 metadata + 1 BYOK portal |
 | 10 | Hosted Remote MCP Pro | `$19/mo` | — | https://yibai4.gumroad.com/l/yjrbd | Track A | Up to 10 live Streamable HTTP `/mcp/:slug` endpoints + 10 zero-key BYOK client portals |
-| 11 | Pack 06 v2.0 — 8 Production MCP OAuth 2.1 Templates | `$19` | `MCP19` (reg. `$29`) | https://yibai4.gumroad.com/l/wzhtph | Track A | 8 working Node 22 + Cloudflare Worker OAuth 2.1 MCP servers: Stripe, Notion, GitHub, Shopify, Postgres (read-only), Slack, Linear, HubSpot — with RFC 9728 discovery, `401 WWW-Authenticate`, PKCE `S256`, dry-run mock mode, and `run_all_selftests.mjs` |
+| 11 | Pack 06 v3.0 — 12 Production MCP OAuth 2.1 Templates | `$19` | `MCP19` (reg. `$29`) | https://yibai4.gumroad.com/l/wzhtph | Track A | 12 working Node 22 + Cloudflare Worker OAuth 2.1 MCP servers (36 tools): Stripe, Notion, GitHub, Shopify, Postgres (read-only), Slack, Linear, HubSpot, Airtable, Jira, Zendesk, Supabase (read-only) — with RFC 9728 discovery, `401 WWW-Authenticate`, PKCE `S256`, `dry_run` write guards, dry-run mock mode, and `run_all_selftests.mjs` |
 | 12 | 48h Done-For-You MCP Migration Sprint | `$149` | — | https://yibai4.gumroad.com/l/tzjabr | Track A | Fixed-scope 48h migration of your Custom GPT or Gemini Gem + OpenAPI spec into a verified OAuth 2.1 MCP server (intake at `/claim`) |
 
 ---
 
-## 5. All Pages & Free Browser Tools on `yibai2175-ai.github.io` (21 Sitemap Routes)
+## 5. All Pages & Free Browser Tools on `yibai2175-ai.github.io` (28 Sitemap Routes)
 
-### English Hubs & SEO Playbooks (10 Content Pages + Guides Hub)
-1. https://yibai2175-ai.github.io/ — Dual-track studio hub, 4-tool MCP quickstart, 10-model `/lab` directory, 12-SKU catalog, 5 MIT repos, and 7 Dev.to articles.
-2. https://yibai2175-ai.github.io/guides/ — Central knowledge hub indexing all 10 EN guides, 3 JP guides, 2 free browser tools, 5 MIT repos, and 7 Dev.to deep-dives.
-3. https://yibai2175-ai.github.io/openapi-to-mcp-converter/ — OpenAPI 3.x to Streamable HTTP MCP converter & 9-check RFC 9728 linter guide with links to free browser tools.
-4. https://yibai2175-ai.github.io/free-physics-simulation-lab/ — Complete directory of all 10 interactive 60fps browser simulations with direct `?model=` & `?theme=` deep links.
-5. https://yibai2175-ai.github.io/rfc-9728-oauth-mcp-guide/ — Engineering specification guide for RFC 9728 Protected Resource Metadata, `401 WWW-Authenticate: Bearer resource_metadata="..."`, canonical no-trailing-slash `/mcp` URI alignment, and OAuth 2.1 PKCE `S256`.
-6. https://yibai2175-ai.github.io/claude-mcp-server-templates/ — Side-by-side comparison of free MIT `mcp-oauth21-starter` (Hacker News reader) vs. Pack 06 v2.0 (8 SaaS Templates, `$19 w/ MCP19`) vs. `$149` Done-For-You Migration Sprint.
-7. https://yibai2175-ai.github.io/spring-2027-stem-lecture-kit/ — Faculty & TA Spring 2027 lecture prep guide covering the 10-model `/lab`, Packs 01–05, `$45` Mega-Bundle v2.0 (`BUNDLE45`), and `$79/$149` Custom 1080p Reels.
-8. https://yibai2175-ai.github.io/migrate-custom-gpt-to-mcp/ — OpenAI Custom GPT Actions retirement guide (Dec 11, 2026 consumer / Feb 28, 2027 Enterprise), 9-check offline linter, and 9-file `.ZIP` export.
-9. https://yibai2175-ai.github.io/migrate-gemini-gems-to-mcp/ — Google Gemini Gems sunset guide (Dec 17, 2026 / March 2027 Workspace transition), portable `SKILL.md` YAML frontmatter, and zero-key BYOK portals.
-10. https://yibai2175-ai.github.io/physics-latex-checker/ — 9 deterministic physics LaTeX checks, 3-state verdict (`VERIFIED` / `REFUTED` / `UNDECIDED`), browser `/lab#linter`, remote MCP usage, and `physics-latex-referee`.
-11. https://yibai2175-ai.github.io/python-physics-animations/ — Pure-Python physics animations without TeXLive using Computer Modern mathtext, 10-model browser lab, and verified Colab kits.
+### English Hubs & SEO Playbooks (11 Content Pages + Guides Hub)
+1. https://yibai2175-ai.github.io/ — Dual-track studio hub, 4-tool MCP quickstart, 10-model `/lab` directory, 12-SKU catalog, 6 MIT repos, and 7 Dev.to articles.
+2. https://yibai2175-ai.github.io/guides/ — Central knowledge hub indexing all 11 EN guides, 5 JP guides, 5 free browser tools (`/tools/`), 6 MIT repos, and 7 Dev.to deep-dives.
+3. https://yibai2175-ai.github.io/mcp-compliance-checklist/ — 2026 MCP Connector Compliance & Security Audit Checklist linking `mcp-rfc9728-probe`, `/tools/rfc9728-generator/`, `/tools/mcp-jsonrpc-tester/`, Pack 06 v3.0 (12 templates), and `$149` Sprint.
+4. https://yibai2175-ai.github.io/openapi-to-mcp-converter/ — OpenAPI 3.x to Streamable HTTP MCP converter & 9-check RFC 9728 linter guide with links to free browser tools.
+5. https://yibai2175-ai.github.io/free-physics-simulation-lab/ — Complete directory of all 10 interactive 60fps browser simulations with direct `?model=` & `?theme=` deep links.
+6. https://yibai2175-ai.github.io/rfc-9728-oauth-mcp-guide/ — Engineering specification guide for RFC 9728 Protected Resource Metadata, `401 WWW-Authenticate: Bearer resource_metadata="..."`, canonical no-trailing-slash `/mcp` URI alignment, and OAuth 2.1 PKCE `S256`.
+7. https://yibai2175-ai.github.io/claude-mcp-server-templates/ — Side-by-side comparison of free MIT `mcp-oauth21-starter` (Hacker News reader) vs. Pack 06 v3.0 (12 SaaS Templates / 36 Tools, `$19 w/ MCP19`) vs. `$149` Done-For-You Migration Sprint.
+8. https://yibai2175-ai.github.io/spring-2027-stem-lecture-kit/ — Faculty & TA Spring 2027 lecture prep guide covering the 10-model `/lab`, Packs 01–05, `$45` Mega-Bundle v3.0 (`BUNDLE45`), and `$79/$149` Custom 1080p Reels.
+9. https://yibai2175-ai.github.io/migrate-custom-gpt-to-mcp/ — OpenAI Custom GPT Actions retirement guide (Dec 11, 2026 consumer / Feb 28, 2027 Enterprise), 9-check offline linter, and 9-file `.ZIP` export.
+10. https://yibai2175-ai.github.io/migrate-gemini-gems-to-mcp/ — Google Gemini Gems sunset guide (Dec 17, 2026 / March 2027 Workspace transition), portable `SKILL.md` YAML frontmatter, and zero-key BYOK portals.
+11. https://yibai2175-ai.github.io/physics-latex-checker/ — 9 deterministic physics LaTeX checks, 3-state verdict (`VERIFIED` / `REFUTED` / `UNDECIDED`), browser `/lab#linter`, remote MCP usage, and `physics-latex-referee`.
+12. https://yibai2175-ai.github.io/python-physics-animations/ — Pure-Python physics animations without TeXLive using Computer Modern mathtext, 10-model browser lab, and verified Colab kits.
 
-### Japanese Localized Edition (3 JP Pages, `hreflang="ja"`)
-12. https://yibai2175-ai.github.io/jp/ — Japanese storefront & hub featuring all 12 Gumroad SKUs (with JPY reference pricing), 10-model `/lab`, 4 live `/mcp` tools, free `/tools/`, and 5 MIT repos.
-13. https://yibai2175-ai.github.io/jp/custom-gpt-mcp-migration/ — Japanese guide to migrating retired Custom GPT Actions and Gemini Gems to OAuth 2.1 PKCE `S256` + RFC 9728 Remote MCP servers.
-14. https://yibai2175-ai.github.io/jp/python-physics-lab/ — Japanese guide to zero-TeXLive pure-Python physics animations, 10-model 60fps browser lab, and `physics-latex-referee` CI auditing.
+### Japanese Localized Edition (5 JP Pages, `hreflang="ja"`)
+13. https://yibai2175-ai.github.io/jp/ — Japanese storefront & hub featuring all 12 Gumroad SKUs (with JPY reference pricing), 10-model `/lab`, 4 live `/mcp` tools, free `/tools/`, and 6 MIT repos.
+14. https://yibai2175-ai.github.io/jp/custom-gpt-mcp-migration/ — Japanese guide to migrating retired Custom GPT Actions and Gemini Gems to OAuth 2.1 PKCE `S256` + RFC 9728 Remote MCP servers.
+15. https://yibai2175-ai.github.io/jp/rfc-9728-oauth-mcp-guide/ — Japanese RFC 9728 Protected Resource Metadata, `401 WWW-Authenticate`, PKCE `S256`, `mcp-rfc9728-probe`, and Pack 06 v3.0 (12 templates) guide.
+16. https://yibai2175-ai.github.io/jp/python-physics-lab/ — Japanese guide to zero-TeXLive pure-Python physics animations, 10-model 60fps browser lab, and `physics-latex-referee` CI auditing.
+17. https://yibai2175-ai.github.io/jp/physics-latex-checker/ — Japanese guide to 9 deterministic physics LaTeX checks, 3-state verdict, `/tools/physics-latex-checker/`, `/lab#linter`, `physics-latex-referee`, and Pack 02 v2.0 (`$24`).
 
-### Free Zero-Backend Browser Tools (2 Apps)
-15. https://yibai2175-ai.github.io/tools/rfc9728-generator/ — Interactive generator for RFC 9728 `/.well-known/oauth-protected-resource` JSON, `401 WWW-Authenticate` header, WebCrypto SHA-256 PKCE `S256` verifier/challenge, `claude mcp add`, and Cursor `.mcp.json`.
-16. https://yibai2175-ai.github.io/tools/migration-roi-calculator/ — Interactive ROI calculator comparing DIY migration engineering cost vs. Pack 06 v2.0 (`$19 w/ MCP19`) vs. `$149` 48h Sprint, with 1-click Copy Executive Markdown Brief.
+### Free Zero-Backend Browser Tools Hub + 5 Interactive Apps
+18. https://yibai2175-ai.github.io/tools/ — Free browser tools hub linking all 5 zero-backend client-side apps plus MIT CLI upgrades.
+19. https://yibai2175-ai.github.io/tools/rfc9728-generator/ — Interactive generator for RFC 9728 `/.well-known/oauth-protected-resource` JSON, `401 WWW-Authenticate` header, WebCrypto SHA-256 PKCE `S256` verifier/challenge, `claude mcp add`, and Cursor `.mcp.json`.
+20. https://yibai2175-ai.github.io/tools/migration-roi-calculator/ — Interactive ROI calculator comparing DIY migration engineering cost vs. Pack 06 v3.0 (`$19 w/ MCP19`) vs. `$149` 48h Sprint, with 1-click Copy Executive Markdown Brief.
+21. https://yibai2175-ai.github.io/tools/skill-md-converter/ — Converts retired Custom GPT / Gemini Gem system prompts into portable YAML frontmatter `SKILL.md` + `.mcp.json`, flagging vendor-locked tokens with diff report and `.md` download.
+22. https://yibai2175-ai.github.io/tools/mcp-jsonrpc-tester/ — Interactive Streamable HTTP `POST /mcp` JSON-RPC 2.0 request builder (`initialize`, `tools/list`, and all 4 live tools), copyable `curl`, and live CORS Run button.
+23. https://yibai2175-ai.github.io/tools/physics-latex-checker/ — Instant client-side deterministic Physics LaTeX Quick-Linter (delimiters, `\vec`/`\mathbf` mixing, italic `dx/dt`, missing labels, contradictions) with sample presets and Auto-Fix.
 
 Redirect aliases (`HTTP 200` meta-refresh + canonical):
-- https://yibai2175-ai.github.io/mcp/ → https://actionbridge-mcp-hf3mflzhvq-de.a.run.app
-- https://yibai2175-ai.github.io/lab/ → https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab
-- https://yibai2175-ai.github.io/store/ → https://yibai4.gumroad.com
-- https://yibai2175-ai.github.io/claim/ → https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/claim
+24. https://yibai2175-ai.github.io/mcp/ → https://actionbridge-mcp-hf3mflzhvq-de.a.run.app
+25. https://yibai2175-ai.github.io/lab/ → https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab
+26. https://yibai2175-ai.github.io/store/ → https://yibai4.gumroad.com
+27. https://yibai2175-ai.github.io/claim/ → https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/claim
 
 Discovery file:
-- https://yibai2175-ai.github.io/llms.txt
+28. https://yibai2175-ai.github.io/llms.txt
 
 ---
 
@@ -156,5 +167,8 @@ An RFC 9728-compliant Streamable HTTP MCP server enforces:
 - `GET /.well-known/oauth-protected-resource` returns JSON containing `"resource": "https://<host>/mcp"` (exact canonical URI, NO trailing slash) and `"authorization_servers": ["https://<auth-host>"]`.
 - Unauthenticated `POST /mcp` returns HTTP `401 Unauthorized` with `WWW-Authenticate: Bearer resource_metadata="https://<host>/.well-known/oauth-protected-resource"`.
 - Authorization flow enforces OAuth 2.1 Authorization Code + PKCE (`code_challenge_method=S256`).
+- `OPTIONS /mcp` handles CORS preflight and exposes `Mcp-Session-Id` via `Access-Control-Expose-Headers`.
+- Invalid JSON-RPC requests return error code `-32600`.
 - Tool annotations declare protocol-level safety (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`).
 - Static API keys (`X-API-Key`, shared `Bearer` tokens) are never embedded in client OpenAPI specs; they are injected strictly server-side behind the OAuth-protected gateway.
+- Automated verification: `mcp-rfc9728-probe` (https://github.com/yibai2175-ai/mcp-rfc9728-probe) runs all 10 checks as CLI or GitHub Action.

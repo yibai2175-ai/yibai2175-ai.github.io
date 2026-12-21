@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>5 Free Zero-Backend Browser Tools for OAuth 2.1 MCP &amp; Physics LaTeX | Yibai Studio × ActionBridge Labs</title>
+  <meta name="description" content="Five free, zero-backend, client-side browser tools: RFC 9728 &amp; PKCE S256 Generator, MCP Migration ROI Calculator, Custom GPT/Gem to SKILL.md Converter, Streamable HTTP JSON-RPC 2.0 Tester, and Physics LaTeX Quick-Linter." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/tools/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/tools/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/tools/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="5 Free Zero-Backend Browser Tools | Yibai Studio × ActionBridge Labs" />
+  <meta property="og:description" content="Generate RFC 9728 metadata &amp; PKCE S256, calculate MCP migration ROI, convert retired GPTs/Gems to SKILL.md, test JSON-RPC POST /mcp, and lint physics LaTeX right in your browser." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/tools/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="5 Free Zero-Backend MCP &amp; Physics LaTeX Browser Tools" />
+  <meta name="twitter:description" content="Zero login, zero API keys, zero backend storage. 5 interactive browser utilities for OAuth 2.1 Remote MCP and deterministic physics LaTeX checks." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "Free Zero-Backend Browser Tools Hub — Yibai Studio × ActionBridge Labs",
+    "url": "https://yibai2175-ai.github.io/tools/",
+    "description": "Directory of 5 free zero-backend browser utilities for OAuth 2.1 Remote MCP migration and deterministic physics LaTeX verification.",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "hasPart": [
+      {
+        "@type": "WebApplication",
+        "name": "RFC 9728 & PKCE S256 Generator",
+        "url": "https://yibai2175-ai.github.io/tools/rfc9728-generator/",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Web Browser"
+      },
+      {
+        "@type": "WebApplication",
+        "name": "MCP Migration ROI Calculator",
+        "url": "https://yibai2175-ai.github.io/tools/migration-roi-calculator/",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web Browser"
+      },
+      {
+        "@type": "WebApplication",
+        "name": "Custom GPT & Gemini Gem to SKILL.md Converter",
+        "url": "https://yibai2175-ai.github.io/tools/skill-md-converter/",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Web Browser"
+      },
+      {
+        "@type": "WebApplication",
+        "name": "Streamable HTTP MCP JSON-RPC 2.0 Tester",
+        "url": "https://yibai2175-ai.github.io/tools/mcp-jsonrpc-tester/",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Web Browser"
+      },
+      {
+        "@type": "WebApplication",
+        "name": "Physics LaTeX Quick-Linter & Auto-Fixer",
+        "url": "https://yibai2175-ai.github.io/tools/physics-latex-checker/",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Web Browser"
+      }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Do these 5 browser tools send my prompts, tokens, or LaTeX manuscripts to a backend server?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Four of the tools (RFC 9728 & PKCE S256 Generator, ROI Calculator, SKILL.md Converter, and Physics LaTeX Quick-Linter) execute 100% locally in your browser with zero backend calls. Only the MCP JSON-RPC 2.0 Tester sends a request when you explicitly click Run against the public CORS-enabled /mcp endpoint."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Are all 5 tools free without login or API keys?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Every tool on /tools/ is free to use with no account, no credit card, and no API key required."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What if I want production OAuth 2.1 MCP server code after testing?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Clone our MIT-licensed repos mcp-oauth21-starter and mcp-rfc9728-probe for free, upgrade to Pack 06 v3.0 (12 Production Templates / 36 Tools, $19 with code MCP19), or book the fixed-scope $149 48h Done-For-You Migration Sprint."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 20% 0%,#0c1e3d 0%,var(--bg) 52%); color:var(--text); line-height:1.6; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1100px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(28px,4.4vw,42px); line-height:1.15; margin:8px 0 14px; max-width:860px; }
+    h2 { font-size:22px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:17.5px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:17px; max-width:790px; margin:0 0 22px; }
+    .callout { background:#081a30; border:1px solid rgba(56,189,248,0.35); border-left:4px solid var(--cyan); border-radius:12px; padding:12px 16px; margin:16px 0 28px; font-size:14px; color:#e0f2fe; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card p { margin:0 0 14px; color:var(--muted); font-size:14px; }
+    .meta { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; color:#cbd5e1; margin:0 0 14px; padding:8px 10px; background:#030a18; border:1px solid var(--border); border-radius:8px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:10px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-violet { background:#1b1740; color:var(--violet); }
+    .btn { display:inline-block; padding:10px 16px; border-radius:10px; font-weight:700; font-size:13.5px; border:1px solid var(--border); color:#fff; background:var(--panel-alt); text-align:center; }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:16px 0 8px; }
+    .price { font-weight:800; color:#fff; font-size:18px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    details.faq { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-bottom:10px; }
+    details.faq summary { cursor:pointer; font-weight:700; color:#fff; font-size:15px; }
+    details.faq p { margin:10px 0 0; color:var(--muted); font-size:14px; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/">Hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/tools/">Free Tools</a>
+        <a href="/mcp/">MCP Workbench</a>
+        <a href="/lab/">60fps Lab</a>
+        <a href="/store/">Store</a>
+        <a href="https://github.com/yibai2175-ai">GitHub</a>
+        <a href="/jp/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / Free Zero-Backend Browser Tools</div>
+
+    <section>
+      <div class="kicker">5 Free Interactive Utilities · Zero Login · Zero Backend Storage</div>
+      <h1>Free Browser Tools for OAuth 2.1 Remote MCP &amp; Physics LaTeX Verification</h1>
+      <p class="lead">
+        Run instant protocol discovery generation, migration ROI modeling, Custom GPT / Gemini Gem prompt conversion, live Streamable HTTP JSON-RPC 2.0 testing, and deterministic LaTeX linting directly in your browser.
+      </p>
+      <div class="callout">
+        <strong>Privacy-first architecture:</strong> Zero external runtime dependencies, zero cookies, zero login. Four tools execute 100% locally in browser memory; the JSON-RPC 2.0 Tester only transmits requests when you click <strong>Run</strong>.
+      </div>
+    </section>
+
+    <h2>All 5 Zero-Backend Browser Tools</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag">TOOL 01 · TRACK A · WEBCRYPTO</span>
+          <h3>RFC 9728 &amp; PKCE S256 Generator</h3>
+          <p>Generate exact <code>/.well-known/oauth-protected-resource</code> JSON (with trailing-slash normalization), <code>401 WWW-Authenticate</code> headers, CSPRNG WebCrypto SHA-256 PKCE <code>S256</code> verifier/challenge pairs, <code>claude mcp add</code>, and Cursor <code>.mcp.json</code>.</p>
+          <div class="meta">Runs 100% locally · WebCrypto SHA-256 · 1-click Copy</div>
+        </div>
+        <a class="btn btn-primary" href="/tools/rfc9728-generator/">Open RFC 9728 Generator →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag tag-amber">TOOL 02 · TRACK A · EXECUTIVE BRIEF</span>
+          <h3>MCP Migration ROI Calculator</h3>
+          <p>Model DIY migration hours across assistants, tools, auth modes, and hourly engineering rate. Compare DIY cost vs. Pack 06 v3.0 (<code>$19 w/ MCP19</code>) vs. the <code>$149</code> 48h Sprint, with cutoff countdowns and a 1-click Copy Executive Markdown Brief.</p>
+          <div class="meta">Runs 100% locally · Slack/Jira-ready brief · Live cutoffs</div>
+        </div>
+        <a class="btn btn-primary" href="/tools/migration-roi-calculator/">Open ROI Calculator →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag tag-violet">TOOL 03 · TRACK A · PORTABILITY</span>
+          <h3>Custom GPT &amp; Gem → SKILL.md Converter</h3>
+          <p>Paste retired Custom GPT or Gemini Gem system prompts to generate portable YAML frontmatter <code>SKILL.md</code> plus <code>.mcp.json</code>. Automatically strips and flags vendor-locked tokens (<code>code_interpreter</code>, <code>dalle</code>, <code>browse_web</code>, GPT/Gem URLs) with a diff report.</p>
+          <div class="meta">Runs 100% locally · Diff report · Download .md</div>
+        </div>
+        <a class="btn btn-primary" href="/tools/skill-md-converter/">Open SKILL.md Converter →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag">TOOL 04 · TRACK A/B · LIVE STREAMABLE HTTP</span>
+          <h3>MCP JSON-RPC 2.0 Request Tester</h3>
+          <p>Build valid <code>POST /mcp</code> payloads for <code>initialize</code>, <code>tools/list</code>, <code>diagnose_openapi_mcp_migration</code>, <code>generate_mcp_migration_plan</code>, <code>audit_physics_latex</code>, and <code>autofix_physics_latex</code>. Copy exact <code>curl</code> commands or click <strong>Run</strong> live via CORS.</p>
+          <div class="meta">Copyable curl · Live CORS runner · 4 public tools</div>
+        </div>
+        <a class="btn btn-primary" href="/tools/mcp-jsonrpc-tester/">Open JSON-RPC Tester →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">TOOL 05 · TRACK B · DETERMINISTIC LINTER</span>
+          <h3>Physics LaTeX Quick-Linter &amp; Auto-Fixer</h3>
+          <p>Catch unbalanced <code>$</code>/braces/environments, mixed <code>\vec</code> vs <code>\mathbf</code>, italic <code>dx/dt</code>, missing <code>\label{eq:...}</code>, and obvious contradictions like <code>sin(0)=1</code> instantly. Includes Clean, Flawed Quantum, and Contradiction presets plus deterministic Auto-Fix.</p>
+          <div class="meta">Runs 100% locally · Auto-Fix · Zero-LLM checks</div>
+        </div>
+        <a class="btn btn-accent" href="/tools/physics-latex-checker/">Open LaTeX Quick-Linter →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">SERVER-BACKED WORKBENCHES</span>
+          <h3>Full Cloud Run Lab &amp; Auditor</h3>
+          <p>Need recursive OpenAPI <code>$ref</code> resolution, 9-file `.ZIP` bundle export, full 9-check LaTeX refereeing with rational identity checks, or 10 interactive 60fps physics simulations with WebM export?</p>
+          <div class="meta">Free · Zero login · actionbridge-mcp Cloud Run</div>
+        </div>
+        <div class="cta-row">
+          <a class="btn" href="/mcp/">MCP Workbench →</a>
+          <a class="btn" href="/lab/">10-Model Lab →</a>
+        </div>
+      </div>
+    </div>
+
+    <h2>Upgrade Paths: MIT Open Source, Production Kits &amp; Done-For-You</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">6 MIT REPOS · FREE</span>
+          <h3>Open-Source CLI &amp; GitHub Actions</h3>
+          <p>Automate compliance in CI with <code>mcp-rfc9728-probe</code> (10 HTTP/OAuth checks), <code>mcp-oauth21-starter</code>, <code>actionbridge-mcp</code>, and <code>physics-latex-referee</code> (9-check LaTeX Action).</p>
+          <div class="price">$0 <span>MIT License</span></div>
+        </div>
+        <div class="cta-row">
+          <a class="btn" href="https://github.com/yibai2175-ai/mcp-rfc9728-probe">mcp-rfc9728-probe →</a>
+          <a class="btn" href="https://github.com/yibai2175-ai/physics-latex-referee">physics-latex-referee →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag tag-amber">PACK 06 v3.0 · 12 TEMPLATES / 36 TOOLS</span>
+          <h3>Production MCP OAuth 2.1 Server Kit</h3>
+          <p>12 zero-dependency Node 22 + Cloudflare Worker servers: Stripe, Notion, GitHub, Shopify, Postgres, Slack, Linear, HubSpot, Airtable, Jira, Zendesk &amp; Supabase (read-only) with RFC 9728 + PKCE <code>S256</code>.</p>
+          <div class="price">$19 <span>w/ MCP19 (reg. $29)</span></div>
+        </div>
+        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v3.0 →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag">TRACK A · DONE-FOR-YOU</span>
+          <h3>48h MCP Migration Sprint</h3>
+          <p>Fixed-scope migration of your retired Custom GPT, Gemini Gem, or OpenAPI 3.x spec into an RFC 9728-verified OAuth 2.1 Remote MCP server in 48 hours.</p>
+          <div class="price">$149 <span>Fixed scope</span></div>
+        </div>
+        <a class="btn" href="https://yibai4.gumroad.com/l/tzjabr">Book Sprint ($149) →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">TRACK B · PACK 02 v2.0 &amp; MEGA-BUNDLE v3.0</span>
+          <h3>SymPy Referee &amp; 8-Scene Visual Suite</h3>
+          <p>Pair the free quick-linter with Pack 02 v2.0 (<code>$24</code>, 5 SymPy verifiers + offline LaTeX CLI) or grab All-Access Mega-Bundle v3.0 (Pack 01 v2.0 8 scenes + Pack 02 v2.0 + Packs 03–05).</p>
+          <div class="price">$45 <span>w/ BUNDLE45 (reg. $59)</span></div>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/lekie">Pack 02 v2.0 ($24) →</a>
+          <a class="btn" href="https://yibai4.gumroad.com/l/hrtmnw">Bundle v3.0 ($45) →</a>
+        </div>
+      </div>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    <details class="faq" open>
+      <summary>Do these 5 browser tools send my prompts, tokens, or LaTeX manuscripts to a backend server?</summary>
+      <p>Four tools run 100% locally in your browser memory with zero network calls. Only the MCP JSON-RPC 2.0 Tester makes an HTTP request when you explicitly click <strong>Run</strong> against the public CORS-enabled <code>/mcp</code> endpoint.</p>
+    </details>
+    <details class="faq">
+      <summary>Are all 5 tools free without login or API keys?</summary>
+      <p>Yes. Every tool listed on <code>/tools/</code> is free to use with no account, no signup, and no API key.</p>
+    </details>
+    <details class="faq">
+      <summary>What if I want production OAuth 2.1 MCP server code after testing?</summary>
+      <p>Start free with MIT-licensed <code>mcp-oauth21-starter</code> and <code>mcp-rfc9728-probe</code>, upgrade to Pack 06 v3.0 (12 templates / 36 tools, <code>$19 w/ MCP19</code>), or book the <code>$149</code> 48h Done-For-You Sprint.</p>
+    </details>
+
+    <h2>Related Guides &amp; Checklists</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/mcp-compliance-checklist/">2026 MCP Compliance Checklist →</a>
+      <a class="pill-link" href="/rfc-9728-oauth-mcp-guide/">RFC 9728 OAuth 2.1 Guide →</a>
+      <a class="pill-link" href="/openapi-to-mcp-converter/">OpenAPI 3.x to MCP Guide →</a>
+      <a class="pill-link" href="/physics-latex-checker/">Physics LaTeX Checker Guide →</a>
+      <a class="pill-link" href="/guides/">All Guides Hub →</a>
+    </div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/claim/">Order Claim Portal</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

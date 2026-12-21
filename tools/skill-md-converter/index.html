@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Custom GPT &amp; Gemini Gem to SKILL.md + .mcp.json Converter | ActionBridge Labs</title>
+  <meta name="description" content="Free zero-backend browser tool that converts retired Custom GPT and Gemini Gem system prompts into portable YAML frontmatter SKILL.md and .mcp.json configs. Flags and strips vendor-locked tokens (code_interpreter, dalle, browse_web, chatgpt.com/g/, gemini.google.com/gem, Google Drive Workspace lock-ins) with a clear diff report." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/tools/skill-md-converter/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="Custom GPT &amp; Gemini Gem to SKILL.md + .mcp.json Converter" />
+  <meta property="og:description" content="Port retired Custom GPT and Gemini Gem instructions into clean YAML frontmatter SKILL.md + Streamable HTTP .mcp.json with vendor lock-in diffing and 1-click download." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/tools/skill-md-converter/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Custom GPT &amp; Gemini Gem to SKILL.md + .mcp.json Converter" />
+  <meta name="twitter:description" content="Zero-backend browser converter: strip vendor-locked tokens, generate portable SKILL.md + .mcp.json, inspect diff report, copy or download instantly." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Custom GPT & Gemini Gem to SKILL.md + .mcp.json Converter",
+    "url": "https://yibai2175-ai.github.io/tools/skill-md-converter/",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Any (client-side web browser)",
+    "browserRequirements": "Requires JavaScript",
+    "isAccessibleForFree": true,
+    "description": "Zero-backend browser utility that converts retired OpenAI Custom GPT and Gemini Gem system prompts into portable YAML frontmatter SKILL.md files and Streamable HTTP .mcp.json configurations while flagging and stripping vendor-locked tokens with a line-level diff report.",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "featureList": [
+      "Converts Custom GPT and Gemini Gem system prompts into YAML frontmatter SKILL.md",
+      "Generates Streamable HTTP .mcp.json configuration for Claude Code, Cursor, and VS Code",
+      "Flags and optionally strips code_interpreter, dalle, browse_web, chatgpt.com/g/, gemini.google.com/gem, and Google Drive Workspace lock-ins",
+      "Line-level vendor lock-in diff report with remediation recommendations",
+      "One-click Copy and .md / .json file download"
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.55; min-height:100vh; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code { font-family:ui-monospace,SFMono-Regular,monospace; font-size:0.92em; color:#bae6fd; }
+    .wrap { max-width:1100px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:28px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(26px,4.2vw,40px); line-height:1.15; margin:8px 0 12px; max-width:860px; color:#fff; }
+    h2 { font-size:20px; margin:0 0 10px; color:#fff; }
+    h3 { font-size:15px; margin:0; color:#fff; }
+    .lead { color:var(--muted); font-size:16px; max-width:780px; margin:0 0 18px; }
+    .privacy-pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; padding:4px 10px; border-radius:999px; background:#06281e; border:1px solid rgba(52,211,153,0.35); color:var(--emerald); margin-bottom:18px; }
+    .kpi-strip { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin:0 0 20px; }
+    .kpi-card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:12px 14px; }
+    .kpi-label { font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); }
+    .kpi-val { font-size:22px; font-weight:800; color:#fff; margin-top:2px; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .kpi-emerald { color:var(--emerald); }
+    .kpi-amber { color:var(--amber); }
+    .kpi-rose { color:var(--rose); }
+    .kpi-cyan { color:var(--cyan); }
+    .tool-layout { display:grid; grid-template-columns:minmax(300px,420px) 1fr; gap:20px; align-items:start; margin-top:10px; }
+    .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:16px; padding:20px; min-width:0; }
+    .panel-sticky { position:sticky; top:18px; }
+    .field { margin-bottom:14px; }
+    .field label { display:block; font-size:13px; font-weight:700; color:#e2e8f0; margin-bottom:6px; }
+    .field-hint { font-size:12px; color:var(--muted); margin-top:4px; line-height:1.4; }
+    input[type="text"], input[type="url"], select, textarea { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:#030a18; color:#f8fafc; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12.5px; outline:none; transition:border-color 0.15s ease, box-shadow 0.15s ease; }
+    select { font-family:Inter,system-ui,-apple-system,sans-serif; font-size:13px; cursor:pointer; }
+    textarea { min-height:210px; resize:vertical; line-height:1.5; }
+    input[type="text"]:focus, input[type="url"]:focus, select:focus, textarea:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(56,189,248,0.16); }
+    .row-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .presets { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+    .preset-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:999px; padding:5px 11px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; }
+    .preset-btn:hover { border-color:var(--cyan); color:#fff; }
+    .preset-btn.active { border-color:var(--cyan); background:#0c2044; color:#fff; }
+    .toggles { display:grid; gap:8px; margin-top:14px; padding-top:12px; border-top:1px solid var(--border); }
+    .toggle-item { display:flex; align-items:flex-start; gap:8px; font-size:12.5px; color:#cbd5e1; cursor:pointer; }
+    .toggle-item input { margin-top:3px; accent-color:var(--cyan); cursor:pointer; }
+    .outputs { display:grid; gap:16px; min-width:0; }
+    .out-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; min-width:0; }
+    .out-card-accent { border-top:3px solid var(--cyan); }
+    .out-card-emerald { border-top:3px solid var(--emerald); }
+    .out-card-amber { border-top:3px solid var(--amber); }
+    .out-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
+    .out-meta { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; color:var(--muted); }
+    .btn-group { display:flex; flex-wrap:wrap; gap:8px; }
+    .code-box { margin:0; background:#030a18; border:1px solid var(--border); border-radius:10px; padding:14px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; line-height:1.5; color:#bae6fd; white-space:pre-wrap; word-break:break-word; max-height:460px; overflow-y:auto; }
+    .code-box.nowrap { white-space:pre; word-break:normal; }
+    .diff-list { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+    .diff-item { background:#030a18; border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:12.5px; display:grid; gap:4px; }
+    .diff-item-top { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .diff-line { font-family:ui-monospace,SFMono-Regular,monospace; font-size:11px; color:var(--muted); }
+    .diff-token { font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; color:#fff; font-weight:700; word-break:break-all; }
+    .diff-detail { color:#cbd5e1; font-size:12px; line-height:1.45; }
+    .diff-snippet { font-family:ui-monospace,SFMono-Regular,monospace; font-size:11.5px; color:#fda4af; background:#1c0b16; border-radius:6px; padding:4px 8px; overflow-x:auto; white-space:pre-wrap; word-break:break-word; }
+    .diff-fix { font-family:ui-monospace,SFMono-Regular,monospace; font-size:11.5px; color:#6ee7b7; background:#062119; border-radius:6px; padding:4px 8px; overflow-x:auto; white-space:pre-wrap; word-break:break-word; }
+    .check-badge { flex-shrink:0; font-family:ui-monospace,SFMono-Regular,monospace; font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:6px; text-align:center; }
+    .badge-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.35); }
+    .badge-warn { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.4); }
+    .badge-fail { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.4); }
+    .badge-cyan { background:#102546; color:var(--cyan); border:1px solid rgba(56,189,248,0.4); }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 13px; border-radius:9px; font-weight:700; font-size:12.5px; border:1px solid var(--border); color:#fff; background:var(--panel-alt); cursor:pointer; font-family:inherit; text-decoration:none; transition:border-color 0.15s ease, background 0.15s ease; }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-lg { padding:11px 18px; font-size:14px; border-radius:10px; }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-primary:hover { background:#7dd3fc; border-color:#7dd3fc; }
+    .btn-emerald { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-emerald:hover { background:#6ee7b7; border-color:#6ee7b7; }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-amber:hover { background:#fbbf24; border-color:#fbbf24; }
+    .btn-copied { background:#06281e; border-color:var(--emerald); color:var(--emerald); }
+    .cta-band { margin-top:36px; display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }
+    .cta-card { background:linear-gradient(160deg,#12203f 0%,#0b152a 100%); border:1px solid var(--border); border-radius:16px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; }
+    .cta-card-featured { border-color:rgba(245,158,11,0.65); }
+    .cta-card p { color:var(--muted); font-size:14px; margin:6px 0 14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .price { font-weight:800; color:#fff; font-size:22px; margin:2px 0 4px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .cta-btns { display:flex; flex-wrap:wrap; gap:10px; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:860px) {
+      .tool-layout { grid-template-columns:1fr; }
+      .panel-sticky { position:static; }
+      .row-2 { grid-template-columns:1fr; }
+    }
+    @media (max-width:600px) {
+      .wrap { padding:24px 14px 56px; }
+      .panel, .out-card, .cta-card { padding:16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav aria-label="Primary navigation">
+        <a href="/">Hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/tools/rfc9728-generator/">RFC 9728</a>
+        <a href="/tools/skill-md-converter/">SKILL.md</a>
+        <a href="/tools/mcp-jsonrpc-tester/">MCP Tester</a>
+        <a href="/tools/physics-latex-checker/">LaTeX Lint</a>
+        <a href="/store/">Store</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / SKILL.md + .mcp.json Converter</div>
+
+    <section>
+      <div class="kicker">Interactive Migration Tool · Custom GPT · Gemini Gem · SKILL.md · MCP</div>
+      <h1>Custom GPT &amp; Gemini Gem to <code>SKILL.md</code> + <code>.mcp.json</code> Converter</h1>
+      <p class="lead">
+        Transform retired OpenAI Custom GPT and Gemini Gem instructions into portable YAML frontmatter <code>SKILL.md</code> bundles and Streamable HTTP <code>.mcp.json</code> configs. Automatically flags and strips vendor-locked tokens with a line-level diff report.
+      </p>
+      <div class="privacy-pill">100% Client-Side · Zero Backend · Prompts Never Leave Your Browser</div>
+    </section>
+
+    <section class="kpi-strip" aria-label="Migration metrics">
+      <div class="kpi-card">
+        <div class="kpi-label">Portability Score</div>
+        <div id="kpi-score" class="kpi-val kpi-emerald">100/100</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Lock-In Tokens</div>
+        <div id="kpi-flags" class="kpi-val kpi-amber">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Lines Changed</div>
+        <div id="kpi-lines" class="kpi-val kpi-cyan">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">MCP Scopes</div>
+        <div id="kpi-scopes" class="kpi-val">2</div>
+      </div>
+    </section>
+
+    <main class="tool-layout">
+      <section class="panel panel-sticky" aria-label="Source assistant prompt inputs">
+        <h2>Source Prompt &amp; Target</h2>
+        <div class="presets" aria-label="Sample assistant presets">
+          <button type="button" class="preset-btn active" data-preset="gpt-stripe">Stripe Billing GPT</button>
+          <button type="button" class="preset-btn" data-preset="gem-workspace">Workspace Ops Gem</button>
+          <button type="button" class="preset-btn" data-preset="gpt-research">Research Analyst GPT</button>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="assistant-name">Assistant Name</label>
+            <input id="assistant-name" type="text" value="Stripe Billing Ops" autocomplete="off" spellcheck="false" />
+            <div class="field-hint">Slug: <code id="slug-preview">stripe-billing-ops</code></div>
+          </div>
+          <div class="field">
+            <label for="source-platform">Source Platform</label>
+            <select id="source-platform">
+              <option value="custom_gpt" selected>OpenAI Custom GPT</option>
+              <option value="gemini_gem">Google Gemini Gem</option>
+              <option value="openapi_assistant">OpenAPI Assistant</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="legacy-url">Legacy Share Link (optional)</label>
+          <input id="legacy-url" type="url" value="https://chatgpt.com/g/g-billingops-demo" autocomplete="off" spellcheck="false" />
+        </div>
+
+        <div class="field">
+          <label for="mcp-url">Target Remote MCP URL</label>
+          <input id="mcp-url" type="url" value="https://mcp.example.com/mcp" autocomplete="off" spellcheck="false" />
+          <div class="field-hint">Canonical HTTPS Streamable HTTP endpoint (no trailing slash).</div>
+        </div>
+
+        <div class="field">
+          <label for="scopes-input">OAuth 2.1 Scopes (comma-separated)</label>
+          <input id="scopes-input" type="text" value="mcp:read, billing:invoices, billing:customers" autocomplete="off" spellcheck="false" />
+        </div>
+
+        <div class="field">
+          <label for="prompt-input">System Prompt / Instructions</label>
+          <textarea id="prompt-input" spellcheck="false"></textarea>
+          <div class="field-hint">Paste any Custom GPT or Gemini Gem instruction block. Converts instantaneously.</div>
+        </div>
+
+        <div class="toggles">
+          <label class="toggle-item">
+            <input id="opt-strip-tokens" type="checkbox" checked />
+            <span>Replace vendor-locked tools (<code>code_interpreter</code>, <code>dalle</code>, <code>browse_web</code>) with portable MCP placeholders</span>
+          </label>
+          <label class="toggle-item">
+            <input id="opt-strip-urls" type="checkbox" checked />
+            <span>Strip retired <code>chatgpt.com/g/</code> &amp; <code>gemini.google.com/gem</code> links from instructions</span>
+          </label>
+          <label class="toggle-item">
+            <input id="opt-oauth-section" type="checkbox" checked />
+            <span>Include OAuth 2.1 RFC 9728 PKCE <code>S256</code> contract section in <code>SKILL.md</code></span>
+          </label>
+        </div>
+
+        <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" id="btn-convert" class="btn btn-primary">Convert Now</button>
+          <button type="button" id="btn-clear" class="btn">Clear Prompt</button>
+        </div>
+      </section>
+
+      <section class="outputs" aria-label="Converted outputs">
+        <article class="out-card out-card-accent">
+          <div class="out-head">
+            <div>
+              <h3>1. Portable <code>SKILL.md</code> (YAML Frontmatter)</h3>
+              <div class="out-meta" id="skill-meta">Ready for Claude Code, Cursor, Codex CLI &amp; Open Skills loaders</div>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn copy-btn" data-copy-target="out-skill-md">Copy SKILL.md</button>
+              <button type="button" id="btn-dl-skill" class="btn btn-emerald">Download .md</button>
+            </div>
+          </div>
+          <pre id="out-skill-md" class="code-box"></pre>
+        </article>
+
+        <article class="out-card out-card-emerald">
+          <div class="out-head">
+            <div>
+              <h3>2. Generated <code>.mcp.json</code></h3>
+              <div class="out-meta">Streamable HTTP client config for project root or <code>~/.cursor/mcp.json</code></div>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn copy-btn" data-copy-target="out-mcp-json">Copy .mcp.json</button>
+              <button type="button" id="btn-dl-mcp" class="btn">Download .mcp.json</button>
+            </div>
+          </div>
+          <pre id="out-mcp-json" class="code-box nowrap"></pre>
+        </article>
+
+        <article class="out-card out-card-amber">
+          <div class="out-head">
+            <div>
+              <h3>3. Vendor Lock-In Diff Report</h3>
+              <div class="out-meta" id="diff-meta">Detects proprietary runtime tokens, retired share URLs &amp; Workspace lock-ins</div>
+            </div>
+            <button type="button" class="btn copy-btn" data-copy-target="out-diff-raw">Copy Diff Report</button>
+          </div>
+          <ul id="diff-list" class="diff-list" aria-live="polite"></ul>
+          <pre id="out-diff-raw" class="sr-only" aria-hidden="true"></pre>
+        </article>
+      </section>
+    </main>
+
+    <section class="cta-band" aria-label="Production migration kits and services">
+      <div class="cta-card cta-card-featured">
+        <div>
+          <span class="tag tag-amber">PACK 06 v3.0 · 12 TEMPLATES / 36 TOOLS</span>
+          <h2>Production OAuth 2.1 MCP servers ready to deploy</h2>
+          <div class="price">$19 <span>w/ code MCP19 (reg. $29)</span></div>
+          <p>
+            12 zero-dependency Node.js 22 + Cloudflare Worker MCP servers (Stripe, Notion, GitHub, Shopify, Postgres, Slack, Linear, HubSpot, Airtable, Jira, Zendesk, Supabase) with RFC 9728 discovery, PKCE <code>S256</code>, and bundled <code>SKILL.md</code> specs.
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v3.0 →</a>
+          <a class="btn btn-lg" href="https://github.com/yibai2175-ai/mcp-oauth21-starter">Free MIT Starter</a>
+        </div>
+      </div>
+
+      <div class="cta-card">
+        <div>
+          <span class="tag">DONE-FOR-YOU · 48H DELIVERY</span>
+          <h2>48h MCP Migration Sprint</h2>
+          <div class="price">$149 <span>Fixed scope · End-to-end verified</span></div>
+          <p>
+            Send us your retired Custom GPT, Gemini Gem, or OpenAPI 3.x spec. We deliver a live, audited OAuth 2.1 + RFC 9728 Remote MCP server, <code>SKILL.md</code> bundle, <code>.mcp.json</code>, tests, and deployment runbook in 48 hours.
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-primary" href="https://yibai4.gumroad.com/l/tzjabr">Book 48h Sprint ($149) →</a>
+          <a class="btn btn-lg" href="/tools/rfc9728-generator/">RFC 9728 Generator</a>
+        </div>
+      </div>
+    </section>
+
+    <div id="copy-live" class="sr-only" aria-live="polite"></div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/guides/">Guides Hub</a> · <a href="/tools/mcp-jsonrpc-tester/">MCP Tester</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const elName = document.getElementById("assistant-name");
+      const elSlug = document.getElementById("slug-preview");
+      const elPlatform = document.getElementById("source-platform");
+      const elLegacyUrl = document.getElementById("legacy-url");
+      const elMcpUrl = document.getElementById("mcp-url");
+      const elScopes = document.getElementById("scopes-input");
+      const elPrompt = document.getElementById("prompt-input");
+
+      const elOptStripTokens = document.getElementById("opt-strip-tokens");
+      const elOptStripUrls = document.getElementById("opt-strip-urls");
+      const elOptOauth = document.getElementById("opt-oauth-section");
+
+      const elKpiScore = document.getElementById("kpi-score");
+      const elKpiFlags = document.getElementById("kpi-flags");
+      const elKpiLines = document.getElementById("kpi-lines");
+      const elKpiScopes = document.getElementById("kpi-scopes");
+
+      const outSkillMd = document.getElementById("out-skill-md");
+      const outMcpJson = document.getElementById("out-mcp-json");
+      const outDiffRaw = document.getElementById("out-diff-raw");
+      const elDiffList = document.getElementById("diff-list");
+      const elDiffMeta = document.getElementById("diff-meta");
+      const elSkillMeta = document.getElementById("skill-meta");
+      const elCopyLive = document.getElementById("copy-live");
+
+      const PRESETS = {
+        "gpt-stripe": {
+          name: "Stripe Billing Ops",
+          platform: "custom_gpt",
+          legacyUrl: "https://chatgpt.com/g/g-billingops-demo",
+          mcpUrl: "https://stripe-mcp.example.com/mcp",
+          scopes: "mcp:read, billing:invoices, billing:customers",
+          prompt: [
+            "You are a Stripe Billing Operations assistant for revenue engineering.",
+            "Always look up invoice status before drafting customer responses.",
+            "Use code_interpreter to compute MRR churn charts and export CSV totals.",
+            "Use dalle to generate a quarterly revenue cover graphic when requested.",
+            "Use browse_web to verify tax VAT rules for EU enterprise invoices.",
+            "Legacy portal link: https://chatgpt.com/g/g-billingops-demo",
+            "Authenticate upstream calls with static X-API-Key header stored in GPT Actions.",
+            "Keep every refund proposal read-only until a human confirms dry_run=false."
+          ].join("\n")
+        },
+        "gem-workspace": {
+          name: "Workspace Ops Gem",
+          platform: "gemini_gem",
+          legacyUrl: "https://gemini.google.com/gem/workspace-ops-demo",
+          mcpUrl: "https://ops-mcp.example.com/mcp",
+          scopes: "mcp:read, docs:search, tickets:draft",
+          prompt: [
+            "You are an internal operations assistant coordinating weekly launch reviews.",
+            "Pull sprint blockers directly via @Google Drive and summarize linked Google Docs.",
+            "Append action items into our Q1 tracker inside Google Sheets.",
+            "Reference the team launch deck at https://drive.google.com/drive/folders/demo-folder.",
+            "Previous Gem URL: https://gemini.google.com/gem/workspace-ops-demo",
+            "Use the Google Workspace extension to email recap notes to stakeholders."
+          ].join("\n")
+        },
+        "gpt-research": {
+          name: "Research Analyst GPT",
+          platform: "custom_gpt",
+          legacyUrl: "https://chatgpt.com/g/g-research-analyst",
+          mcpUrl: "https://research-mcp.example.com/mcp",
+          scopes: "mcp:read, corpus:query",
+          prompt: [
+            "Synthesize peer-reviewed benchmarks with strict inline citations.",
+            "Run browse_web to check recent release announcements before summarizing.",
+            "Run code_interpreter to fit regression slopes and check residuals.",
+            "Generate diagram previews with dalle when presenting architecture notes.",
+            "Never fabricate citations or merge conflicting unit systems."
+          ].join("\n")
+        }
+      };
+
+      const RULES = [
+        {
+          id: "code_interpreter",
+          label: "code_interpreter",
+          category: "token",
+          severity: "REPLACED",
+          badgeClass: "badge-warn",
+          pattern: /\bcode_interpreter\b/gi,
+          replacement: "mcp_sandbox_exec (portable MCP tool)",
+          reason: "OpenAI-proprietary sandbox runtime token. Replace with a sandboxed MCP tool or local CLI runner."
+        },
+        {
+          id: "dalle",
+          label: "dalle / DALL-E",
+          category: "token",
+          severity: "REPLACED",
+          badgeClass: "badge-warn",
+          pattern: /\b(?:dall-?e|dalle)\b/gi,
+          replacement: "mcp_image_generate (portable MCP tool)",
+          reason: "OpenAI-proprietary image generator reference. Swap to a provider-agnostic MCP image tool."
+        },
+        {
+          id: "browse_web",
+          label: "browse_web",
+          category: "token",
+          severity: "REPLACED",
+          badgeClass: "badge-warn",
+          pattern: /\b(?:browse_web|web_browsing)\b/gi,
+          replacement: "mcp_web_fetch (portable MCP tool)",
+          reason: "Proprietary browsing tool name. Map to an explicit read-only HTTP/fetch MCP tool."
+        },
+        {
+          id: "chatgpt_url",
+          label: "chatgpt.com/g/",
+          category: "url",
+          severity: "STRIPPED",
+          badgeClass: "badge-fail",
+          pattern: /https?:\/\/(?:www\.)?chatgpt\.com\/g\/[^\s)]+/gi,
+          replacement: "[removed retired Custom GPT URL]",
+          reason: "Retired OpenAI Custom GPT link. Replace with canonical Git repo or Remote MCP /mcp URL."
+        },
+        {
+          id: "gemini_url",
+          label: "gemini.google.com/gem",
+          category: "url",
+          severity: "STRIPPED",
+          badgeClass: "badge-fail",
+          pattern: /https?:\/\/gemini\.google\.com\/gem[^\s)]*/gi,
+          replacement: "[removed retired Gemini Gem URL]",
+          reason: "Vendor-locked Gemini Gem URL. Port instructions to version-controlled SKILL.md."
+        },
+        {
+          id: "workspace_ext",
+          label: "Google Workspace extension lock-in",
+          category: "workspace",
+          severity: "FLAGGED",
+          badgeClass: "badge-fail",
+          pattern: /@?Google\s+(?:Drive|Docs|Sheets|Slides|Workspace(?:\s+extension)?)/gi,
+          replacement: "portable MCP resource provider",
+          reason: "Gemini Workspace extension lock-in is not portable across Claude Code, Cursor, or VS Code. Expose read-scoped MCP tools instead."
+        },
+        {
+          id: "drive_url",
+          label: "drive.google.com / docs.google.com URL",
+          category: "workspace",
+          severity: "FLAGGED",
+          badgeClass: "badge-warn",
+          pattern: /https?:\/\/(?:drive|docs)\.google\.com\/[^\s)]+/gi,
+          replacement: "https://mcp.example.com/resources/doc",
+          reason: "Hard-coded Google Drive/Docs link tied to Workspace permissions. Replace with an authenticated MCP resource URI."
+        },
+        {
+          id: "static_api_key",
+          label: "Static X-API-Key / GPT Actions auth",
+          category: "auth",
+          severity: "FLAGGED",
+          badgeClass: "badge-fail",
+          pattern: /\b(?:X-API-Key|GPT Actions)\b/gi,
+          replacement: "OAuth 2.1 Bearer (RFC 9728 + PKCE S256)",
+          reason: "Shared static API keys and legacy GPT Actions lack per-user scopes. Upgrade to OAuth 2.1 with RFC 9728 discovery."
+        }
+      ];
+
+      function slugify(raw) {
+        const cleaned = (raw || "")
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9_-]+/g, "-")
+          .replace(/^-+|-+$/g, "");
+        return cleaned || "migrated-mcp-skill";
+      }
+
+      function stripTrailingSlash(urlStr) {
+        return (urlStr || "").trim().replace(/\/+$/, "");
+      }
+
+      function parseScopes(raw) {
+        const out = [];
+        const seen = new Set();
+        (raw || "").split(",").forEach(function (item) {
+          const s = item.trim().replace(/\s+/g, " ");
+          if (s && !seen.has(s)) {
+            seen.add(s);
+            out.push(s);
+          }
+        });
+        return out;
+      }
+
+      function escapeYamlString(str) {
+        return '"' + String(str || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
+      }
+
+      function buildDiffElement(item) {
+        const li = document.createElement("li");
+        li.className = "diff-item";
+
+        const top = document.createElement("div");
+        top.className = "diff-item-top";
+
+        const badge = document.createElement("span");
+        badge.className = "check-badge " + item.badgeClass;
+        badge.textContent = item.severity;
+        top.appendChild(badge);
+
+        const tok = document.createElement("span");
+        tok.className = "diff-token";
+        tok.textContent = item.label;
+        top.appendChild(tok);
+
+        const ln = document.createElement("span");
+        ln.className = "diff-line";
+        ln.textContent = item.line > 0 ? "Line " + item.line : "Header / Metadata";
+        top.appendChild(ln);
+
+        li.appendChild(top);
+
+        const detail = document.createElement("div");
+        detail.className = "diff-detail";
+        detail.textContent = item.reason;
+        li.appendChild(detail);
+
+        if (item.before) {
+          const beforeEl = document.createElement("div");
+          beforeEl.className = "diff-snippet";
+          beforeEl.textContent = "- " + item.before;
+          li.appendChild(beforeEl);
+        }
+        if (item.after) {
+          const afterEl = document.createElement("div");
+          afterEl.className = "diff-fix";
+          afterEl.textContent = "+ " + item.after;
+          li.appendChild(afterEl);
+        }
+        return li;
+      }
+
+      function convertPrompt() {
+        const rawName = elName.value.trim() || "Migrated MCP Assistant";
+        const slug = slugify(rawName);
+        elSlug.textContent = slug;
+
+        const platform = elPlatform.value;
+        const legacyUrl = elLegacyUrl.value.trim();
+        const canonicalMcpUrl = stripTrailingSlash(elMcpUrl.value.trim()) || "https://mcp.example.com/mcp";
+        const scopes = parseScopes(elScopes.value);
+        const stripTokens = elOptStripTokens.checked;
+        const stripUrls = elOptStripUrls.checked;
+        const includeOauth = elOptOauth.checked;
+
+        const rawLines = (elPrompt.value || "").replace(/\r\n/g, "\n").split("\n");
+        const convertedLines = [];
+        const diffs = [];
+        let changedLineCount = 0;
+
+        if (legacyUrl) {
+          const lowerLegacy = legacyUrl.toLowerCase();
+          if (lowerLegacy.includes("chatgpt.com/g/") || lowerLegacy.includes("gemini.google.com/gem")) {
+            diffs.push({
+              severity: stripUrls ? "STRIPPED" : "FLAGGED",
+              badgeClass: "badge-fail",
+              label: "Legacy share URL field",
+              line: 0,
+              reason: "Legacy platform URL omitted from portable SKILL.md runtime config and documented only as historical origin.",
+              before: legacyUrl,
+              after: canonicalMcpUrl
+            });
+          }
+        }
+
+        for (let i = 0; i < rawLines.length; i += 1) {
+          const original = rawLines[i];
+          let updated = original;
+          let lineTouched = false;
+
+          for (let r = 0; r < RULES.length; r += 1) {
+            const rule = RULES[r];
+            rule.pattern.lastIndex = 0;
+            const matches = updated.match(rule.pattern);
+            if (!matches || matches.length === 0) continue;
+
+            const shouldTransform =
+              (rule.category === "token" && stripTokens) ||
+              (rule.category === "url" && stripUrls) ||
+              (rule.category === "workspace" && stripTokens) ||
+              (rule.category === "auth" && stripTokens);
+
+            const beforeSnap = updated;
+            if (shouldTransform) {
+              rule.pattern.lastIndex = 0;
+              updated = updated.replace(rule.pattern, rule.replacement);
+              lineTouched = true;
+            }
+
+            diffs.push({
+              severity: shouldTransform ? rule.severity : "FLAGGED",
+              badgeClass: rule.badgeClass,
+              label: rule.label + " (×" + matches.length + ")",
+              line: i + 1,
+              reason: rule.reason,
+              before: beforeSnap,
+              after: shouldTransform ? updated : "Action required: replace with " + rule.replacement
+            });
+          }
+
+          if (lineTouched) changedLineCount += 1;
+          convertedLines.push(updated);
+        }
+
+        const uniqueRulesHit = new Set(diffs.map(function (d) { return d.label.replace(/\s*\(×\d+\)$/, ""); })).size;
+        const rawScore = 100 - uniqueRulesHit * 12;
+        const adjustedScore = stripTokens && stripUrls ? Math.min(98, Math.max(76, 100 - (diffs.length > 0 ? 4 : 0))) : Math.max(25, rawScore);
+        const displayScore = diffs.length === 0 ? 100 : adjustedScore;
+
+        elKpiScore.textContent = displayScore + "/100";
+        elKpiScore.className = "kpi-val " + (displayScore >= 85 ? "kpi-emerald" : displayScore >= 60 ? "kpi-amber" : "kpi-rose");
+        elKpiFlags.textContent = String(diffs.length);
+        elKpiFlags.className = "kpi-val " + (diffs.length === 0 ? "kpi-emerald" : "kpi-amber");
+        elKpiLines.textContent = String(changedLineCount);
+        elKpiScopes.textContent = String(scopes.length);
+
+        const bodyInstructions = convertedLines
+          .filter(function (line) { return line.trim().length > 0; })
+          .map(function (line) { return "- " + line.trim(); })
+          .join("\n") || "- Define domain instructions and safety constraints here.";
+
+        const scopeYaml = scopes.length > 0
+          ? scopes.map(function (s) { return "  - " + escapeYamlString(s); }).join("\n")
+          : '  - "mcp:read"';
+
+        const mdParts = [
+          "---",
+          "name: " + escapeYamlString(slug),
+          "description: " + escapeYamlString("Portable MCP skill migrated from " + rawName + " (" + platform + ")."),
+          'version: "1.0.0"',
+          "source_platform: " + escapeYamlString(platform),
+          'transport: "streamable-http"',
+          "mcp_server: " + escapeYamlString(canonicalMcpUrl),
+          "requires_oauth2: " + (includeOauth ? "true" : "false"),
+          "scopes:",
+          scopeYaml,
+          'license: "MIT"',
+          "---",
+          "",
+          "# " + rawName,
+          "",
+          "## Core Instructions",
+          bodyInstructions,
+          "",
+          "## Portable Tool Mapping",
+          "- Connect to the Streamable HTTP endpoint configured in `.mcp.json` under `" + slug + "`.",
+          "- Require read-only dry-run defaults (`dry_run: true`) for all mutating operations.",
+          "- Never hardcode vendor API keys or proprietary share links inside skill instructions."
+        ];
+
+        if (includeOauth) {
+          let metaOrigin = "https://mcp.example.com";
+          try {
+            if (canonicalMcpUrl.startsWith("http://") || canonicalMcpUrl.startsWith("https://")) {
+              metaOrigin = new URL(canonicalMcpUrl).origin;
+            }
+          } catch (_err) {
+            metaOrigin = "https://mcp.example.com";
+          }
+          mdParts.push(
+            "",
+            "## OAuth 2.1 & RFC 9728 Contract",
+            "- Protected resource metadata: `" + metaOrigin + "/.well-known/oauth-protected-resource`",
+            "- Auth challenge: HTTP `401 WWW-Authenticate: Bearer resource_metadata=\"...\"`",
+            "- PKCE challenge method: `S256` (43-char base64url SHA-256 digest)",
+            "- Requested scopes: `" + (scopes.length > 0 ? scopes.join(" ") : "mcp:read") + "`"
+          );
+        }
+
+        if (diffs.length > 0) {
+          mdParts.push(
+            "",
+            "## Migration Notes (Removed / Flagged Lock-Ins)",
+            "- Flagged " + diffs.length + " vendor-specific item(s) across " + changedLineCount + " modified instruction line(s).",
+            "- Audit each placeholder (`mcp_sandbox_exec`, `mcp_image_generate`, `mcp_web_fetch`, or resource URIs) before production rollout."
+          );
+        }
+
+        const skillText = mdParts.join("\n") + "\n";
+        outSkillMd.textContent = skillText;
+        elSkillMeta.textContent = skillText.length.toLocaleString() + " chars · " + slug + "/SKILL.md";
+
+        const mcpObj = { mcpServers: {} };
+        mcpObj.mcpServers[slug] = {
+          url: canonicalMcpUrl,
+          type: "http"
+        };
+        if (scopes.length > 0) {
+          mcpObj.mcpServers[slug].oauth = {
+            scopes: scopes
+          };
+        }
+        outMcpJson.textContent = JSON.stringify(mcpObj, null, 2);
+
+        while (elDiffList.firstChild) {
+          elDiffList.removeChild(elDiffList.firstChild);
+        }
+
+        if (diffs.length === 0) {
+          elDiffList.appendChild(buildDiffElement({
+            severity: "CLEAN",
+            badgeClass: "badge-pass",
+            label: "No vendor lock-in tokens detected",
+            line: 0,
+            reason: "This prompt contains no detected Custom GPT, Gemini Gem, Workspace extension, or static API key lock-ins.",
+            before: "",
+            after: "Ready to ship SKILL.md + .mcp.json directly."
+          }));
+          elDiffMeta.textContent = "0 vendor-locked tokens detected";
+          outDiffRaw.textContent = "Clean prompt: 0 vendor lock-in tokens detected.\n";
+        } else {
+          diffs.forEach(function (d) {
+            elDiffList.appendChild(buildDiffElement(d));
+          });
+          elDiffMeta.textContent = diffs.length + " finding(s) · " + changedLineCount + " line(s) transformed";
+          outDiffRaw.textContent = diffs.map(function (d) {
+            return "[" + d.severity + "] Line " + d.line + " | " + d.label + "\n  Reason: " + d.reason + (d.before ? "\n  - " + d.before : "") + (d.after ? "\n  + " + d.after : "");
+          }).join("\n\n");
+        }
+      }
+
+      async function copyText(text, btn) {
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch (_err) {
+            copied = false;
+          }
+        }
+        if (!copied) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "readonly");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            copied = document.execCommand("copy");
+          } catch (_err) {
+            copied = false;
+          }
+          document.body.removeChild(ta);
+        }
+        const orig = btn.dataset.origLabel || btn.textContent;
+        btn.dataset.origLabel = orig;
+        btn.textContent = copied ? "Copied!" : "Copy failed";
+        if (copied) {
+          btn.classList.add("btn-copied");
+          elCopyLive.textContent = "Copied to clipboard.";
+        }
+        window.setTimeout(function () {
+          btn.textContent = orig;
+          btn.classList.remove("btn-copied");
+        }, 1400);
+      }
+
+      function downloadFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      function loadPreset(key) {
+        const preset = PRESETS[key];
+        if (!preset) return;
+        elName.value = preset.name;
+        elPlatform.value = preset.platform;
+        elLegacyUrl.value = preset.legacyUrl;
+        elMcpUrl.value = preset.mcpUrl;
+        elScopes.value = preset.scopes;
+        elPrompt.value = preset.prompt;
+        document.querySelectorAll(".preset-btn").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-preset") === key);
+        });
+        convertPrompt();
+      }
+
+      document.querySelectorAll(".preset-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          loadPreset(btn.getAttribute("data-preset"));
+        });
+      });
+
+      document.querySelectorAll(".copy-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const target = document.getElementById(btn.getAttribute("data-copy-target"));
+          if (!target) return;
+          copyText(target.textContent || "", btn);
+        });
+      });
+
+      document.getElementById("btn-dl-skill").addEventListener("click", function () {
+        downloadFile("SKILL.md", outSkillMd.textContent || "", "text/markdown;charset=utf-8");
+      });
+
+      document.getElementById("btn-dl-mcp").addEventListener("click", function () {
+        downloadFile(".mcp.json", outMcpJson.textContent || "", "application/json;charset=utf-8");
+      });
+
+      document.getElementById("btn-convert").addEventListener("click", convertPrompt);
+      document.getElementById("btn-clear").addEventListener("click", function () {
+        elPrompt.value = "";
+        convertPrompt();
+      });
+
+      [elName, elPlatform, elLegacyUrl, elMcpUrl, elScopes, elPrompt, elOptStripTokens, elOptStripUrls, elOptOauth].forEach(function (el) {
+        el.addEventListener("input", convertPrompt);
+        el.addEventListener("change", convertPrompt);
+      });
+
+      loadPreset("gpt-stripe");
+    })();
+  </script>
+</body>
+</html>

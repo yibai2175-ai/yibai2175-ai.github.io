@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>2026 MCP Connector Compliance &amp; Security Audit Checklist (RFC 9728 + OAuth 2.1) | ActionBridge Labs</title>
+  <meta name="description" content="Actionable 2026 security and compliance checklist for Streamable HTTP Remote MCP connectors in Claude, ChatGPT, and Cursor: RFC 9728 discovery, 401 WWW-Authenticate, PKCE S256, CORS Mcp-Session-Id, tool annotations, and CI checks via mcp-rfc9728-probe." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/mcp-compliance-checklist/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/mcp-compliance-checklist/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/rfc-9728-oauth-mcp-guide/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/mcp-compliance-checklist/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="2026 MCP Connector Compliance &amp; Security Audit Checklist" />
+  <meta property="og:description" content="Verify every requirement before shipping a Remote MCP server: RFC 9728 metadata, 401 challenges, PKCE S256, CORS headers, readOnlyHint/destructiveHint annotations, and automated CI checks." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/mcp-compliance-checklist/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="2026 MCP Connector Compliance &amp; Security Audit Checklist" />
+  <meta name="twitter:description" content="10 automated checks with mcp-rfc9728-probe, zero static X-API-Key rules, OAuth 2.1 PKCE S256, and Pack 06 v3.0 (12 templates / 36 tools)." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "2026 MCP Connector Compliance & Security Audit Checklist",
+    "description": "Engineering compliance and security checklist covering RFC 9728 Protected Resource Metadata, HTTP 401 WWW-Authenticate, OAuth 2.1 PKCE S256, Streamable HTTP CORS headers, tool safety annotations, and automated CI testing with mcp-rfc9728-probe.",
+    "url": "https://yibai2175-ai.github.io/mcp-compliance-checklist/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/mcp-compliance-checklist/",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "Model Context Protocol",
+      "RFC 9728",
+      "OAuth 2.1",
+      "PKCE S256",
+      "Security Audit"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How can I run all 10 MCP compliance checks automatically in CI?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Use the MIT-licensed mcp-rfc9728-probe CLI or GitHub Action (github.com/yibai2175-ai/mcp-rfc9728-probe). It probes canonical HTTPS URI, 401 WWW-Authenticate, RFC 9728 JSON match, PKCE S256, CORS preflight, Mcp-Session-Id exposure, initialize, tools/list annotations, -32600 handling, and trailing-slash safety."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why should static API keys never be placed in client OpenAPI specs or prompts?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Static X-API-Key headers or shared Bearer tokens embedded in prompts or OpenAPI files leak tenant secrets and fail 2026 OAuth 2.1 connector discovery. Authenticate clients via OAuth 2.1 PKCE S256 and inject upstream credentials strictly server-side."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which templates pass this compliance checklist out of the box?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The free MIT mcp-oauth21-starter (Hacker News reader) and all 12 production SaaS servers (36 tools) in Pack 06 v3.0 ($19 with code MCP19) implement RFC 9728 metadata, 401 WWW-Authenticate challenges, PKCE S256, dry_run write guards, and tool safety annotations."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.6; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1060px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(27px,4.4vw,42px); line-height:1.15; margin:8px 0 14px; max-width:860px; }
+    h2 { font-size:22px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:16.5px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:17px; max-width:790px; margin:0 0 22px; }
+    .callout { background:#081a30; border:1px solid rgba(56,189,248,0.4); border-left:4px solid var(--cyan); border-radius:12px; padding:14px 18px; margin:18px 0 24px; font-size:14px; color:#e0f2fe; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:10px 16px; border-radius:10px; font-weight:700; font-size:13.5px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; margin:14px 0 24px; background:var(--panel); border:1px solid var(--border); border-radius:12px; overflow:hidden; font-size:14px; }
+    th, td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel-alt); color:#fff; font-size:12.5px; letter-spacing:0.03em; text-transform:uppercase; }
+    tr:last-child td { border-bottom:none; }
+    .chk-grid { display:grid; gap:10px; margin:12px 0 20px; }
+    .chk { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 16px; display:flex; gap:12px; align-items:flex-start; }
+    .chk-box { width:18px; height:18px; min-width:18px; border-radius:5px; border:2px solid var(--emerald); margin-top:2px; background:#06281e; }
+    .chk strong { color:#fff; display:block; margin-bottom:2px; font-size:14.5px; }
+    .chk span { color:var(--muted); font-size:13.5px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .price { font-weight:800; color:#fff; font-size:19px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    details.faq { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-bottom:10px; }
+    details.faq summary { cursor:pointer; font-weight:700; color:#fff; font-size:15px; }
+    details.faq p { margin:10px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } th, td { padding:10px; font-size:13px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/">Hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/tools/">Free Tools</a>
+        <a href="/mcp/">MCP Workbench</a>
+        <a href="/store/">Store</a>
+        <a href="https://github.com/yibai2175-ai">GitHub</a>
+        <a href="/jp/rfc-9728-oauth-mcp-guide/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / 2026 MCP Connector Compliance &amp; Security Audit Checklist</div>
+
+    <section>
+      <div class="kicker">Security &amp; Compliance Audit · RFC 9728 · OAuth 2.1 · 10 Automated Checks</div>
+      <h1>2026 MCP Connector Compliance &amp; Security Audit Checklist</h1>
+      <p class="lead">
+        A production sign-off checklist for shipping Streamable HTTP Remote MCP servers to Claude Custom Connectors, ChatGPT Connectors, and Cursor — eliminating handshake failures, static-key leaks, and unguarded write tools before launch.
+      </p>
+
+      <div class="callout">
+        <strong>Audit faster:</strong> Verify all 10 live HTTP/OAuth requirements automatically with MIT-licensed <a href="https://github.com/yibai2175-ai/mcp-rfc9728-probe"><code>mcp-rfc9728-probe</code></a>, generate exact headers with our <a href="/tools/rfc9728-generator/">RFC 9728 Generator</a>, and run live payloads in our <a href="/tools/mcp-jsonrpc-tester/">JSON-RPC 2.0 Tester</a>.
+      </div>
+
+      <div class="cta-row">
+        <a class="btn btn-accent" href="https://github.com/yibai2175-ai/mcp-rfc9728-probe">Run mcp-rfc9728-probe →</a>
+        <a class="btn btn-primary" href="/tools/rfc9728-generator/">Open RFC 9728 Generator</a>
+        <a class="btn" href="/tools/mcp-jsonrpc-tester/">Open JSON-RPC Tester</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v3.0 (12 Templates · $19 w/ MCP19)</a>
+      </div>
+    </section>
+
+    <section>
+      <h2>1. Transport, Discovery &amp; OAuth 2.1 Checklist</h2>
+      <div class="chk-grid">
+        <div class="chk"><div class="chk-box"></div><div><strong>Canonical HTTPS <code>/mcp</code> URI (No Trailing Slash)</strong><span>Serve the Streamable HTTP endpoint exclusively over TLS at <code>https://your-host/mcp</code>. Reject or safely handle <code>/mcp/</code> without corrupting token audience matching.</span></div></div>
+        <div class="chk"><div class="chk-box"></div><div><strong>HTTP <code>401 WWW-Authenticate</code> Challenge</strong><span>Unauthenticated <code>POST /mcp</code> requests must return HTTP <code>401 Unauthorized</code> with <code>WWW-Authenticate: Bearer resource_metadata="https://your-host/.well-known/oauth-protected-resource"</code>.</span></div></div>
+        <div class="chk"><div class="chk-box"></div><div><strong>Exact RFC 9728 Metadata Match</strong><span><code>GET /.well-known/oauth-protected-resource</code> returns valid JSON where <code>"resource"</code> exactly equals the canonical <code>/mcp</code> URL and <code>"authorization_servers"</code> lists trusted issuers.</span></div></div>
+        <div class="chk"><div class="chk-box"></div><div><strong>OAuth 2.1 PKCE <code>S256</code> Mandatory</strong><span>Authorization server metadata advertises <code>"code_challenge_methods_supported": ["S256"]</code>. Reject <code>plain</code> challenges, implicit grants, and reused authorization codes.</span></div></div>
+        <div class="chk"><div class="chk-box"></div><div><strong>Zero Static Vendor Keys in Client Specs</strong><span>Remove all hardcoded <code>X-API-Key</code> or shared Bearer secrets from OpenAPI specs, <code>SKILL.md</code> prompts, and <code>.mcp.json</code>. Inject upstream keys strictly server-side behind OAuth.</span></div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Streamable HTTP, CORS &amp; Tool Safety Checklist</h2>
+      <div class="chk-grid">
+        <div class="chk"><div class="chk-box"></div><div><strong>CORS Preflight (<code>OPTIONS</code>) &amp; Exposed Session Header</strong><span>Browser-based MCP clients require valid <code>OPTIONS /mcp</code> preflight responses and <code>Access-Control-Expose-Headers: Mcp-Session-Id</code>.</span></div></div>
+        <div class="chk"><div class="chk-box"></div><div><strong>JSON-RPC 2.0 <code>initialize</code> &amp; Error Handling</strong><span><code>POST /mcp</code> handles <code>initialize</code> cleanly and returns structured JSON-RPC error code <code>-32600</code> (Invalid Request) for malformed payloads.</span></div></div>
+        <div class="chk"><div class="chk-box"></div><div><strong>Explicit Tool Safety Annotations</strong><span>Every tool returned by <code>tools/list</code> declares <code>readOnlyHint</code>, <code>destructiveHint</code>, <code>idempotentHint</code>, and <code>openWorldHint</code>.</span></div></div>
+        <div class="chk"><div class="chk-box"></div><div><strong>Write Guards &amp; Read-Only Database Roles</strong><span>Mutating SaaS actions (Jira transitions, Zendesk replies, Airtable upserts) default to <code>dry_run: true</code>; SQL/PostgREST tools strictly block DML/DDL.</span></div></div>
+        <div class="chk"><div class="chk-box"></div><div><strong>SSRF &amp; Upstream Validation</strong><span>Block internal/loopback/metadata IP targets (<code>127.0.0.1</code>, <code>169.254.169.254</code>, RFC1918) in any configurable upstream URL.</span></div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. The 10 Checks Automated by <code>mcp-rfc9728-probe</code></h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Automated Check</th>
+              <th>Pass Criterion</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>Canonical HTTPS <code>/mcp</code></td><td>TLS enabled, no trailing slash mismatch</td></tr>
+            <tr><td>2</td><td><code>401 WWW-Authenticate</code></td><td>Includes <code>Bearer resource_metadata="..."</code></td></tr>
+            <tr><td>3</td><td>RFC 9728 JSON validity</td><td>Valid JSON &amp; exact <code>resource</code> string match</td></tr>
+            <tr><td>4</td><td><code>authorization_servers</code> PKCE</td><td>Metadata includes <code>code_challenge_methods_supported: ["S256"]</code></td></tr>
+            <tr><td>5</td><td><code>OPTIONS</code> CORS preflight</td><td>Browser preflight succeeds cleanly</td></tr>
+            <tr><td>6</td><td><code>Access-Control-Expose-Headers</code></td><td>Exposes <code>Mcp-Session-Id</code></td></tr>
+            <tr><td>7</td><td><code>POST /mcp</code> <code>initialize</code></td><td>Valid JSON-RPC 2.0 response (public or <code>--token</code>)</td></tr>
+            <tr><td>8</td><td><code>tools/list</code> annotations</td><td>Declares <code>readOnlyHint</code> / <code>destructiveHint</code></td></tr>
+            <tr><td>9</td><td>Invalid JSON-RPC handling</td><td>Returns proper <code>-32600</code> error code</td></tr>
+            <tr><td>10</td><td>Trailing-slash <code>/mcp/</code> safety</td><td>No unsafe redirect or audience mismatch</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="code-box"># Run all 10 checks locally (Node.js 22, zero npm deps)
+node bin/mcp-rfc9728-probe.mjs https://your-host/mcp --markdown
+
+# Or add the reusable GitHub Action to CI
+- uses: yibai2175-ai/mcp-rfc9728-probe@v1.0.0
+  with:
+    url: "https://your-host/mcp"</div>
+    </section>
+
+    <section>
+      <h2>4. Pre-Audited Templates &amp; 48h Done-For-You Sprint</h2>
+      <div class="grid">
+        <div class="card">
+          <div>
+            <span class="tag tag-emerald">FREE · MIT</span>
+            <h3>mcp-oauth21-starter + Probe</h3>
+            <div class="price">$0 <span>Open source</span></div>
+            <p>Reference Node 22 + Cloudflare Worker OAuth 2.1 starter (Hacker News reader) paired with the 10-check <code>mcp-rfc9728-probe</code> CLI &amp; Action.</p>
+          </div>
+          <a class="btn btn-accent" href="https://github.com/yibai2175-ai/mcp-rfc9728-probe">Open Repo →</a>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag tag-amber">PACK 06 v3.0 · 12 TEMPLATES / 36 TOOLS</span>
+            <h3>Production MCP Server Kit v3.0</h3>
+            <div class="price">$19 <span>w/ MCP19 (reg. $29)</span></div>
+            <p>12 Node 22 + Cloudflare Worker servers (Stripe, Notion, GitHub, Shopify, Postgres, Slack, Linear, HubSpot, Airtable, Jira, Zendesk, Supabase) built to pass RFC 9728 + PKCE <code>S256</code> with <code>dry_run</code> safety.</p>
+          </div>
+          <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v3.0 →</a>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag">DONE-FOR-YOU · 48 HOURS</span>
+            <h3>48h MCP Migration Sprint</h3>
+            <div class="price">$149 <span>Fixed scope</span></div>
+            <p>Hand us your Custom GPT, Gemini Gem, or OpenAPI 3.x spec and receive a verified OAuth 2.1 Remote MCP server passing all 10 compliance checks in 48 hours.</p>
+          </div>
+          <a class="btn" href="https://yibai4.gumroad.com/l/tzjabr">Book Sprint ($149) →</a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>5. Frequently Asked Questions</h2>
+      <details class="faq" open>
+        <summary>How can I run all 10 MCP compliance checks automatically in CI?</summary>
+        <p>Add <code>yibai2175-ai/mcp-rfc9728-probe@v1.0.0</code> to your GitHub Actions workflow. It prints a Markdown compliance report directly to <code>$GITHUB_STEP_SUMMARY</code> and exits <code>1</code> on any failed check.</p>
+      </details>
+      <details class="faq">
+        <summary>Why should static API keys never be placed in client OpenAPI specs or prompts?</summary>
+        <p>Hardcoded <code>X-API-Key</code> headers leak secrets and fail modern OAuth 2.1 connector discovery. Authenticate with OAuth 2.1 PKCE <code>S256</code> and keep vendor credentials strictly server-side.</p>
+      </details>
+      <details class="faq">
+        <summary>Which templates pass this compliance checklist out of the box?</summary>
+        <p>Both free MIT <code>mcp-oauth21-starter</code> and all 12 production SaaS servers (36 tools) in Pack 06 v3.0 (<code>$19 w/ MCP19</code>).</p>
+      </details>
+    </section>
+
+    <section>
+      <h2>Related Tools &amp; Playbooks</h2>
+      <div class="cross-links">
+        <a class="pill-link" href="/tools/rfc9728-generator/">RFC 9728 Generator →</a>
+        <a class="pill-link" href="/tools/mcp-jsonrpc-tester/">JSON-RPC 2.0 Tester →</a>
+        <a class="pill-link" href="/tools/skill-md-converter/">SKILL.md Converter →</a>
+        <a class="pill-link" href="/tools/migration-roi-calculator/">Migration ROI Calculator →</a>
+        <a class="pill-link" href="/rfc-9728-oauth-mcp-guide/">RFC 9728 Spec Guide →</a>
+        <a class="pill-link" href="/guides/">All Guides Hub →</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/claim/">Order Claim Portal</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

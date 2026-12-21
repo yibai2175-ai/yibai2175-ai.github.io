@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Physics LaTeX Quick-Linter &amp; Deterministic Auto-Fixer | Yibai Studio</title>
+  <meta name="description" content="Free client-side deterministic Physics LaTeX linter: catches unbalanced $/braces/environments, \\vec vs \\mathbf mixing, italic dx/dt differentials, missing \\label{eq:...}, and obvious math contradictions like sin(0)=1. Includes 1-click Auto-Fix and sample presets." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/tools/physics-latex-checker/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="Physics LaTeX Quick-Linter &amp; Deterministic Auto-Fixer" />
+  <meta property="og:description" content="Instant zero-backend browser checker for physics manuscripts: delimiters, braces, environments, vector notation consistency, upright differentials, equation labels, and contradictions." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/tools/physics-latex-checker/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Physics LaTeX Quick-Linter &amp; Auto-Fixer" />
+  <meta name="twitter:description" content="Zero-backend physics LaTeX checker with Clean, Flawed Quantum, and Contradiction presets plus deterministic Auto-Fix." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Physics LaTeX Quick-Linter & Deterministic Auto-Fixer",
+    "url": "https://yibai2175-ai.github.io/tools/physics-latex-checker/",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any (client-side web browser)",
+    "browserRequirements": "Requires JavaScript",
+    "isAccessibleForFree": true,
+    "description": "Zero-backend client-side deterministic linter and auto-fixer for physics and math LaTeX manuscripts. Detects unbalanced math delimiters, braces, and environments, mixed \\vec and \\mathbf vector styles, italic differentials, missing equation labels, and obvious mathematical contradictions.",
+    "author": {
+      "@type": "Organization",
+      "name": "Yibai Studio",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "featureList": [
+      "Unbalanced $, $$, \\[, \\], brace, and \\begin/\\end environment checker",
+      "Mixed \\vec vs \\mathbf vector notation detector",
+      "Italic differential dx/dt detector and upright \\mathrm{d} auto-fixer",
+      "Missing \\label{eq:...} detector for numbered equation and align blocks",
+      "Obvious contradiction scanner (sin(0)=1, cos(0)=0, e^0=0, 0=1)",
+      "Deterministic 1-click Auto-Fix with before/after score and changelog"
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.55; min-height:100vh; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code { font-family:ui-monospace,SFMono-Regular,monospace; font-size:0.92em; color:#bae6fd; }
+    .wrap { max-width:1100px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:28px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--violet); text-transform:uppercase; }
+    h1 { font-size:clamp(26px,4.2vw,40px); line-height:1.15; margin:8px 0 12px; max-width:860px; color:#fff; }
+    h2 { font-size:20px; margin:0 0 10px; color:#fff; }
+    h3 { font-size:15px; margin:0; color:#fff; }
+    .lead { color:var(--muted); font-size:16px; max-width:780px; margin:0 0 18px; }
+    .privacy-pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; padding:4px 10px; border-radius:999px; background:#06281e; border:1px solid rgba(52,211,153,0.35); color:var(--emerald); margin-bottom:18px; }
+    .kpi-strip { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin:0 0 20px; }
+    .kpi-card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:12px 14px; }
+    .kpi-label { font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); }
+    .kpi-val { font-size:22px; font-weight:800; color:#fff; margin-top:2px; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .kpi-emerald { color:var(--emerald); }
+    .kpi-amber { color:var(--amber); }
+    .kpi-rose { color:var(--rose); }
+    .kpi-cyan { color:var(--cyan); }
+    .tool-layout { display:grid; grid-template-columns:minmax(300px,1.05fr) minmax(290px,0.95fr); gap:20px; align-items:start; }
+    .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:16px; padding:20px; min-width:0; }
+    .presets { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+    .preset-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:999px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; }
+    .preset-btn:hover { border-color:var(--cyan); color:#fff; }
+    .preset-btn.active { border-color:var(--cyan); background:#0c2044; color:#fff; }
+    textarea { width:100%; min-height:310px; padding:13px; border-radius:10px; border:1px solid var(--border); background:#030a18; color:#f8fafc; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12.5px; line-height:1.55; resize:vertical; outline:none; }
+    textarea:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(56,189,248,0.16); }
+    .toolbar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-top:12px; }
+    .btn-group { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .style-select { padding:7px 10px; border-radius:9px; border:1px solid var(--border); background:#030a18; color:#f8fafc; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; cursor:pointer; }
+    .outputs { display:grid; gap:16px; min-width:0; }
+    .out-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; min-width:0; }
+    .out-card-emerald { border-top:3px solid var(--emerald); }
+    .out-card-amber { border-top:3px solid var(--amber); }
+    .out-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
+    .out-meta { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; color:var(--muted); }
+    .finding-list { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+    .finding { background:#030a18; border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:12.5px; display:grid; gap:4px; }
+    .finding-top { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .finding-title { font-weight:700; color:#fff; }
+    .finding-line { font-family:ui-monospace,SFMono-Regular,monospace; font-size:11px; color:var(--muted); }
+    .finding-msg { color:#cbd5e1; font-size:12px; line-height:1.45; }
+    .finding-snip { font-family:ui-monospace,SFMono-Regular,monospace; font-size:11.5px; color:#bae6fd; background:#09172e; border-radius:6px; padding:4px 8px; overflow-x:auto; white-space:pre-wrap; word-break:break-word; }
+    .check-badge { flex-shrink:0; font-family:ui-monospace,SFMono-Regular,monospace; font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:6px; text-align:center; }
+    .badge-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.35); }
+    .badge-warn { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.4); }
+    .badge-fail { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.4); }
+    .changelog { list-style:none; margin:0; padding:0; display:grid; gap:6px; font-size:12.5px; color:#a7f3d0; }
+    .changelog li { background:#062119; border:1px solid rgba(52,211,153,0.28); border-radius:8px; padding:6px 10px; font-family:ui-monospace,SFMono-Regular,monospace; font-size:11.5px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 13px; border-radius:9px; font-weight:700; font-size:12.5px; border:1px solid var(--border); color:#fff; background:var(--panel-alt); cursor:pointer; font-family:inherit; text-decoration:none; transition:border-color 0.15s ease, background 0.15s ease; }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-lg { padding:11px 18px; font-size:14px; border-radius:10px; }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-primary:hover { background:#7dd3fc; border-color:#7dd3fc; }
+    .btn-emerald { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-emerald:hover { background:#6ee7b7; border-color:#6ee7b7; }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-amber:hover { background:#fbbf24; border-color:#fbbf24; }
+    .btn-copied { background:#06281e; border-color:var(--emerald); color:var(--emerald); }
+    .notice-bar { margin-top:10px; padding:9px 12px; border-radius:9px; font-size:12.5px; background:#06281e; border:1px solid rgba(52,211,153,0.35); color:#a7f3d0; display:none; }
+    .notice-bar.visible { display:block; }
+    .cta-band { margin-top:36px; display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }
+    .cta-card { background:linear-gradient(160deg,#12203f 0%,#0b152a 100%); border:1px solid var(--border); border-radius:16px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; }
+    .cta-card-featured { border-color:rgba(167,139,250,0.65); }
+    .cta-card p { color:var(--muted); font-size:14px; margin:6px 0 14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-violet { background:#201640; color:var(--violet); }
+    .price { font-weight:800; color:#fff; font-size:22px; margin:2px 0 4px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .cta-btns { display:flex; flex-wrap:wrap; gap:10px; }
+    .hidden { display:none; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:860px) {
+      .tool-layout { grid-template-columns:1fr; }
+    }
+    @media (max-width:600px) {
+      .wrap { padding:24px 14px 56px; }
+      .panel, .out-card, .cta-card { padding:16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav aria-label="Primary navigation">
+        <a href="/">Hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/tools/rfc9728-generator/">RFC 9728</a>
+        <a href="/tools/skill-md-converter/">SKILL.md</a>
+        <a href="/tools/mcp-jsonrpc-tester/">MCP Tester</a>
+        <a href="/tools/physics-latex-checker/">LaTeX Lint</a>
+        <a href="/store/">Store</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / Physics LaTeX Quick-Linter</div>
+
+    <section>
+      <div class="kicker">Deterministic Physics QA · Zero LLM Hallucinations · Instant Auto-Fix</div>
+      <h1>Physics LaTeX Quick-Linter &amp; Auto-Fixer</h1>
+      <p class="lead">
+        Catch unbalanced <code>$</code> / braces / environments, mixed <code>\vec</code> vs <code>\mathbf</code> notation, italic <code>dx/dt</code> differentials, missing <code>\label{eq:...}</code>, and obvious contradictions like <code>\sin(0)=1</code> instantaneously in your browser.
+      </p>
+      <div class="privacy-pill">100% Client-Side · Zero Backend · Manuscripts Never Leave Your Browser</div>
+    </section>
+
+    <section class="kpi-strip" aria-label="Lint summary metrics">
+      <div class="kpi-card">
+        <div class="kpi-label">Quality Score</div>
+        <div id="kpi-score" class="kpi-val kpi-amber">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Errors</div>
+        <div id="kpi-errors" class="kpi-val kpi-rose">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Warnings</div>
+        <div id="kpi-warnings" class="kpi-val kpi-amber">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Vector Style</div>
+        <div id="kpi-vector" class="kpi-val kpi-cyan">—</div>
+      </div>
+    </section>
+
+    <main class="tool-layout">
+      <section class="panel" aria-label="LaTeX manuscript editor">
+        <h2 style="margin-bottom:10px;">Manuscript Snippet</h2>
+        <div class="presets" aria-label="Sample presets">
+          <button type="button" class="preset-btn" data-preset="clean">Clean Manuscript</button>
+          <button type="button" class="preset-btn active" data-preset="quantum">Flawed Quantum</button>
+          <button type="button" class="preset-btn" data-preset="contradiction">Contradiction</button>
+        </div>
+
+        <label for="latex-input" class="sr-only">LaTeX manuscript source</label>
+        <textarea id="latex-input" spellcheck="false"></textarea>
+
+        <div class="toolbar">
+          <div class="btn-group">
+            <button type="button" id="btn-lint" class="btn btn-primary">Run Linter</button>
+            <button type="button" id="btn-autofix" class="btn btn-emerald">Auto-Fix Issues</button>
+            <select id="vector-target" class="style-select" aria-label="Target vector notation for auto-fix">
+              <option value="mathbf" selected>Fix vectors → \mathbf</option>
+              <option value="vec">Fix vectors → \vec</option>
+            </select>
+          </div>
+          <div class="btn-group">
+            <button type="button" id="btn-restore" class="btn hidden">Restore Original</button>
+            <button type="button" class="btn copy-btn" data-copy-target="latex-input">Copy LaTeX</button>
+            <button type="button" id="btn-download" class="btn">Download .tex</button>
+          </div>
+        </div>
+        <div id="fix-notice" class="notice-bar" role="status"></div>
+      </section>
+
+      <section class="outputs" aria-label="Lint findings and changelog">
+        <article class="out-card out-card-amber">
+          <div class="out-head">
+            <div>
+              <h3>Lint Findings</h3>
+              <div class="out-meta" id="findings-meta">Deterministic checks across delimiters, notation, labels, and contradictions</div>
+            </div>
+            <button type="button" class="btn copy-btn" data-copy-target="report-raw">Copy Report</button>
+          </div>
+          <ul id="findings-list" class="finding-list" aria-live="polite"></ul>
+          <pre id="report-raw" class="sr-only" aria-hidden="true"></pre>
+        </article>
+
+        <article id="changelog-card" class="out-card out-card-emerald hidden">
+          <div class="out-head">
+            <div>
+              <h3>Auto-Fix Change Log</h3>
+              <div class="out-meta" id="changelog-meta">Exact deterministic repairs applied</div>
+            </div>
+          </div>
+          <ul id="changelog-list" class="changelog"></ul>
+        </article>
+      </section>
+    </main>
+
+    <section class="cta-band" aria-label="Full SymPy verification and CI integration">
+      <div class="cta-card cta-card-featured">
+        <div>
+          <span class="tag tag-violet">PACK 02 v2.0 · 5 SYMPY + LATEX CLI TOOLS</span>
+          <h2>Upgrade to full symbolic verification</h2>
+          <div class="price">$24 <span>One-time · Commercial &amp; Research License</span></div>
+          <p>
+            Go beyond syntax linting with AI Physics Referee Cross-Audit SymPy Kit v2.0: 5 deterministic Python + SymPy CLI tools verifying units, boundary conditions, Hermiticity, conservation laws, and full arXiv LaTeX manuscripts.
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-amber" href="https://yibai4.gumroad.com/l/lekie">Get Pack 02 v2.0 ($24) →</a>
+          <a class="btn btn-lg" href="https://github.com/yibai2175-ai/physics-latex-referee">MIT GitHub Action</a>
+        </div>
+      </div>
+
+      <div class="cta-card">
+        <div>
+          <span class="tag">SERVER-BACKED LAB · 8 CHECKS + MCP</span>
+          <h2>Need the full 8-check server linter?</h2>
+          <div class="price">Free <span>Live Web Lab &amp; MCP Tool</span></div>
+          <p>
+            Run full manuscript checks including symbol drift, commutator brackets, column overflow, and physical unit checks in the live Yibai Lab linter, or call <code>audit_physics_latex</code> directly over Streamable HTTP MCP.
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-primary" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab#linter">Open Full /lab#linter →</a>
+          <a class="btn btn-lg" href="/tools/mcp-jsonrpc-tester/">Test via MCP JSON-RPC</a>
+        </div>
+      </div>
+    </section>
+
+    <div id="copy-live" class="sr-only" aria-live="polite"></div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/guides/">Guides Hub</a> · <a href="/tools/mcp-jsonrpc-tester/">MCP Tester</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const elInput = document.getElementById("latex-input");
+      const elVectorTarget = document.getElementById("vector-target");
+      const elBtnLint = document.getElementById("btn-lint");
+      const elBtnFix = document.getElementById("btn-autofix");
+      const elBtnRestore = document.getElementById("btn-restore");
+      const elBtnDownload = document.getElementById("btn-download");
+      const elFixNotice = document.getElementById("fix-notice");
+
+      const elKpiScore = document.getElementById("kpi-score");
+      const elKpiErrors = document.getElementById("kpi-errors");
+      const elKpiWarnings = document.getElementById("kpi-warnings");
+      const elKpiVector = document.getElementById("kpi-vector");
+
+      const elFindingsMeta = document.getElementById("findings-meta");
+      const elFindingsList = document.getElementById("findings-list");
+      const elReportRaw = document.getElementById("report-raw");
+      const elChangelogCard = document.getElementById("changelog-card");
+      const elChangelogList = document.getElementById("changelog-list");
+      const elChangelogMeta = document.getElementById("changelog-meta");
+      const elCopyLive = document.getElementById("copy-live");
+
+      const PRESETS = {
+        clean: [
+          "\\section{Time-Dependent Schrödinger Equation}",
+          "Consider a particle in a scalar potential $V(x)$ with momentum operator $\\mathbf{p} = -i\\hbar\\,\\mathrm{d}/\\mathrm{d}x$.",
+          "\\begin{equation}",
+          "i\\hbar \\frac{\\mathrm{d}\\psi}{\\mathrm{d}t} = \\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\psi \\label{eq:tdse}",
+          "\\end{equation}",
+          "At the origin, $\\sin(0) = 0$ and $\\cos(0) = 1$, preserving normalization."
+        ].join("\n"),
+        quantum: [
+          "\\section{Gauge-Coupled Wavepacket}",
+          "Let the canonical momentum satisfy $\\vec{p} = -i\\hbar \\nabla - q\\mathbf{A}$.",
+          "\\begin{equation}",
+          "i\\hbar \\frac{d\\psi}{dt} = \\frac{1}{2m}(\\mathbf{p} - q\\vec{A})^2 \\psi",
+          "\\end{equation}",
+          "The energy expectation value is $E = \\langle \\psi | H | \\psi \\rangle."
+        ].join("\n"),
+        contradiction: [
+          "\\section{Boundary Condition Verification}",
+          "Evaluating the trial eigenfunction at $x = 0$ gives:",
+          "\\begin{equation}",
+          "\\sin(0) = 1, \\quad \\cos(0) = 0, \\quad e^{0} = 0",
+          "\\end{equation}",
+          "Differentiating yields $\\frac{dx}{dt} = v_0$ with missing closing brace \\frac{1}{2."
+        ].join("\n")
+      };
+
+      let originalBeforeFix = null;
+
+      function stripComments(line) {
+        let out = "";
+        for (let i = 0; i < line.length; i += 1) {
+          if (line[i] === "%" && (i === 0 || line[i - 1] !== "\\")) {
+            break;
+          }
+          out += line[i];
+        }
+        return out;
+      }
+
+      function countUnescapedSingleDollars(text) {
+        let singles = 0;
+        let doubles = 0;
+        let i = 0;
+        while (i < text.length) {
+          if (text[i] === "\\" && i + 1 < text.length) {
+            i += 2;
+            continue;
+          }
+          if (text[i] === "$") {
+            if (text[i + 1] === "$") {
+              doubles += 1;
+              i += 2;
+              continue;
+            }
+            singles += 1;
+          }
+          i += 1;
+        }
+        return { singles: singles, doubles: doubles };
+      }
+
+      function lintLatex(source) {
+        const lines = (source || "").replace(/\r\n/g, "\n").split("\n");
+        const cleanLines = lines.map(stripComments);
+        const cleanText = cleanLines.join("\n");
+        const findings = [];
+
+        // 1. Math delimiter balance ($, $$, \[ \])
+        const dCounts = countUnescapedSingleDollars(cleanText);
+        if (dCounts.singles % 2 !== 0) {
+          findings.push({
+            severity: "ERROR",
+            badgeClass: "badge-fail",
+            rule: "Unbalanced $ delimiter",
+            line: 0,
+            message: "Found " + dCounts.singles + " unescaped single '$' delimiter(s) (odd count).",
+            snippet: "Check inline math pairs $...$."
+          });
+        }
+        if (dCounts.doubles % 2 !== 0) {
+          findings.push({
+            severity: "ERROR",
+            badgeClass: "badge-fail",
+            rule: "Unbalanced $$ delimiter",
+            line: 0,
+            message: "Found " + dCounts.doubles + " unescaped '$$' delimiter(s) (odd count).",
+            snippet: "Check display math pairs $$...$$."
+          });
+        }
+        const openBracketMath = (cleanText.match(/\\\[/g) || []).length;
+        const closeBracketMath = (cleanText.match(/\\\]/g) || []).length;
+        if (openBracketMath !== closeBracketMath) {
+          findings.push({
+            severity: "ERROR",
+            badgeClass: "badge-fail",
+            rule: "Unbalanced \\[ \\] delimiters",
+            line: 0,
+            message: "Found " + openBracketMath + " '\\[' vs " + closeBracketMath + " '\\]'.",
+            snippet: "Ensure every '\\[' has a matching '\\]'."
+          });
+        }
+
+        // 2. Brace balance
+        let braceDepth = 0;
+        let firstBadBraceLine = 0;
+        for (let ln = 0; ln < cleanLines.length; ln += 1) {
+          const s = cleanLines[ln];
+          for (let i = 0; i < s.length; i += 1) {
+            if (s[i] === "\\" && i + 1 < s.length) {
+              i += 1;
+              continue;
+            }
+            if (s[i] === "{") {
+              braceDepth += 1;
+            } else if (s[i] === "}") {
+              braceDepth -= 1;
+              if (braceDepth < 0 && firstBadBraceLine === 0) {
+                firstBadBraceLine = ln + 1;
+              }
+            }
+          }
+        }
+        if (braceDepth > 0) {
+          findings.push({
+            severity: "ERROR",
+            badgeClass: "badge-fail",
+            rule: "Unbalanced { } braces",
+            line: cleanLines.length,
+            message: "Missing " + braceDepth + " closing '}' brace(s).",
+            snippet: "Add " + "}".repeat(braceDepth) + " at the incomplete argument."
+          });
+        } else if (braceDepth < 0) {
+          findings.push({
+            severity: "ERROR",
+            badgeClass: "badge-fail",
+            rule: "Extra closing } brace",
+            line: firstBadBraceLine,
+            message: "Detected " + Math.abs(braceDepth) + " extra '}' brace(s).",
+            snippet: cleanLines[Math.max(0, firstBadBraceLine - 1)] || ""
+          });
+        }
+
+        // 3. Environment balance + missing \label{eq:...}
+        const envStack = [];
+        const envRegex = /\\(begin|end)\{([a-zA-Z*]+)\}/g;
+        for (let ln = 0; ln < cleanLines.length; ln += 1) {
+          const s = cleanLines[ln];
+          envRegex.lastIndex = 0;
+          let m;
+          while ((m = envRegex.exec(s)) !== null) {
+            const kind = m[1];
+            const name = m[2];
+            if (kind === "begin") {
+              envStack.push({ name: name, line: ln + 1, hasLabel: false });
+            } else {
+              if (envStack.length === 0) {
+                findings.push({
+                  severity: "ERROR",
+                  badgeClass: "badge-fail",
+                  rule: "Unexpected \\end{" + name + "}",
+                  line: ln + 1,
+                  message: "Closing environment has no matching \\begin{" + name + "}.",
+                  snippet: s.trim()
+                });
+              } else {
+                const top = envStack.pop();
+                if (top.name !== name) {
+                  findings.push({
+                    severity: "ERROR",
+                    badgeClass: "badge-fail",
+                    rule: "Mismatched environment",
+                    line: ln + 1,
+                    message: "Expected \\end{" + top.name + "} (opened line " + top.line + ") but found \\end{" + name + "}.",
+                    snippet: s.trim()
+                  });
+                } else if (top.name === "equation" || top.name === "align") {
+                  const blockLines = cleanLines.slice(top.line - 1, ln + 1).join("\n");
+                  if (!/\\label\{eq:[^}]+\}/.test(blockLines) && !/\\label\{[^}]+\}/.test(blockLines)) {
+                    findings.push({
+                      severity: "WARN",
+                      badgeClass: "badge-warn",
+                      rule: "Missing \\label{eq:...}",
+                      line: top.line,
+                      message: "Numbered \\begin{" + top.name + "} block lacks a \\label{eq:...} anchor for cross-referencing.",
+                      snippet: cleanLines[top.line - 1].trim()
+                    });
+                  }
+                }
+              }
+            }
+          }
+        }
+        envStack.forEach(function (unclosed) {
+          findings.push({
+            severity: "ERROR",
+            badgeClass: "badge-fail",
+            rule: "Unclosed \\begin{" + unclosed.name + "}",
+            line: unclosed.line,
+            message: "Environment '" + unclosed.name + "' is never closed with \\end{" + unclosed.name + "}.",
+            snippet: cleanLines[unclosed.line - 1].trim()
+          });
+        });
+
+        // 4. \vec vs \mathbf mixing
+        const vecHits = [];
+        const bfHits = [];
+        for (let ln = 0; ln < cleanLines.length; ln += 1) {
+          const s = cleanLines[ln];
+          const v = s.match(/\\vec\{[^}]+\}/g);
+          const b = s.match(/\\(?:mathbf|boldsymbol)\{[^}]+\}/g);
+          if (v) v.forEach(function (tok) { vecHits.push({ tok: tok, line: ln + 1 }); });
+          if (b) b.forEach(function (tok) { bfHits.push({ tok: tok, line: ln + 1 }); });
+        }
+        let vectorStatus = "None";
+        if (vecHits.length > 0 && bfHits.length > 0) {
+          vectorStatus = "MIXED";
+          findings.push({
+            severity: "WARN",
+            badgeClass: "badge-warn",
+            rule: "Mixed \\vec vs \\mathbf notation",
+            line: vecHits[0].line,
+            message: "Found " + vecHits.length + " \\vec{...} and " + bfHits.length + " \\mathbf{...} vector token(s). Standardize to one journal convention.",
+            snippet: vecHits[0].tok + " (L" + vecHits[0].line + ") vs " + bfHits[0].tok + " (L" + bfHits[0].line + ")"
+          });
+        } else if (vecHits.length > 0) {
+          vectorStatus = "\\vec (" + vecHits.length + ")";
+        } else if (bfHits.length > 0) {
+          vectorStatus = "\\mathbf (" + bfHits.length + ")";
+        }
+
+        // 5. Italic differentials (dx/dt, \frac{dx}{dt}, \frac{d\psi}{dt})
+        const diffFracRegex = /\\frac\{d(?![a-zA-Z]{2,})([^}]*)\}\{d(?![a-zA-Z]{2,})([^}]*)\}/g;
+        const diffInlineRegex = /(^|[^\\a-zA-Z])d([xyzt])\/d([xyzt])(?![a-zA-Z])/g;
+        for (let ln = 0; ln < cleanLines.length; ln += 1) {
+          const s = cleanLines[ln];
+          diffFracRegex.lastIndex = 0;
+          let m;
+          while ((m = diffFracRegex.exec(s)) !== null) {
+            findings.push({
+              severity: "WARN",
+              badgeClass: "badge-warn",
+              rule: "Italic differential",
+              line: ln + 1,
+              message: "Use upright ISO differential \\mathrm{d} inside derivatives.",
+              snippet: m[0] + " → \\frac{\\mathrm{d}" + m[1] + "}{\\mathrm{d}" + m[2] + "}"
+            });
+          }
+          diffInlineRegex.lastIndex = 0;
+          while ((m = diffInlineRegex.exec(s)) !== null) {
+            findings.push({
+              severity: "WARN",
+              badgeClass: "badge-warn",
+              rule: "Italic inline differential",
+              line: ln + 1,
+              message: "Use upright \\mathrm{d} in inline derivative notation.",
+              snippet: "d" + m[2] + "/d" + m[3] + " → \\mathrm{d}" + m[2] + "/\\mathrm{d}" + m[3]
+            });
+          }
+        }
+
+        // 6. Obvious mathematical contradictions
+        const contradictionRules = [
+          { re: /(?:\\sin|\bsin)\s*\(\s*0\s*\)\s*=\s*1\b/, rule: "Contradiction: sin(0) = 1", msg: "Mathematically false: sin(0) = 0, not 1." },
+          { re: /(?:\\cos|\bcos)\s*\(\s*0\s*\)\s*=\s*0\b/, rule: "Contradiction: cos(0) = 0", msg: "Mathematically false: cos(0) = 1, not 0." },
+          { re: /(?:\\sin|\bsin)\s*\(\s*(?:\\frac\{\\pi\}\{2\}|\\pi\/2)\s*\)\s*=\s*0\b/, rule: "Contradiction: sin(pi/2) = 0", msg: "Mathematically false: sin(pi/2) = 1, not 0." },
+          { re: /(?:\\cos|\bcos)\s*\(\s*(?:\\frac\{\\pi\}\{2\}|\\pi\/2)\s*\)\s*=\s*1\b/, rule: "Contradiction: cos(pi/2) = 1", msg: "Mathematically false: cos(pi/2) = 0, not 1." },
+          { re: /\be\^\{?0\}?\s*=\s*0\b/, rule: "Contradiction: e^0 = 0", msg: "Mathematically false: e^0 = 1, not 0." },
+          { re: /(?:^|[\s,$])0\s*=\s*1(?=$|[\s,$.])/, rule: "Contradiction: 0 = 1", msg: "Identical contradiction detected in equation." }
+        ];
+        for (let ln = 0; ln < cleanLines.length; ln += 1) {
+          const s = cleanLines[ln];
+          contradictionRules.forEach(function (cr) {
+            const match = s.match(cr.re);
+            if (match) {
+              findings.push({
+                severity: "ERROR",
+                badgeClass: "badge-fail",
+                rule: cr.rule,
+                line: ln + 1,
+                message: cr.msg + " (Flagged only — Auto-Fix will not alter physical claims.)",
+                snippet: match[0].trim()
+              });
+            }
+          });
+        }
+
+        const errors = findings.filter(function (f) { return f.severity === "ERROR"; }).length;
+        const warnings = findings.filter(function (f) { return f.severity === "WARN"; }).length;
+        const score = Math.max(0, 100 - errors * 22 - warnings * 10);
+
+        return {
+          findings: findings,
+          errors: errors,
+          warnings: warnings,
+          score: score,
+          vectorStatus: vectorStatus
+        };
+      }
+
+      function renderLint(result) {
+        elKpiScore.textContent = result.score + "/100";
+        elKpiScore.className = "kpi-val " + (result.score >= 90 ? "kpi-emerald" : result.score >= 65 ? "kpi-amber" : "kpi-rose");
+        elKpiErrors.textContent = String(result.errors);
+        elKpiErrors.className = "kpi-val " + (result.errors === 0 ? "kpi-emerald" : "kpi-rose");
+        elKpiWarnings.textContent = String(result.warnings);
+        elKpiWarnings.className = "kpi-val " + (result.warnings === 0 ? "kpi-emerald" : "kpi-amber");
+        elKpiVector.textContent = result.vectorStatus;
+        elKpiVector.className = "kpi-val " + (result.vectorStatus === "MIXED" ? "kpi-amber" : "kpi-cyan");
+
+        while (elFindingsList.firstChild) {
+          elFindingsList.removeChild(elFindingsList.firstChild);
+        }
+
+        if (result.findings.length === 0) {
+          const li = document.createElement("li");
+          li.className = "finding";
+          const top = document.createElement("div");
+          top.className = "finding-top";
+          const badge = document.createElement("span");
+          badge.className = "check-badge badge-pass";
+          badge.textContent = "PASS";
+          const title = document.createElement("span");
+          title.className = "finding-title";
+          title.textContent = "All quick-lint checks passed (100/100)";
+          top.appendChild(badge);
+          top.appendChild(title);
+          li.appendChild(top);
+          const msg = document.createElement("div");
+          msg.className = "finding-msg";
+          msg.textContent = "Delimiters, braces, environments, vector notation, differentials, equation labels, and obvious contradictions look clean.";
+          li.appendChild(msg);
+          elFindingsList.appendChild(li);
+          elFindingsMeta.textContent = "0 issues found";
+          elReportRaw.textContent = "PASS (100/100): 0 errors, 0 warnings.";
+          return;
+        }
+
+        elFindingsMeta.textContent = result.findings.length + " finding(s) · " + result.errors + " error(s), " + result.warnings + " warning(s)";
+        result.findings.forEach(function (f) {
+          const li = document.createElement("li");
+          li.className = "finding";
+          const top = document.createElement("div");
+          top.className = "finding-top";
+
+          const badge = document.createElement("span");
+          badge.className = "check-badge " + f.badgeClass;
+          badge.textContent = f.severity;
+          top.appendChild(badge);
+
+          const title = document.createElement("span");
+          title.className = "finding-title";
+          title.textContent = f.rule;
+          top.appendChild(title);
+
+          if (f.line > 0) {
+            const ln = document.createElement("span");
+            ln.className = "finding-line";
+            ln.textContent = "Line " + f.line;
+            top.appendChild(ln);
+          }
+
+          li.appendChild(top);
+          const msg = document.createElement("div");
+          msg.className = "finding-msg";
+          msg.textContent = f.message;
+          li.appendChild(msg);
+
+          if (f.snippet) {
+            const sn = document.createElement("div");
+            sn.className = "finding-snip";
+            sn.textContent = f.snippet;
+            li.appendChild(sn);
+          }
+          elFindingsList.appendChild(li);
+        });
+
+        elReportRaw.textContent = "Score: " + result.score + "/100 (" + result.errors + " errors, " + result.warnings + " warnings)\n\n" +
+          result.findings.map(function (f) {
+            return "[" + f.severity + "]" + (f.line > 0 ? " L" + f.line : "") + " " + f.rule + " — " + f.message;
+          }).join("\n");
+      }
+
+      function applyAutoFix() {
+        const beforeText = elInput.value;
+        const beforeResult = lintLatex(beforeText);
+        if (originalBeforeFix === null) {
+          originalBeforeFix = beforeText;
+        }
+
+        let fixed = beforeText;
+        const changes = [];
+        const vecMode = elVectorTarget.value;
+
+        // 1. Standardize vectors
+        if (vecMode === "mathbf") {
+          const count = (fixed.match(/\\vec\{([^}]+)\}/g) || []).length;
+          if (count > 0 && /\\(?:mathbf|boldsymbol)\{[^}]+\}/.test(fixed)) {
+            fixed = fixed.replace(/\\vec\{([^}]+)\}/g, "\\mathbf{$1}");
+            changes.push("Standardized " + count + " \\vec{...} token(s) → \\mathbf{...}");
+          }
+        } else {
+          const count = (fixed.match(/\\(?:mathbf|boldsymbol)\{([^}]+)\}/g) || []).length;
+          if (count > 0 && /\\vec\{[^}]+\}/.test(fixed)) {
+            fixed = fixed.replace(/\\(?:mathbf|boldsymbol)\{([^}]+)\}/g, "\\vec{$1}");
+            changes.push("Standardized " + count + " \\mathbf{...} token(s) → \\vec{...}");
+          }
+        }
+
+        // 2. Upright differentials in \frac{d...}{d...}
+        let fracDiffCount = 0;
+        fixed = fixed.replace(/\\frac\{d(?![a-zA-Z]{2,})([^}]*)\}\{d(?![a-zA-Z]{2,})([^}]*)\}/g, function (_m, a, b) {
+          fracDiffCount += 1;
+          return "\\frac{\\mathrm{d}" + a + "}{\\mathrm{d}" + b + "}";
+        });
+        if (fracDiffCount > 0) {
+          changes.push("Converted " + fracDiffCount + " italic derivative fraction(s) → \\mathrm{d}");
+        }
+
+        let inlineDiffCount = 0;
+        fixed = fixed.replace(/(^|[^\\a-zA-Z])d([xyzt])\/d([xyzt])(?![a-zA-Z])/g, function (_m, p, a, b) {
+          inlineDiffCount += 1;
+          return p + "\\mathrm{d}" + a + "/\\mathrm{d}" + b;
+        });
+        if (inlineDiffCount > 0) {
+          changes.push("Converted " + inlineDiffCount + " inline italic differential(s) → \\mathrm{d}");
+        }
+
+        // 3. Add missing \label{eq:auto-N} inside unlabelled equation/align blocks
+        let labelSeq = 0;
+        fixed = fixed.replace(/(\\begin\{(equation|align)\})([\s\S]*?)(\\end\{\2\})/g, function (full, start, _env, body, end) {
+          if (/\\label\{[^}]+\}/.test(body)) return full;
+          labelSeq += 1;
+          const label = "\\label{eq:auto-" + labelSeq + "}";
+          const trimmedBody = body.replace(/\s+$/, "");
+          return start + trimmedBody + " " + label + "\n" + end;
+        });
+        if (labelSeq > 0) {
+          changes.push("Inserted " + labelSeq + " missing \\label{eq:auto-N} anchor(s)");
+        }
+
+        // 4. Balance trailing single $
+        const dCounts = countUnescapedSingleDollars(fixed.split("\n").map(stripComments).join("\n"));
+        if (dCounts.singles % 2 !== 0) {
+          fixed = fixed.replace(/\s*$/, "") + "$";
+          changes.push("Closed trailing unbalanced '$' inline math delimiter");
+        }
+
+        // 5. Balance missing closing '}' braces
+        let braceDepth = 0;
+        const scanLines = fixed.split("\n").map(stripComments).join("\n");
+        for (let i = 0; i < scanLines.length; i += 1) {
+          if (scanLines[i] === "\\" && i + 1 < scanLines.length) { i += 1; continue; }
+          if (scanLines[i] === "{") braceDepth += 1;
+          else if (scanLines[i] === "}") braceDepth -= 1;
+        }
+        if (braceDepth > 0) {
+          fixed = fixed.replace(/\s*$/, "") + "}".repeat(braceDepth);
+          changes.push("Appended " + braceDepth + " missing closing '}' brace(s)");
+        }
+
+        // 6. Close unclosed environments
+        const envStack = [];
+        const envRegex = /\\(begin|end)\{([a-zA-Z*]+)\}/g;
+        let em;
+        const cleanForEnv = fixed.split("\n").map(stripComments).join("\n");
+        while ((em = envRegex.exec(cleanForEnv)) !== null) {
+          if (em[1] === "begin") envStack.push(em[2]);
+          else if (envStack.length > 0 && envStack[envStack.length - 1] === em[2]) envStack.pop();
+        }
+        if (envStack.length > 0) {
+          const closers = envStack.reverse().map(function (name) { return "\\end{" + name + "}"; });
+          fixed = fixed.replace(/\s*$/, "") + "\n" + closers.join("\n");
+          changes.push("Closed unclosed environment(s): " + closers.join(", "));
+        }
+
+        elInput.value = fixed;
+        const afterResult = lintLatex(fixed);
+        renderLint(afterResult);
+
+        while (elChangelogList.firstChild) {
+          elChangelogList.removeChild(elChangelogList.firstChild);
+        }
+
+        if (changes.length > 0) {
+          elBtnRestore.classList.remove("hidden");
+          changes.forEach(function (c) {
+            const li = document.createElement("li");
+            li.textContent = "+ " + c;
+            elChangelogList.appendChild(li);
+          });
+          elChangelogMeta.textContent = "Score: " + beforeResult.score + "/100 → " + afterResult.score + "/100";
+          elChangelogCard.classList.remove("hidden");
+          elFixNotice.textContent = "Auto-Fix applied " + changes.length + " repair(s): " + beforeResult.score + "/100 → " + afterResult.score + "/100." + (afterResult.errors > 0 ? " Review flagged errors manually (contradictions are never rewritten silently)." : "");
+          elFixNotice.classList.add("visible");
+        } else {
+          elChangelogCard.classList.add("hidden");
+          elFixNotice.textContent = afterResult.errors > 0
+            ? "No safe deterministic syntax edits remained. Mathematical contradictions must be reviewed manually."
+            : "Already clean — no automatic edits required.";
+          elFixNotice.classList.add("visible");
+        }
+      }
+
+      async function copyText(text, btn) {
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch (_err) {
+            copied = false;
+          }
+        }
+        if (!copied) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "readonly");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            copied = document.execCommand("copy");
+          } catch (_err) {
+            copied = false;
+          }
+          document.body.removeChild(ta);
+        }
+        const orig = btn.dataset.origLabel || btn.textContent;
+        btn.dataset.origLabel = orig;
+        btn.textContent = copied ? "Copied!" : "Copy failed";
+        if (copied) {
+          btn.classList.add("btn-copied");
+          elCopyLive.textContent = "Copied to clipboard.";
+        }
+        window.setTimeout(function () {
+          btn.textContent = orig;
+          btn.classList.remove("btn-copied");
+        }, 1400);
+      }
+
+      function loadPreset(key) {
+        const text = PRESETS[key];
+        if (!text) return;
+        originalBeforeFix = null;
+        elBtnRestore.classList.add("hidden");
+        elChangelogCard.classList.add("hidden");
+        elFixNotice.classList.remove("visible");
+        elInput.value = text;
+        document.querySelectorAll(".preset-btn").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-preset") === key);
+        });
+        renderLint(lintLatex(elInput.value));
+      }
+
+      document.querySelectorAll(".preset-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          loadPreset(btn.getAttribute("data-preset"));
+        });
+      });
+
+      document.querySelectorAll(".copy-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const target = document.getElementById(btn.getAttribute("data-copy-target"));
+          if (!target) return;
+          const val = target.tagName === "TEXTAREA" ? target.value : (target.textContent || "");
+          copyText(val, btn);
+        });
+      });
+
+      elBtnDownload.addEventListener("click", function () {
+        const blob = new Blob([elInput.value || ""], { type: "text/x-tex;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "manuscript_checked.tex";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+
+      elBtnLint.addEventListener("click", function () {
+        renderLint(lintLatex(elInput.value));
+      });
+      elBtnFix.addEventListener("click", applyAutoFix);
+      elBtnRestore.addEventListener("click", function () {
+        if (originalBeforeFix !== null) {
+          elInput.value = originalBeforeFix;
+          originalBeforeFix = null;
+          elBtnRestore.classList.add("hidden");
+          elChangelogCard.classList.add("hidden");
+          elFixNotice.classList.remove("visible");
+          renderLint(lintLatex(elInput.value));
+        }
+      });
+      elInput.addEventListener("input", function () {
+        renderLint(lintLatex(elInput.value));
+      });
+
+      loadPreset("quantum");
+    })();
+  </script>
+</body>
+</html>

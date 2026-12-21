@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>物理LaTeX決定論的リンター＆自動修正ガイド（9チェック・3値判定） | Yibai Studio</title>
+  <meta name="description" content="LLMの確率的な校正に頼らず、記号揺れ・\vec/\mathbf混在・斜体dx・数式矛盾を9チェック決定論ルールとVERIFIED / REFUTED / UNDECIDEDの3値判定で検出・自動修正。無料ブラウザ版、GitHub Action、Pack 02 v2.0（約¥3,600 / $24）の日本語完全解説。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/physics-latex-checker/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/physics-latex-checker/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/physics-latex-checker/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/physics-latex-checker/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="物理LaTeX決定論的リンター＆自動修正ガイド（日本語版）" />
+  <meta property="og:description" content="9つの決定論的チェックと3値判定（VERIFIED / REFUTED / UNDECIDED）。無料ブラウザQuick-Linter、/lab#linter、physics-latex-referee GitHub Action、Pack 02 v2.0（約¥3,600 / $24）。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/physics-latex-checker/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="物理LaTeX決定論的リンター＆自動修正ガイド — Yibai Studio" />
+  <meta name="twitter:description" content="LLMの数式ハルシネーションや記法ゆれをCIとブラウザで再現性100%に検査・自動整形。" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "物理LaTeX決定論的リンター＆1クリック自動修正ガイド（9チェック・3値判定）",
+    "description": "ゼロLLMの決定論的9チェック物理LaTeXリンター、VERIFIED / REFUTED / UNDECIDED 3値判定、physics-latex-referee CLI & GitHub Action、/lab#linter、Pack 02 v2.0 SymPy検証スイートの日本語ガイド。",
+    "url": "https://yibai2175-ai.github.io/jp/physics-latex-checker/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/jp/physics-latex-checker/",
+    "inLanguage": "ja",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": {
+      "@type": "Organization",
+      "name": "Yibai Studio",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "LLMによる校正と決定論的LaTeXリンターの違いは何ですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "LLM校正は確率的で実行ごとに結果が変わり、記法の揺れを見逃したり別の誤りを混入したりします。決定論的リンターは正確な構文・数値ルールをトークン消費ゼロで実行し、毎回100%再現可能なスコアと修正結果を返します。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "3値判定（VERIFIED / REFUTED / UNDECIDED）の意味は？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "VERIFIEDは全ルール・恒等式検算に合格した状態です。REFUTEDは括弧不均衡やsin²+cos²=2など明確な矛盾・エラー検出を示します。UNDECIDEDはSymPy等での前提条件（real=Trueなど）や目視確認を要する警告状態です。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "無料版とPack 02 v2.0（約¥3,600 / $24）の違いは何ですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "ブラウザQuick-Linter（/tools/physics-latex-checker/）、/lab#linter、およびMIT製physics-latex-referee（CLI + GitHub Action）は無料です。Pack 02 v2.0（約¥3,600 / $24）はこれらに加え、SSH巻数・ハルデーンFHS Chern数・ブロッホ/リンドブラッドCPTP正値性・モール円/オイラー座屈の5本のSymPy記号検証スクリプトとColabノートブックを同梱しています。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 22% 0%,#082838 0%,var(--bg) 52%); color:var(--text); line-height:1.7; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12.5px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.1em; color:var(--emerald); text-transform:uppercase; }
+    h1 { font-size:clamp(25px,4vw,38px); line-height:1.25; margin:8px 0 14px; max-width:880px; }
+    h2 { font-size:22px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:16.5px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:16.5px; max-width:800px; margin:0 0 22px; }
+    .verdict-row { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 22px; }
+    .badge { font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; font-weight:800; padding:6px 12px; border-radius:999px; letter-spacing:0.04em; }
+    .v-ok { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.45); }
+    .v-bad { background:#2a0b15; color:var(--rose); border:1px solid rgba(251,113,133,0.45); }
+    .v-und { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.45); }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 26px; }
+    .btn { display:inline-block; padding:10px 16px; border-radius:10px; font-weight:700; font-size:13.5px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--emerald); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bbf7d0; white-space:pre; line-height:1.55; }
+    .diff-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:14px; }
+    .diff-card { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:14px 16px; }
+    .diff-card h3 { font-size:13px; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; }
+    .diff-card pre { margin:0; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12.5px; color:#e2e8f0; white-space:pre-wrap; word-break:break-word; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; margin:14px 0 24px; background:var(--panel); border:1px solid var(--border); border-radius:12px; overflow:hidden; font-size:13.5px; }
+    th, td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel-alt); color:#fff; font-weight:700; }
+    tr:last-child td { border-bottom:none; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:13.5px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#06281e; color:var(--emerald); margin-bottom:8px; }
+    .tag-cyan { background:#102546; color:var(--cyan); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .price { font-weight:800; color:#fff; font-size:19px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:12.5px; font-weight:600; display:block; margin-top:2px; }
+    details.faq { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-bottom:10px; }
+    details.faq summary { cursor:pointer; font-weight:700; color:#fff; font-size:15px; }
+    details.faq p { margin:10px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--emerald); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } th, td { padding:10px; font-size:12.5px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/jp/">JPハブ</a>
+        <a href="/jp/python-physics-lab/">Python物理ラボ</a>
+        <a href="/tools/">無料ツール</a>
+        <a href="/lab/">60fps実験室</a>
+        <a href="/guides/">全ガイド</a>
+        <a href="/physics-latex-checker/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / 物理LaTeX決定論的リンター＆自動修正ガイド</div>
+
+    <section>
+      <div class="kicker">ゼロLLM決定論的検証 · 9チェック · 3値判定</div>
+      <h1>物理LaTeX決定論的リンター＆1クリック自動修正</h1>
+      <p class="lead">
+        LLMで生成・結合した物理論文や演習プリントに紛れ込む<code>\vec</code>と<code>\mathbf</code>の混在、斜体微分記号<code>dx</code>、参照切れ、明確な数式矛盾を、トークン消費ゼロ・ログイン不要・100%再現可能に検出して自動整形します。
+      </p>
+
+      <div class="verdict-row">
+        <span class="badge v-ok">VERIFIED — 全ルール・検算合格</span>
+        <span class="badge v-bad">REFUTED — 矛盾または規定違反検出</span>
+        <span class="badge v-und">UNDECIDED — 前提条件・SymPy確認推奨</span>
+      </div>
+
+      <div class="cta-row">
+        <a class="btn btn-accent" href="/tools/physics-latex-checker/">無料Quick-Linterを開く</a>
+        <a class="btn btn-primary" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab#linter">完全版 /lab#linter へ</a>
+        <a class="btn" href="https://github.com/yibai2175-ai/physics-latex-referee">MIT: physics-latex-referee →</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/lekie">Pack 02 v2.0（約¥3,600 / $24）</a>
+      </div>
+    </section>
+
+    <section>
+      <h2>1. 9つの決定論的チェック項目</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>チェックID</th>
+              <th>検出内容</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td><code>MATH_DELIMITERS</code></td><td><code>$...$</code>、<code>$$...$$</code>、<code>\begin{equation}</code> / <code>\end{equation}</code> の閉じ漏れ・不均衡。</td></tr>
+            <tr><td>2</td><td><code>SYMBOL_DRIFT</code></td><td>ギリシャ文字の表記揺れ（例：<code>\phi</code> と <code>\varphi</code>）や下付き添字スタイルの混在。</td></tr>
+            <tr><td>3</td><td><code>VECTOR_NOTATION</code></td><td><code>\vec{k}</code> と <code>\mathbf{k}</code> の混在（LLM文章結合の典型サイン）。</td></tr>
+            <tr><td>4</td><td><code>DIFFERENTIAL_OPERATOR</code></td><td>斜体<code>dx</code>/<code>dt</code>と論文標準の立体<code>\mathrm{d}x</code>/<code>\mathrm{d}t</code>の不統一。</td></tr>
+            <tr><td>5</td><td><code>BRACKET_COMMUTATOR</code></td><td><code>\left</code>/<code>\right</code>および量子交換関係ブラケットの対応漏れ。</td></tr>
+            <tr><td>6</td><td><code>EQUATION_LABELS</code></td><td><code>\label{eq:...}</code>欠落および<code>\eqref</code>/<code>\ref</code>の参照切れ。</td></tr>
+            <tr><td>7</td><td><code>COLUMN_OVERFLOW</code></td><td>PRB/APS二段組レイアウトでの数式横幅オーバー警告。</td></tr>
+            <tr><td>8</td><td><code>PHYSICAL_UNITS</code></td><td>単位表記ゆれ・次元整合のヒント（自然単位系とeV/meV混在など）。</td></tr>
+            <tr><td>9</td><td><code>NUMERIC_IDENTITY_SANITY</code></td><td><code>sin(0)=1</code>・<code>\sin^2\theta+\cos^2\theta=2</code>・負の確率<code>P(x)=-0.3</code>など明確な矛盾を<code>REFUTED</code>判定。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. 自動整形のビフォー / アフター</h2>
+      <div class="diff-grid">
+        <div class="diff-card">
+          <h3 style="color:var(--rose);">修正前（REFUTED）</h3>
+          <pre>\int \vec{k} \cdot \mathbf{E} \, dx = E_{gap}
+Check: \sin^2(\theta) + \cos^2(\theta) = 2
+Energy gap: $E_{\mathrm{gap}} = 2|v - w|</pre>
+        </div>
+        <div class="diff-card">
+          <h3 style="color:var(--emerald);">自動修正後（整形＋矛盾は維持して警告）</h3>
+          <pre>\int \mathbf{k} \cdot \mathbf{E} \, \mathrm{d}x = E_{\mathrm{gap}}
+[REFUTED: NUMERIC_IDENTITY_SANITY]
+Energy gap: $E_{\mathrm{gap}} = 2|v - w|$</pre>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. GitHub Actions CI &amp; Remote MCPでの連携</h2>
+      <p style="color:var(--muted);font-size:14.5px;">
+        MIT公開の<a href="https://github.com/yibai2175-ai/physics-latex-referee"><code>physics-latex-referee</code></a>を使えば、Pull Requestごとに<code>.tex</code>ファイルを自動監査して<code>$GITHUB_STEP_SUMMARY</code>へレポートを出力できます。また、Claude Code / Cursorからは公開Remote MCPツール<code>audit_physics_latex</code>と<code>autofix_physics_latex</code>をAPIキー不要で呼び出せます。
+      </p>
+      <div class="code-box"># GitHub Action（physics-latex-referee v1.0.0）
+- uses: yibai2175-ai/physics-latex-referee@v1.0.0
+  with:
+    path: "paper/"
+    strict: "true"
+
+# Remote MCP（APIキー不要）
+claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp</div>
+    </section>
+
+    <section>
+      <h2>4. 記号検証SymPyスイート＆関連バンドル</h2>
+      <div class="grid">
+        <div class="card">
+          <div>
+            <span class="tag">無料ブラウザ版</span>
+            <h3>Quick-Linter &amp; /lab#linter</h3>
+            <div class="price">¥0 ($0) <span>ログイン不要</span></div>
+            <p>即座にブラウザだけで動く<a href="/tools/physics-latex-checker/">Quick-Linter</a>と、サーバー連携の完全版<a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab#linter">/lab#linter</a>を使い分けられます。</p>
+          </div>
+          <a class="btn btn-accent" href="/tools/physics-latex-checker/">Quick-Linterを試す →</a>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag tag-cyan">PACK 02 v2.0 · SYMPY</span>
+            <h3>AI物理レフェリー SymPyスイート v2.0</h3>
+            <div class="price">約¥3,600 ($24) <span>買い切り（米ドル決済）</span></div>
+            <p>SSH巻数・ハルデーンFHS Chern数・ブロッホ/リンドブラッドCPTP正値性・モール応力円/オイラー座屈の5本SymPy検証スクリプト＋オフライン9チェックLaTeXレフェリー＋Colab <code>.ipynb</code>。</p>
+          </div>
+          <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/lekie">Pack 02 v2.0を見る →</a>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag tag-amber">最推奨 · MEGA-BUNDLE v3.0</span>
+            <h3>All-Access Mega-Bundle v3.0</h3>
+            <div class="price">約¥6,800 ($45) <span>コード BUNDLE45（通常 $59 / 約¥9,000）</span></div>
+            <p>Pack 01 v2.0（8シーン）・Pack 02 v2.0（5 SymPy＋LaTeX CLI）・Packs 03–05を1つのZIPでまとめて収録。</p>
+          </div>
+          <a class="btn" href="https://yibai4.gumroad.com/l/hrtmnw">Bundle v3.0を見る →</a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>5. よくある質問（FAQ）</h2>
+      <details class="faq" open>
+        <summary>LLMによる校正と決定論的LaTeXリンターの違いは何ですか？</summary>
+        <p>LLM校正は確率的で実行ごとに結果が揺れますが、決定論的リンターは正確な構文・数値ルールで毎回同一の結果をトークン消費ゼロで返します。</p>
+      </details>
+      <details class="faq">
+        <summary>数式矛盾は自動修正で勝手に書き換えられてしまいますか？</summary>
+        <p>いいえ。<code>sin(0)=1</code>や<code>\sin^2\theta+\cos^2\theta=2</code>のような明確な矛盾は<code>REFUTED</code>フラグを残して人間の確認を促します。</p>
+      </details>
+      <details class="faq">
+        <summary>円価格表記と実際のGumroad請求額は同じですか？</summary>
+        <p>Gumroadの決済通貨は米ドル（USD）です。<code>約¥3,600 ($24)</code>や<code>約¥6,800 ($45)</code>は為替参考目安です。</p>
+      </details>
+    </section>
+
+    <section>
+      <h2>関連ページ・ツール</h2>
+      <div class="cross-links">
+        <a class="pill-link" href="/tools/physics-latex-checker/">ブラウザQuick-Linter →</a>
+        <a class="pill-link" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab#linter">完全版 /lab#linter →</a>
+        <a class="pill-link" href="/jp/python-physics-lab/">純Python物理ラボ(JA) →</a>
+        <a class="pill-link" href="/tools/">無料ツール一覧 →</a>
+        <a class="pill-link" href="/physics-latex-checker/" hreflang="en" lang="en">English Guide →</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>お問い合わせ: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/jp/">JPハブ</a> · <a href="/claim/">注文受取ポータル</a></span>
+    </footer>
+  </div>
+</body>
+</html>

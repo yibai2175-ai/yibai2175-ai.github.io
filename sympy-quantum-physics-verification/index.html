@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SymPy Quantum &amp; Mechanics Physics Verification Guide (SI, SSH, Lindblad, Mohr/Euler) | Yibai Studio</title>
+  <meta name="description" content="Deterministic symbolic physics verification guide covering [M,L,T] SI dimensional analysis, 1D SSH chiral symmetry &amp; topological winding, 2-level Lindblad CPTP positivity, and Mohr/Euler buckling. Links 10th MIT repo sympy-physics-verifier, free SymPy &amp; LaTeX tools, Pack 02 v2.0, and Mega-Bundle v4.0." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/sympy-quantum-physics-verification/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/sympy-quantum-physics-verification/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/sympy-physics-verification/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/sympy-quantum-physics-verification/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="SymPy Quantum &amp; Mechanics Verification Guide — 4 Deterministic Proof Modules" />
+  <meta property="og:description" content="Catch LLM physics hallucinations with zero-residual SymPy proofs for SI dimensions, 1D SSH winding, Lindblad CPTP dynamics, and Mohr's Circle / Euler buckling." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/sympy-quantum-physics-verification/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SymPy Quantum &amp; Mechanics Verification | Yibai Studio" />
+  <meta name="twitter:description" content="10th MIT repo sympy-physics-verifier, SymPy cheat sheet, 100/100 LaTeX template generator, Pack 02 v2.0 ($24), and Bundle v4.0 ($45 w/ BUNDLE45)." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Deterministic Symbolic Physics Verification with SymPy: SI Dimensions, 1D SSH, Lindblad CPTP, and Mohr/Euler",
+    "description": "Guide to verifying quantum mechanics and classical mechanics derivations using exact SymPy symbolic residuals via the 10th MIT repo sympy-physics-verifier, /tools/sympy-physics-verifier-cheatsheet/, /tools/latex-physics-template-generator/, Pack 02 v2.0, and Mega-Bundle v4.0.",
+    "url": "https://yibai2175-ai.github.io/sympy-quantum-physics-verification/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/sympy-quantum-physics-verification/",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": {
+      "@type": "Organization",
+      "name": "Yibai Studio",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "SymPy",
+      "Quantum Mechanics",
+      "Dimensional Analysis",
+      "SSH Topological Insulator",
+      "Lindblad Master Equation",
+      "Mohr's Circle",
+      "Euler Buckling",
+      "LaTeX Verification"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What four symbolic verification modules ship inside sympy-physics-verifier?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The 10th MIT repository yibai2175-ai/sympy-physics-verifier verifies: (1) [M, L, T] SI dimensional analysis (E=mc^2, Euler P_cr, omega=sqrt(k/m), hbar=E*t, plus custom exponents), (2) 1D SSH chiral symmetry residual and winding W=0 vs W=1 with finite N=12 edge-mode gaps, (3) 2-level Lindblad trace preservation Tr(d_rho/dt)=0 plus RK4 CPTP positivity, and (4) Mohr's Circle principal stress invariants and Euler buckling."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How does SymPy verification pair with physics-latex-referee?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "SymPy validates the underlying mathematical identities and physical conservation laws, while physics-latex-referee and the new /tools/latex-physics-template-generator/ ensure your LaTeX manuscript compiles cleanly and scores 100/100 VERIFIED across 9 deterministic formatting and numeric sanity checks."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is the difference between the free MIT repo and Pack 02 v2.0?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The MIT repo sympy-physics-verifier gives you the standalone 4-module Python CLI and GitHub Action. Pack 02 v2.0 ($24) expands this into the full AI Physics Referee SymPy Suite with 5 SymPy verifiers (adding Haldane FHS Chern quantization), the offline 9-check LaTeX referee, and a runnable Google Colab notebook."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I get Pack 02 v2.0 together with all Python animation and LaTeX workbook packs?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. All-Access Mega-Bundle v4.0 bundles all 5 STEM packs upgraded to v2.0 (Packs 01 through 05) for $45 with promo code BUNDLE45 (regular $59)."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 22% 0%,#062624 0%,var(--bg) 52%); color:var(--text); line-height:1.65; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--emerald); text-transform:uppercase; }
+    h1 { font-size:clamp(28px,4.4vw,42px); line-height:1.15; margin:8px 0 14px; max-width:880px; }
+    h2 { font-size:23px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:17px; max-width:810px; margin:0 0 22px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--emerald); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#a7f3d0; white-space:pre; line-height:1.55; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(275px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#06281e; color:var(--emerald); margin-bottom:8px; }
+    .tag-cyan { background:#102546; color:var(--cyan); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-violet { background:#1b1740; color:var(--violet); }
+    .price { font-weight:800; color:#fff; font-size:18px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .faq-item { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+    .faq-item p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--emerald); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/">Hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/tools/">11 Free Tools</a>
+        <a href="/lab/">16-Model Lab</a>
+        <a href="/physics-latex-checker/">LaTeX Checker</a>
+        <a href="https://github.com/yibai2175-ai">GitHub</a>
+        <a href="/jp/sympy-physics-verification/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / SymPy Quantum &amp; Mechanics Verification</div>
+
+    <section>
+      <div class="kicker">Track B · 10th MIT Repo · Zero-Hallucination Symbolic Physics</div>
+      <h1>SymPy Quantum &amp; Mechanics Physics Verification Guide</h1>
+      <p class="lead">
+        Language models routinely produce plausible-looking physics derivations that violate dimensional homogeneity, break chiral symmetry, or drift out of CPTP density-matrix positivity. Replace guesswork with exact, zero-residual algebraic proofs using our 10th MIT repository <code>sympy-physics-verifier</code>, our free browser tools, and Pack 02 <code>v2.0</code>.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-accent" href="https://github.com/yibai2175-ai/sympy-physics-verifier">MIT Repo: sympy-physics-verifier →</a>
+        <a class="btn btn-primary" href="/tools/sympy-physics-verifier-cheatsheet/">SymPy Cheat Sheet →</a>
+        <a class="btn" href="/tools/latex-physics-template-generator/">LaTeX 100/100 Generator →</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/lekie">Pack 02 v2.0 ($24) →</a>
+      </div>
+    </section>
+
+    <h2>Four Deterministic Symbolic Verification Modules</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag">MODULE 01 · SI DIMENSIONS</span>
+          <h3><code>[M, L, T]</code> Dimensional Homogeneity</h3>
+          <p>Exact exponent-vector verification for <code>E = mc²</code>, Euler buckling load <code>P_cr = π²EI/L²</code>, harmonic frequency <code>ω = √(k/m)</code>, and action <code>ℏ = E·t</code>—plus custom CLI RHS exponent checking to catch dropped factors or inverted units immediately.</p>
+        </div>
+        <a href="/tools/sympy-physics-verifier-cheatsheet/">Try Browser Unit Checker →</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag tag-cyan">MODULE 02 · TOPOLOGICAL QM</span>
+          <h3>1D SSH Chiral Symmetry &amp; Winding</h3>
+          <p>Symbolically proves <code>σ_z H(k) σ_z = -H(k)</code> with exact zero residual, computes winding number <code>W = 0</code> (trivial) vs. <code>W = 1</code> (topological), and measures the finite <code>N = 12</code> open-chain zero-energy edge-mode gap.</p>
+        </div>
+        <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=ssh">Open Live SSH Lab →</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag tag-violet">MODULE 03 · OPEN QUANTUM SYSTEMS</span>
+          <h3>2-Level Lindblad CPTP Positivity</h3>
+          <p>Proves symbolic trace preservation <code>Tr(dρ/dt) = 0</code> for relaxation and dephasing jump operators, then runs RK4 evolution verifying <code>max|Tr(ρ)-1| &lt; 1e-12</code> and positive semi-definiteness (<code>λ_min ≥ 0</code>).</p>
+        </div>
+        <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=bloch">Open Live Bloch Lab →</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag tag-amber">MODULE 04 · SOLID MECHANICS</span>
+          <h3>Mohr's Circle &amp; Euler Buckling</h3>
+          <p>Symbolically verifies principal stress invariants <code>σ₁ + σ₂ = σ_x + σ_y</code> and <code>σ₁σ₂ = σ_xσ_y - τ_xy²</code> alongside the Euler critical buckling identity across arbitrary rotations and slenderness ratios.</p>
+        </div>
+        <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=mohr">Open Live Mohr Lab →</a>
+      </div>
+    </div>
+
+    <h2>Quickstart: Run Locally or Gate PRs with GitHub Actions</h2>
+    <div class="code-box"># Clone our 10th MIT repo (Python 3.12 + SymPy)
+git clone https://github.com/yibai2175-ai/sympy-physics-verifier.git
+cd sympy-physics-verifier
+
+# Execute the full unit test suite (including bug-catching negative tests)
+python3 -W error::RuntimeWarning -m unittest tests/test_verifier.py
+
+# Generate a 100/100 VERIFIED LaTeX draft in the browser, then lint it:
+# 1. /tools/latex-physics-template-generator/  (APS/PRB, Mohr/Euler, Maxwell, AP/IB)
+# 2. /tools/physics-latex-checker/             (deterministic 9-check referee)</div>
+
+    <h2>From Symbolic Proof to <code>100/100 VERIFIED</code> LaTeX Manuscript</h2>
+    <p>
+      Start with our free <a href="/tools/latex-physics-template-generator/">LaTeX Physics Template Generator</a> (4 presets: APS/PRB Quantum Mechanics, Mechanics &amp; Mohr/Euler, Electrodynamics &amp; Maxwell, and AP/IB Exam Workbook) with toggles for <code>\mathbf</code> vs. <code>\vec</code>, upright <code>\mathrm{d}</code> differentials, and automatic <code>\label{eq:...}</code> anchors. Every preset is tested against our deterministic referee to score <strong>100/100 VERIFIED</strong> on export.
+    </p>
+
+    <h2>Upgrade to Full Referee Suite &amp; Mega-Bundle v4.0</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag">PACK 02 v2.0 · REFEREE SUITE</span>
+          <h3>AI Physics Referee SymPy Suite</h3>
+          <p>5 full SymPy verification scripts (adding Haldane FHS Chern quantization to SSH, Lindblad CPTP, and Mohr/Euler), offline 9-check LaTeX referee CLI, and runnable Google Colab notebook.</p>
+          <div class="price">$24 <span>One-time</span></div>
+        </div>
+        <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/lekie">Get Pack 02 v2.0 →</a>
+      </div>
+      <div class="card card-featured">
+        <div>
+          <span class="tag tag-amber">BEST VALUE · ALL 5 PACKS v2.0</span>
+          <h3>All-Access STEM Mega-Bundle v4.0</h3>
+          <p>Packs 01–05 upgraded to <code>v2.0</code>: 8 dual-theme Python scenes, 5 SymPy verifiers + LaTeX CLI, 7 visual algorithm scripts, 6 editable LaTeX workbooks, and 10-slide animated decks (232 native anims).</p>
+          <div class="price">$45 <span>w/ BUNDLE45 (reg. $59)</span></div>
+        </div>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Get Mega-Bundle v4.0 →</a>
+      </div>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item">
+      <h3>Do the 4 verification modules include negative bug-catching tests?</h3>
+      <p>Yes. <code>tests/test_verifier.py</code> verifies both exact valid identities and intentionally corrupted expressions (broken dimensions, broken chiral terms, non-trace-preserving operators) so CI reliably catches hallucinations.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Do I need TeXLive installed to run SymPy verification or Colab previews?</h3>
+      <p>No. Both <code>sympy-physics-verifier</code> and all 5 Yibai Studio STEM packs run purely in Python using SymPy, NumPy, and Matplotlib's built-in Computer Modern mathtext engine.</p>
+    </div>
+
+    <h2>Related Guides &amp; Interactive Labs</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/tools/sympy-physics-verifier-cheatsheet/">SymPy Cheat Sheet →</a>
+      <a class="pill-link" href="/tools/latex-physics-template-generator/">LaTeX Template Generator →</a>
+      <a class="pill-link" href="/tools/physics-latex-checker/">LaTeX Quick-Linter →</a>
+      <a class="pill-link" href="/physics-latex-checker/">9-Check Referee Guide →</a>
+      <a class="pill-link" href="/black-hole-lensing-and-normal-modes-lab/">Black Hole &amp; Normal Modes Lab →</a>
+      <a class="pill-link" href="/jp/sympy-physics-verification/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;&#29256; /jp/sympy-physics-verification/ →</a>
+    </div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/tools/">11 Free Tools</a> · <a href="/guides/">Guides Hub</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

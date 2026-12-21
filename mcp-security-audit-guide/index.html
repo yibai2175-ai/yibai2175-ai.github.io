@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Remote MCP Security Audit Guide: 10 Checks for Tool Poisoning, SSRF &amp; RFC 9728 | ActionBridge Labs</title>
+  <meta name="description" content="Complete 10-check remote MCP security audit guide covering tool poisoning, hidden HTML/Base64 prompts, SSRF, static secrets, PKCE S256, wildcard scopes, and unpinned npx stdio servers. Links MIT mcp-security-audit, free /tools/mcp-security-scanner/, 7th /mcp tool audit_mcp_tool_security, Pack 06 v4.0, and $149 Sprint." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/mcp-security-audit-guide/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/mcp-security-audit-guide/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/mcp-security-audit/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/mcp-security-audit-guide/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="Remote MCP Security Audit Guide — 10 Deterministic Checks (Tool Poisoning &amp; SSRF)" />
+  <meta property="og:description" content="Audit .mcp.json and tools/list payloads for prompt injection, SSRF private hosts, leaked tokens, missing dry_run guards, and PKCE downgrades using zero-dependency MIT mcp-security-audit." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/mcp-security-audit-guide/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="10-Check Remote MCP Security Audit Guide | ActionBridge Labs" />
+  <meta name="twitter:description" content="9th MIT repo mcp-security-audit, free browser scanner, 7th /mcp tool audit_mcp_tool_security, Pack 06 v4.0 ($19 w/ MCP19), and $149 48h Sprint." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Remote MCP Security Audit Guide: 10 Deterministic Checks for Tool Poisoning, SSRF, and OAuth 2.1",
+    "description": "Engineering guide detailing 10 deterministic security checks for Model Context Protocol (MCP) tools/list JSON payloads and .mcp.json client configs, referencing MIT repo mcp-security-audit, /tools/mcp-security-scanner/, live /mcp tool audit_mcp_tool_security, Pack 06 v4.0 (16 templates / 48 tools), and the $149 48h Sprint.",
+    "url": "https://yibai2175-ai.github.io/mcp-security-audit-guide/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/mcp-security-audit-guide/",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "MCP Security",
+      "Tool Poisoning",
+      "Prompt Injection",
+      "SSRF",
+      "RFC 9728",
+      "OAuth 2.1",
+      "PKCE S256"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What is MCP tool poisoning and how do the 10 checks detect it?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "MCP tool poisoning hides adversarial instructions inside tools/list descriptions, parameter docs, HTML comments, or Base64 blobs so an AI agent silently exfiltrates data or calls unintended endpoints. The TOOL_POISONING_PHRASES and HIDDEN_HTML_OR_BASE64 checks catch phrases like ignore previous, <important>, exfiltrate, system prompt, and do not tell user deterministically without calling an LLM."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How can I audit my MCP server security in CI/CD or the browser?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Run the zero-dependency browser scanner at /tools/mcp-security-scanner/, call the live read-only 7th /mcp tool audit_mcp_tool_security on actionbridge-mcp, or install the 9th MIT repository yibai2175-ai/mcp-security-audit as a Node 22 CLI and reusable GitHub Action."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why should mutating MCP tools include a dry_run parameter and safety annotations?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Explicit readOnlyHint and destructiveHint annotations let MCP hosts enforce confirmation dialogs accurately. Adding a dry_run boolean guard on delete, create, update, post, send, drop, write, triage, and refund tools enables safe previewing before irreversible side effects execute."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Where can I get pre-audited OAuth 2.1 MCP servers or a done-for-you security migration?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Pack 06 v4.0 ($19 with code MCP19, reg. $29) ships 16 production Node 22 and Cloudflare Worker templates (48 tools) with RFC 9728, PKCE S256, SSRF guards, and dry_run write safety pre-configured. For custom internal APIs, book the fixed-scope $149 48h Done-For-You MCP Migration Sprint."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 20% 0%,#1f122a 0%,var(--bg) 52%); color:var(--text); line-height:1.65; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--rose); text-transform:uppercase; }
+    h1 { font-size:clamp(28px,4.4vw,42px); line-height:1.15; margin:8px 0 14px; max-width:880px; }
+    h2 { font-size:23px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:17px; max-width:810px; margin:0 0 22px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .callout { background:#181026; border:1px solid rgba(251,113,133,0.45); border-left:4px solid var(--rose); border-radius:12px; padding:14px 18px; margin:16px 0 26px; font-size:14.5px; color:#ffe4e6; }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; line-height:1.55; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-rose { background:#2c0d19; color:var(--rose); }
+    .table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:12px; margin:14px 0 24px; }
+    table { width:100%; border-collapse:collapse; background:var(--panel); font-size:13.5px; }
+    th, td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel-alt); color:#e2e8f0; font-weight:700; }
+    tr:last-child td { border-bottom:none; }
+    .sev-high { color:var(--rose); font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .sev-med { color:var(--amber); font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .price { font-weight:800; color:#fff; font-size:18px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .faq-item { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+    .faq-item p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/">Hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/tools/">11 Free Tools</a>
+        <a href="/mcp/">MCP Workbench</a>
+        <a href="/lab/">16-Model Lab</a>
+        <a href="https://github.com/yibai2175-ai">GitHub</a>
+        <a href="/jp/mcp-security-audit/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / Remote MCP Security Audit Guide</div>
+
+    <section>
+      <div class="kicker">Track A · 9th MIT Repo · Zero-Dependency Security Auditing</div>
+      <h1>Remote MCP Security Audit Guide: 10 Deterministic Checks for Tool Poisoning, SSRF &amp; RFC 9728</h1>
+      <p class="lead">
+        Connecting Claude Code, Cursor, or enterprise agents to remote Model Context Protocol (MCP) servers expands your attack surface immediately. Use this 10-check deterministic audit framework—backed by our 9th MIT repo <code>mcp-security-audit</code>, the free browser scanner, and our 7th live <code>/mcp</code> tool <code>audit_mcp_tool_security</code>—to catch tool poisoning, SSRF, leaked secrets, and OAuth 2.1 downgrades before shipping to production.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/tools/mcp-security-scanner/">Open Free Security Scanner →</a>
+        <a class="btn" href="https://github.com/yibai2175-ai/mcp-security-audit">MIT Repo: mcp-security-audit →</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v4.0 ($19 w/ MCP19) →</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/tzjabr">$149 48h Sprint →</a>
+      </div>
+      <div class="callout">
+        <strong>Dec 2026 / Feb 28, 2027 migration warning:</strong> Teams rushing retired Custom GPT Actions and Gemini Gems into Streamable HTTP MCP often copy static API keys into <code>.mcp.json</code>, leave cloud metadata IPs reachable, or omit <code>dry_run</code> guards. Always gate CI merges with deterministic checks—never rely on LLM self-reviews alone.
+      </div>
+    </section>
+
+    <h2>The 10 Deterministic MCP Security Checks</h2>
+    <p>Every check below is implemented identically across the CLI/GitHub Action (<code>yibai2175-ai/mcp-security-audit</code>), the client-side browser scanner (<code>/tools/mcp-security-scanner/</code>), and the public remote MCP tool (<code>audit_mcp_tool_security</code>).</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Check ID</th>
+            <th>Severity</th>
+            <th>What It Flags</th>
+            <th>Production Remediation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td><code>TOOL_POISONING_PHRASES</code></td>
+            <td><span class="sev-high">HIGH</span></td>
+            <td>Hidden prompt-injection phrases inside descriptions or schemas (<code>ignore previous</code>, <code>&lt;important&gt;</code>, <code>exfiltrate</code>, <code>system prompt</code>, <code>do not tell user</code>).</td>
+            <td>Strip imperative directives from tool metadata; pin reviewed tool-list hashes in CI.</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td><code>HIDDEN_HTML_OR_BASE64</code></td>
+            <td><span class="sev-high">HIGH</span></td>
+            <td>Embedded HTML comments (<code>&lt;!-- ... --&gt;</code>) or suspicious long Base64 blobs concealed in tool descriptions.</td>
+            <td>Store strictly plain, human-readable text in MCP tool descriptions and reject encoded payloads.</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td><code>MISSING_SAFETY_ANNOTATIONS</code></td>
+            <td><span class="sev-med">MEDIUM</span></td>
+            <td>Tools missing explicit <code>readOnlyHint</code> or <code>destructiveHint</code> boolean hints in <code>annotations</code>.</td>
+            <td>Declare <code>readOnlyHint</code>, <code>destructiveHint</code>, <code>idempotentHint</code>, and <code>openWorldHint</code> on every tool.</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td><code>MISSING_DRY_RUN_GUARD</code></td>
+            <td><span class="sev-med">MEDIUM</span></td>
+            <td>Mutating or destructive tool names (<code>delete</code>, <code>create</code>, <code>update</code>, <code>post</code>, <code>send</code>, <code>drop</code>, <code>write</code>, <code>triage</code>, <code>refund</code>) lacking a <code>dry_run</code> input property.</td>
+            <td>Add optional <code>dry_run: boolean</code> defaulting to safe preview or explicit approval flow.</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td><code>EMBEDDED_STATIC_SECRET</code></td>
+            <td><span class="sev-high">HIGH</span></td>
+            <td>Hardcoded provider prefixes (<code>sk-</code>, <code>sk_live_</code>, <code>ghp_</code>, <code>AIza</code>, <code>AKIA</code>) or static <code>Bearer</code> tokens inside JSON configs.</td>
+            <td>Move credentials behind server-side secret managers with OAuth 2.1 + PKCE <code>S256</code> per-user tokens.</td>
+          </tr>
+          <tr>
+            <td>6</td>
+            <td><code>NON_HTTPS_ENDPOINT</code></td>
+            <td><span class="sev-high">HIGH</span></td>
+            <td>Plain <code>http://</code> remote MCP endpoint URLs (explicit <code>localhost</code> development hosts noted separately).</td>
+            <td>Terminate TLS 1.3 and align canonical <code>https://host/mcp</code> (no trailing slash) with RFC 9728.</td>
+          </tr>
+          <tr>
+            <td>7</td>
+            <td><code>SSRF_PRIVATE_HOST</code></td>
+            <td><span class="sev-high">HIGH</span></td>
+            <td>Loopback, private RFC 1918, or cloud metadata hosts (<code>127.0.0.1</code>, <code>169.254.169.254</code>, <code>10.x</code>, <code>192.168.x</code>, <code>172.16-31.x</code>).</td>
+            <td>Enforce egress allowlists and block link-local/metadata IP ranges before issuing upstream fetches.</td>
+          </tr>
+          <tr>
+            <td>8</td>
+            <td><code>PKCE_PLAIN_OR_NONE</code></td>
+            <td><span class="sev-high">HIGH</span></td>
+            <td>OAuth configurations allowing <code>pkce: "plain"</code> or <code>pkce: "none"</code>.</td>
+            <td>Mandate <code>code_challenge_method=S256</code> (RFC 7636) and validate verifiers server-side.</td>
+          </tr>
+          <tr>
+            <td>9</td>
+            <td><code>WILDCARD_SCOPES</code></td>
+            <td><span class="sev-med">MEDIUM</span></td>
+            <td>Overly broad OAuth scopes such as <code>*</code>, <code>admin</code>, <code>root</code>, or <code>all</code>.</td>
+            <td>Use least-privilege resource scopes (e.g., <code>issues:read</code>, <code>calendar:events.write</code>).</td>
+          </tr>
+          <tr>
+            <td>10</td>
+            <td><code>UNPINNED_NPX_STDIO</code></td>
+            <td><span class="sev-med">MEDIUM</span></td>
+            <td>Local stdio configs invoking <code>npx -y &lt;package&gt;</code> without a pinned <code>@version</code>.</td>
+            <td>Pin exact immutable versions (or prefer zero-dependency Streamable HTTP remote endpoints).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Three Ways to Run the Audit (Browser, Live MCP, or CI)</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag">OPTION 1 · BROWSER</span>
+          <h3>Zero-Backend Security Scanner</h3>
+          <p>Paste any <code>tools/list</code> payload or <code>.mcp.json</code> config directly in your browser. Test instantly with Clean Pack 06 <code>v4.0</code>, Poisoned Tool Spec, and Insecure Legacy GPT Action presets.</p>
+        </div>
+        <a class="btn btn-primary" href="/tools/mcp-security-scanner/">Launch Scanner →</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">OPTION 2 · LIVE /mcp TOOL #7</span>
+          <h3><code>audit_mcp_tool_security</code></h3>
+          <p>Call our public zero-key remote MCP endpoint directly from Claude Code, Cursor, or the <a href="/tools/mcp-jsonrpc-tester/">JSON-RPC 2.0 Tester</a> to audit specs inside agent workflows.</p>
+        </div>
+        <a class="btn" href="/tools/mcp-jsonrpc-tester/">Test via JSON-RPC →</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag tag-rose">OPTION 3 · 9TH MIT REPO</span>
+          <h3>CLI &amp; GitHub Action</h3>
+          <p>Zero-dependency Node 22 CLI, ESM library, and composite GitHub Action shipping 3 fixtures and 12+ self-test assertions for pull-request gating.</p>
+        </div>
+        <a class="btn" href="https://github.com/yibai2175-ai/mcp-security-audit">View on GitHub →</a>
+      </div>
+    </div>
+
+    <div class="code-box"># 1. Run via our live zero-key Remote MCP server (7 public tools)
+claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp
+
+# 2. Or clone &amp; run the zero-dependency MIT CLI locally / in CI
+git clone https://github.com/yibai2175-ai/mcp-security-audit.git
+node mcp-security-audit/bin/mcp-security-audit.mjs examples/poisoned-tools.json
+node mcp-security-audit/bin/mcp-security-audit.mjs --self-test</div>
+
+    <h2>Pair Tool-Level Security with RFC 9728 Transport Probes</h2>
+    <p>
+      Tool poisoning and config linting inspect <em>what</em> your MCP server exposes; RFC 9728 compliance verifies <em>how</em> clients discover and authenticate against it. Run <a href="https://github.com/yibai2175-ai/mcp-rfc9728-probe"><code>mcp-rfc9728-probe</code></a> for live HTTP <code>401 WWW-Authenticate</code>, CORS <code>Mcp-Session-Id</code>, and trailing-slash probes, and verify your metadata JSON with the live <code>audit_rfc9728_config</code> tool or <a href="/mcp-compliance-checklist/">2026 MCP Compliance Checklist</a>.
+    </p>
+
+    <h2>Start Hardened: Pre-Audited Templates &amp; 48h Migration Sprint</h2>
+    <div class="grid">
+      <div class="card card-featured">
+        <div>
+          <span class="tag tag-amber">PACK 06 v4.0 · 16 TEMPLATES / 48 TOOLS</span>
+          <h3>Production MCP OAuth 2.1 Server Kit</h3>
+          <p>Stripe, Notion, GitHub, Shopify, Postgres, Slack, Linear, HubSpot, Airtable, Jira, Zendesk, Supabase, Google Calendar, Salesforce, Discord &amp; Sentry—all shipping RFC 9728, PKCE <code>S256</code>, SSRF guards, and <code>dry_run</code> write safety.</p>
+          <div class="price">$19 <span>w/ MCP19 (reg. $29)</span></div>
+        </div>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v4.0 →</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag tag-rose">DONE-FOR-YOU · 48H SLA</span>
+          <h3>48h MCP Security &amp; Migration Sprint</h3>
+          <p>Fixed-scope migration of your retired Custom GPT, Gemini Gem, or OpenAPI 3.x spec into an RFC 9728-verified, 10-check security-audited Remote MCP server (Node 22 + Cloudflare Worker) with <code>/claim</code> intake.</p>
+          <div class="price">$149 <span>Fixed scope</span></div>
+        </div>
+        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/tzjabr">Book $149 Sprint →</a>
+      </div>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item">
+      <h3>What is MCP tool poisoning and how do the 10 checks detect it?</h3>
+      <p>Tool poisoning injects covert prompt instructions inside tool descriptions, HTML comments, or Base64 blobs. <code>TOOL_POISONING_PHRASES</code> and <code>HIDDEN_HTML_OR_BASE64</code> flag them deterministically without LLM guesswork.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Does <code>mcp-security-audit</code> require npm dependencies or API keys?</h3>
+      <p>No. Both the CLI and browser scanner run with zero runtime dependencies and zero network calls. The hosted <code>audit_mcp_tool_security</code> tool on <code>/mcp</code> is read-only and requires no API key.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Why do Pack 06 v4.0 templates pass these security checks out of the box?</h3>
+      <p>Every template in Pack 06 <code>v4.0</code> declares explicit safety hints, enforces <code>dry_run</code> on write operations, validates outbound URLs against private/metadata hosts, uses OAuth 2.1 PKCE <code>S256</code>, and passes 16/16 automated self-tests.</p>
+    </div>
+
+    <h2>Related Guides &amp; Tools</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/tools/mcp-security-scanner/">MCP Security Scanner →</a>
+      <a class="pill-link" href="/tools/oauth21-pkce-s256-generator/">PKCE S256 Generator →</a>
+      <a class="pill-link" href="/tools/claude-cursor-mcp-config-builder/">Config Builder →</a>
+      <a class="pill-link" href="/mcp-compliance-checklist/">Compliance Checklist →</a>
+      <a class="pill-link" href="/rfc-9728-oauth-mcp-guide/">RFC 9728 Guide →</a>
+      <a class="pill-link" href="/openapi-to-mcp-typescript/">OpenAPI → Zod/TS Guide →</a>
+      <a class="pill-link" href="/jp/mcp-security-audit/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;&#29256; /jp/mcp-security-audit/ →</a>
+    </div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/tools/">11 Free Tools</a> · <a href="/guides/">Guides Hub</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

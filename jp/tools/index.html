@@ -3,29 +3,29 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>無料ブラウザツール全9種：OAuth 2.1 MCP・PKCE・設定ビルダー・物理LaTeX | Yibai Studio × ActionBridge Labs</title>
-  <meta name="description" content="ログイン不要・バックエンド保存ゼロで使える無料ブラウザツール全9種。RFC 9728 / PKCE S256生成、Claude/Cursor/Desktop MCP設定ビルダー、ROI試算、SKILL.md変換、JSON-RPC 2.0テスター、物理LaTeXリンター、OpenAPI→MCPプレビュー、SymPy次元解析。" />
+  <title>無料ブラウザツール全11種：MCPセキュリティ監査・PKCE・LaTeX 100/100生成 | Yibai Studio × ActionBridge Labs</title>
+  <meta name="description" content="ログイン不要・バックエンド保存ゼロで使える無料ブラウザツール全11種。10項目MCPセキュリティスキャナー、100/100物理LaTeXテンプレート生成、RFC 9728 / PKCE S256、Claude/Cursor設定ビルダー、ROI試算、SKILL.md変換、JSON-RPC 2.0テスター、OpenAPI→MCP、SymPy次元解析。" />
   <link rel="canonical" href="https://yibai2175-ai.github.io/jp/tools/" />
   <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/tools/" />
   <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/tools/" />
   <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/tools/" />
   <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
   <meta property="og:locale" content="ja_JP" />
-  <meta property="og:title" content="無料ブラウザツール全9種ハブ（日本語版） | Yibai Studio × ActionBridge Labs" />
-  <meta property="og:description" content="PKCE S256生成・16種プリセットMCP設定ビルダー・ROI試算・SKILL.md変換・JSON-RPC 2.0ライブ検証・OpenAPI→MCPプレビュー・物理LaTeX検査・SymPy単位チェッカーを登録不要で即実行。" />
+  <meta property="og:title" content="無料ブラウザツール全11種ハブ（日本語版） | Yibai Studio × ActionBridge Labs" />
+  <meta property="og:description" content="10項目MCPセキュリティスキャナー・100/100 LaTeXテンプレート生成・PKCE S256・16種設定ビルダー・ROI試算・SKILL.md変換・JSON-RPC 2.0ライブ検証・OpenAPI→MCP・SymPy単位チェッカー。" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://yibai2175-ai.github.io/jp/tools/" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="無料ブラウザツール全9種（OAuth 2.1 MCP &amp; 物理LaTeX）" />
-  <meta name="twitter:description" content="APIキー不要・ログイン不要・ブラウザ完結。9つの開発者・STEM向け無料ユーティリティ。" />
+  <meta name="twitter:title" content="無料ブラウザツール全11種（MCPセキュリティ &amp; 物理LaTeX）" />
+  <meta name="twitter:description" content="APIキー不要・ログイン不要・ブラウザ完結。11の開発者・STEM向け無料ユーティリティ。" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    "name": "無料ブラウザツール全9種ハブ — Yibai Studio × ActionBridge Labs",
+    "name": "無料ブラウザツール全11種ハブ — Yibai Studio × ActionBridge Labs",
     "url": "https://yibai2175-ai.github.io/jp/tools/",
     "inLanguage": "ja",
-    "description": "OAuth 2.1 Remote MCP移行、PKCE S256、マルチクライアントMCP設定、OpenAPI変換、決定論的物理LaTeX・SymPy検証のための無料ブラウザツール9種一覧（日本語ガイド付き）。",
+    "description": "OAuth 2.1 Remote MCP移行、10項目MCPセキュリティ監査、PKCE S256、マルチクライアントMCP設定、OpenAPI変換、決定論的物理LaTeX・SymPy検証のための無料ブラウザツール11種一覧。",
     "publisher": {
       "@type": "Organization",
       "name": "Yibai Studio × ActionBridge Labs",
@@ -95,6 +95,20 @@
         "url": "https://yibai2175-ai.github.io/tools/claude-cursor-mcp-config-builder/",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Web Browser"
+      },
+      {
+        "@type": "WebApplication",
+        "name": "10-Check MCP Security, Tool-Poisoning & SSRF Scanner",
+        "url": "https://yibai2175-ai.github.io/tools/mcp-security-scanner/",
+        "applicationCategory": "SecurityApplication",
+        "operatingSystem": "Web Browser"
+      },
+      {
+        "@type": "WebApplication",
+        "name": "Physics & Math LaTeX 100/100 Template Generator",
+        "url": "https://yibai2175-ai.github.io/tools/latex-physics-template-generator/",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Web Browser"
       }
     ]
   }
@@ -106,10 +120,10 @@
     "mainEntity": [
       {
         "@type": "Question",
-        "name": "9つのブラウザツールに入力したプロンプトや仕様書はサーバーに保存されますか？",
+        "name": "11つのブラウザツールに入力したプロンプトや仕様書はサーバーに保存されますか？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "いいえ。JSON-RPC 2.0テスターのRunボタン押下時（公開CORSエンドポイントへの直接POST）を除き、残り8ツールはすべてブラウザのメモリ内だけで完結し、外部サーバーへの送信・保存は一切行いません。"
+          "text": "いいえ。JSON-RPC 2.0テスターのRunボタン押下時（公開CORSエンドポイントへの直接POST）を除き、残り10ツールはすべてブラウザのメモリ内だけで完結し、外部サーバーへの送信・保存は一切行いません。"
         }
       },
       {
@@ -125,7 +139,7 @@
         "name": "テスト後に本番用のMCPサーバーやCIチェックを導入したい場合は？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "MIT公開のopenapi-to-mcp-ts・mcp-rfc9728-probe・custom-gpt-to-skill-md・mcp-oauth21-starterを無料で使うか、Pack 06 v4.0（16テンプレート/48ツール・約¥2,900 / $19 w/ MCP19）または48h移行代行スプリント（約¥22,500 / $149）をご活用ください。"
+          "text": "MIT公開のmcp-security-audit・sympy-physics-verifier・openapi-to-mcp-ts・mcp-rfc9728-probe等を無料で使うか、Pack 06 v4.0（16テンプレート/48ツール・約¥2,900 / $19 w/ MCP19）または48h移行代行スプリント（約¥22,500 / $149）をご活用ください。"
         }
       }
     ]
@@ -179,30 +193,30 @@
       <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
       <nav>
         <a href="/jp/">JPハブ</a>
-        <a href="/jp/tools/">無料ツール9種</a>
+        <a href="/jp/tools/">無料ツール11種</a>
         <a href="/jp/pack06-mcp-templates/">Pack 06 v4.0</a>
-        <a href="/jp/custom-gpt-to-skill-md/">SKILL.md移行</a>
-        <a href="/jp/rfc-9728-oauth-mcp-guide/">RFC 9728</a>
-        <a href="/lab/">14モデル実験室</a>
+        <a href="/jp/mcp-security-audit/">セキュリティ監査</a>
+        <a href="/jp/sympy-physics-verification/">SymPy検証</a>
+        <a href="/jp/free-physics-lab/">16モデル実験室</a>
         <a href="/guides/">全ガイド</a>
         <a href="/tools/" hreflang="en" lang="en">English Tools</a>
       </nav>
     </header>
 
-    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / 無料ブラウザツール全9種</div>
+    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / 無料ブラウザツール全11種</div>
 
     <section>
-      <div class="kicker">無料ブラウザツール全9種 · ログイン不要 · サーバー保存ゼロ</div>
-      <h1>OAuth 2.1 Remote MCP移行と物理LaTeX・SymPy検証の無料ブラウザツール集</h1>
+      <div class="kicker">無料ブラウザツール全11種 · ログイン不要 · サーバー保存ゼロ</div>
+      <h1>OAuth 2.1 MCPセキュリティ監査と物理LaTeX・SymPy検証の無料ブラウザツール集</h1>
       <p class="lead">
-        RFC 9728保護リソースメタデータ・WebCrypto PKCE <code>S256</code>生成、Claude / Cursor / Desktop用MCP設定ビルダー、移行ROI試算、Custom GPT / Gemini Gemの<code>SKILL.md</code>変換、OpenAPI→MCPプレビュー、ライブJSON-RPC 2.0テスト、物理LaTeX自動修正、SymPy次元解析チートシートまで、すべてブラウザから即座に利用できます。
+        10項目MCPセキュリティ・Tool Poisoning・SSRFスキャン、<code>100/100 VERIFIED</code>物理LaTeXテンプレート生成、RFC 9728 / WebCrypto PKCE <code>S256</code>生成、Claude / Cursor / Desktop設定ビルダー、ROI試算、<code>SKILL.md</code>変換、OpenAPI→MCPプレビュー、ライブJSON-RPC 2.0テスト、SymPy次元解析チートシートまで、すべてブラウザから即利用できます。
       </p>
       <div class="callout">
-        <strong>プライバシー設計：</strong> 外部ランタイム依存ゼロ・Cookieゼロ・認証不要。JSON-RPC 2.0テスターで明示的に<strong>Run</strong>を押した場合を除き、残り8ツールはすべてローカルのブラウザメモリ内で完結します。各ツール画面は英語UI（入力例・コピー出力付き）です。
+        <strong>プライバシー設計：</strong> 外部ランタイム依存ゼロ・Cookieゼロ・認証不要。JSON-RPC 2.0テスターで明示的に<strong>Run</strong>を押した場合を除き、残り10ツールはすべてローカルのブラウザメモリ内で完結します。各ツール画面は英語UI（入力例・コピー出力付き）です。
       </div>
     </section>
 
-    <h2>無料ブラウザツール一覧（全9種）</h2>
+    <h2>無料ブラウザツール一覧（全11種）</h2>
     <div class="grid">
       <div class="card">
         <div>
@@ -238,8 +252,8 @@
         <div>
           <span class="tag">TOOL 04 · TRACK A/B · ライブHTTP</span>
           <h3>MCP JSON-RPC 2.0 テスター</h3>
-          <p><code>initialize</code>・<code>tools/list</code>・全6種の公開ツール（<code>convert_gpt_prompt_to_skill_md</code>と<code>audit_rfc9728_config</code>を含む）の<code>POST /mcp</code>ペイロードと<code>curl</code>コマンドを生成。CORS経由でブラウザから直接実行できます。</p>
-          <div class="meta">curlコピー · CORSライブ実行 · 公開6ツール対応</div>
+          <p><code>initialize</code>・<code>tools/list</code>・全7種の公開ツール（<code>audit_mcp_tool_security</code>・<code>convert_gpt_prompt_to_skill_md</code>・<code>audit_rfc9728_config</code>を含む）の<code>POST /mcp</code>ペイロードと<code>curl</code>コマンドを生成。CORS経由で直接実行可。</p>
+          <div class="meta">curlコピー · CORSライブ実行 · 公開7ツール対応</div>
         </div>
         <a class="btn btn-primary" href="/tools/mcp-jsonrpc-tester/">JSON-RPC テスターを開く →</a>
       </div>
@@ -276,7 +290,7 @@
 
       <div class="card">
         <div>
-          <span class="tag">TOOL 08 · TRACK A · 新着 · PKCE S256</span>
+          <span class="tag">TOOL 08 · TRACK A · PKCE S256</span>
           <h3>OAuth 2.1 PKCE S256 &amp; 認可URL生成ツール</h3>
           <p>Web Crypto <code>SHA-256</code>によるRFC 7636準拠<code>code_verifier</code>・<code>code_challenge</code>・<code>state</code>、OAuth 2.1認可URL、RFC 9728 JSON、<code>401</code>検証用<code>curl</code>スニペットを即座に生成・ダウンロード。</p>
           <div class="meta">完全ローカル実行 · Web Crypto S256 · コピー＆保存</div>
@@ -286,9 +300,9 @@
 
       <div class="card">
         <div>
-          <span class="tag tag-violet">TOOL 09 · TRACK A · 新着 · 設定ビルダー</span>
+          <span class="tag tag-violet">TOOL 09 · TRACK A · 設定ビルダー</span>
           <h3>Claude / Cursor / Desktop MCP 設定ビルダー</h3>
-          <p><code>.mcp.json</code>・<code>claude_desktop_config.json</code>・<code>.cursor/mcp.json</code>・<code>claude mcp add</code>コマンドを同時生成。公開6ツール<code>/mcp</code>とPack 06 <code>v4.0</code>全16テンプレートのプリセット内蔵。</p>
+          <p><code>.mcp.json</code>・<code>claude_desktop_config.json</code>・<code>.cursor/mcp.json</code>・<code>claude mcp add</code>コマンドを同時生成。公開7ツール<code>/mcp</code>とPack 06 <code>v4.0</code>全16テンプレートのプリセット内蔵。</p>
           <div class="meta">完全ローカル実行 · 16+プリセット内蔵 · コピー＆保存</div>
         </div>
         <a class="btn btn-primary" href="/tools/claude-cursor-mcp-config-builder/">MCP 設定ビルダーを開く →</a>
@@ -296,30 +310,50 @@
 
       <div class="card">
         <div>
+          <span class="tag tag-amber">TOOL 10 · TRACK A · 新着 · セキュリティ</span>
+          <h3>10項目 MCP セキュリティ＆SSRFスキャナー</h3>
+          <p><code>tools/list</code>や<code>.mcp.json</code>からTool Poisoning・隠しHTML/Base64・<code>dry_run</code>漏れ・SSRF・静的秘密鍵・PKCEダウングレードを即時採点（0–100）。3プリセット内蔵。</p>
+          <div class="meta">完全ローカル実行 · 10項目検査 · 3プリセット</div>
+        </div>
+        <a class="btn btn-primary" href="/tools/mcp-security-scanner/">セキュリティスキャナーを開く →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">TOOL 11 · TRACK B · 新着 · LaTeX生成</span>
+          <h3>物理LaTeX 100/100 テンプレート生成</h3>
+          <p><code>physics-latex-referee</code>で<code>100/100 VERIFIED</code>となる原稿を生成。APS/PRB量子力学・材料力学・電磁気・AP/IB演習の4プリセット、<code>\mathbf</code>/<code>\vec</code>・立体<code>\mathrm{d}</code>・ラベル切替対応。</p>
+          <div class="meta">完全ローカル実行 · 4検証済プリセット · .tex保存</div>
+        </div>
+        <a class="btn btn-accent" href="/tools/latex-physics-template-generator/">LaTeX 生成ツールを開く →</a>
+      </div>
+
+      <div class="card">
+        <div>
           <span class="tag tag-emerald">クラウド実行ワークベンチ</span>
-          <h3>14モデル60fps物理実験室 &amp; MCP監査</h3>
-          <p>再帰的OpenAPI <code>$ref</code>解決、9ファイル<code>.ZIP</code>書き出し、完全版9チェックLaTeX審判、3Dローレンツ・アトラクタや2D二重スリット波干渉を含む全14モデル60fps物理実験室（<code>v4.0</code>）へ直接アクセス。</p>
+          <h3>16モデル60fps物理実験室 v4.5 &amp; MCP監査</h3>
+          <p>再帰的OpenAPI <code>$ref</code>解決、9ファイル<code>.ZIP</code>書き出し、完全版9チェックLaTeX審判、ブラックホール重力レンズ＆連成振動子を含む全16モデル60fps物理実験室（<code>v4.5</code>）へ直接アクセス。</p>
           <div class="meta">無料 · ログイン不要 · actionbridge-mcp Cloud Run</div>
         </div>
         <div class="cta-row">
           <a class="btn" href="/mcp/">MCPワークベンチ →</a>
-          <a class="btn" href="/lab/">14モデル実験室 →</a>
+          <a class="btn" href="/lab/">16モデル実験室 →</a>
         </div>
       </div>
     </div>
 
-    <h2>次のステップ：8 MIT OSS・本番テンプレート・移行代行</h2>
+    <h2>次のステップ：10 MIT OSS・本番テンプレート・移行代行</h2>
     <div class="grid">
       <div class="card">
         <div>
-          <span class="tag tag-emerald">8 MITリポジトリ · 無料</span>
+          <span class="tag tag-emerald">10 MITリポジトリ · 無料</span>
           <h3>CLI &amp; GitHub ActionsでCI自動化</h3>
-          <p><code>openapi-to-mcp-ts</code>（新着・第8リポジトリ）、<code>custom-gpt-to-skill-md</code>、<code>mcp-rfc9728-probe</code>（10項目検査）、<code>mcp-oauth21-starter</code>、<code>physics-latex-referee</code>でローカル・CI検証を自動化。</p>
+          <p><code>mcp-security-audit</code>（第9）・<code>sympy-physics-verifier</code>（第10）・<code>openapi-to-mcp-ts</code>・<code>custom-gpt-to-skill-md</code>・<code>mcp-rfc9728-probe</code>・<code>physics-latex-referee</code>でCI検証を自動化。</p>
           <div class="price">¥0 <span>MITライセンス</span></div>
         </div>
         <div class="cta-row">
-          <a class="btn" href="https://github.com/yibai2175-ai/openapi-to-mcp-ts">openapi-to-mcp-ts →</a>
-          <a class="btn" href="https://github.com/yibai2175-ai/mcp-rfc9728-probe">mcp-rfc9728-probe →</a>
+          <a class="btn" href="https://github.com/yibai2175-ai/mcp-security-audit">mcp-security-audit →</a>
+          <a class="btn" href="https://github.com/yibai2175-ai/sympy-physics-verifier">sympy-physics-verifier →</a>
         </div>
       </div>
 
@@ -337,7 +371,7 @@
         <div>
           <span class="tag">TRACK A · 代行サービス</span>
           <h3>48h MCP移行代行スプリント</h3>
-          <p>お使いのCustom GPT / Gemini GemとOpenAPI仕様を、RFC 9728検証済みのOAuth 2.1 Remote MCPサーバーへ48時間以内に移行納品します。</p>
+          <p>お使いのCustom GPT / Gemini GemとOpenAPI仕様を、RFC 9728検証＆10項目セキュリティ監査済みのOAuth 2.1 Remote MCPサーバーへ48時間以内に移行納品します。</p>
           <div class="price">約¥22,500 ($149) <span>固定価格・48時間納品</span></div>
         </div>
         <a class="btn" href="https://yibai4.gumroad.com/l/tzjabr">スプリントを申し込む →</a>
@@ -359,8 +393,8 @@
 
     <h2>よくある質問（FAQ）</h2>
     <details class="faq" open>
-      <summary>9つのブラウザツールに入力したプロンプトや仕様書はサーバーに保存されますか？</summary>
-      <p>いいえ。JSON-RPC 2.0テスターの<strong>Run</strong>ボタンを押したときの公開CORSリクエストを除き、残り8ツールはすべてブラウザのメモリ内だけで動作し、バックエンドへの送信・保存はゼロです。</p>
+      <summary>11つのブラウザツールに入力したプロンプトや仕様書はサーバーに保存されますか？</summary>
+      <p>いいえ。JSON-RPC 2.0テスターの<strong>Run</strong>ボタンを押したときの公開CORSリクエストを除き、残り10ツールはすべてブラウザのメモリ内だけで動作し、バックエンドへの送信・保存はゼロです。</p>
     </details>
     <details class="faq">
       <summary>アカウント登録やAPIキーは必要ですか？</summary>
@@ -368,15 +402,16 @@
     </details>
     <details class="faq">
       <summary>テスト後に本番用のMCPサーバーやCIチェックを導入したい場合は？</summary>
-      <p>無料のMIT公開リポジトリ（<code>openapi-to-mcp-ts</code>・<code>mcp-rfc9728-probe</code>・<code>custom-gpt-to-skill-md</code>・<code>mcp-oauth21-starter</code>）から始めるか、Pack 06 v4.0（約¥2,900 / <code>$19 w/ MCP19</code>）または48h移行代行スプリント（約¥22,500 / <code>$149</code>）をご利用ください。</p>
+      <p>無料のMIT公開リポジトリ（<code>mcp-security-audit</code>・<code>sympy-physics-verifier</code>・<code>openapi-to-mcp-ts</code>・<code>mcp-rfc9728-probe</code>）から始めるか、Pack 06 v4.0（約¥2,900 / <code>$19 w/ MCP19</code>）または48h移行代行スプリント（約¥22,500 / <code>$149</code>）をご利用ください。</p>
     </details>
 
     <h2>関連ガイド・リンク</h2>
     <div class="cross-links">
+      <a class="pill-link" href="/jp/mcp-security-audit/">MCPセキュリティ監査ガイド →</a>
+      <a class="pill-link" href="/jp/sympy-physics-verification/">SymPy物理検証ガイド →</a>
+      <a class="pill-link" href="/jp/free-physics-lab/">16モデル物理実験室 v4.5 →</a>
       <a class="pill-link" href="/jp/pack06-mcp-templates/">Pack 06 v4.0（16テンプレート）→</a>
       <a class="pill-link" href="/jp/custom-gpt-to-skill-md/">SKILL.md 移行ガイド →</a>
-      <a class="pill-link" href="/jp/rfc-9728-oauth-mcp-guide/">RFC 9728 OAuth 2.1 ガイド →</a>
-      <a class="pill-link" href="/jp/spring-2027-stem-lecture-kit/">2027春学期 STEM講義キット →</a>
       <a class="pill-link" href="/tools/" hreflang="en" lang="en">English /tools/ Hub →</a>
     </div>
 

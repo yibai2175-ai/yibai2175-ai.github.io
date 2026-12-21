@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Schwarzschild Black Hole Lensing &amp; Coupled Normal Modes 60fps Lab v4.5 | Yibai Studio</title>
+  <meta name="description" content="Interactive guide to Models 15 and 16 in our free 16-model 60fps browser lab v4.5: Schwarzschild gravitational lensing (Binet null-geodesic RK4, photon sphere, Einstein ring) and coupled harmonic oscillators (normal modes and beats). Links /lab, Free Starter v3.0, and Mega-Bundle v4.0." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/black-hole-lensing-and-normal-modes-lab/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/black-hole-lensing-and-normal-modes-lab/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/black-hole-lensing-and-normal-modes-lab/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="Black Hole Gravitational Lensing &amp; Coupled Normal Modes — 16-Model Lab v4.5" />
+  <meta property="og:description" content="Trace relativistic null geodesics around a Schwarzschild photon sphere and inspect normal-mode beats at 60fps with zero login and free WebM export." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/black-hole-lensing-and-normal-modes-lab/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Black Hole Lensing &amp; Coupled Oscillators Lab v4.5 | Yibai Studio" />
+  <meta name="twitter:description" content="Models 15 &amp; 16 in /lab v4.5 (16 models total): Schwarzschild null-geodesic ray tracing and 2-mass 3-spring normal modes &amp; beats." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Interactive Physics Guide: Schwarzschild Gravitational Lensing and Coupled Harmonic Oscillator Normal Modes",
+    "description": "Mathematical walkthrough and direct ?model= deep links for Models 15 (black_hole_lensing) and 16 (coupled_oscillators) in Yibai Studio's 16-model 60fps browser lab v4.5, linked to Free Starter v3.0 and Mega-Bundle v4.0 ($45 w/ BUNDLE45).",
+    "url": "https://yibai2175-ai.github.io/black-hole-lensing-and-normal-modes-lab/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/black-hole-lensing-and-normal-modes-lab/",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": {
+      "@type": "Organization",
+      "name": "Yibai Studio",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "Schwarzschild Metric",
+      "Gravitational Lensing",
+      "Photon Sphere",
+      "Einstein Ring",
+      "Coupled Oscillators",
+      "Normal Modes",
+      "Runge-Kutta RK4"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What equation powers Model 15 (black_hole_lensing) in /lab v4.5?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Model 15 integrates the relativistic Schwarzschild null-geodesic Binet equation u'' + u = (3/2) r_s u^2 using 4th-order Runge-Kutta (RK4). It visualizes the event horizon at r_s, photon sphere at r_ph = 1.5 r_s, critical impact parameter b_c = (3*sqrt(3)/2) r_s (~2.598 r_s), captured rays, and a warped Einstein ring starfield inset."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How does Model 16 (coupled_oscillators) demonstrate normal modes and beats?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Model 16 animates a 2-mass, 3-spring mechanical rig and plots physical displacements x1(t), x2(t) alongside normal coordinates q+(t) = (x1+x2)/sqrt(2) and q-(t) = (x1-x2)/sqrt(2). Sliders control spring stiffness k, coupling k_c, damping gamma, and initial mode mix alpha (-1 anti-phase, 0 single-mass beat, +1 in-phase)."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Are both models free to project in lectures and export as WebM videos?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. All 16 simulations in /lab v4.5 run free at 60fps with zero login, support bright-classroom Lecture Paper mode (?theme=paper), and export 1080p PNG snapshots plus 5-second WebM video loops."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 22% 0%,#14163a 0%,var(--bg) 52%); color:var(--text); line-height:1.65; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--amber); text-transform:uppercase; }
+    h1 { font-size:clamp(28px,4.4vw,42px); line-height:1.15; margin:8px 0 14px; max-width:880px; }
+    h2 { font-size:23px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:17px; max-width:810px; margin:0 0 22px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--emerald); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; line-height:1.55; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-violet { background:#1b1740; color:var(--violet); }
+    .price { font-weight:800; color:#fff; font-size:18px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .faq-item { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+    .faq-item p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/">Hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/lab/">16-Model Lab</a>
+        <a href="/free-physics-simulation-lab/">Lab Directory</a>
+        <a href="/tools/">11 Free Tools</a>
+        <a href="/jp/free-physics-lab/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / Black Hole Lensing &amp; Coupled Normal Modes</div>
+
+    <section>
+      <div class="kicker">Track B · New in /lab v4.5 · Models 15 &amp; 16</div>
+      <h1>Schwarzschild Gravitational Lensing &amp; Coupled Normal Modes at 60fps</h1>
+      <p class="lead">
+        Explore two flagship additions in our free 16-model HTML5 Canvas physics lab (<code>v4.5</code>): relativistic null-geodesic ray tracing around a Schwarzschild black hole photon sphere, and a live 2-mass, 3-spring coupled harmonic oscillator rig displaying normal modes and beat envelopes—zero login, zero TeXLive, instant WebM export.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-amber" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=black_hole_lensing">Launch Model 15: Black Hole →</a>
+        <a class="btn btn-primary" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=coupled_oscillators">Launch Model 16: Normal Modes →</a>
+        <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/adsbb">Free Starter v3.0 ($0+) →</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/hrtmnw">Mega-Bundle v4.0 ($45) →</a>
+      </div>
+    </section>
+
+    <h2>Deep-Dive Physics &amp; Live Controls</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag tag-amber">MODEL 15 · GENERAL RELATIVITY</span>
+          <h3>Schwarzschild Gravitational Lensing &amp; Photon Sphere</h3>
+          <p>Solves the null-geodesic Binet equation with 4th-order Runge-Kutta (RK4) for an incoming beam bundle, highlighting the event horizon (<code>r_s</code>), photon sphere (<code>r_ph = 1.5 r_s</code>), critical impact parameter (<code>b_c ≈ 2.598 r_s</code>), and captured vs. deflected rays alongside an Einstein ring starfield inset.</p>
+          <p><strong>Sliders:</strong> Schwarzschild radius <code>r_s</code> (0.6–2.0), source offset <code>y_s</code> (−2.0–2.0), photon-ring glow (0.2–1.0), accretion tilt (0–60°).</p>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-amber" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=black_hole_lensing&amp;theme=dark">Dark Cinema →</a>
+          <a class="btn" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=black_hole_lensing&amp;theme=paper">Lecture Paper →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag">MODEL 16 · CLASSICAL MECHANICS</span>
+          <h3>Coupled Harmonic Oscillators, Normal Modes &amp; Beats</h3>
+          <p>Animates a 2-mass, 3-spring horizontal rig synchronized with split live waveforms for physical displacements <code>x₁(t), x₂(t)</code>, beat envelopes, and normal coordinates <code>q₊(t)</code> / <code>q₋(t)</code> with exact eigenfrequencies and live energy transfer percentage.</p>
+          <p><strong>Sliders:</strong> spring constant <code>k</code> (1.0–12.0), coupling <code>k_c</code> (0.1–6.0), damping <code>γ</code> (0.00–0.20), initial mode mix <code>α</code> (−1 anti-phase, 0 beat, +1 in-phase).</p>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=coupled_oscillators&amp;theme=dark">Dark Cinema →</a>
+          <a class="btn" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=coupled_oscillators&amp;theme=paper">Lecture Paper →</a>
+        </div>
+      </div>
+    </div>
+
+    <h2>Exact Equations Rendered Live</h2>
+    <div class="code-box"># Model 15 — Schwarzschild Null-Geodesic Binet Equation (RK4)
+u'' + u = (3 / 2) * r_s * u^2      where u(phi) = 1 / r(phi)
+r_ph = 1.5 * r_s                   # Unstable circular photon sphere
+b_c  = (3 * sqrt(3) / 2) * r_s     # Critical capture impact parameter (~2.598 * r_s)
+Delta_phi ~= 4*G*M / (c^2 * b) = 2 * r_s / b   # Weak-field deflection angle
+
+# Model 16 — Coupled 2-Mass 3-Spring Normal Modes &amp; Beats
+q_+(t) = (x_1 + x_2) / sqrt(2)     omega_+ = sqrt(k / m)
+q_-(t) = (x_1 - x_2) / sqrt(2)     omega_- = sqrt((k + 2*k_c) / m)
+omega_b = |omega_- - omega_+|      # Exact beat angular frequency</div>
+
+    <h2>Run in Pure Python &amp; Upgrade Your Lecture Kit</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">FREE LEAD MAGNET · v3.0</span>
+          <h3>Free STEM &amp; MCP Starter Pack v3.0</h3>
+          <p>Download a verified 6-scene Google Colab notebook (DCT, Photonics, Hofstadter, Saddle, Double Pendulum, Fourier Epicycles), offline LaTeX linter quickstart, and access to all 10 MIT repos.</p>
+          <div class="price">$0+ <span>Pay what you want</span></div>
+        </div>
+        <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/adsbb">Download Starter v3.0 →</a>
+      </div>
+      <div class="card card-featured">
+        <div>
+          <span class="tag tag-amber">BEST VALUE · ALL 5 PACKS v2.0</span>
+          <h3>All-Access STEM Mega-Bundle v4.0</h3>
+          <p>Every Yibai Studio STEM pack upgraded to <code>v2.0</code> (Packs 01–05): 8 dual-theme Python scenes, 5 SymPy verifiers + LaTeX CLI, 7 algorithm scripts, 6 LaTeX workbooks, and 10-slide animated decks (232 native anims).</p>
+          <div class="price">$45 <span>w/ BUNDLE45 (reg. $59)</span></div>
+        </div>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Get Mega-Bundle v4.0 →</a>
+      </div>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item">
+      <h3>Can I share a direct deep link to my classroom with Lecture Paper mode?</h3>
+      <p>Yes. Append <code>?model=black_hole_lensing&amp;theme=paper</code> or <code>?model=coupled_oscillators&amp;theme=paper</code> for bright-room projectors and printable handouts.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Do I need to install Python or WebGL plugins to run /lab v4.5?</h3>
+      <p>No. All 16 models execute cleanly in standard 2D HTML5 Canvas at 60fps with zero external runtime dependencies and built-in PNG/WebM export.</p>
+    </div>
+
+    <h2>Explore More Interactive Labs &amp; Guides</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/free-physics-simulation-lab/">All 16 Models Directory →</a>
+      <a class="pill-link" href="/lorenz-and-double-slit-lab/">Lorenz &amp; Double-Slit Lab →</a>
+      <a class="pill-link" href="/double-pendulum-and-fourier-lab/">Double Pendulum &amp; Fourier →</a>
+      <a class="pill-link" href="/sympy-quantum-physics-verification/">SymPy Verification Guide →</a>
+      <a class="pill-link" href="/spring-2027-stem-lecture-kit/">Spring 2027 Lecture Kit →</a>
+      <a class="pill-link" href="/jp/free-physics-lab/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;&#29256; /jp/free-physics-lab/ →</a>
+    </div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/lab/">16-Model Lab v4.5</a> · <a href="/guides/">Guides Hub</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

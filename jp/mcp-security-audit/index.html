@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MCPセキュリティ監査完全ガイド：Tool Poisoning・SSRF・RFC 9728の10項目検査 | ActionBridge Labs</title>
+  <meta name="description" content="Remote MCPサーバーと.mcp.json設定の10項目決定論的セキュリティ監査ガイド。Tool Poisoning（プロンプト注入）・隠しHTML/Base64・SSRF・静的秘密鍵・PKCE平文・npxバージョン未固定を自動検出。第9 MITリポジトリmcp-security-audit、無料スキャナー、Pack 06 v4.0（約¥2,900）、$149移行代行（約¥22,500）連携。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/mcp-security-audit/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/mcp-security-audit/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/mcp-security-audit-guide/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/mcp-security-audit-guide/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="MCPセキュリティ監査ガイド（Tool Poisoning・SSRF・RFC 9728全10項目）" />
+  <meta property="og:description" content="依存ゼロMITツール mcp-security-audit、無料ブラウザスキャナー、ライブ7番目 /mcp ツール audit_mcp_tool_security で本番公開前にリスクを排除。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/mcp-security-audit/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MCPセキュリティ監査10項目ガイド（日本語版） | ActionBridge Labs" />
+  <meta name="twitter:description" content="Pack 06 v4.0（約¥2,900 / $19 w/ MCP19）と48h移行代行スプリント（約¥22,500 / $149）で安全なOAuth 2.1 MCPへ移行。" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Remote MCPセキュリティ監査：Tool Poisoning・SSRF・RFC 9728の10項目決定論的チェック",
+    "description": "tools/list JSONと.mcp.jsonを10項目で監査するmcp-security-audit（第9 MITリポジトリ）、無料ブラウザツール/tools/mcp-security-scanner/、公開7番目/mcpツールaudit_mcp_tool_security、Pack 06 v4.0（約¥2,900）、48h移行代行スプリント（約¥22,500）の日本語解説。",
+    "url": "https://yibai2175-ai.github.io/jp/mcp-security-audit/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/jp/mcp-security-audit/",
+    "inLanguage": "ja",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "MCP Security",
+      "Tool Poisoning",
+      "SSRF",
+      "RFC 9728",
+      "OAuth 2.1",
+      "PKCE S256"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "MCPのTool Poisoning（ツール汚染）とは何ですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "tools/listの説明文やHTMLコメント・Base64文字列の中に、AIエージェントへの隠し命令（ignore previous、exfiltrate、do not tell user等）を埋め込む攻撃手法です。mcp-security-auditはLLMに頼らず決定論的ルールで即時検出します。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "ブラウザから無料でセキュリティスキャンできますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "はい。/tools/mcp-security-scanner/ は完全ローカル（外部送信ゼロ）で動作し、Clean Pack 06 v4.0・汚染サンプル・危険なレガシー設定の3プリセットを即座に試せます。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "監査済みの本番テンプレートや移行代行はありますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Pack 06 v4.0（約¥2,900 / $19 w/ MCP19・通常$29）にはSSRFガード・dry_run・PKCE S256標準対応の16テンプレート（48ツール）が収録されています。自社APIの個別構築・監査は48h移行代行スプリント（約¥22,500 / $149固定）をご利用ください。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 20% 0%,#1f122a 0%,var(--bg) 52%); color:var(--text); line-height:1.7; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1060px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12.5px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.1em; color:var(--rose); text-transform:uppercase; }
+    h1 { font-size:clamp(25px,4vw,38px); line-height:1.25; margin:8px 0 14px; max-width:900px; }
+    h2 { font-size:22px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:16.5px; max-width:820px; margin:0 0 22px; }
+    .callout { background:#181026; border:1px solid rgba(251,113,133,0.45); border-left:4px solid var(--rose); border-radius:12px; padding:14px 18px; margin:16px 0 26px; font-size:14.2px; color:#ffe4e6; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; line-height:1.55; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:13.8px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-rose { background:#2c0d19; color:var(--rose); }
+    .table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:12px; margin:14px 0 24px; }
+    table { width:100%; border-collapse:collapse; background:var(--panel); font-size:13.5px; }
+    th, td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel-alt); color:#e2e8f0; font-weight:700; }
+    tr:last-child td { border-bottom:none; }
+    .sev-high { color:var(--rose); font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .sev-med { color:var(--amber); font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .price { font-weight:800; color:#fff; font-size:17px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:12.5px; font-weight:600; display:block; margin-top:2px; }
+    .faq-item { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+    .faq-item p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/jp/">JPハブ</a>
+        <a href="/jp/tools/">無料ツール11種</a>
+        <a href="/jp/pack06-mcp-templates/">Pack 06 v4.0</a>
+        <a href="/jp/rfc-9728-oauth-mcp-guide/">RFC 9728</a>
+        <a href="/jp/free-physics-lab/">物理実験室</a>
+        <a href="/guides/">全ガイド</a>
+        <a href="/mcp-security-audit-guide/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / MCPセキュリティ監査ガイド</div>
+
+    <section>
+      <div class="kicker">TRACK A · 第9 MITリポジトリ · 依存ゼロの決定論的監査</div>
+      <h1>MCP Tool Poisoning・SSRF・RFC 9728 セキュリティ監査完全ガイド</h1>
+      <p class="lead">
+        Claude CodeやCursorへリモートMCPサーバーを接続する際、最も危険なのは「説明文に潜むプロンプト注入（Tool Poisoning）」「クラウドメタデータへのSSRF」「設定ファイルへのAPIキー直書き」です。本ガイドでは、第9 MITリポジトリ <code>mcp-security-audit</code>・無料ブラウザスキャナー・7番目の公開<code>/mcp</code>ツール <code>audit_mcp_tool_security</code> で実行できる全10項目監査を解説します。
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/tools/mcp-security-scanner/">無料セキュリティスキャナーを開く →</a>
+        <a class="btn" href="https://github.com/yibai2175-ai/mcp-security-audit">MIT版 mcp-security-audit →</a>
+        <a class="btn btn-amber" href="/jp/pack06-mcp-templates/">Pack 06 v4.0（約¥2,900）→</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/tzjabr">48h代行スプリント（約¥22,500）→</a>
+      </div>
+      <div class="callout">
+        <strong>注意（2026年12月 / 2027年2月末移行期限）：</strong> Custom GPT ActionsやGemini Gemsを急いでStreamable HTTP MCPへ移行する際、静的キーの混入や<code>pkce: "plain"</code>へのダウングレードが多発しています。価格表記の日本円（約¥2,900 / 約¥22,500）は米ドル建てGumroad決済の参考目安です。
+      </div>
+    </section>
+
+    <h2>全10項目の決定論的セキュリティチェック</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>チェックID</th>
+            <th>重大度</th>
+            <th>検出内容</th>
+            <th>推奨対策</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td><code>TOOL_POISONING_PHRASES</code></td><td><span class="sev-high">HIGH</span></td><td><code>ignore previous</code>・<code>&lt;important&gt;</code>・<code>exfiltrate</code>・<code>do not tell user</code>等の注入句。</td><td>ツール説明文から指示文を除去しCIでハッシュ固定。</td></tr>
+          <tr><td>2</td><td><code>HIDDEN_HTML_OR_BASE64</code></td><td><span class="sev-high">HIGH</span></td><td>HTMLコメントや不審な長大Base64文字列の隠蔽。</td><td>説明文は平文テキストのみに制限。</td></tr>
+          <tr><td>3</td><td><code>MISSING_SAFETY_ANNOTATIONS</code></td><td><span class="sev-med">MEDIUM</span></td><td><code>readOnlyHint</code> / <code>destructiveHint</code>安全注釈の欠落。</td><td>全ツールへ4種の標準annotationを明示宣言。</td></tr>
+          <tr><td>4</td><td><code>MISSING_DRY_RUN_GUARD</code></td><td><span class="sev-med">MEDIUM</span></td><td><code>delete</code>・<code>create</code>・<code>update</code>・<code>send</code>・<code>refund</code>等に<code>dry_run</code>引数がない。</td><td>破壊・書込操作に<code>dry_run: boolean</code>安全確認を追加。</td></tr>
+          <tr><td>5</td><td><code>EMBEDDED_STATIC_SECRET</code></td><td><span class="sev-high">HIGH</span></td><td><code>sk-</code>・<code>sk_live_</code>・<code>ghp_</code>・<code>AIza</code>・<code>AKIA</code>・固定<code>Bearer</code>トークンの直書き。</td><td>OAuth 2.1 + PKCE <code>S256</code>とサーバー側シークレット管理へ移行。</td></tr>
+          <tr><td>6</td><td><code>NON_HTTPS_ENDPOINT</code></td><td><span class="sev-high">HIGH</span></td><td>リモートMCPでの平文<code>http://</code>接続（<code>localhost</code>は別途注記）。</td><td>TLS 1.3終端＋末尾スラッシュなしの正規<code>https://host/mcp</code>。</td></tr>
+          <tr><td>7</td><td><code>SSRF_PRIVATE_HOST</code></td><td><span class="sev-high">HIGH</span></td><td><code>127.0.0.1</code>・<code>169.254.169.254</code>・プライベートIP（<code>10.x</code>/<code>192.168.x</code>/<code>172.16-31.x</code>）。</td><td>エグレス許可リストとメタデータIP拒否ガードを実装。</td></tr>
+          <tr><td>8</td><td><code>PKCE_PLAIN_OR_NONE</code></td><td><span class="sev-high">HIGH</span></td><td><code>pkce: "plain"</code>または<code>"none"</code>の許可。</td><td>RFC 7636 <code>code_challenge_method=S256</code>を必須化。</td></tr>
+          <tr><td>9</td><td><code>WILDCARD_SCOPES</code></td><td><span class="sev-med">MEDIUM</span></td><td><code>*</code>・<code>admin</code>・<code>root</code>・<code>all</code>等の過剰なスコープ。</td><td>最小権限スコープ（例：<code>issues:read</code>）へ分割。</td></tr>
+          <tr><td>10</td><td><code>UNPINNED_NPX_STDIO</code></td><td><span class="sev-med">MEDIUM</span></td><td>バージョン未固定の<code>npx -y &lt;pkg&gt;</code>ローカル実行。</td><td>不変の<code>@version</code>固定、またはStreamable HTTPへ移行。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>CLI・ライブMCPでの実行例</h2>
+    <div class="code-box"># 1. 認証不要の公開Remote MCP（全7ツール稼働中）へ接続
+claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp
+
+# 2. MIT公開CLIでローカル／CI自動検査
+git clone https://github.com/yibai2175-ai/mcp-security-audit.git
+node mcp-security-audit/bin/mcp-security-audit.mjs examples/poisoned-tools.json
+node mcp-security-audit/bin/mcp-security-audit.mjs --self-test</div>
+
+    <h2>最初から安全な構成で導入する（Pack 06 v4.0 / 48h代行）</h2>
+    <div class="grid">
+      <div class="card card-featured">
+        <div>
+          <span class="tag tag-amber">PACK 06 v4.0 · 16テンプレート / 48ツール</span>
+          <h3>本番MCP OAuth 2.1サーバーキット</h3>
+          <p>Stripe・Notion・GitHub・Google Calendar・Salesforce・Discord・Sentryなど全16種。RFC 9728・PKCE <code>S256</code>・SSRFガード・<code>dry_run</code>安全保護・16/16セルフテスト合格済み。</p>
+          <div class="price">約¥2,900 ($19) <span>コード MCP19（通常 $29 / 約¥4,400）</span></div>
+        </div>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v4.0 を入手 →</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag tag-rose">48時間納品 · 固定価格</span>
+          <h3>48h MCP移行＆セキュリティ監査スプリント</h3>
+          <p>独自OpenAPI仕様や既存Custom GPTを、RFC 9728検証＆10項目セキュリティ監査済みのOAuth 2.1 Remote MCPサーバーへ48時間以内に移行納品します。</p>
+          <div class="price">約¥22,500 ($149) <span>固定価格・/claimフォーム受付</span></div>
+        </div>
+        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/tzjabr">スプリントを予約 →</a>
+      </div>
+    </div>
+
+    <h2>よくある質問（FAQ）</h2>
+    <div class="faq-item">
+      <h3>無料ブラウザスキャナーは社内のJSONを外部に送信しますか？</h3>
+      <p>いいえ。<code>/tools/mcp-security-scanner/</code>はブラウザメモリ内だけで完結し、外部サーバーへの送信・保存はゼロです。</p>
+    </div>
+    <div class="faq-item">
+      <h3><code>mcp-rfc9728-probe</code>との違いは何ですか？</h3>
+      <p><code>mcp-security-audit</code>はツール定義と設定JSONの10項目静的安全監査（Tool Poisoning・SSRF・秘密鍵等）を担当し、<code>mcp-rfc9728-probe</code>は稼働中エンドポイントのHTTP <code>401</code>・CORS・RFC 9728メタデータ疎通10項目を担当します。</p>
+    </div>
+
+    <h2>関連ガイド・ツール</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/tools/mcp-security-scanner/">MCPセキュリティスキャナー →</a>
+      <a class="pill-link" href="/jp/rfc-9728-oauth-mcp-guide/">RFC 9728 ガイド →</a>
+      <a class="pill-link" href="/jp/pack06-mcp-templates/">Pack 06 v4.0 全16種 →</a>
+      <a class="pill-link" href="/jp/tools/">無料ツール全11種 →</a>
+      <a class="pill-link" href="/mcp-security-audit-guide/" hreflang="en" lang="en">English Guide →</a>
+    </div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>お問い合わせ: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/jp/">JPハブ</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

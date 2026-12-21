@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SymPy物理記号検証＆100/100 LaTeX原稿生成ガイド（SI次元・SSH・Lindblad・座屈） | Yibai Studio</title>
+  <meta name="description" content="LLMの物理計算ハルシネーションを決定論的SymPy検証で排除する日本語ガイド。[M,L,T] SI次元解析・1D SSHトポロジカル巻数・2準位Lindblad CPTP正定値性・モール円/オイラー座屈の4モジュール収録第10 MITリポジトリsympy-physics-verifier、Pack 02 v2.0（約¥3,600）、Bundle v4.0（約¥6,800）。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/sympy-physics-verification/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/sympy-physics-verification/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/sympy-quantum-physics-verification/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/sympy-quantum-physics-verification/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="SymPy物理記号検証＆100/100 LaTeX原稿生成ガイド（日本語版）" />
+  <meta property="og:description" content="第10 MITリポジトリ sympy-physics-verifier・無料LaTeXテンプレート生成ツール・Pack 02 v2.0・Mega-Bundle v4.0（約¥6,800 w/ BUNDLE45）。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/sympy-physics-verification/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SymPy物理検証＆LaTeX 100/100生成（日本語版） | Yibai Studio" />
+  <meta name="twitter:description" content="SI次元・1D SSH・Lindblad CPTP・Mohr/EulerをSymPyで厳密検証し、100/100 VERIFIED原稿を自動出力。" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "SymPyによる決定論的物理記号検証と100/100 LaTeX原稿生成ワークフロー",
+    "description": "[M,L,T] SI次元解析・1D SSHカイラル対称性・Lindblad CPTP正定値性・モールの応力円/オイラー座屈を検証する第10 MITリポジトリsympy-physics-verifier、無料ブラウザツール、Pack 02 v2.0、Mega-Bundle v4.0（約¥6,800）の日本語解説。",
+    "url": "https://yibai2175-ai.github.io/jp/sympy-physics-verification/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/jp/sympy-physics-verification/",
+    "inLanguage": "ja",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": {
+      "@type": "Organization",
+      "name": "Yibai Studio",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "SymPy",
+      "Quantum Mechanics",
+      "Dimensional Analysis",
+      "SSH Model",
+      "Lindblad Master Equation",
+      "LaTeX Verification"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "無料MIT版 sympy-physics-verifier と Pack 02 v2.0 の違いは？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "無料MIT版は4モジュール（SI次元・SSH・Lindblad・Mohr/Euler）の単体Python CLI＋GitHub Actionです。Pack 02 v2.0（約¥3,600 / $24）はさらにHaldane FHSチャーン数量子化を含む5本のSymPyスクリプト、オフライン9チェックLaTeX審判CLI、実行可能なGoogle Colabノートブックを収録しています。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "TeXLiveのインストールなしで100/100 VERIFIED原稿を作れますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "はい。無料ブラウザツール /tools/latex-physics-template-generator/ からAPS/PRB量子力学・材料力学・電磁気・AP/IB演習の4プリセットを生成し、/tools/physics-latex-checker/ で決定論的スコア100/100を確認できます。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 22% 0%,#062624 0%,var(--bg) 52%); color:var(--text); line-height:1.7; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1060px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12.5px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.1em; color:var(--emerald); text-transform:uppercase; }
+    h1 { font-size:clamp(25px,4vw,38px); line-height:1.25; margin:8px 0 14px; max-width:900px; }
+    h2 { font-size:22px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:16.5px; max-width:820px; margin:0 0 22px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--emerald); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#a7f3d0; white-space:pre; line-height:1.55; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(275px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:13.8px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#06281e; color:var(--emerald); margin-bottom:8px; }
+    .tag-cyan { background:#102546; color:var(--cyan); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-violet { background:#1b1740; color:var(--violet); }
+    .price { font-weight:800; color:#fff; font-size:17px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:12.5px; font-weight:600; display:block; margin-top:2px; }
+    .faq-item { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+    .faq-item p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--emerald); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/jp/">JPハブ</a>
+        <a href="/jp/tools/">無料ツール11種</a>
+        <a href="/jp/free-physics-lab/">16モデル実験室</a>
+        <a href="/jp/physics-latex-checker/">LaTeX検証</a>
+        <a href="/jp/spring-2027-stem-lecture-kit/">2027春講義</a>
+        <a href="/sympy-quantum-physics-verification/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / SymPy物理検証＆LaTeX 100/100ガイド</div>
+
+    <section>
+      <div class="kicker">TRACK B · 第10 MITリポジトリ · 決定論的SymPy記号検証</div>
+      <h1>SymPy物理記号検証と100/100 LaTeX論文テンプレート完全ガイド</h1>
+      <p class="lead">
+        生成AIによる物理導出では、一見正しい数式でも次元不整合・対称性の破れ・密度行列の正定値性崩壊が紛れ込みます。第10 MITリポジトリ <code>sympy-physics-verifier</code> と無料LaTeXテンプレート生成ツール（<code>100/100 VERIFIED</code>出力）を組み合わせ、検証済みの研究・講義資料を作成しましょう。
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-accent" href="https://github.com/yibai2175-ai/sympy-physics-verifier">MIT版 sympy-physics-verifier →</a>
+        <a class="btn btn-primary" href="/tools/latex-physics-template-generator/">LaTeX 100/100生成ツール →</a>
+        <a class="btn" href="/tools/sympy-physics-verifier-cheatsheet/">SymPyチートシート →</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Bundle v4.0（約¥6,800）→</a>
+      </div>
+    </section>
+
+    <h2>4つの決定論的SymPy検証モジュール</h2>
+    <div class="grid">
+      <div class="card"><div><span class="tag">MODULE 01 · SI次元解析</span><h3><code>[M, L, T]</code> 次元整合性</h3><p><code>E=mc²</code>・オイラー座屈<code>P_cr=π²EI/L²</code>・<code>ω=√(k/m)</code>・<code>ℏ=E·t</code>およびカスタム右辺指数を厳密検証。</p></div><a href="/tools/sympy-physics-verifier-cheatsheet/">ブラウザ単位チェッカー →</a></div>
+      <div class="card"><div><span class="tag tag-cyan">MODULE 02 · トポロジカル量子</span><h3>1D SSH カイラル対称性＆巻数</h3><p><code>σ_z H(k) σ_z = -H(k)</code>の残差ゼロ証明、<code>W=0/1</code>巻数、有限鎖<code>N=12</code>端状態ギャップを算出。</p></div><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=ssh">SSHモデルを開く →</a></div>
+      <div class="card"><div><span class="tag tag-violet">MODULE 03 · 開放量子系</span><h3>2準位Lindblad CPTP正定値性</h3><p>記号的トレース保存<code>Tr(dρ/dt)=0</code>を証明し、RK4進化で<code>max|Tr(ρ)-1| &lt; 1e-12</code>・<code>λ_min ≥ 0</code>を検査。</p></div><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=bloch">ブロッホ球を開く →</a></div>
+      <div class="card"><div><span class="tag tag-amber">MODULE 04 · 材料力学</span><h3>モール応力円＆オイラー座屈</h3><p>主応力不変量<code>σ₁+σ₂=σ_x+σ_y</code>・<code>σ₁σ₂=σ_xσ_y-τ_xy²</code>と臨界座屈荷重の恒等式を記号検証。</p></div><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=mohr">モール円を開く →</a></div>
+    </div>
+
+    <h2>ローカル実行クイックスタート</h2>
+    <div class="code-box">git clone https://github.com/yibai2175-ai/sympy-physics-verifier.git
+cd sympy-physics-verifier
+python3 -W error::RuntimeWarning -m unittest tests/test_verifier.py</div>
+
+    <h2>上位スイート：Pack 02 v2.0 ＆ Mega-Bundle v4.0</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag">PACK 02 v2.0 · 5 SymPy + LaTeX CLI</span>
+          <h3>AI Physics Referee SymPyスイート</h3>
+          <p>Haldane FHSチャーン数検証を含む5本のSymPyスクリプト、オフライン9チェックLaTeX審判CLI、実行可能なGoogle Colabノートブックを収録。</p>
+          <div class="price">約¥3,600 ($24) <span>買い切り（米ドル決済目安）</span></div>
+        </div>
+        <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/lekie">Pack 02 v2.0 を入手 →</a>
+      </div>
+      <div class="card card-featured">
+        <div>
+          <span class="tag tag-amber">最推奨 · 全5パック v2.0 一括</span>
+          <h3>All-Access Mega-Bundle v4.0</h3>
+          <p>Pack 01〜05のすべてを<code>v2.0</code>で収録（8物理アニメ・5 SymPy検証・7視覚アルゴリズム・6 LaTeX問題集・10スライドPPTX）。</p>
+          <div class="price">約¥6,800 ($45) <span>コード BUNDLE45（通常 $59 / 約¥9,000）</span></div>
+        </div>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Mega-Bundle v4.0 を入手 →</a>
+      </div>
+    </div>
+
+    <h2>関連ガイド・ツール</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/tools/latex-physics-template-generator/">LaTeXテンプレート生成（100/100）→</a>
+      <a class="pill-link" href="/jp/physics-latex-checker/">物理LaTeXリンター解説 →</a>
+      <a class="pill-link" href="/jp/free-physics-lab/">無料16モデル物理実験室 →</a>
+      <a class="pill-link" href="/jp/spring-2027-stem-lecture-kit/">2027春学期講義キット →</a>
+      <a class="pill-link" href="/sympy-quantum-physics-verification/" hreflang="en" lang="en">English Guide →</a>
+    </div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>お問い合わせ: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/jp/">JPハブ</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

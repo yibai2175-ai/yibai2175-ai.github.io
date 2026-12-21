@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SymPy Physics Verifier Cheatsheet, Unit Checker &amp; Natural Units | Yibai Studio</title>
+  <meta name="description" content="Free zero-backend physics verification toolkit: interactive SI dimensional-analysis unit checker with bug injection, SI to natural-unit (hbar=c=1) converter, and copyable SymPy recipes for SSH, Haldane, Bloch/Lindblad, and Mohr/Euler." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/tools/sympy-physics-verifier-cheatsheet/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="SymPy Physics Verifier Cheatsheet &amp; Dimensional Unit Checker" />
+  <meta property="og:description" content="Check equations with SI base-exponent algebra (E=mc^2, Euler buckling, harmonic oscillator, action), convert SI and natural units (hbar=c=1), and copy SymPy proofs for SSH, Haldane, Bloch/Lindblad, and Mohr/Euler." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/tools/sympy-physics-verifier-cheatsheet/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SymPy Physics Verifier Cheatsheet &amp; Unit Checker" />
+  <meta name="twitter:description" content="Interactive dimensional-analysis checker, SI <-> natural unit (hbar=c=1) converter, and SymPy verification recipes for condensed matter, quantum optics, and continuum mechanics." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "SymPy Physics Verifier Cheatsheet, Unit Checker & Natural-Unit Converter",
+    "url": "https://yibai2175-ai.github.io/tools/sympy-physics-verifier-cheatsheet/",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any (client-side web browser)",
+    "browserRequirements": "Requires JavaScript",
+    "isAccessibleForFree": true,
+    "description": "Zero-backend physics verification cheatsheet combining an interactive SI dimensional-analysis unit checker with toggleable bug injection, a bidirectional SI and natural-unit (hbar = c = k_B = 1) converter, and copyable SymPy verification scripts for SSH, Haldane, Bloch/Lindblad, and Mohr/Euler models.",
+    "author": {
+      "@type": "Organization",
+      "name": "Yibai Studio",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "featureList": [
+      "Interactive SI base-dimension [M, L, T] checker for E=mc^2, Euler buckling P_cr=pi^2 E I / L^2, harmonic oscillator omega=sqrt(k/m), and action L_hbar=E*t",
+      "Toggleable intentionally broken formulas demonstrating live dimensional mismatch detection",
+      "Custom [M, L, T] exponent sandbox with auto-generated SymPy units assertion script",
+      "Exact CODATA bidirectional SI and natural-unit (hbar = c = k_B = 1) converter",
+      "Copyable Python SymPy verification recipes for SSH, Haldane, Bloch/Lindblad, and Mohr/Euler"
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.55; min-height:100vh; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code { font-family:ui-monospace,SFMono-Regular,monospace; font-size:0.92em; color:#bae6fd; }
+    .wrap { max-width:1160px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:28px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--violet); text-transform:uppercase; }
+    h1 { font-size:clamp(26px,4.2vw,40px); line-height:1.15; margin:8px 0 12px; max-width:880px; color:#fff; }
+    h2 { font-size:20px; margin:0 0 10px; color:#fff; }
+    h3 { font-size:15px; margin:0; color:#fff; }
+    .lead { color:var(--muted); font-size:16px; max-width:800px; margin:0 0 20px; }
+    .privacy-pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; padding:4px 10px; border-radius:999px; background:#06281e; border:1px solid rgba(52,211,153,0.35); color:var(--emerald); margin-bottom:18px; }
+    .section-block { margin-top:24px; }
+    .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:16px; padding:20px; min-width:0; }
+    .panel-accent-cyan { border-top:3px solid var(--cyan); }
+    .panel-accent-emerald { border-top:3px solid var(--emerald); }
+    .panel-accent-violet { border-top:3px solid var(--violet); }
+    .panel-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:16px; }
+    .panel-sub { font-size:13px; color:var(--muted); margin:4px 0 0; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 13px; border-radius:9px; font-weight:700; font-size:12.5px; border:1px solid var(--border); color:#fff; background:var(--panel-alt); cursor:pointer; font-family:inherit; text-decoration:none; transition:border-color 0.15s ease, background 0.15s ease; }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-sm { padding:5px 10px; font-size:11.5px; border-radius:8px; }
+    .btn-lg { padding:11px 18px; font-size:14px; border-radius:10px; }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-primary:hover { background:#7dd3fc; border-color:#7dd3fc; }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-amber:hover { background:#fbbf24; border-color:#fbbf24; }
+    .btn-rose { background:#2e0f1c; color:var(--rose); border-color:rgba(251,113,133,0.45); }
+    .btn-copied { background:#06281e; border-color:var(--emerald); color:var(--emerald); }
+    .eq-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-bottom:16px; }
+    .eq-card { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:13px; display:flex; flex-direction:column; gap:8px; cursor:pointer; transition:border-color 0.15s ease; min-width:0; }
+    .eq-card:hover { border-color:var(--cyan); }
+    .eq-card.selected { border-color:var(--cyan); box-shadow:0 0 0 2px rgba(56,189,248,0.18); }
+    .eq-card.broken { border-color:rgba(251,113,133,0.65); }
+    .eq-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .eq-name { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; }
+    .eq-formula { font-family:ui-monospace,SFMono-Regular,monospace; font-size:15px; font-weight:700; color:#fff; word-break:break-word; }
+    .badge { display:inline-flex; align-items:center; justify-content:center; font-family:ui-monospace,SFMono-Regular,monospace; font-size:11px; font-weight:800; padding:2px 8px; border-radius:999px; white-space:nowrap; }
+    .badge-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.4); }
+    .badge-fail { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.45); }
+    .badge-warn { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.4); }
+    .bug-toggle { display:flex; align-items:center; gap:7px; font-size:12px; color:#cbd5e1; cursor:pointer; }
+    .bug-toggle input { accent-color:var(--rose); width:14px; height:14px; }
+    .detail-split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:16px; align-items:start; }
+    .sub-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:15px; min-width:0; }
+    .verdict-banner { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px; border-radius:10px; margin-bottom:14px; border:1px solid var(--border); }
+    .verdict-pass { background:#06281e; border-color:rgba(52,211,153,0.4); color:#a7f3d0; }
+    .verdict-fail { background:#2e0f1c; border-color:rgba(251,113,133,0.45); color:#fecdd3; }
+    .verdict-title { font-weight:800; font-size:14px; }
+    .verdict-detail { font-size:12.5px; margin-top:2px; }
+    .table-wrap { overflow-x:auto; }
+    table.dim-table { width:100%; border-collapse:collapse; font-size:12.5px; min-width:300px; }
+    table.dim-table th, table.dim-table td { text-align:left; padding:7px 9px; border-top:1px solid #13233d; font-family:ui-monospace,SFMono-Regular,monospace; }
+    table.dim-table th { font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); border-top:none; }
+    .delta-ok { color:var(--emerald); font-weight:700; }
+    .delta-err { color:var(--rose); font-weight:700; }
+    .sandbox-bar { margin-top:14px; padding-top:14px; border-top:1px solid var(--border); }
+    .exp-controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px; margin-top:10px; }
+    .exp-item { background:var(--panel-alt); border:1px solid var(--border); border-radius:10px; padding:8px 10px; }
+    .exp-item label { display:block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; color:var(--muted); margin-bottom:4px; }
+    input[type="number"], input[type="text"], select { width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border); background:#030a18; color:#f8fafc; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; outline:none; }
+    input[type="number"]:focus, input[type="text"]:focus, select:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(56,189,248,0.16); }
+    .code-box { margin:0; background:#030a18; border:1px solid var(--border); border-radius:10px; padding:14px; overflow-x:auto; max-height:420px; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; line-height:1.5; color:#bae6fd; white-space:pre; word-break:normal; }
+    .conv-inputs { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:12px; margin-bottom:14px; }
+    .presets { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+    .preset-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:999px; padding:5px 11px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; }
+    .preset-btn:hover { border-color:var(--emerald); color:#fff; }
+    .conv-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; }
+    .conv-card { background:#030a18; border:1px solid var(--border); border-radius:11px; padding:11px 13px; min-width:0; }
+    .conv-label { font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); }
+    .conv-val { font-family:ui-monospace,SFMono-Regular,monospace; font-size:15px; font-weight:700; color:#fff; margin:3px 0 2px; word-break:break-word; }
+    .conv-sub { font-family:ui-monospace,SFMono-Regular,monospace; font-size:11.5px; color:var(--emerald); word-break:break-word; }
+    .const-strip { margin-top:14px; padding:11px 13px; border-radius:10px; background:var(--panel-alt); border:1px solid var(--border); font-family:ui-monospace,SFMono-Regular,monospace; font-size:11.5px; color:var(--muted); display:flex; flex-wrap:wrap; gap:10px 18px; }
+    .tab-bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; border-bottom:1px solid var(--border); padding-bottom:10px; }
+    .tab-btn { background:transparent; border:1px solid var(--border); color:var(--muted); border-radius:8px; padding:7px 13px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; }
+    .tab-btn:hover { color:#fff; border-color:var(--violet); }
+    .tab-btn.active { background:#1d163b; border-color:var(--violet); color:#fff; }
+    .recipe-meta { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
+    .recipe-desc { font-size:13px; color:#cbd5e1; margin:4px 0 12px; }
+    .recipe-checks { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+    .check-chip { font-family:ui-monospace,SFMono-Regular,monospace; font-size:11px; padding:3px 9px; border-radius:999px; background:#06281e; border:1px solid rgba(52,211,153,0.35); color:var(--emerald); }
+    .cta-band { margin-top:36px; display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:16px; }
+    .cta-card { background:linear-gradient(160deg,#12203f 0%,#0b152a 100%); border:1px solid var(--border); border-radius:16px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; }
+    .cta-card-featured { border-color:rgba(245,158,11,0.65); }
+    .cta-card p { color:var(--muted); font-size:14px; margin:6px 0 14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-violet { background:#21143d; color:var(--violet); }
+    .price { font-weight:800; color:#fff; font-size:22px; margin:2px 0 4px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .cta-btns { display:flex; flex-wrap:wrap; gap:10px; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:900px) {
+      .detail-split { grid-template-columns:1fr; }
+    }
+    @media (max-width:600px) {
+      .wrap { padding:24px 14px 56px; }
+      .panel, .sub-box, .cta-card { padding:15px; }
+      .conv-inputs { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav aria-label="Primary navigation">
+        <a href="/">Hub</a>
+        <a href="/tools/">Tools</a>
+        <a href="/guides/">Guides</a>
+        <a href="/tools/rfc9728-generator/">RFC 9728</a>
+        <a href="/tools/openapi-to-mcp-preview/">OpenAPI to MCP</a>
+        <a href="/tools/sympy-physics-verifier-cheatsheet/">SymPy Cheatsheet</a>
+        <a href="/store/">Store</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/tools/">Tools</a> / SymPy Physics Verifier Cheatsheet</div>
+
+    <section>
+      <div class="kicker">Interactive Physics &amp; Symbolic QA · SI Units · Natural Units · SymPy</div>
+      <h1>SymPy Physics Verifier Cheatsheet &amp; Unit Checker</h1>
+      <p class="lead">
+        Catch dimensional bugs before they hit peer review. Verify core equations with live <code>[M, L, T]</code> exponent algebra (including toggleable broken formulas), convert seamlessly between SI and natural units (<code>hbar = c = k_B = 1</code>), and copy verified SymPy scripts for SSH, Haldane, Bloch/Lindblad, and Mohr/Euler.
+      </p>
+      <div class="privacy-pill">100% Client-Side · Zero Backend · Exact CODATA Constants</div>
+    </section>
+
+    <main>
+      <!-- SECTION 1: DIMENSIONAL ANALYSIS -->
+      <section class="section-block panel panel-accent-cyan" aria-label="Dimensional-analysis unit checker">
+        <div class="panel-head">
+          <div>
+            <h2>1. Interactive Dimensional-Analysis Unit Checker</h2>
+            <p class="panel-sub">Select an equation or toggle "Inject bug" on any card to watch the <code>[M, L, T]</code> exponent algebra flag mismatches in real time.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="btn-break-all" class="btn btn-sm btn-rose">Inject All Bugs</button>
+            <button type="button" id="btn-fix-all" class="btn btn-sm">Restore All Valid</button>
+          </div>
+        </div>
+
+        <div id="eq-cards" class="eq-grid"></div>
+
+        <div class="detail-split">
+          <div class="sub-box">
+            <div id="dim-verdict" class="verdict-banner verdict-pass" role="status" aria-live="polite">
+              <div>
+                <div id="verdict-title" class="verdict-title">PASS — Dimensionally consistent</div>
+                <div id="verdict-detail" class="verdict-detail"></div>
+              </div>
+              <span id="verdict-badge" class="badge badge-pass">PASS</span>
+            </div>
+
+            <div class="table-wrap">
+              <table class="dim-table">
+                <thead>
+                  <tr>
+                    <th>Base Dim</th>
+                    <th>LHS</th>
+                    <th>RHS</th>
+                    <th>Delta (RHS−LHS)</th>
+                  </tr>
+                </thead>
+                <tbody id="dim-table-body"></tbody>
+              </table>
+            </div>
+
+            <div class="sandbox-bar">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+                <strong style="font-size:13px;">Custom RHS Exponent Sandbox</strong>
+                <span id="sandbox-unit-str" style="font-family:ui-monospace,SFMono-Regular,monospace;font-size:11.5px;color:var(--cyan);"></span>
+              </div>
+              <div class="exp-controls">
+                <div class="exp-item">
+                  <label for="exp-m">Mass [M] (kg)</label>
+                  <input id="exp-m" type="number" step="0.5" min="-5" max="5" value="1" />
+                </div>
+                <div class="exp-item">
+                  <label for="exp-l">Length [L] (m)</label>
+                  <input id="exp-l" type="number" step="0.5" min="-5" max="5" value="2" />
+                </div>
+                <div class="exp-item">
+                  <label for="exp-t">Time [T] (s)</label>
+                  <input id="exp-t" type="number" step="0.5" min="-5" max="5" value="-2" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-box">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+              <div>
+                <h3>Auto-Generated SymPy Unit Check</h3>
+                <div id="dim-sympy-meta" style="font-size:11.5px;font-family:ui-monospace,SFMono-Regular,monospace;color:var(--muted);">sympy.physics.units.systems.SI</div>
+              </div>
+              <button type="button" class="btn btn-sm copy-btn" data-copy-target="out-dim-sympy">Copy Python</button>
+            </div>
+            <pre id="out-dim-sympy" class="code-box"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: SI <-> NATURAL UNIT CONVERTER -->
+      <section class="section-block panel panel-accent-emerald" aria-label="SI to natural-unit converter">
+        <div class="panel-head">
+          <div>
+            <h2>2. SI ⇄ Natural-Unit (<code>hbar = c = k_B = 1</code>) Converter</h2>
+            <p class="panel-sub">Convert across energy, mass, momentum, Compton wavelength, timescale, frequency, and temperature using CODATA exact definitions.</p>
+          </div>
+        </div>
+
+        <div class="presets" aria-label="Physical scale presets">
+          <button type="button" class="preset-btn" data-conv-val="0.51099895" data-conv-unit="MeV">Electron (0.511 MeV)</button>
+          <button type="button" class="preset-btn" data-conv-val="0.938272088" data-conv-unit="GeV">Proton (0.938 GeV)</button>
+          <button type="button" class="preset-btn" data-conv-val="125.1" data-conv-unit="GeV">Higgs (125.1 GeV)</button>
+          <button type="button" class="preset-btn" data-conv-val="532" data-conv-unit="nm_photon">Photon (532 nm)</button>
+          <button type="button" class="preset-btn" data-conv-val="1" data-conv-unit="fm">Nucleus (1 fm)</button>
+          <button type="button" class="preset-btn" data-conv-val="300" data-conv-unit="K">Room Temp (300 K)</button>
+        </div>
+
+        <div class="conv-inputs">
+          <div>
+            <label for="conv-val" style="display:block;font-size:12.5px;font-weight:700;margin-bottom:5px;">Input Value (supports scientific notation, e.g. <code>1.5e-10</code>)</label>
+            <input id="conv-val" type="text" value="1" inputmode="decimal" autocomplete="off" spellcheck="false" />
+          </div>
+          <div>
+            <label for="conv-unit" style="display:block;font-size:12.5px;font-weight:700;margin-bottom:5px;">Input Quantity &amp; Unit</label>
+            <select id="conv-unit">
+              <optgroup label="Natural Units (Energy basis)">
+                <option value="eV">Energy — eV</option>
+                <option value="keV">Energy — keV</option>
+                <option value="MeV">Energy — MeV</option>
+                <option value="GeV" selected>Energy — GeV</option>
+                <option value="TeV">Energy — TeV</option>
+                <option value="eV_inv">Reduced Length/Time — eV⁻¹</option>
+                <option value="GeV_inv">Reduced Length/Time — GeV⁻¹</option>
+              </optgroup>
+              <optgroup label="SI Units">
+                <option value="J">Energy — Joules (J)</option>
+                <option value="kg">Mass — Kilograms (kg)</option>
+                <option value="kg_m_s">Momentum — kg·m/s</option>
+                <option value="nm_photon">Photon Wavelength (h·c/E) — nm</option>
+                <option value="m">Reduced Length (hbar·c/E) — m</option>
+                <option value="nm">Reduced Length (hbar·c/E) — nm</option>
+                <option value="fm">Reduced Length (hbar·c/E) — fm</option>
+                <option value="s">Time (hbar/E) — s</option>
+                <option value="fs">Time (hbar/E) — fs</option>
+                <option value="Hz">Frequency (E/h) — Hz</option>
+                <option value="K">Temperature (E/k_B) — K</option>
+              </optgroup>
+            </select>
+          </div>
+        </div>
+
+        <div id="conv-error" style="display:none;margin-bottom:12px;padding:9px 12px;border-radius:9px;background:#2e0f1c;border:1px solid rgba(251,113,133,0.45);color:#fecdd3;font-size:12.5px;"></div>
+
+        <div id="conv-grid" class="conv-grid"></div>
+
+        <div class="const-strip">
+          <span>c = 299,792,458 m/s (exact)</span>
+          <span>h = 6.62607015×10⁻³⁴ J·s (exact)</span>
+          <span>e = 1.602176634×10⁻¹⁹ J/eV (exact)</span>
+          <span>k_B = 1.380649×10⁻²³ J/K (exact)</span>
+          <span>hbar·c ≈ 197.3269804 MeV·fm</span>
+          <span>[m]=[p]=[E]¹ · [L]=[t]=[E]⁻¹ · [G_N]=[E]⁻²</span>
+        </div>
+      </section>
+
+      <!-- SECTION 3: SYMPY RECIPES -->
+      <section class="section-block panel panel-accent-violet" aria-label="Copyable SymPy verification recipes">
+        <div class="panel-head">
+          <div>
+            <h2>3. Copyable SymPy Verification Recipes</h2>
+            <p class="panel-sub">Self-contained symbolic proofs matching Yibai Studio's verified physics &amp; continuum mechanics models.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="btn-copy-recipe" class="btn btn-sm">Copy Recipe</button>
+            <button type="button" id="btn-dl-recipe" class="btn btn-sm btn-primary">Download .py</button>
+          </div>
+        </div>
+
+        <div class="tab-bar" role="tablist" aria-label="SymPy model recipes">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-recipe="ssh">SSH Chain (1D Topological)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-recipe="haldane">Haldane Model (2D Chern)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-recipe="bloch">Bloch / Lindblad (Open Quantum)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-recipe="mohr">Mohr's Circle &amp; Euler Buckling</button>
+        </div>
+
+        <div class="recipe-meta">
+          <h3 id="recipe-title"></h3>
+          <span id="recipe-filename" style="font-family:ui-monospace,SFMono-Regular,monospace;font-size:11.5px;color:var(--muted);"></span>
+        </div>
+        <p id="recipe-desc" class="recipe-desc"></p>
+        <div id="recipe-checks" class="recipe-checks"></div>
+        <pre id="out-recipe-code" class="code-box"></pre>
+      </section>
+    </main>
+
+    <section class="cta-band" aria-label="SymPy verification kits and bundles">
+      <div class="cta-card">
+        <div>
+          <span class="tag tag-violet">PACK 02 v2.0 · 5 SYMPY + LATEX CLI TOOLS</span>
+          <h2>AI Physics Referee Cross-Audit Kit v2.0</h2>
+          <div class="price">$24 <span>One-time · Research &amp; Commercial License</span></div>
+          <p>
+            Automate dimensional checks, Hermiticity proofs, boundary conditions, conservation laws, and full arXiv LaTeX equation cross-audits with 5 deterministic Python + SymPy CLI tools.
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-primary" href="https://yibai4.gumroad.com/l/lekie">Get Pack 02 v2.0 ($24) →</a>
+          <a class="btn btn-lg" href="https://github.com/yibai2175-ai/physics-latex-referee">MIT physics-latex-referee</a>
+        </div>
+      </div>
+
+      <div class="cta-card cta-card-featured">
+        <div>
+          <span class="tag tag-amber">MEGA-BUNDLE v4.0 · PACKS 01–05 ALL-ACCESS</span>
+          <h2>All-Access STEM Creator Mega-Bundle v4.0</h2>
+          <div class="price">$45 <span>w/ code BUNDLE45 (reg. $59)</span></div>
+          <p>
+            Get every STEM asset in one archive: Pack 01 (Manim dual-theme scenes), Pack 02 v2.0 (SymPy Referee Kit), Packs 03–04 (curriculum &amp; visual kits), and Pack 05 (dual-theme PPTX decks with native animations).
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Get Mega-Bundle v4.0 ($45) →</a>
+          <a class="btn btn-lg" href="/tools/physics-latex-checker/">LaTeX Quick-Linter</a>
+        </div>
+      </div>
+    </section>
+
+    <div id="copy-live" class="sr-only" aria-live="polite"></div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/tools/">Tools Hub</a> · <a href="/guides/">Guides Hub</a> · <a href="/llms.txt">llms.txt</a> · <a href="/claim/">Order Claim Portal</a></span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // --- EXACT CODATA CONSTANTS ---
+      const C_LIGHT = 299792458; // m/s exact
+      const H_PLANCK = 6.62607015e-34; // J*s exact
+      const HBAR = H_PLANCK / (2 * Math.PI); // J*s
+      const E_CHARGE = 1.602176634e-19; // J/eV exact
+      const K_BOLTZ = 1.380649e-23; // J/K exact
+      const HBAR_C_EV_M = (HBAR * C_LIGHT) / E_CHARGE; // eV*m (~197.3269804 MeV*fm)
+
+      // --- SECTION 1: DIMENSIONAL ANALYSIS DATA ---
+      const EQUATIONS = [
+        {
+          id: "emc2",
+          label: "Mass-Energy",
+          lhsName: "Energy E",
+          lhs: [1, 2, -2],
+          validFormula: "E = m * c^2",
+          validRhs: [1, 2, -2],
+          validNote: "kg * (m/s)^2 = kg*m^2/s^2 = J",
+          brokenFormula: "E = m * c",
+          brokenRhs: [1, 1, -1],
+          brokenNote: "Missing one power of c: RHS is momentum (kg*m/s), not energy (J).",
+          sympyValid: [
+            "from sympy.physics.units import energy, mass, velocity",
+            "from sympy.physics.units.systems.si import dimsys_SI",
+            "",
+            "lhs = energy",
+            "rhs = mass * velocity**2   # c has dimension of velocity [L/T]",
+            "assert dimsys_SI.equivalent_dims(lhs, rhs), f'Mismatch: {lhs} vs {rhs}'",
+            "print('PASS: E = m * c^2 is dimensionally consistent')"
+          ].join("\n"),
+          sympyBroken: [
+            "from sympy.physics.units import energy, mass, velocity",
+            "from sympy.physics.units.systems.si import dimsys_SI",
+            "",
+            "lhs = energy               # M * L^2 / T^2",
+            "rhs = mass * velocity      # M * L / T (MOMENTUM!)",
+            "assert dimsys_SI.equivalent_dims(lhs, rhs), f'BUG CAUGHT: {lhs} != {rhs}'",
+            "# Raises AssertionError: missing factor of velocity (L / T)"
+          ].join("\n")
+        },
+        {
+          id: "euler",
+          label: "Euler Buckling",
+          lhsName: "Critical Load P_cr",
+          lhs: [1, 1, -2],
+          validFormula: "P_cr = pi^2 * E * I / L^2",
+          validRhs: [1, 1, -2],
+          validNote: "(N/m^2) * m^4 / m^2 = N = kg*m/s^2",
+          brokenFormula: "P_cr = pi^2 * E * I / L^3",
+          brokenRhs: [1, 0, -2],
+          brokenNote: "Over-divided by L: RHS has units of N/m (stiffness), missing factor of L.",
+          sympyValid: [
+            "from sympy.physics.units import force, pressure, length",
+            "from sympy.physics.units.systems.si import dimsys_SI",
+            "",
+            "# pi^2 is dimensionless, so omit numeric prefactors for dim checks",
+            "E_mod = pressure           # Young's modulus [M L^-1 T^-2]",
+            "I_area = length**4         # Area moment of inertia [L^4]",
+            "L = length                 # Effective column length [L]",
+            "assert dimsys_SI.equivalent_dims(force, E_mod * I_area / L**2)",
+            "print('PASS: P_cr = pi^2 * E * I / L^2 is dimensionally consistent')"
+          ].join("\n"),
+          sympyBroken: [
+            "from sympy.physics.units import force, pressure, length",
+            "from sympy.physics.units.systems.si import dimsys_SI",
+            "",
+            "lhs = force                                # M L T^-2",
+            "rhs = pressure * length**4 / length**3     # M T^-2 (N/m!)",
+            "assert dimsys_SI.equivalent_dims(lhs, rhs), f'BUG CAUGHT: {lhs} != {rhs}'",
+            "# Raises AssertionError: RHS is M T^-2 (N/m), off by L^-1"
+          ].join("\n")
+        },
+        {
+          id: "omega",
+          label: "Harmonic Oscillator",
+          lhsName: "Angular Freq omega",
+          lhs: [0, 0, -1],
+          validFormula: "omega = sqrt(k / m)",
+          validRhs: [0, 0, -1],
+          validNote: "sqrt((N/m) / kg) = sqrt(s^-2) = s^-1",
+          brokenFormula: "omega = sqrt(m / k)",
+          brokenRhs: [0, 0, 1],
+          brokenNote: "Inverted fraction: RHS has units of period (s), not angular frequency (s^-1).",
+          sympyValid: [
+            "import sympy as sp",
+            "from sympy.physics.units import force, length, mass, time",
+            "from sympy.physics.units.systems.si import dimsys_SI",
+            "",
+            "k_spring = force / length  # [M T^-2]",
+            "lhs = 1 / time",
+            "rhs = (k_spring / mass)**sp.Rational(1, 2)",
+            "assert dimsys_SI.equivalent_dims(lhs, rhs), f'Mismatch: {lhs} vs {rhs}'",
+            "print('PASS: omega = sqrt(k / m) is dimensionally consistent')"
+          ].join("\n"),
+          sympyBroken: [
+            "import sympy as sp",
+            "from sympy.physics.units import force, length, mass, time",
+            "from sympy.physics.units.systems.si import dimsys_SI",
+            "",
+            "k_spring = force / length",
+            "lhs = 1 / time                             # T^-1",
+            "rhs = (mass / k_spring)**sp.Rational(1, 2) # T^1 (PERIOD!)",
+            "assert dimsys_SI.equivalent_dims(lhs, rhs), f'BUG CAUGHT: {lhs} != {rhs}'",
+            "# Raises AssertionError: delta_T = +2"
+          ].join("\n")
+        },
+        {
+          id: "action",
+          label: "Action / Planck",
+          lhsName: "Action L_hbar",
+          lhs: [1, 2, -1],
+          validFormula: "L_hbar = E * t",
+          validRhs: [1, 2, -1],
+          validNote: "J * s = kg*m^2/s (angular momentum / action)",
+          brokenFormula: "L_hbar = E / t",
+          brokenRhs: [1, 2, -3],
+          brokenNote: "Divided by time instead of multiplying: RHS is power (W = J/s).",
+          sympyValid: [
+            "from sympy.physics.units import action, energy, time",
+            "from sympy.physics.units.systems.si import dimsys_SI",
+            "",
+            "lhs = action",
+            "rhs = energy * time",
+            "assert dimsys_SI.equivalent_dims(lhs, rhs), f'Mismatch: {lhs} vs {rhs}'",
+            "print('PASS: L_hbar = E * t is dimensionally consistent')"
+          ].join("\n"),
+          sympyBroken: [
+            "from sympy.physics.units import action, energy, time",
+            "from sympy.physics.units.systems.si import dimsys_SI",
+            "",
+            "lhs = action               # M L^2 T^-1 (J*s)",
+            "rhs = energy / time        # M L^2 T^-3 (Watts!)",
+            "assert dimsys_SI.equivalent_dims(lhs, rhs), f'BUG CAUGHT: {lhs} != {rhs}'",
+            "# Raises AssertionError: delta_T = -2"
+          ].join("\n")
+        }
+      ];
+
+      // --- SECTION 3: SYMPY VERIFICATION RECIPES ---
+      const RECIPES = {
+        ssh: {
+          title: "SSH Chain — 1D Topological Insulator",
+          filename: "verify_ssh_chain.py",
+          desc: "Verifies Hermiticity, chiral (sublattice) symmetry, exact bulk energy dispersion, and the topological gap-closing transition at v = w.",
+          checks: ["H(k) = H(k)†", "sigma_z H(k) sigma_z = -H(k)", "E^2 = v^2 + w^2 + 2vw cos(k)", "Gap closes at k=pi, v=w"],
+          code: [
+            "import sympy as sp",
+            "",
+            "k = sp.Symbol('k', real=True)",
+            "v, w = sp.symbols('v w', real=True, positive=True)",
+            "",
+            "# 2-band Bloch Hamiltonian for the Su-Schrieffer-Heeger (SSH) chain",
+            "off = v + w * sp.exp(-sp.I * k)",
+            "H = sp.Matrix([",
+            "    [0, off],",
+            "    [sp.conjugate(off), 0],",
+            "])",
+            "sigma_z = sp.Matrix([[1, 0], [0, -1]])",
+            "",
+            "# 1. Hermiticity: H(k) == H(k)^dagger",
+            "assert sp.simplify(H - H.H) == sp.zeros(2, 2)",
+            "",
+            "# 2. Chiral symmetry: sigma_z * H(k) * sigma_z == -H(k)",
+            "assert sp.simplify(sigma_z * H * sigma_z + H) == sp.zeros(2, 2)",
+            "",
+            "# 3. Bulk dispersion: E^2 = v^2 + w^2 + 2*v*w*cos(k)",
+            "eigs = list(H.eigenvals().keys())",
+            "expected_E2 = v**2 + w**2 + 2 * v * w * sp.cos(k)",
+            "for ev in eigs:",
+            "    assert sp.simplify((ev**2).rewrite(sp.cos) - expected_E2) == 0",
+            "",
+            "# 4. Gap closes at k = pi when v == w (topological phase transition)",
+            "gap_at_pi = sp.simplify((expected_E2.subs({k: sp.pi, w: v})))",
+            "assert gap_at_pi == 0",
+            "print('PASS: SSH Hermiticity, chiral symmetry, dispersion & gap closing verified')"
+          ].join("\n")
+        },
+        haldane: {
+          title: "Haldane Model — 2D Chern Insulator Mass Gaps",
+          filename: "verify_haldane_model.py",
+          desc: "Checks the Pauli decomposition H(k) = d_0 I + d · sigma, Hermiticity, Dirac mass terms at K and K', and the Chern phase boundary |M| = 3 sqrt(3) |t_2 sin(phi)|.",
+          checks: ["H = H†", "m_K = M - 3*sqrt(3)*t2*sin(phi)", "m_K' = M + 3*sqrt(3)*t2*sin(phi)", "Phase boundary verified"],
+          code: [
+            "import sympy as sp",
+            "",
+            "dx, dy, dz, d0 = sp.symbols('dx dy dz d0', real=True)",
+            "M, t2, phi = sp.symbols('M t2 phi', real=True)",
+            "",
+            "# Pauli matrices",
+            "sx = sp.Matrix([[0, 1], [1, 0]])",
+            "sy = sp.Matrix([[0, -sp.I], [sp.I, 0]])",
+            "sz = sp.Matrix([[1, 0], [0, -1]])",
+            "I2 = sp.eye(2)",
+            "",
+            "H = d0 * I2 + dx * sx + dy * sy + dz * sz",
+            "",
+            "# 1. Hermiticity for any real d-vector",
+            "assert sp.simplify(H - H.H) == sp.zeros(2, 2)",
+            "",
+            "# 2. Dirac-point effective mass terms (sum over 3 NNN vectors at K and K')",
+            "sin_sum_K = sp.simplify(3 * sp.sin(2 * sp.pi / 3))   # +3*sqrt(3)/2",
+            "sin_sum_Kp = sp.simplify(3 * sp.sin(-2 * sp.pi / 3)) # -3*sqrt(3)/2",
+            "m_K = sp.simplify(M - 2 * t2 * sp.sin(phi) * sin_sum_K)",
+            "m_Kp = sp.simplify(M - 2 * t2 * sp.sin(phi) * sin_sum_Kp)",
+            "",
+            "assert sp.simplify(m_K - (M - 3 * sp.sqrt(3) * t2 * sp.sin(phi))) == 0",
+            "assert sp.simplify(m_Kp - (M + 3 * sp.sqrt(3) * t2 * sp.sin(phi))) == 0",
+            "",
+            "# 3. Chern number C = +/-1 when m_K * m_Kp < 0",
+            "product = sp.expand(m_K * m_Kp)",
+            "boundary = M**2 - 27 * t2**2 * sp.sin(phi)**2",
+            "assert sp.simplify(product - boundary) == 0",
+            "print('PASS: Haldane mass terms & |M| = 3*sqrt(3)*|t2*sin(phi)| boundary verified')"
+          ].join("\n")
+        },
+        bloch: {
+          title: "Bloch / Lindblad Master Equation — CPTP Audit",
+          filename: "verify_bloch_lindblad.py",
+          desc: "Constructs the symbolic qubit Lindblad master equation with relaxation (T_1) and pure dephasing (gamma_phi), proving trace preservation, Hermiticity, and T_2 <= 2 T_1.",
+          checks: ["Tr(d rho / dt) = 0", "d rho / dt = (d rho / dt)†", "1/T2 = 1/(2*T1) + gamma_phi", "CPTP: T2 <= 2*T1"],
+          code: [
+            "import sympy as sp",
+            "",
+            "omega = sp.Symbol('omega', real=True)",
+            "gamma1, gamma_phi = sp.symbols('gamma1 gamma_phi', real=True, nonnegative=True)",
+            "p_e = sp.Symbol('p_e', real=True)",
+            "c = sp.Symbol('c', complex=True)",
+            "",
+            "# Qubit density matrix (Tr(rho) = 1, Hermiticity enforced)",
+            "rho = sp.Matrix([[p_e, c], [sp.conjugate(c), 1 - p_e]])",
+            "H = sp.Rational(1, 2) * omega * sp.Matrix([[1, 0], [0, -1]])",
+            "",
+            "# Jump operators: amplitude damping (L1) & pure dephasing (Lphi)",
+            "L1 = sp.sqrt(gamma1) * sp.Matrix([[0, 0], [1, 0]])",
+            "Lphi = sp.sqrt(gamma_phi / 2) * sp.Matrix([[1, 0], [0, -1]])",
+            "",
+            "def dissipator(L, r):",
+            "    LdL = L.H * L",
+            "    return L * r * L.H - sp.Rational(1, 2) * (LdL * r + r * LdL)",
+            "",
+            "drho = -sp.I * (H * rho - rho * H) + dissipator(L1, rho) + dissipator(Lphi, rho)",
+            "",
+            "# 1. Trace preservation: Tr(drho/dt) == 0",
+            "assert sp.simplify(drho.trace()) == 0",
+            "",
+            "# 2. Hermiticity preservation: drho == drho^dagger",
+            "assert sp.simplify(drho - drho.H) == sp.zeros(2, 2)",
+            "",
+            "# 3. Coherence decay rate: 1/T2 = gamma1/2 + gamma_phi >= gamma1/2 => T2 <= 2*T1",
+            "dc_dt = sp.expand(drho[0, 1])",
+            "decay_rate = -sp.simplify(dc_dt.coeff(c) - (-sp.I * omega))",
+            "assert sp.simplify(decay_rate - (gamma1 / 2 + gamma_phi)) == 0",
+            "print('PASS: Lindblad trace, Hermiticity & CPTP bound T2 <= 2*T1 verified')"
+          ].join("\n")
+        },
+        mohr: {
+          title: "Mohr's Circle Invariants & Euler Column Buckling",
+          filename: "verify_mohr_euler.py",
+          desc: "Proves rotational invariance of 2D plane-stress traces and determinants (I_1, I_2) plus the Euler critical buckling load P_cr = pi^2 E I / (K L)^2 from the beam ODE.",
+          checks: ["I1(theta) = sx + sy", "I2(theta) = sx*sy - txy^2", "Mohr radius R invariant", "Euler P_cr = pi^2*E*I/L^2"],
+          code: [
+            "import sympy as sp",
+            "",
+            "sx, sy, txy, theta = sp.symbols('sx sy txy theta', real=True)",
+            "",
+            "# 2D stress transformation by angle theta",
+            "avg = (sx + sy) / 2",
+            "diff = (sx - sy) / 2",
+            "sx_p = avg + diff * sp.cos(2 * theta) + txy * sp.sin(2 * theta)",
+            "sy_p = avg - diff * sp.cos(2 * theta) - txy * sp.sin(2 * theta)",
+            "txy_p = -diff * sp.sin(2 * theta) + txy * sp.cos(2 * theta)",
+            "",
+            "# 1. First stress invariant I1 = trace",
+            "assert sp.trigsimp((sx_p + sy_p) - (sx + sy)) == 0",
+            "",
+            "# 2. Second stress invariant I2 = determinant",
+            "assert sp.trigsimp((sx_p * sy_p - txy_p**2) - (sx * sy - txy**2)) == 0",
+            "",
+            "# 3. Mohr's circle radius R is invariant",
+            "R2 = sp.trigsimp(((sx_p - sy_p) / 2)**2 + txy_p**2)",
+            "assert sp.simplify(R2 - (diff**2 + txy**2)) == 0",
+            "",
+            "# 4. Euler pinned-pinned buckling mode y(x) = A*sin(n*pi*x/L)",
+            "x, A = sp.symbols('x A', real=True)",
+            "E_mod, I_area, L, P = sp.symbols('E I L P', real=True, positive=True)",
+            "y = A * sp.sin(sp.pi * x / L)",
+            "ode_residual = E_mod * I_area * sp.diff(y, x, 4) + P * sp.diff(y, x, 2)",
+            "P_cr = sp.solve(sp.simplify(ode_residual / y), P)[0]",
+            "assert sp.simplify(P_cr - sp.pi**2 * E_mod * I_area / L**2) == 0",
+            "print('PASS: Mohr invariants I1/I2/R & Euler P_cr = pi^2*E*I/L^2 verified')"
+          ].join("\n")
+        }
+      };
+
+      // State
+      const bugState = { emc2: false, euler: false, omega: false, action: false };
+      let selectedEqId = "emc2";
+      let customRhs = [1, 2, -2];
+      let activeRecipe = "ssh";
+
+      // Elements
+      const elEqCards = document.getElementById("eq-cards");
+      const elDimVerdict = document.getElementById("dim-verdict");
+      const elVerdictTitle = document.getElementById("verdict-title");
+      const elVerdictDetail = document.getElementById("verdict-detail");
+      const elVerdictBadge = document.getElementById("verdict-badge");
+      const elDimTableBody = document.getElementById("dim-table-body");
+      const elExpM = document.getElementById("exp-m");
+      const elExpL = document.getElementById("exp-l");
+      const elExpT = document.getElementById("exp-t");
+      const elSandboxUnitStr = document.getElementById("sandbox-unit-str");
+      const elOutDimSympy = document.getElementById("out-dim-sympy");
+      const elDimSympyMeta = document.getElementById("dim-sympy-meta");
+
+      const elConvVal = document.getElementById("conv-val");
+      const elConvUnit = document.getElementById("conv-unit");
+      const elConvGrid = document.getElementById("conv-grid");
+      const elConvError = document.getElementById("conv-error");
+
+      const elRecipeTitle = document.getElementById("recipe-title");
+      const elRecipeFilename = document.getElementById("recipe-filename");
+      const elRecipeDesc = document.getElementById("recipe-desc");
+      const elRecipeChecks = document.getElementById("recipe-checks");
+      const elOutRecipeCode = document.getElementById("out-recipe-code");
+      const elCopyLive = document.getElementById("copy-live");
+
+      function clearNode(node) {
+        while (node.firstChild) {
+          node.removeChild(node.firstChild);
+        }
+      }
+
+      function fmtExpVec(vec) {
+        const names = ["M", "L", "T"];
+        const parts = [];
+        for (let i = 0; i < 3; i += 1) {
+          if (Math.abs(vec[i]) > 1e-9) {
+            parts.push(names[i] + "^" + vec[i]);
+          }
+        }
+        return parts.length > 0 ? parts.join(" · ") : "dimensionless (1)";
+      }
+
+      function fmtSiUnits(vec) {
+        const names = ["kg", "m", "s"];
+        const parts = [];
+        for (let i = 0; i < 3; i += 1) {
+          if (Math.abs(vec[i]) > 1e-9) {
+            parts.push(names[i] + (vec[i] === 1 ? "" : "^" + vec[i]));
+          }
+        }
+        return parts.length > 0 ? parts.join("·") : "1";
+      }
+
+      function getSelectedEq() {
+        return EQUATIONS.find(function (eq) { return eq.id === selectedEqId; }) || EQUATIONS[0];
+      }
+
+      function renderEqCards() {
+        clearNode(elEqCards);
+        EQUATIONS.forEach(function (eq) {
+          const isBroken = Boolean(bugState[eq.id]);
+          const card = document.createElement("div");
+          card.className = "eq-card" + (eq.id === selectedEqId ? " selected" : "") + (isBroken ? " broken" : "");
+          card.setAttribute("data-eq-id", eq.id);
+          card.setAttribute("tabindex", "0");
+          card.setAttribute("role", "button");
+          card.setAttribute("aria-pressed", eq.id === selectedEqId ? "true" : "false");
+
+          const top = document.createElement("div");
+          top.className = "eq-top";
+          const name = document.createElement("span");
+          name.className = "eq-name";
+          name.textContent = eq.label;
+          top.appendChild(name);
+
+          const badge = document.createElement("span");
+          badge.className = "badge " + (isBroken ? "badge-fail" : "badge-pass");
+          badge.textContent = isBroken ? "FAIL" : "PASS";
+          top.appendChild(badge);
+          card.appendChild(top);
+
+          const formula = document.createElement("div");
+          formula.className = "eq-formula";
+          formula.textContent = isBroken ? eq.brokenFormula : eq.validFormula;
+          card.appendChild(formula);
+
+          const toggleLabel = document.createElement("label");
+          toggleLabel.className = "bug-toggle";
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = isBroken;
+          cb.setAttribute("data-bug-toggle", eq.id);
+          cb.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+          });
+          cb.addEventListener("change", function () {
+            bugState[eq.id] = cb.checked;
+            selectedEqId = eq.id;
+            syncCustomFromSelected();
+            renderDimensionalPanel();
+          });
+          const toggleText = document.createElement("span");
+          toggleText.textContent = isBroken ? "Bug injected (click to fix)" : "Inject dimensional bug";
+          toggleLabel.appendChild(cb);
+          toggleLabel.appendChild(toggleText);
+          card.appendChild(toggleLabel);
+
+          card.addEventListener("click", function () {
+            selectedEqId = eq.id;
+            syncCustomFromSelected();
+            renderDimensionalPanel();
+          });
+          card.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter" || ev.key === " ") {
+              ev.preventDefault();
+              selectedEqId = eq.id;
+              syncCustomFromSelected();
+              renderDimensionalPanel();
+            }
+          });
+
+          elEqCards.appendChild(card);
+        });
+      }
+
+      function syncCustomFromSelected() {
+        const eq = getSelectedEq();
+        const rhs = bugState[eq.id] ? eq.brokenRhs : eq.validRhs;
+        customRhs = rhs.slice();
+        elExpM.value = String(customRhs[0]);
+        elExpL.value = String(customRhs[1]);
+        elExpT.value = String(customRhs[2]);
+      }
+
+      function renderDimDetail() {
+        const eq = getSelectedEq();
+        const isBroken = Boolean(bugState[eq.id]);
+        const presetRhs = isBroken ? eq.brokenRhs : eq.validRhs;
+        const usingSandbox = customRhs.some(function (v, idx) { return Math.abs(v - presetRhs[idx]) > 1e-9; });
+
+        const lhs = eq.lhs;
+        const rhs = customRhs;
+        const deltas = [rhs[0] - lhs[0], rhs[1] - lhs[1], rhs[2] - lhs[2]];
+        const isPass = deltas.every(function (d) { return Math.abs(d) < 1e-9; });
+
+        elSandboxUnitStr.textContent = fmtSiUnits(rhs);
+
+        elDimVerdict.className = "verdict-banner " + (isPass ? "verdict-pass" : "verdict-fail");
+        elVerdictBadge.className = "badge " + (isPass ? "badge-pass" : "badge-fail");
+        elVerdictBadge.textContent = isPass ? "PASS" : "FAIL";
+
+        if (isPass) {
+          elVerdictTitle.textContent = "PASS — " + eq.lhsName + " matches RHS dimensions";
+          elVerdictDetail.textContent = usingSandbox
+            ? "Custom RHS [" + fmtExpVec(rhs) + "] matches LHS."
+            : eq.validFormula + "  (" + eq.validNote + ")";
+        } else {
+          const mismatchParts = [];
+          ["M", "L", "T"].forEach(function (dim, i) {
+            if (Math.abs(deltas[i]) > 1e-9) {
+              mismatchParts.push("d" + dim + "=" + (deltas[i] > 0 ? "+" : "") + deltas[i]);
+            }
+          });
+          elVerdictTitle.textContent = "FAIL — Dimensional mismatch (" + mismatchParts.join(", ") + ")";
+          elVerdictDetail.textContent = usingSandbox
+            ? "Custom RHS [" + fmtExpVec(rhs) + "] does not equal LHS [" + fmtExpVec(lhs) + "]."
+            : eq.brokenNote;
+        }
+
+        clearNode(elDimTableBody);
+        const dimRows = [
+          { name: "Mass [M] (kg)", i: 0 },
+          { name: "Length [L] (m)", i: 1 },
+          { name: "Time [T] (s)", i: 2 }
+        ];
+        dimRows.forEach(function (r) {
+          const tr = document.createElement("tr");
+          const tdN = document.createElement("td");
+          tdN.textContent = r.name;
+          const tdL = document.createElement("td");
+          tdL.textContent = String(lhs[r.i]);
+          const tdR = document.createElement("td");
+          tdR.textContent = String(rhs[r.i]);
+          const tdD = document.createElement("td");
+          const dVal = deltas[r.i];
+          tdD.className = Math.abs(dVal) < 1e-9 ? "delta-ok" : "delta-err";
+          tdD.textContent = Math.abs(dVal) < 1e-9 ? "0 (OK)" : ((dVal > 0 ? "+" : "") + dVal + " (ERR)");
+          tr.appendChild(tdN);
+          tr.appendChild(tdL);
+          tr.appendChild(tdR);
+          tr.appendChild(tdD);
+          elDimTableBody.appendChild(tr);
+        });
+
+        if (usingSandbox) {
+          elDimSympyMeta.textContent = "Custom sandbox assertion for " + eq.lhsName;
+          elOutDimSympy.textContent = [
+            "from sympy.physics.units import mass, length, time",
+            "from sympy.physics.units.systems.si import dimsys_SI",
+            "",
+            "lhs = mass**(" + lhs[0] + ") * length**(" + lhs[1] + ") * time**(" + lhs[2] + ")",
+            "rhs = mass**(" + rhs[0] + ") * length**(" + rhs[1] + ") * time**(" + rhs[2] + ")",
+            "assert dimsys_SI.equivalent_dims(lhs, rhs), f'Mismatch: {lhs} vs {rhs}'",
+            "print('PASS: custom RHS matches " + eq.lhsName + "')"
+          ].join("\n");
+        } else {
+          elDimSympyMeta.textContent = isBroken ? "Broken formula check (catches bug)" : "Valid formula check (passes)";
+          elOutDimSympy.textContent = isBroken ? eq.sympyBroken : eq.sympyValid;
+        }
+      }
+
+      function renderDimensionalPanel() {
+        renderEqCards();
+        renderDimDetail();
+      }
+
+      // --- SECTION 2: SI <-> NATURAL UNIT CONVERTER ---
+      function fmtPhys(x) {
+        if (!Number.isFinite(x)) return "—";
+        const abs = Math.abs(x);
+        if (abs === 0) return "0";
+        if (abs >= 1e-3 && abs < 1e5) {
+          return Number(x.toPrecision(6)).toString();
+        }
+        return x.toExponential(4);
+      }
+
+      function toEnergyEv(val, unit) {
+        switch (unit) {
+          case "eV": return val;
+          case "keV": return val * 1e3;
+          case "MeV": return val * 1e6;
+          case "GeV": return val * 1e9;
+          case "TeV": return val * 1e12;
+          case "eV_inv": return 1 / val;
+          case "GeV_inv": return 1e9 / val;
+          case "J": return val / E_CHARGE;
+          case "kg": return (val * C_LIGHT * C_LIGHT) / E_CHARGE;
+          case "kg_m_s": return (val * C_LIGHT) / E_CHARGE;
+          case "nm_photon": return ((H_PLANCK * C_LIGHT) / E_CHARGE) / (val * 1e-9);
+          case "m": return HBAR_C_EV_M / val;
+          case "nm": return HBAR_C_EV_M / (val * 1e-9);
+          case "fm": return HBAR_C_EV_M / (val * 1e-15);
+          case "s": return HBAR / (val * E_CHARGE);
+          case "fs": return HBAR / (val * 1e-15 * E_CHARGE);
+          case "Hz": return (val * H_PLANCK) / E_CHARGE;
+          case "K": return (val * K_BOLTZ) / E_CHARGE;
+          default: return NaN;
+        }
+      }
+
+      function renderConverter() {
+        const raw = elConvVal.value.trim();
+        const val = Number(raw);
+        const unit = elConvUnit.value;
+
+        if (!raw || !Number.isFinite(val) || val <= 0) {
+          elConvError.style.display = "block";
+          elConvError.textContent = "Enter a strictly positive finite number (e.g. 1, 0.511, 532, or 1.5e-10).";
+          clearNode(elConvGrid);
+          return;
+        }
+
+        const E_eV = toEnergyEv(val, unit);
+        if (!Number.isFinite(E_eV) || E_eV <= 0) {
+          elConvError.style.display = "block";
+          elConvError.textContent = "Value is out of representable IEEE-754 range for conversion.";
+          clearNode(elConvGrid);
+          return;
+        }
+
+        elConvError.style.display = "none";
+
+        const E_J = E_eV * E_CHARGE;
+        const m_kg = E_J / (C_LIGHT * C_LIGHT);
+        const p_si = E_J / C_LIGHT;
+        const L_m = HBAR_C_EV_M / E_eV;
+        const L_fm = L_m * 1e15;
+        const L_nm = L_m * 1e9;
+        const t_s = HBAR / E_J;
+        const t_fs = t_s * 1e15;
+        const freq_Hz = E_J / H_PLANCK;
+        const omega_rad = E_J / HBAR;
+        const T_K = E_J / K_BOLTZ;
+
+        const cards = [
+          {
+            label: "Energy [E]^1",
+            val: E_eV >= 1e9 ? fmtPhys(E_eV / 1e9) + " GeV" : E_eV >= 1e6 ? fmtPhys(E_eV / 1e6) + " MeV" : fmtPhys(E_eV) + " eV",
+            sub: fmtPhys(E_J) + " J"
+          },
+          {
+            label: "Mass [E]^1 (m = E/c²)",
+            val: fmtPhys(m_kg) + " kg",
+            sub: fmtPhys(E_eV / 1e9) + " GeV/c²"
+          },
+          {
+            label: "Momentum [E]^1 (p = E/c)",
+            val: fmtPhys(p_si) + " kg·m/s",
+            sub: fmtPhys(E_eV / 1e6) + " MeV/c"
+          },
+          {
+            label: "Reduced Length [E]⁻¹ (hbar·c/E)",
+            val: L_m < 1e-12 ? fmtPhys(L_fm) + " fm" : L_m < 1e-5 ? fmtPhys(L_nm) + " nm" : fmtPhys(L_m) + " m",
+            sub: fmtPhys(1e9 / E_eV) + " GeV⁻¹ · lambda=hc/E=" + (L_m * 2 * Math.PI < 1e-5 ? fmtPhys(L_nm * 2 * Math.PI) + " nm" : fmtPhys(L_m * 2 * Math.PI) + " m")
+          },
+          {
+            label: "Time [E]⁻¹ (hbar/E)",
+            val: t_s < 1e-9 ? fmtPhys(t_fs) + " fs" : fmtPhys(t_s) + " s",
+            sub: fmtPhys(1 / E_eV) + " eV⁻¹  (" + fmtPhys(t_s) + " s)"
+          },
+          {
+            label: "Frequency [E]^1 (E/h)",
+            val: fmtPhys(freq_Hz) + " Hz",
+            sub: "omega = " + fmtPhys(omega_rad) + " rad/s"
+          },
+          {
+            label: "Temperature [E]^1 (E/k_B)",
+            val: fmtPhys(T_K) + " K",
+            sub: fmtPhys(E_eV * 1e3) + " meV"
+          },
+          {
+            label: "Cross Section Scale [E]⁻²",
+            val: fmtPhys(L_m * L_m * 1e28) + " b",
+            sub: fmtPhys(1e18 / (E_eV * E_eV)) + " GeV⁻² (1 b = 10⁻²⁸ m²)"
+          }
+        ];
+
+        clearNode(elConvGrid);
+        cards.forEach(function (c) {
+          const card = document.createElement("div");
+          card.className = "conv-card";
+          const lbl = document.createElement("div");
+          lbl.className = "conv-label";
+          lbl.textContent = c.label;
+          const v = document.createElement("div");
+          v.className = "conv-val";
+          v.textContent = c.val;
+          const s = document.createElement("div");
+          s.className = "conv-sub";
+          s.textContent = c.sub;
+          card.appendChild(lbl);
+          card.appendChild(v);
+          card.appendChild(s);
+          elConvGrid.appendChild(card);
+        });
+      }
+
+      // --- SECTION 3: SYMPY RECIPES ---
+      function renderRecipe(key) {
+        const rec = RECIPES[key];
+        if (!rec) return;
+        activeRecipe = key;
+        document.querySelectorAll("[data-recipe]").forEach(function (btn) {
+          const match = btn.getAttribute("data-recipe") === key;
+          btn.classList.toggle("active", match);
+          btn.setAttribute("aria-selected", match ? "true" : "false");
+        });
+        elRecipeTitle.textContent = rec.title;
+        elRecipeFilename.textContent = rec.filename;
+        elRecipeDesc.textContent = rec.desc;
+        clearNode(elRecipeChecks);
+        rec.checks.forEach(function (label) {
+          const chip = document.createElement("span");
+          chip.className = "check-chip";
+          chip.textContent = "✓ " + label;
+          elRecipeChecks.appendChild(chip);
+        });
+        elOutRecipeCode.textContent = rec.code;
+      }
+
+      async function copyText(text, btn) {
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch (_err) {
+            copied = false;
+          }
+        }
+        if (!copied) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "readonly");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            copied = document.execCommand("copy");
+          } catch (_err) {
+            copied = false;
+          }
+          document.body.removeChild(ta);
+        }
+        const orig = btn.dataset.origLabel || btn.textContent;
+        btn.dataset.origLabel = orig;
+        btn.textContent = copied ? "Copied!" : "Copy failed";
+        if (copied) {
+          btn.classList.add("btn-copied");
+          elCopyLive.textContent = "Copied to clipboard.";
+        }
+        window.setTimeout(function () {
+          btn.textContent = orig;
+          btn.classList.remove("btn-copied");
+        }, 1400);
+      }
+
+      function downloadFile(filename, content) {
+        const blob = new Blob([content], { type: "text/x-python;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      // Event bindings
+      document.getElementById("btn-break-all").addEventListener("click", function () {
+        EQUATIONS.forEach(function (eq) { bugState[eq.id] = true; });
+        syncCustomFromSelected();
+        renderDimensionalPanel();
+      });
+
+      document.getElementById("btn-fix-all").addEventListener("click", function () {
+        EQUATIONS.forEach(function (eq) { bugState[eq.id] = false; });
+        syncCustomFromSelected();
+        renderDimensionalPanel();
+      });
+
+      [elExpM, elExpL, elExpT].forEach(function (inp, idx) {
+        inp.addEventListener("input", function () {
+          const parsed = Number(inp.value);
+          if (Number.isFinite(parsed)) {
+            customRhs[idx] = parsed;
+            renderDimDetail();
+          }
+        });
+      });
+
+      elConvVal.addEventListener("input", renderConverter);
+      elConvUnit.addEventListener("change", renderConverter);
+
+      document.querySelectorAll("[data-conv-val]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          elConvVal.value = btn.getAttribute("data-conv-val");
+          elConvUnit.value = btn.getAttribute("data-conv-unit");
+          renderConverter();
+        });
+      });
+
+      document.querySelectorAll("[data-recipe]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          renderRecipe(btn.getAttribute("data-recipe"));
+        });
+      });
+
+      document.querySelectorAll(".copy-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const id = btn.getAttribute("data-copy-target");
+          const target = id ? document.getElementById(id) : null;
+          if (!target) return;
+          copyText(target.textContent || "", btn);
+        });
+      });
+
+      document.getElementById("btn-copy-recipe").addEventListener("click", function () {
+        copyText(RECIPES[activeRecipe].code, this);
+      });
+
+      document.getElementById("btn-dl-recipe").addEventListener("click", function () {
+        const rec = RECIPES[activeRecipe];
+        downloadFile(rec.filename, rec.code + "\n");
+      });
+
+      // Init
+      syncCustomFromSelected();
+      renderDimensionalPanel();
+      renderConverter();
+      renderRecipe("ssh");
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OpenAPI 3.x to MCP Tool Schema &amp; Zod Previewer | ActionBridge Labs</title>
+  <meta name="description" content="Free zero-backend browser tool that converts OpenAPI 3.x JSON specs into MCP tools/list definitions with inferred readOnlyHint, destructiveHint, and idempotentHint annotations plus TypeScript Zod schemas. Includes Stripe Billing, Notion Docs, and GitHub Ops presets." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/tools/openapi-to-mcp-preview/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="OpenAPI 3.x to MCP Tool Schema &amp; Zod Previewer" />
+  <meta property="og:description" content="Paste OpenAPI 3.x JSON (or load Stripe, Notion, or GitHub presets) to extract MCP tools/list JSON, inferred safety hint annotations, and TypeScript Zod parameter schemas right in your browser." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/tools/openapi-to-mcp-preview/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="OpenAPI 3.x to MCP Tool Schema &amp; Zod Previewer" />
+  <meta name="twitter:description" content="Client-side OpenAPI 3.x converter producing MCP tools/list JSON, readOnlyHint/destructiveHint/idempotentHint annotations, and TypeScript Zod schemas." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "OpenAPI 3.x to MCP Tool Schema & Zod Previewer",
+    "url": "https://yibai2175-ai.github.io/tools/openapi-to-mcp-preview/",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Any (client-side web browser)",
+    "browserRequirements": "Requires JavaScript",
+    "isAccessibleForFree": true,
+    "description": "Zero-backend browser utility that extracts Model Context Protocol (MCP) tools/list JSON definitions, inferred readOnlyHint/destructiveHint/idempotentHint annotations, and TypeScript Zod parameter schemas from any OpenAPI 3.x JSON specification.",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "featureList": [
+      "Live OpenAPI 3.0 and 3.1 JSON parsing with local $ref schema resolution",
+      "Built-in presets for Stripe Billing, Notion Docs, and GitHub Ops",
+      "MCP tools/list JSON generator with JSON Schema inputSchema objects",
+      "Automatic inference of readOnlyHint, destructiveHint, idempotentHint, and openWorldHint annotations",
+      "Optional dry_run safety guard injection for mutating operations",
+      "TypeScript Zod schema and tool registry code generator with Copy and Download actions"
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.55; min-height:100vh; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code { font-family:ui-monospace,SFMono-Regular,monospace; font-size:0.92em; color:#bae6fd; }
+    .wrap { max-width:1160px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:28px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(26px,4.2vw,40px); line-height:1.15; margin:8px 0 12px; max-width:880px; color:#fff; }
+    h2 { font-size:20px; margin:0 0 10px; color:#fff; }
+    h3 { font-size:15px; margin:0; color:#fff; }
+    .lead { color:var(--muted); font-size:16px; max-width:800px; margin:0 0 20px; }
+    .privacy-pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; padding:4px 10px; border-radius:999px; background:#06281e; border:1px solid rgba(52,211,153,0.35); color:var(--emerald); margin-bottom:18px; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:6px 0 20px; }
+    .kpi-card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:12px 14px; min-width:0; }
+    .kpi-label { font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); }
+    .kpi-val { font-size:24px; font-weight:800; color:#fff; margin-top:2px; line-height:1.2; }
+    .kpi-val.cyan { color:var(--cyan); }
+    .kpi-val.emerald { color:var(--emerald); }
+    .kpi-val.amber { color:var(--amber); }
+    .kpi-val.rose { color:var(--rose); }
+    .kpi-val.violet { color:var(--violet); }
+    .tool-layout { display:grid; grid-template-columns:minmax(310px,430px) minmax(0,1fr); gap:20px; align-items:start; }
+    .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:16px; padding:20px; min-width:0; }
+    .panel-sticky { position:sticky; top:18px; }
+    .field { margin-bottom:14px; }
+    .field label { display:block; font-size:13px; font-weight:700; color:#e2e8f0; margin-bottom:6px; }
+    .field-hint { font-size:12px; color:var(--muted); margin-top:5px; line-height:1.4; }
+    input[type="text"], textarea { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:#030a18; color:#f8fafc; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12.5px; outline:none; transition:border-color 0.15s ease, box-shadow 0.15s ease; }
+    input[type="text"]:focus, textarea:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(56,189,248,0.16); }
+    textarea.spec-input { min-height:360px; resize:vertical; line-height:1.45; tab-size:2; }
+    .presets { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+    .preset-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:999px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; transition:border-color 0.15s ease, background 0.15s ease, color 0.15s ease; }
+    .preset-btn:hover { border-color:var(--cyan); color:#fff; }
+    .preset-btn.active { background:#102546; border-color:var(--cyan); color:#fff; }
+    .row-actions { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+    .toggle-list { display:grid; gap:9px; margin:12px 0; padding:12px; border-radius:10px; background:var(--panel-alt); border:1px solid var(--border); }
+    .toggle-item { display:flex; align-items:flex-start; gap:9px; font-size:12.5px; color:#cbd5e1; cursor:pointer; }
+    .toggle-item input[type="checkbox"] { margin-top:3px; accent-color:var(--cyan); width:15px; height:15px; flex-shrink:0; }
+    .notice-bar { margin-top:10px; padding:10px 12px; border-radius:9px; font-size:12.5px; background:#2e0f1c; border:1px solid rgba(251,113,133,0.45); color:#fecdd3; display:none; word-break:break-word; }
+    .notice-bar.visible { display:block; }
+    .notice-bar.ok { background:#06281e; border-color:rgba(52,211,153,0.35); color:#a7f3d0; }
+    .outputs { display:grid; gap:16px; min-width:0; }
+    .out-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; min-width:0; }
+    .out-card-accent { border-top:3px solid var(--cyan); }
+    .out-card-violet { border-top:3px solid var(--violet); }
+    .out-card-emerald { border-top:3px solid var(--emerald); }
+    .out-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+    .out-meta { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; color:var(--muted); word-break:break-word; }
+    .btn-group { display:flex; flex-wrap:wrap; gap:8px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 13px; border-radius:9px; font-weight:700; font-size:12.5px; border:1px solid var(--border); color:#fff; background:var(--panel-alt); cursor:pointer; font-family:inherit; text-decoration:none; transition:border-color 0.15s ease, background 0.15s ease; }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-sm { padding:5px 10px; font-size:11.5px; border-radius:8px; }
+    .btn-lg { padding:11px 18px; font-size:14px; border-radius:10px; }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-primary:hover { background:#7dd3fc; border-color:#7dd3fc; }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-amber:hover { background:#fbbf24; border-color:#fbbf24; }
+    .btn-copied { background:#06281e; border-color:var(--emerald); color:var(--emerald); }
+    .code-box { margin:0; background:#030a18; border:1px solid var(--border); border-radius:10px; padding:14px; overflow-x:auto; max-height:460px; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; line-height:1.5; color:#bae6fd; white-space:pre; word-break:normal; }
+    .tab-bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:10px; }
+    .tab-btn { background:transparent; border:1px solid var(--border); color:var(--muted); border-radius:8px; padding:6px 12px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; }
+    .tab-btn:hover { color:#fff; border-color:var(--cyan); }
+    .tab-btn.active { background:#102546; border-color:var(--cyan); color:#fff; }
+    .tool-list { display:grid; gap:12px; }
+    .tool-item { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:14px; min-width:0; }
+    .tool-item-top { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:6px; }
+    .method-badge { font-family:ui-monospace,SFMono-Regular,monospace; font-size:11px; font-weight:800; padding:2px 7px; border-radius:6px; text-transform:uppercase; }
+    .m-get { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.35); }
+    .m-post { background:#102546; color:var(--cyan); border:1px solid rgba(56,189,248,0.4); }
+    .m-put, .m-patch { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.4); }
+    .m-delete { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.45); }
+    .tool-name { font-family:ui-monospace,SFMono-Regular,monospace; font-size:13.5px; font-weight:700; color:#fff; word-break:break-word; }
+    .tool-path { font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; color:var(--muted); word-break:break-all; }
+    .tool-desc { font-size:13px; color:#cbd5e1; margin:4px 0 10px; }
+    .badge-row { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+    .hint-pill { font-family:ui-monospace,SFMono-Regular,monospace; font-size:11px; padding:2px 8px; border-radius:999px; border:1px solid var(--border); background:var(--panel-alt); color:var(--muted); }
+    .hint-true-safe { background:#06281e; border-color:rgba(52,211,153,0.4); color:var(--emerald); }
+    .hint-true-danger { background:#2e0f1c; border-color:rgba(251,113,133,0.45); color:var(--rose); }
+    .hint-true-info { background:#102546; border-color:rgba(56,189,248,0.4); color:var(--cyan); }
+    .hint-reason { font-size:11.5px; color:var(--muted); margin-bottom:8px; }
+    .param-wrap { overflow-x:auto; }
+    .param-table { width:100%; border-collapse:collapse; font-size:12px; min-width:340px; }
+    .param-table th, .param-table td { text-align:left; padding:5px 8px; border-top:1px solid #13233d; }
+    .param-table th { font-family:ui-monospace,SFMono-Regular,monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); font-weight:600; }
+    .param-table td code { font-size:11.5px; }
+    .req-tag { font-family:ui-monospace,SFMono-Regular,monospace; font-size:10.5px; color:var(--amber); font-weight:700; }
+    .opt-tag { font-family:ui-monospace,SFMono-Regular,monospace; font-size:10.5px; color:var(--muted); }
+    .empty-state { padding:20px; border-radius:10px; border:1px dashed var(--border); color:var(--muted); font-size:13px; text-align:center; }
+    .hidden { display:none; }
+    .cta-band { margin-top:36px; display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }
+    .cta-card { background:linear-gradient(160deg,#12203f 0%,#0b152a 100%); border:1px solid var(--border); border-radius:16px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; }
+    .cta-card-featured { border-color:rgba(245,158,11,0.65); }
+    .cta-card p { color:var(--muted); font-size:14px; margin:6px 0 14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .price { font-weight:800; color:#fff; font-size:22px; margin:2px 0 4px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .cta-btns { display:flex; flex-wrap:wrap; gap:10px; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:900px) {
+      .tool-layout { grid-template-columns:1fr; }
+      .panel-sticky { position:static; }
+    }
+    @media (max-width:600px) {
+      .wrap { padding:24px 14px 56px; }
+      .panel, .out-card, .cta-card { padding:16px; }
+      textarea.spec-input { min-height:240px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav aria-label="Primary navigation">
+        <a href="/">Hub</a>
+        <a href="/tools/">Tools</a>
+        <a href="/guides/">Guides</a>
+        <a href="/tools/rfc9728-generator/">RFC 9728</a>
+        <a href="/tools/openapi-to-mcp-preview/">OpenAPI to MCP</a>
+        <a href="/tools/sympy-physics-verifier-cheatsheet/">SymPy Cheatsheet</a>
+        <a href="/store/">Store</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/tools/">Tools</a> / OpenAPI 3.x to MCP Previewer</div>
+
+    <section>
+      <div class="kicker">Interactive Spec Tool · OpenAPI 3.x · MCP tools/list · TypeScript Zod</div>
+      <h1>OpenAPI 3.x to MCP Tool Schema &amp; Zod Previewer</h1>
+      <p class="lead">
+        Paste any OpenAPI 3.0 or 3.1 JSON spec (or load a realistic preset) to live-extract Model Context Protocol <code>tools/list</code> JSON definitions, inferred <code>readOnlyHint</code> / <code>destructiveHint</code> / <code>idempotentHint</code> safety annotations, and copy-ready TypeScript Zod parameter schemas.
+      </p>
+      <div class="privacy-pill">100% Client-Side · Zero Backend · Specs Never Leave Your Browser</div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Extraction summary">
+      <div class="kpi-card">
+        <div class="kpi-label">Extracted Tools</div>
+        <div id="kpi-total" class="kpi-val cyan">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Read-Only</div>
+        <div id="kpi-readonly" class="kpi-val emerald">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Mutating</div>
+        <div id="kpi-mutating" class="kpi-val amber">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Destructive</div>
+        <div id="kpi-destructive" class="kpi-val rose">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">$ref Resolved</div>
+        <div id="kpi-refs" class="kpi-val violet">0</div>
+      </div>
+    </section>
+
+    <main class="tool-layout">
+      <section class="panel panel-sticky" aria-label="OpenAPI input controls">
+        <h2>1. OpenAPI 3.x Specification</h2>
+        <div class="presets" aria-label="OpenAPI presets">
+          <button type="button" class="preset-btn active" data-preset="stripe">Stripe Billing</button>
+          <button type="button" class="preset-btn" data-preset="notion">Notion Docs</button>
+          <button type="button" class="preset-btn" data-preset="github">GitHub Ops</button>
+        </div>
+
+        <div class="row-actions">
+          <button type="button" id="btn-format" class="btn btn-sm">Format JSON</button>
+          <button type="button" id="btn-clear" class="btn btn-sm">Load Minimal Starter</button>
+        </div>
+
+        <div class="field">
+          <label for="spec-input">OpenAPI 3.x JSON</label>
+          <textarea id="spec-input" class="spec-input" spellcheck="false" autocomplete="off" aria-describedby="spec-status"></textarea>
+          <div id="spec-status" class="notice-bar ok visible" role="status">Ready.</div>
+        </div>
+
+        <div class="field">
+          <label for="prefix-input">Optional Tool Name Prefix</label>
+          <input id="prefix-input" type="text" value="stripe" placeholder="e.g. stripe, notion, github" autocomplete="off" spellcheck="false" />
+          <div class="field-hint">Sanitized to lowercase snake_case and capped at 64 chars per MCP spec.</div>
+        </div>
+
+        <div class="toggle-list">
+          <label class="toggle-item">
+            <input id="opt-prefix" type="checkbox" checked />
+            <span>Prefix tool names with server slug (recommended when mounting multiple MCP servers)</span>
+          </label>
+          <label class="toggle-item">
+            <input id="opt-dryrun" type="checkbox" checked />
+            <span>Inject <code>dry_run: boolean</code> guard (default <code>true</code>) into mutating tools</span>
+          </label>
+          <label class="toggle-item">
+            <input id="opt-openworld" type="checkbox" checked />
+            <span>Set <code>openWorldHint: true</code> on external SaaS API operations</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="outputs" aria-label="Extracted MCP outputs">
+        <article class="out-card out-card-emerald">
+          <div class="out-head">
+            <div>
+              <h3>2. Extracted Tools &amp; Safety Annotations</h3>
+              <div id="spec-title-meta" class="out-meta">Waiting for OpenAPI spec...</div>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-sm copy-btn" data-copy-target="out-tools-json">Copy tools/list</button>
+              <button type="button" id="btn-dl-json-top" class="btn btn-sm">Download .json</button>
+            </div>
+          </div>
+          <div id="tool-cards" class="tool-list"></div>
+        </article>
+
+        <article class="out-card out-card-accent">
+          <div class="out-head">
+            <div>
+              <h3>3. Generated Artifacts (MCP JSON &amp; TypeScript Zod)</h3>
+              <div id="active-artifact-meta" class="out-meta">mcp-tools-list.json</div>
+            </div>
+            <div class="btn-group">
+              <button type="button" id="btn-copy-active" class="btn btn-sm">Copy Active</button>
+              <button type="button" id="btn-dl-active" class="btn btn-sm btn-primary">Download Active</button>
+            </div>
+          </div>
+
+          <div class="tab-bar" role="tablist" aria-label="Output format tabs">
+            <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="json">MCP tools/list JSON</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="zod">TypeScript Zod Schemas</button>
+          </div>
+
+          <div id="panel-json">
+            <pre id="out-tools-json" class="code-box"></pre>
+          </div>
+          <div id="panel-zod" class="hidden">
+            <pre id="out-zod-ts" class="code-box"></pre>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <section class="cta-band" aria-label="Production MCP templates and migration sprint">
+      <div class="cta-card cta-card-featured">
+        <div>
+          <span class="tag tag-amber">PACK 06 v3.0 · 12 TEMPLATES / 36 GUARDED TOOLS</span>
+          <h2>Ship production OAuth 2.1 MCP servers faster</h2>
+          <div class="price">$19 <span>w/ code MCP19 (reg. $29)</span></div>
+          <p>
+            Skip wiring auth, dry-run guards, and schema validation from scratch. Pack 06 v3.0 includes 12 zero-dependency Node.js 22 + Cloudflare Worker MCP servers (Stripe, Notion, GitHub, Shopify, Postgres, Slack, Linear, HubSpot, Airtable, Jira, Zendesk, Supabase) with RFC 9728, PKCE <code>S256</code>, and 36 policy-guarded tools.
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v3.0 ($19 w/ MCP19) →</a>
+          <a class="btn btn-lg" href="https://github.com/yibai2175-ai/mcp-oauth21-starter">Free MIT Starter</a>
+        </div>
+      </div>
+
+      <div class="cta-card">
+        <div>
+          <span class="tag">DONE-FOR-YOU · 48H DELIVERY</span>
+          <h2>48h MCP Migration Sprint</h2>
+          <div class="price">$149 <span>Fixed scope · End-to-end verified</span></div>
+          <p>
+            Have an internal OpenAPI 3.x spec, Custom GPT Action, or Gemini Gem? We convert it into a live, audited OAuth 2.1 Remote MCP server with RFC 9728 discovery, Zod validation, dry-run guards, and automated self-tests in 48 hours.
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-primary" href="https://yibai4.gumroad.com/l/tzjabr">Book 48h Sprint ($149) →</a>
+          <a class="btn btn-lg" href="/tools/rfc9728-generator/">RFC 9728 Generator</a>
+        </div>
+      </div>
+    </section>
+
+    <div id="copy-live" class="sr-only" aria-live="polite"></div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/tools/">Tools Hub</a> · <a href="/guides/">Guides Hub</a> · <a href="/llms.txt">llms.txt</a> · <a href="/claim/">Order Claim Portal</a></span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const HTTP_METHODS = ["get", "post", "put", "patch", "delete", "head", "options"];
+      const DESTRUCTIVE_RE = /\b(delete|remove|void|refund|archive|cancel|purge|revoke|destroy|terminate|drop|wipe|disable)\b/i;
+
+      const PRESETS = {
+        stripe: {
+          prefix: "stripe",
+          spec: {
+            openapi: "3.1.0",
+            info: {
+              title: "Stripe Billing API (Sample Subset)",
+              version: "2026-01-01",
+              description: "Customer, invoice, refund, and subscription operations for agentic billing workflows."
+            },
+            servers: [{ url: "https://api.stripe.com" }],
+            paths: {
+              "/v1/customers": {
+                get: {
+                  operationId: "listCustomers",
+                  summary: "List billing customers",
+                  description: "Returns a paginated list of customer objects filtered by email or creation window.",
+                  parameters: [
+                    { name: "email", in: "query", schema: { type: "string", format: "email" }, description: "Filter by exact customer email." },
+                    { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 100, default: 10 }, description: "Maximum number of records to return." }
+                  ]
+                }
+              },
+              "/v1/invoices": {
+                post: {
+                  operationId: "createInvoice",
+                  summary: "Create draft invoice",
+                  description: "Creates a new draft invoice attached to an existing customer account.",
+                  parameters: [
+                    { name: "Idempotency-Key", in: "header", required: false, schema: { type: "string" }, description: "Optional idempotency key to prevent duplicate invoices." }
+                  ],
+                  requestBody: {
+                    required: true,
+                    content: {
+                      "application/json": {
+                        schema: { "$ref": "#/components/schemas/CreateInvoiceRequest" }
+                      }
+                    }
+                  }
+                }
+              },
+              "/v1/invoices/{invoice_id}/finalize": {
+                post: {
+                  operationId: "finalizeInvoice",
+                  summary: "Finalize draft invoice",
+                  description: "Transitions a draft invoice to open status so payment collection can begin.",
+                  parameters: [
+                    { name: "invoice_id", in: "path", required: true, schema: { type: "string" }, description: "Stripe invoice identifier (in_...)." }
+                  ],
+                  requestBody: {
+                    required: false,
+                    content: {
+                      "application/json": {
+                        schema: {
+                          type: "object",
+                          properties: {
+                            auto_advance: { type: "boolean", default: true, description: "Automatically attempt payment collection." }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "/v1/refunds": {
+                post: {
+                  operationId: "refundCharge",
+                  summary: "Issue refund for a charge",
+                  description: "Creates a full or partial refund against a captured payment charge.",
+                  requestBody: {
+                    required: true,
+                    content: {
+                      "application/json": {
+                        schema: { "$ref": "#/components/schemas/RefundRequest" }
+                      }
+                    }
+                  }
+                }
+              },
+              "/v1/invoices/{invoice_id}": {
+                delete: {
+                  operationId: "voidInvoice",
+                  summary: "Delete draft invoice",
+                  description: "Permanently deletes an unfinalized draft invoice.",
+                  parameters: [
+                    { name: "invoice_id", in: "path", required: true, schema: { type: "string" }, description: "Draft invoice ID to delete." }
+                  ]
+                }
+              },
+              "/v1/subscriptions/{subscription_id}": {
+                get: {
+                  operationId: "getSubscription",
+                  summary: "Retrieve subscription",
+                  description: "Fetches current plan, status, and billing period for one subscription.",
+                  parameters: [
+                    { name: "subscription_id", in: "path", required: true, schema: { type: "string" }, description: "Subscription ID (sub_...)." }
+                  ]
+                }
+              }
+            },
+            components: {
+              schemas: {
+                CreateInvoiceRequest: {
+                  type: "object",
+                  required: ["customer_id", "currency", "amount_cents"],
+                  properties: {
+                    customer_id: { type: "string", description: "Customer ID (cus_...)." },
+                    currency: { type: "string", enum: ["usd", "eur", "jpy", "gbp"], default: "usd", description: "ISO 4217 currency code." },
+                    amount_cents: { type: "integer", minimum: 1, description: "Total invoice amount in minor currency units." },
+                    memo: { type: ["string", "null"], maxLength: 240, description: "Optional customer-facing memo." }
+                  }
+                },
+                RefundRequest: {
+                  type: "object",
+                  required: ["charge_id"],
+                  properties: {
+                    charge_id: { type: "string", description: "Charge ID (ch_...)." },
+                    amount_cents: { type: "integer", minimum: 1, description: "Omit for full refund." },
+                    reason: { type: "string", enum: ["duplicate", "fraudulent", "requested_by_customer"], description: "Audit reason code." }
+                  }
+                }
+              }
+            }
+          }
+        },
+        notion: {
+          prefix: "notion",
+          spec: {
+            openapi: "3.0.3",
+            info: {
+              title: "Notion Docs API (Sample Subset)",
+              version: "2025-11-01",
+              description: "Search, read, update, append blocks, and archive workspace pages."
+            },
+            servers: [{ url: "https://api.notion.com" }],
+            paths: {
+              "/v1/search": {
+                post: {
+                  operationId: "searchWorkspacePages",
+                  summary: "Search pages and databases",
+                  description: "Queries shared Notion pages by title keyword and object type filter.",
+                  requestBody: {
+                    required: false,
+                    content: {
+                      "application/json": {
+                        schema: { "$ref": "#/components/schemas/SearchQuery" }
+                      }
+                    }
+                  }
+                }
+              },
+              "/v1/pages/{page_id}": {
+                get: {
+                  operationId: "getPage",
+                  summary: "Retrieve page metadata",
+                  description: "Reads properties, parent database reference, and timestamps for a page.",
+                  parameters: [
+                    { name: "page_id", in: "path", required: true, schema: { type: "string", format: "uuid" }, description: "Notion page UUID." }
+                  ]
+                },
+                patch: {
+                  operationId: "updatePageProperties",
+                  summary: "Update page properties",
+                  description: "Updates structured status, tags, or owner properties on an existing page.",
+                  parameters: [
+                    { name: "page_id", in: "path", required: true, schema: { type: "string", format: "uuid" }, description: "Notion page UUID." }
+                  ],
+                  requestBody: {
+                    required: true,
+                    content: {
+                      "application/json": {
+                        schema: { "$ref": "#/components/schemas/PagePatch" }
+                      }
+                    }
+                  }
+                },
+                delete: {
+                  operationId: "archivePage",
+                  summary: "Archive page",
+                  description: "Moves the specified Notion page to the workspace trash/archive.",
+                  parameters: [
+                    { name: "page_id", in: "path", required: true, schema: { type: "string", format: "uuid" }, description: "Notion page UUID to archive." }
+                  ]
+                }
+              },
+              "/v1/blocks/{block_id}/children": {
+                patch: {
+                  operationId: "appendBlockChildren",
+                  summary: "Append markdown-style blocks",
+                  description: "Appends paragraph or heading child blocks to the end of a page or block.",
+                  parameters: [
+                    { name: "block_id", in: "path", required: true, schema: { type: "string", format: "uuid" }, description: "Parent block or page UUID." }
+                  ],
+                  requestBody: {
+                    required: true,
+                    content: {
+                      "application/json": {
+                        schema: {
+                          type: "object",
+                          required: ["blocks"],
+                          properties: {
+                            blocks: {
+                              type: "array",
+                              minItems: 1,
+                              items: {
+                                type: "object",
+                                required: ["type", "text"],
+                                properties: {
+                                  type: { type: "string", enum: ["paragraph", "heading_2", "bulleted_list_item"] },
+                                  text: { type: "string", maxLength: 2000 }
+                                }
+                              },
+                              description: "Ordered list of content blocks to append."
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            components: {
+              schemas: {
+                SearchQuery: {
+                  type: "object",
+                  properties: {
+                    query: { type: "string", description: "Keyword matched against page titles." },
+                    object_type: { type: "string", enum: ["page", "database"], description: "Restrict results to pages or databases." },
+                    page_size: { type: "integer", minimum: 1, maximum: 50, default: 10 }
+                  }
+                },
+                PagePatch: {
+                  type: "object",
+                  required: ["properties"],
+                  properties: {
+                    properties: {
+                      type: "object",
+                      properties: {
+                        title: { type: "string" },
+                        status: { type: "string", enum: ["draft", "in_review", "published"] },
+                        tags: { type: "array", items: { type: "string" } }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        github: {
+          prefix: "github",
+          spec: {
+            openapi: "3.1.0",
+            info: {
+              title: "GitHub Ops API (Sample Subset)",
+              version: "2026-03-01",
+              description: "Pull requests, issue triage, GitHub Actions workflow runs, and branch cleanup."
+            },
+            servers: [{ url: "https://api.github.com" }],
+            paths: {
+              "/repos/{owner}/{repo}/pulls": {
+                get: {
+                  operationId: "listPullRequests",
+                  summary: "List pull requests",
+                  description: "Returns open, closed, or all pull requests for a repository.",
+                  parameters: [
+                    { name: "owner", in: "path", required: true, schema: { type: "string" } },
+                    { name: "repo", in: "path", required: true, schema: { type: "string" } },
+                    { name: "state", in: "query", schema: { type: "string", enum: ["open", "closed", "all"], default: "open" } },
+                    { name: "per_page", in: "query", schema: { type: "integer", minimum: 1, maximum: 100, default: 20 } }
+                  ]
+                }
+              },
+              "/repos/{owner}/{repo}/issues": {
+                post: {
+                  operationId: "createIssue",
+                  summary: "Create repository issue",
+                  description: "Opens a new issue with title, Markdown body, and optional labels.",
+                  parameters: [
+                    { name: "owner", in: "path", required: true, schema: { type: "string" } },
+                    { name: "repo", in: "path", required: true, schema: { type: "string" } }
+                  ],
+                  requestBody: {
+                    required: true,
+                    content: {
+                      "application/json": {
+                        schema: { "$ref": "#/components/schemas/CreateIssueBody" }
+                      }
+                    }
+                  }
+                }
+              },
+              "/repos/{owner}/{repo}/actions/runs/{run_id}": {
+                get: {
+                  operationId: "getWorkflowRun",
+                  summary: "Get Actions workflow run",
+                  description: "Inspects status, conclusion, and timing metadata for a CI workflow run.",
+                  parameters: [
+                    { name: "owner", in: "path", required: true, schema: { type: "string" } },
+                    { name: "repo", in: "path", required: true, schema: { type: "string" } },
+                    { name: "run_id", in: "path", required: true, schema: { type: "integer" } }
+                  ]
+                }
+              },
+              "/repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches": {
+                post: {
+                  operationId: "dispatchWorkflow",
+                  summary: "Trigger workflow_dispatch run",
+                  description: "Dispatches a GitHub Actions workflow on a selected branch or tag.",
+                  parameters: [
+                    { name: "owner", in: "path", required: true, schema: { type: "string" } },
+                    { name: "repo", in: "path", required: true, schema: { type: "string" } },
+                    { name: "workflow_id", in: "path", required: true, schema: { type: "string" } }
+                  ],
+                  requestBody: {
+                    required: true,
+                    content: {
+                      "application/json": {
+                        schema: {
+                          type: "object",
+                          required: ["ref"],
+                          properties: {
+                            ref: { type: "string", description: "Branch or tag name." },
+                            environment: { type: "string", enum: ["staging", "production"], default: "staging" }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "/repos/{owner}/{repo}/git/refs/heads/{branch}": {
+                delete: {
+                  operationId: "deleteBranch",
+                  summary: "Delete Git branch ref",
+                  description: "Permanently deletes a branch reference from the remote repository.",
+                  parameters: [
+                    { name: "owner", in: "path", required: true, schema: { type: "string" } },
+                    { name: "repo", in: "path", required: true, schema: { type: "string" } },
+                    { name: "branch", in: "path", required: true, schema: { type: "string" }, description: "Branch name to delete." }
+                  ]
+                }
+              }
+            },
+            components: {
+              schemas: {
+                CreateIssueBody: {
+                  type: "object",
+                  required: ["title"],
+                  properties: {
+                    title: { type: "string", minLength: 1, maxLength: 256 },
+                    body: { type: "string" },
+                    labels: { type: "array", items: { type: "string" }, description: "Label names to attach." },
+                    draft_notice: { type: "boolean", default: false }
+                  }
+                }
+              }
+            }
+          }
+        }
+      };
+
+      const MINIMAL_STARTER = {
+        openapi: "3.1.0",
+        info: {
+          title: "My Service API",
+          version: "1.0.0"
+        },
+        paths: {
+          "/items": {
+            get: {
+              operationId: "listItems",
+              summary: "List items",
+              parameters: [
+                { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 50, default: 20 } }
+              ]
+            }
+          },
+          "/items/{id}": {
+            delete: {
+              operationId: "deleteItem",
+              summary: "Delete item by ID",
+              parameters: [
+                { name: "id", in: "path", required: true, schema: { type: "string" } }
+              ]
+            }
+          }
+        }
+      };
+
+      const elSpecInput = document.getElementById("spec-input");
+      const elSpecStatus = document.getElementById("spec-status");
+      const elPrefixInput = document.getElementById("prefix-input");
+      const elOptPrefix = document.getElementById("opt-prefix");
+      const elOptDryRun = document.getElementById("opt-dryrun");
+      const elOptOpenWorld = document.getElementById("opt-openworld");
+      const elSpecTitleMeta = document.getElementById("spec-title-meta");
+      const elToolCards = document.getElementById("tool-cards");
+      const elOutJson = document.getElementById("out-tools-json");
+      const elOutZod = document.getElementById("out-zod-ts");
+      const elPanelJson = document.getElementById("panel-json");
+      const elPanelZod = document.getElementById("panel-zod");
+      const elActiveMeta = document.getElementById("active-artifact-meta");
+      const elCopyLive = document.getElementById("copy-live");
+
+      const elKpiTotal = document.getElementById("kpi-total");
+      const elKpiReadonly = document.getElementById("kpi-readonly");
+      const elKpiMutating = document.getElementById("kpi-mutating");
+      const elKpiDestructive = document.getElementById("kpi-destructive");
+      const elKpiRefs = document.getElementById("kpi-refs");
+
+      let activeTab = "json";
+      let lastJsonStr = "";
+      let lastZodStr = "";
+      let currentPrefix = "stripe";
+
+      function clearNode(node) {
+        while (node.firstChild) {
+          node.removeChild(node.firstChild);
+        }
+      }
+
+      function toSnakeCase(str) {
+        return String(str || "")
+          .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+          .replace(/[^a-zA-Z0-9]+/g, "_")
+          .replace(/^_+|_+$/g, "")
+          .toLowerCase();
+      }
+
+      function toPascalCase(str) {
+        return String(str || "")
+          .split(/[^a-zA-Z0-9]+/)
+          .filter(Boolean)
+          .map(function (part) {
+            return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
+          })
+          .join("") || "Tool";
+      }
+
+      function sanitizeToolName(name) {
+        let cleaned = toSnakeCase(name).replace(/[^a-z0-9_-]/g, "_");
+        if (!cleaned) cleaned = "api_operation";
+        if (/^[0-9]/.test(cleaned)) cleaned = "op_" + cleaned;
+        return cleaned.slice(0, 64);
+      }
+
+      function getByPointer(root, ref) {
+        if (typeof ref !== "string" || ref.indexOf("#/") !== 0) return null;
+        const parts = ref.slice(2).split("/").map(function (seg) {
+          return seg.replace(/~1/g, "/").replace(/~0/g, "~");
+        });
+        let cur = root;
+        for (let i = 0; i < parts.length; i += 1) {
+          if (cur && typeof cur === "object" && Object.prototype.hasOwnProperty.call(cur, parts[i])) {
+            cur = cur[parts[i]];
+          } else {
+            return null;
+          }
+        }
+        return cur;
+      }
+
+      function resolveSchema(schema, root, seen, stats) {
+        if (!schema || typeof schema !== "object") return { type: "object" };
+        const visited = seen || new Set();
+
+        if (schema.$ref && typeof schema.$ref === "string") {
+          if (visited.has(schema.$ref)) {
+            return { type: "object", description: "Circular reference: " + schema.$ref };
+          }
+          const target = getByPointer(root, schema.$ref);
+          if (target) {
+            stats.refsResolved += 1;
+            const nextSeen = new Set(visited);
+            nextSeen.add(schema.$ref);
+            const resolved = resolveSchema(target, root, nextSeen, stats);
+            const merged = Object.assign({}, resolved);
+            if (schema.description && !merged.description) merged.description = schema.description;
+            if (schema.nullable) merged.nullable = true;
+            return merged;
+          }
+        }
+
+        if (Array.isArray(schema.allOf) && schema.allOf.length > 0) {
+          const out = { type: "object", properties: {}, required: [] };
+          const reqSet = new Set();
+          schema.allOf.forEach(function (part) {
+            const sub = resolveSchema(part, root, visited, stats);
+            if (sub.properties && typeof sub.properties === "object") {
+              Object.keys(sub.properties).forEach(function (k) {
+                out.properties[k] = sub.properties[k];
+              });
+            }
+            if (Array.isArray(sub.required)) {
+              sub.required.forEach(function (r) { reqSet.add(r); });
+            }
+          });
+          out.required = Array.from(reqSet);
+          if (schema.description) out.description = schema.description;
+          return out;
+        }
+
+        const copy = Object.assign({}, schema);
+        if (copy.properties && typeof copy.properties === "object") {
+          const newProps = {};
+          Object.keys(copy.properties).forEach(function (k) {
+            newProps[k] = resolveSchema(copy.properties[k], root, visited, stats);
+          });
+          copy.properties = newProps;
+        }
+        if (copy.items && typeof copy.items === "object") {
+          copy.items = resolveSchema(copy.items, root, visited, stats);
+        }
+        return copy;
+      }
+
+      function inferAnnotations(method, pathKey, op, allParams, openWorldFlag) {
+        const m = method.toLowerCase();
+        const opText = [op.operationId || "", op.summary || "", pathKey]
+          .join(" ")
+          .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+          .replace(/[_\/\-{}]+/g, " ");
+        const isSearchPost = m === "post" && /\b(search|query|list|find|lookup|filter)\b/i.test(opText);
+        const hasIdempotencyHeader = allParams.some(function (p) {
+          return String(p.name || "").toLowerCase() === "idempotency-key";
+        });
+        const looksDestructive = DESTRUCTIVE_RE.test(opText);
+
+        let readOnlyHint = false;
+        let destructiveHint = false;
+        let idempotentHint = false;
+        const reasons = [];
+
+        if (m === "get" || m === "head" || m === "options") {
+          readOnlyHint = true;
+          destructiveHint = false;
+          idempotentHint = true;
+          reasons.push(m.toUpperCase() + " is safe/read-only & idempotent");
+        } else if (m === "delete") {
+          readOnlyHint = false;
+          destructiveHint = true;
+          idempotentHint = true;
+          reasons.push("DELETE is destructive & idempotent");
+        } else if (m === "put") {
+          readOnlyHint = false;
+          destructiveHint = looksDestructive;
+          idempotentHint = true;
+          reasons.push("PUT replaces target idempotently");
+        } else if (m === "patch") {
+          readOnlyHint = false;
+          destructiveHint = looksDestructive;
+          idempotentHint = false;
+          reasons.push(looksDestructive ? "PATCH matches destructive verb" : "PATCH mutates resource state");
+        } else if (m === "post") {
+          if (isSearchPost && !looksDestructive) {
+            readOnlyHint = true;
+            destructiveHint = false;
+            idempotentHint = true;
+            reasons.push("POST read/search operation detected");
+          } else {
+            readOnlyHint = false;
+            destructiveHint = looksDestructive;
+            idempotentHint = hasIdempotencyHeader;
+            if (looksDestructive) reasons.push("POST matches destructive verb");
+            else reasons.push("POST creates or triggers side effects");
+            if (hasIdempotencyHeader) reasons.push("Idempotency-Key header present");
+          }
+        }
+
+        const annotations = {
+          readOnlyHint: readOnlyHint,
+          destructiveHint: destructiveHint,
+          idempotentHint: idempotentHint,
+          openWorldHint: Boolean(openWorldFlag)
+        };
+        if (op.summary) {
+          annotations.title = op.summary;
+        }
+        return { annotations: annotations, reason: reasons.join(" · ") };
+      }
+
+      function schemaTypeSummary(schema) {
+        if (!schema || typeof schema !== "object") return "unknown";
+        if (Array.isArray(schema.enum) && schema.enum.length > 0) {
+          return "enum(" + schema.enum.slice(0, 4).join("|") + (schema.enum.length > 4 ? "|..." : "") + ")";
+        }
+        if (Array.isArray(schema.type)) {
+          return schema.type.join(" | ");
+        }
+        if (schema.type === "array") {
+          return "array<" + schemaTypeSummary(schema.items) + ">";
+        }
+        if (schema.type) {
+          return schema.format ? schema.type + "(" + schema.format + ")" : schema.type;
+        }
+        if (schema.properties) return "object";
+        return "any";
+      }
+
+      function safeKey(key) {
+        return /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(key) ? key : JSON.stringify(key);
+      }
+
+      function schemaToZod(schema, indentLevel) {
+        const pad = "  ".repeat(indentLevel || 0);
+        const innerPad = "  ".repeat((indentLevel || 0) + 1);
+        if (!schema || typeof schema !== "object") return "z.unknown()";
+
+        let isNullable = Boolean(schema.nullable);
+        let typeVal = schema.type;
+        if (Array.isArray(typeVal)) {
+          if (typeVal.indexOf("null") !== -1) isNullable = true;
+          const nonNull = typeVal.filter(function (t) { return t !== "null"; });
+          typeVal = nonNull[0] || "unknown";
+        }
+
+        let expr = "z.unknown()";
+        if (Array.isArray(schema.enum) && schema.enum.length > 0) {
+          const allStrings = schema.enum.every(function (v) { return typeof v === "string"; });
+          if (allStrings) {
+            expr = "z.enum([" + schema.enum.map(function (v) { return JSON.stringify(v); }).join(", ") + "])";
+          } else {
+            expr = "z.union([" + schema.enum.map(function (v) { return "z.literal(" + JSON.stringify(v) + ")"; }).join(", ") + "])";
+          }
+        } else if (typeVal === "string") {
+          expr = "z.string()";
+          if (schema.format === "email") expr += ".email()";
+          else if (schema.format === "uri" || schema.format === "url") expr += ".url()";
+          else if (schema.format === "uuid") expr += ".uuid()";
+          else if (schema.format === "date-time") expr += ".datetime()";
+          if (typeof schema.minLength === "number") expr += ".min(" + schema.minLength + ")";
+          if (typeof schema.maxLength === "number") expr += ".max(" + schema.maxLength + ")";
+          if (typeof schema.pattern === "string") expr += ".regex(new RegExp(" + JSON.stringify(schema.pattern) + "))";
+        } else if (typeVal === "integer" || typeVal === "number") {
+          expr = "z.number()";
+          if (typeVal === "integer") expr += ".int()";
+          if (typeof schema.minimum === "number") expr += ".min(" + schema.minimum + ")";
+          if (typeof schema.maximum === "number") expr += ".max(" + schema.maximum + ")";
+        } else if (typeVal === "boolean") {
+          expr = "z.boolean()";
+        } else if (typeVal === "array") {
+          expr = "z.array(" + schemaToZod(schema.items || {}, indentLevel || 0) + ")";
+          if (typeof schema.minItems === "number") expr += ".min(" + schema.minItems + ")";
+          if (typeof schema.maxItems === "number") expr += ".max(" + schema.maxItems + ")";
+        } else if (typeVal === "object" || (schema.properties && typeof schema.properties === "object")) {
+          const propKeys = schema.properties ? Object.keys(schema.properties) : [];
+          if (propKeys.length === 0) {
+            expr = "z.record(z.unknown())";
+          } else {
+            const reqSet = new Set(Array.isArray(schema.required) ? schema.required : []);
+            const lines = propKeys.map(function (k) {
+              const propSchema = schema.properties[k];
+              let propExpr = schemaToZod(propSchema, (indentLevel || 0) + 1);
+              const hasDefault = propSchema && Object.prototype.hasOwnProperty.call(propSchema, "default");
+              if (hasDefault) {
+                propExpr += ".default(" + JSON.stringify(propSchema.default) + ")";
+              }
+              if (!reqSet.has(k) && !hasDefault) {
+                propExpr += ".optional()";
+              }
+              if (propSchema && propSchema.description) {
+                propExpr += ".describe(" + JSON.stringify(propSchema.description) + ")";
+              }
+              return innerPad + safeKey(k) + ": " + propExpr + ",";
+            });
+            expr = "z.object({\n" + lines.join("\n") + "\n" + pad + "})";
+          }
+        }
+
+        if (isNullable) {
+          expr += ".nullable()";
+        }
+        return expr;
+      }
+
+      function buildZodFile(spec, tools) {
+        const title = (spec.info && spec.info.title) ? spec.info.title : "OpenAPI Service";
+        const version = (spec.info && spec.info.version) ? spec.info.version : "1.0.0";
+        const lines = [
+          "// Auto-generated by OpenAPI 3.x to MCP Previewer (ActionBridge Labs)",
+          "// Source: " + title + " (v" + version + ")",
+          'import { z } from "zod";',
+          ""
+        ];
+
+        const registryEntries = [];
+
+        tools.forEach(function (t) {
+          const pascal = toPascalCase(t.mcpTool.name);
+          const schemaConst = pascal + "InputSchema";
+          const typeName = pascal + "Input";
+          lines.push("/**");
+          lines.push(" * " + t.method.toUpperCase() + " " + t.path + " — " + (t.mcpTool.description || ""));
+          lines.push(" */");
+          lines.push("export const " + schemaConst + " = " + schemaToZod(t.mcpTool.inputSchema, 0) + ";");
+          lines.push("export type " + typeName + " = z.infer<typeof " + schemaConst + ">;");
+          lines.push("");
+
+          registryEntries.push(
+            "  {\n" +
+            "    name: " + JSON.stringify(t.mcpTool.name) + ",\n" +
+            "    method: " + JSON.stringify(t.method.toUpperCase()) + ",\n" +
+            "    path: " + JSON.stringify(t.path) + ",\n" +
+            "    description: " + JSON.stringify(t.mcpTool.description) + ",\n" +
+            "    inputSchema: " + schemaConst + ",\n" +
+            "    annotations: " + JSON.stringify(t.mcpTool.annotations) + ",\n" +
+            "  }"
+          );
+        });
+
+        lines.push("export const MCP_TOOLS = [");
+        lines.push(registryEntries.join(",\n"));
+        lines.push("] as const;");
+        lines.push("");
+        return lines.join("\n");
+      }
+
+      function renderToolCard(tool) {
+        const card = document.createElement("div");
+        card.className = "tool-item";
+
+        const top = document.createElement("div");
+        top.className = "tool-item-top";
+
+        const methodBadge = document.createElement("span");
+        methodBadge.className = "method-badge m-" + tool.method.toLowerCase();
+        methodBadge.textContent = tool.method.toUpperCase();
+        top.appendChild(methodBadge);
+
+        const nameEl = document.createElement("span");
+        nameEl.className = "tool-name";
+        nameEl.textContent = tool.mcpTool.name;
+        top.appendChild(nameEl);
+
+        const pathEl = document.createElement("span");
+        pathEl.className = "tool-path";
+        pathEl.textContent = tool.path;
+        top.appendChild(pathEl);
+
+        card.appendChild(top);
+
+        const descEl = document.createElement("div");
+        descEl.className = "tool-desc";
+        descEl.textContent = tool.mcpTool.description;
+        card.appendChild(descEl);
+
+        const ann = tool.mcpTool.annotations;
+        const badgeRow = document.createElement("div");
+        badgeRow.className = "badge-row";
+
+        const roPill = document.createElement("span");
+        roPill.className = "hint-pill" + (ann.readOnlyHint ? " hint-true-safe" : "");
+        roPill.textContent = "readOnlyHint: " + String(ann.readOnlyHint);
+        badgeRow.appendChild(roPill);
+
+        const destPill = document.createElement("span");
+        destPill.className = "hint-pill" + (ann.destructiveHint ? " hint-true-danger" : "");
+        destPill.textContent = "destructiveHint: " + String(ann.destructiveHint);
+        badgeRow.appendChild(destPill);
+
+        const idemPill = document.createElement("span");
+        idemPill.className = "hint-pill" + (ann.idempotentHint ? " hint-true-info" : "");
+        idemPill.textContent = "idempotentHint: " + String(ann.idempotentHint);
+        badgeRow.appendChild(idemPill);
+
+        card.appendChild(badgeRow);
+
+        const reasonEl = document.createElement("div");
+        reasonEl.className = "hint-reason";
+        reasonEl.textContent = "Inferred: " + tool.reason;
+        card.appendChild(reasonEl);
+
+        if (tool.paramRows.length > 0) {
+          const wrap = document.createElement("div");
+          wrap.className = "param-wrap";
+          const table = document.createElement("table");
+          table.className = "param-table";
+          const thead = document.createElement("thead");
+          const htr = document.createElement("tr");
+          ["Param", "In", "Type", "Required"].forEach(function (label) {
+            const th = document.createElement("th");
+            th.textContent = label;
+            htr.appendChild(th);
+          });
+          thead.appendChild(htr);
+          table.appendChild(thead);
+
+          const tbody = document.createElement("tbody");
+          tool.paramRows.forEach(function (row) {
+            const tr = document.createElement("tr");
+
+            const tdName = document.createElement("td");
+            const codeName = document.createElement("code");
+            codeName.textContent = row.name;
+            tdName.appendChild(codeName);
+            tr.appendChild(tdName);
+
+            const tdIn = document.createElement("td");
+            tdIn.textContent = row.loc;
+            tr.appendChild(tdIn);
+
+            const tdType = document.createElement("td");
+            tdType.textContent = row.type;
+            tr.appendChild(tdType);
+
+            const tdReq = document.createElement("td");
+            const reqSpan = document.createElement("span");
+            reqSpan.className = row.required ? "req-tag" : "opt-tag";
+            reqSpan.textContent = row.required ? "required" : "optional";
+            tdReq.appendChild(reqSpan);
+            tr.appendChild(tdReq);
+
+            tbody.appendChild(tr);
+          });
+          table.appendChild(tbody);
+          wrap.appendChild(table);
+          card.appendChild(wrap);
+        }
+
+        return card;
+      }
+
+      function setStatus(message, isOk) {
+        elSpecStatus.textContent = message;
+        elSpecStatus.className = "notice-bar visible" + (isOk ? " ok" : "");
+      }
+
+      function parseAndRender() {
+        let spec;
+        try {
+          spec = JSON.parse(elSpecInput.value);
+        } catch (err) {
+          setStatus("Invalid JSON: " + (err && err.message ? err.message : "parse error"), false);
+          clearNode(elToolCards);
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "Fix JSON syntax errors to extract MCP tools.";
+          elToolCards.appendChild(empty);
+          return;
+        }
+
+        if (!spec || typeof spec !== "object" || !spec.paths || typeof spec.paths !== "object") {
+          setStatus("Missing OpenAPI \"paths\" object. Paste a valid OpenAPI 3.0 or 3.1 JSON document.", false);
+          return;
+        }
+
+        const stats = { refsResolved: 0 };
+        const usePrefix = elOptPrefix.checked;
+        const injectDryRun = elOptDryRun.checked;
+        const openWorld = elOptOpenWorld.checked;
+        const rawPrefix = toSnakeCase(elPrefixInput.value);
+        currentPrefix = rawPrefix || "mcp";
+
+        const extracted = [];
+        const usedNames = new Set();
+
+        Object.keys(spec.paths).forEach(function (pathKey) {
+          const pathItem = spec.paths[pathKey];
+          if (!pathItem || typeof pathItem !== "object") return;
+          const sharedParams = Array.isArray(pathItem.parameters) ? pathItem.parameters : [];
+
+          HTTP_METHODS.forEach(function (method) {
+            const op = pathItem[method];
+            if (!op || typeof op !== "object") return;
+
+            const opParams = Array.isArray(op.parameters) ? op.parameters : [];
+            const allParams = sharedParams.concat(opParams);
+            const properties = {};
+            const required = [];
+            const paramRows = [];
+
+            allParams.forEach(function (rawParam) {
+              const p = rawParam && rawParam.$ref ? (getByPointer(spec, rawParam.$ref) || rawParam) : rawParam;
+              if (!p || !p.name) return;
+              if (p.in === "header" && String(p.name).toLowerCase() === "idempotency-key") {
+                const resolvedHdr = resolveSchema(p.schema || { type: "string" }, spec, null, stats);
+                if (p.description && !resolvedHdr.description) resolvedHdr.description = p.description;
+                properties["idempotency_key"] = resolvedHdr;
+                if (p.required) required.push("idempotency_key");
+                paramRows.push({ name: "idempotency_key", loc: "header", type: schemaTypeSummary(resolvedHdr), required: Boolean(p.required) });
+                return;
+              }
+              const pSchema = resolveSchema(p.schema || { type: "string" }, spec, null, stats);
+              if (p.description && !pSchema.description) pSchema.description = p.description;
+              properties[p.name] = pSchema;
+              if (p.required && required.indexOf(p.name) === -1) required.push(p.name);
+              paramRows.push({ name: p.name, loc: p.in || "query", type: schemaTypeSummary(pSchema), required: Boolean(p.required) });
+            });
+
+            if (op.requestBody && typeof op.requestBody === "object") {
+              const bodyObj = op.requestBody.$ref ? (getByPointer(spec, op.requestBody.$ref) || op.requestBody) : op.requestBody;
+              const jsonMedia = bodyObj.content && (bodyObj.content["application/json"] || bodyObj.content["application/merge-patch+json"]);
+              if (jsonMedia && jsonMedia.schema) {
+                const bodySchema = resolveSchema(jsonMedia.schema, spec, null, stats);
+                if (bodySchema.properties && typeof bodySchema.properties === "object") {
+                  const bodyReq = Array.isArray(bodySchema.required) ? bodySchema.required : [];
+                  Object.keys(bodySchema.properties).forEach(function (k) {
+                    properties[k] = bodySchema.properties[k];
+                    const isReq = bodyReq.indexOf(k) !== -1;
+                    if (isReq && required.indexOf(k) === -1) required.push(k);
+                    paramRows.push({ name: k, loc: "body", type: schemaTypeSummary(bodySchema.properties[k]), required: isReq });
+                  });
+                }
+              }
+            }
+
+            const annResult = inferAnnotations(method, pathKey, op, allParams, openWorld);
+            if (injectDryRun && !annResult.annotations.readOnlyHint && !Object.prototype.hasOwnProperty.call(properties, "dry_run")) {
+              properties.dry_run = {
+                type: "boolean",
+                default: true,
+                description: "When true, validates arguments and returns a preview without applying remote side effects."
+              };
+              paramRows.push({ name: "dry_run", loc: "guard", type: "boolean", required: false });
+            }
+
+            const baseName = op.operationId ? op.operationId : (method + "_" + pathKey.replace(/\{([^}]+)\}/g, "by_$1"));
+            let toolName = sanitizeToolName(usePrefix && rawPrefix ? (rawPrefix + "_" + baseName) : baseName);
+            let suffix = 2;
+            while (usedNames.has(toolName)) {
+              toolName = sanitizeToolName(toolName.slice(0, 58) + "_" + suffix);
+              suffix += 1;
+            }
+            usedNames.add(toolName);
+
+            const inputSchema = {
+              type: "object",
+              properties: properties,
+              additionalProperties: false
+            };
+            if (required.length > 0) {
+              inputSchema.required = required;
+            }
+
+            const descParts = [];
+            if (op.summary) descParts.push(op.summary.replace(/\.$/, ""));
+            if (op.description && op.description !== op.summary) descParts.push(op.description);
+            const description = descParts.length > 0 ? descParts.join(". ") : (method.toUpperCase() + " " + pathKey);
+
+            extracted.push({
+              method: method,
+              path: pathKey,
+              reason: annResult.reason,
+              paramRows: paramRows,
+              mcpTool: {
+                name: toolName,
+                description: description,
+                inputSchema: inputSchema,
+                annotations: annResult.annotations
+              }
+            });
+          });
+        });
+
+        const readOnlyCount = extracted.filter(function (t) { return t.mcpTool.annotations.readOnlyHint; }).length;
+        const mutatingCount = extracted.length - readOnlyCount;
+        const destructiveCount = extracted.filter(function (t) { return t.mcpTool.annotations.destructiveHint; }).length;
+
+        elKpiTotal.textContent = String(extracted.length);
+        elKpiReadonly.textContent = String(readOnlyCount);
+        elKpiMutating.textContent = String(mutatingCount);
+        elKpiDestructive.textContent = String(destructiveCount);
+        elKpiRefs.textContent = String(stats.refsResolved);
+
+        const specVer = spec.openapi || "3.x";
+        const specTitle = (spec.info && spec.info.title) ? spec.info.title : "Untitled API";
+        elSpecTitleMeta.textContent = specTitle + " · OpenAPI " + specVer + " · " + extracted.length + " tools";
+        setStatus("Parsed OpenAPI " + specVer + " cleanly (" + extracted.length + " operations, " + stats.refsResolved + " $ref resolved).", true);
+
+        clearNode(elToolCards);
+        if (extracted.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "No HTTP operations found under paths.";
+          elToolCards.appendChild(empty);
+        } else {
+          extracted.forEach(function (t) {
+            elToolCards.appendChild(renderToolCard(t));
+          });
+        }
+
+        const toolsListPayload = {
+          tools: extracted.map(function (t) { return t.mcpTool; })
+        };
+        lastJsonStr = JSON.stringify(toolsListPayload, null, 2);
+        lastZodStr = buildZodFile(spec, extracted);
+
+        elOutJson.textContent = lastJsonStr;
+        elOutZod.textContent = lastZodStr;
+      }
+
+      async function copyText(text, btn) {
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch (_err) {
+            copied = false;
+          }
+        }
+        if (!copied) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "readonly");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            copied = document.execCommand("copy");
+          } catch (_err) {
+            copied = false;
+          }
+          document.body.removeChild(ta);
+        }
+        const orig = btn.dataset.origLabel || btn.textContent;
+        btn.dataset.origLabel = orig;
+        btn.textContent = copied ? "Copied!" : "Copy failed";
+        if (copied) {
+          btn.classList.add("btn-copied");
+          elCopyLive.textContent = "Copied output to clipboard.";
+        }
+        window.setTimeout(function () {
+          btn.textContent = orig;
+          btn.classList.remove("btn-copied");
+        }, 1400);
+      }
+
+      function downloadFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
+      }
+
+      function setActiveTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll(".tab-btn").forEach(function (btn) {
+          const isMatch = btn.getAttribute("data-tab") === tab;
+          btn.classList.toggle("active", isMatch);
+          btn.setAttribute("aria-selected", isMatch ? "true" : "false");
+        });
+        elPanelJson.classList.toggle("hidden", tab !== "json");
+        elPanelZod.classList.toggle("hidden", tab !== "zod");
+        elActiveMeta.textContent = tab === "json"
+          ? currentPrefix + "-mcp-tools-list.json"
+          : currentPrefix + "-mcp-tools.zod.ts";
+      }
+
+      function loadPreset(key) {
+        const preset = PRESETS[key];
+        if (!preset) return;
+        elPrefixInput.value = preset.prefix;
+        elSpecInput.value = JSON.stringify(preset.spec, null, 2);
+        document.querySelectorAll(".preset-btn").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-preset") === key);
+        });
+        parseAndRender();
+        setActiveTab(activeTab);
+      }
+
+      document.querySelectorAll(".preset-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          loadPreset(btn.getAttribute("data-preset"));
+        });
+      });
+
+      document.querySelectorAll(".tab-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setActiveTab(btn.getAttribute("data-tab"));
+        });
+      });
+
+      document.querySelectorAll(".copy-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const targetId = btn.getAttribute("data-copy-target");
+          const target = targetId ? document.getElementById(targetId) : null;
+          if (!target) return;
+          copyText(target.textContent || "", btn);
+        });
+      });
+
+      document.getElementById("btn-copy-active").addEventListener("click", function () {
+        copyText(activeTab === "json" ? lastJsonStr : lastZodStr, this);
+      });
+
+      document.getElementById("btn-dl-active").addEventListener("click", function () {
+        if (activeTab === "json") {
+          downloadFile(currentPrefix + "-mcp-tools-list.json", lastJsonStr, "application/json;charset=utf-8");
+        } else {
+          downloadFile(currentPrefix + "-mcp-tools.zod.ts", lastZodStr, "text/typescript;charset=utf-8");
+        }
+      });
+
+      document.getElementById("btn-dl-json-top").addEventListener("click", function () {
+        downloadFile(currentPrefix + "-mcp-tools-list.json", lastJsonStr, "application/json;charset=utf-8");
+      });
+
+      document.getElementById("btn-format").addEventListener("click", function () {
+        try {
+          const parsed = JSON.parse(elSpecInput.value);
+          elSpecInput.value = JSON.stringify(parsed, null, 2);
+          parseAndRender();
+        } catch (err) {
+          setStatus("Cannot format invalid JSON: " + (err && err.message ? err.message : "parse error"), false);
+        }
+      });
+
+      document.getElementById("btn-clear").addEventListener("click", function () {
+        elPrefixInput.value = "my_service";
+        elSpecInput.value = JSON.stringify(MINIMAL_STARTER, null, 2);
+        document.querySelectorAll(".preset-btn").forEach(function (btn) {
+          btn.classList.remove("active");
+        });
+        parseAndRender();
+        setActiveTab(activeTab);
+      });
+
+      [elSpecInput, elPrefixInput].forEach(function (el) {
+        el.addEventListener("input", function () {
+          parseAndRender();
+          setActiveTab(activeTab);
+        });
+      });
+
+      [elOptPrefix, elOptDryRun, elOptOpenWorld].forEach(function (cb) {
+        cb.addEventListener("change", parseAndRender);
+      });
+
+      loadPreset("stripe");
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Convert Custom GPTs &amp; Gemini Gems to SKILL.md, CLAUDE.md &amp; Cursor .mdc | ActionBridge Labs</title>
+  <meta name="description" content="Complete engineering guide to converting retired OpenAI Custom GPTs and Google Gemini Gems into portable SKILL.md, CLAUDE.md, Cursor .mdc rules, and .mcp.json using the MIT custom-gpt-to-skill-md CLI, free browser converter, $29 Pass, or $149 48h Sprint." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/custom-gpt-to-skill-md/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/custom-gpt-to-skill-md/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/custom-gpt-to-skill-md/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="Convert Custom GPTs &amp; Gemini Gems into Portable SKILL.md, CLAUDE.md &amp; Cursor .mdc" />
+  <meta property="og:description" content="Strip vendor lock-in and export retired Custom GPT JSON and Gemini Gem instructions into portable agent skills with the MIT custom-gpt-to-skill-md CLI and free browser tool." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/custom-gpt-to-skill-md/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Custom GPT &amp; Gemini Gem → SKILL.md / CLAUDE.md / .mdc Guide" />
+  <meta name="twitter:description" content="Free MIT CLI (custom-gpt-to-skill-md), browser converter, 5th live /mcp tool convert_gpt_prompt_to_skill_md, $29 Pass &amp; $149 Sprint." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Convert Custom GPTs and Gemini Gems into Portable SKILL.md, CLAUDE.md, and Cursor .mdc Rules",
+    "description": "Step-by-step migration guide covering YAML frontmatter SKILL.md, CLAUDE.md, Cursor .mdc, vendor lock-in sanitization, the MIT custom-gpt-to-skill-md CLI, the free browser converter, the live convert_gpt_prompt_to_skill_md MCP tool, ActionBridge Pass ($29), and the 48h Migration Sprint ($149).",
+    "url": "https://yibai2175-ai.github.io/custom-gpt-to-skill-md/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/custom-gpt-to-skill-md/",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "Custom GPT Migration",
+      "Gemini Gems Migration",
+      "SKILL.md",
+      "CLAUDE.md",
+      "Cursor .mdc",
+      "Model Context Protocol"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Why should teams convert Custom GPTs and Gemini Gems into SKILL.md files?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Vendor-hosted system prompts inside retired Custom GPTs and Gemini Gems lock workflows to proprietary tools like code_interpreter, dalle, and browse_web. Converting them to plain-text SKILL.md, CLAUDE.md, and Cursor .mdc files puts prompt logic in Git alongside standard .mcp.json tool bindings."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What vendor-locked tokens does custom-gpt-to-skill-md flag and rewrite?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The zero-dependency Node 22 CLI and browser converter detect and sanitize code_interpreter, dalle, browse_web, chatgpt.com/g/ links, gemini.google.com/gem links, Google Drive Workspace lock-ins, and hardcoded static API keys."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I convert prompts without installing anything?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Use the 100% client-side converter at /tools/skill-md-converter/ with zero backend storage, or invoke the live convert_gpt_prompt_to_skill_md tool on https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "When should I upgrade to the $29 ActionBridge Pass or $149 48h Sprint?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Choose the $29 ActionBridge Pass when you need the complete 9-file Node 22 + Cloudflare Worker OAuth 2.1 PKCE server bundle plus 1 BYOK portal. Book the fixed-scope $149 48h Migration Sprint when you want ActionBridge Labs to migrate your full assistant and OpenAPI spec end-to-end."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 20% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.65; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--violet); text-transform:uppercase; }
+    h1 { font-size:clamp(28px,4.4vw,42px); line-height:1.15; margin:8px 0 14px; max-width:860px; }
+    h2 { font-size:23px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:17px; max-width:800px; margin:0 0 22px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .callout { background:#081a30; border:1px solid rgba(167,139,250,0.4); border-left:4px solid var(--violet); border-radius:12px; padding:14px 18px; margin:16px 0 26px; font-size:14.5px; color:#e2e8f0; }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-violet { background:#1b1740; color:var(--violet); }
+    .price { font-weight:800; color:#fff; font-size:20px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; margin:14px 0 24px; background:var(--panel); border:1px solid var(--border); border-radius:12px; overflow:hidden; font-size:14px; }
+    th, td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel-alt); color:#fff; font-size:12.5px; letter-spacing:0.03em; text-transform:uppercase; }
+    tr:last-child td { border-bottom:none; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    details.faq { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-bottom:10px; }
+    details.faq summary { cursor:pointer; font-weight:700; color:#fff; font-size:15px; }
+    details.faq p { margin:10px 0 0; color:var(--muted); font-size:14px; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } th, td { padding:10px; font-size:13px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/">Hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/tools/">7 Free Tools</a>
+        <a href="/mcp/">MCP Workbench</a>
+        <a href="/lab/">12-Model Lab</a>
+        <a href="/store/">Store</a>
+        <a href="https://github.com/yibai2175-ai">GitHub</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / Custom GPT &amp; Gemini Gem to SKILL.md</div>
+
+    <section>
+      <div class="kicker">7th MIT Repo · Portable Agent Instructions · Zero Vendor Lock-In</div>
+      <h1>Convert Custom GPTs &amp; Gemini Gems into <code>SKILL.md</code>, <code>CLAUDE.md</code> &amp; Cursor <code>.mdc</code></h1>
+      <p class="lead">
+        Stop rewriting prompts every time an AI vendor sunsets a hosted assistant builder. Export your retired Custom GPT JSON definitions and Gemini Gem instruction dumps into version-controlled, cross-agent <code>SKILL.md</code>, <code>CLAUDE.md</code>, Cursor <code>.cursor/rules/*.mdc</code>, and <code>.mcp.json</code> bundles in seconds.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/tools/skill-md-converter/">Open Free Browser Converter →</a>
+        <a class="btn btn-accent" href="https://github.com/yibai2175-ai/custom-gpt-to-skill-md">MIT Repo: custom-gpt-to-skill-md →</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/axmezq">ActionBridge Pass ($29)</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/tzjabr">48h Migration Sprint ($149)</a>
+      </div>
+      <div class="callout">
+        <strong>Two zero-install options:</strong> Convert client-side with zero backend storage at <a href="/tools/skill-md-converter/">/tools/skill-md-converter/</a>, or call our 5th live read-only Remote MCP tool <code>convert_gpt_prompt_to_skill_md</code> directly from Claude Code or Cursor via <code>https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp</code>.
+      </div>
+    </section>
+
+    <section>
+      <h2>1. Quickstart: Run the 7th MIT Repo (<code>custom-gpt-to-skill-md</code>)</h2>
+      <p style="color:var(--muted);font-size:15px;">
+        Zero npm dependencies. Built strictly on Node.js 22 built-ins with deterministic parsing, vendor-token auditing, and three realistic before/after fixtures in <code>examples/</code>.
+      </p>
+      <div class="code-box">git clone https://github.com/yibai2175-ai/custom-gpt-to-skill-md.git
+cd custom-gpt-to-skill-md
+
+# Run the built-in verification suite
+node test/selftest.mjs
+node bin/gpt-to-skill.mjs --self-test
+
+# Convert a Custom GPT JSON export into ALL portable targets
+node bin/gpt-to-skill.mjs examples/stripe-custom-gpt.json --format all --out-dir ./migrated-stripe
+
+# Convert a Gemini Gem SOP markdown dump to SKILL.md + JSON audit report
+node bin/gpt-to-skill.mjs examples/gemini-gem-research-sop.md --format skill --json</div>
+    </section>
+
+    <section>
+      <h2>2. Output Format Matrix (Write Once, Run Everywhere)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Generated File</th>
+              <th>Primary Agent Clients</th>
+              <th>Key Structure &amp; Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>SKILL.md</code></td>
+              <td>Claude Code, Codex CLI, Open Agent Skills</td>
+              <td>Portable YAML frontmatter (<code>name</code>, <code>description</code>, <code>triggers</code>, <code>mcp_servers</code>) + clean Markdown SOP body.</td>
+            </tr>
+            <tr>
+              <td><code>CLAUDE.md</code></td>
+              <td>Claude Code, Anthropic Desktop</td>
+              <td>Repository-scoped behavioral rules, safety guardrails, and verified tool invocation conventions.</td>
+            </tr>
+            <tr>
+              <td><code>.cursor/rules/&lt;slug&gt;.mdc</code></td>
+              <td>Cursor IDE</td>
+              <td>Scoped MDC frontmatter (<code>description</code>, <code>globs</code>, <code>alwaysApply</code>) ready to commit into any codebase.</td>
+            </tr>
+            <tr>
+              <td><code>.mcp.json</code></td>
+              <td>Claude Code, Cursor, VS Code MCP</td>
+              <td>Canonical Streamable HTTP <code>/mcp</code> server binding with zero embedded API keys (ready for OAuth 2.1 PKCE <code>S256</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. Vendor Lock-In Tokens Automatically Flagged &amp; Sanitized</h2>
+      <p style="color:var(--muted);font-size:15px;">
+        Proprietary directives silently break or confuse local coding agents when copied verbatim. Both the CLI and browser tool emit an explicit diff report flagging:
+      </p>
+      <div class="grid">
+        <div class="card">
+          <div>
+            <span class="tag tag-violet">TOOL LOCK-IN</span>
+            <h3>Hosted Tool Identifiers</h3>
+            <p>Flags and rewrites <code>code_interpreter</code>, <code>dalle</code>, and <code>browse_web</code> references into portable local execution, diagram, or HTTP MCP tool capabilities.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag tag-amber">URL &amp; WORKSPACE LOCK-IN</span>
+            <h3>Dead Assistant Links</h3>
+            <p>Detects <code>chatgpt.com/g/</code>, <code>gemini.google.com/gem</code>, and Google Drive Workspace lock-ins that fail once shared assistant workspaces sunset.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag">SECURITY BLOCKER</span>
+            <h3>Static API Keys &amp; Headers</h3>
+            <p>Warns on hardcoded bearer tokens or <code>X-API-Key</code> directives and points you to RFC 9728 discovery + OAuth 2.1 PKCE <code>S256</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>4. Call the Live 5th Remote MCP Tool</h2>
+      <div class="code-box">claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp</div>
+      <p style="color:var(--muted);font-size:14.5px;">
+        Once attached, ask Claude Code or Cursor to call <code>convert_gpt_prompt_to_skill_md</code> on any pasted Custom GPT prompt or Gemini Gem instruction block. You can also test it directly in the browser using <a href="/tools/mcp-jsonrpc-tester/">Tool 04: MCP JSON-RPC 2.0 Tester</a>.
+      </p>
+    </section>
+
+    <section>
+      <h2>5. Choose Your Migration Path</h2>
+      <div class="grid">
+        <div class="card">
+          <div>
+            <span class="tag tag-emerald">FREE · MIT &amp; BROWSER</span>
+            <h3>DIY Prompt Conversion</h3>
+            <div class="price">$0 <span>MIT License</span></div>
+            <p>Convert prompts with <code>custom-gpt-to-skill-md</code> or <code>/tools/skill-md-converter/</code>, then audit endpoints with <code>mcp-rfc9728-probe</code>.</p>
+          </div>
+          <a class="btn" href="/tools/skill-md-converter/">Use Free Tool →</a>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag">ACTIONBRIDGE PASS</span>
+            <h3>9-File OAuth 2.1 MCP Bundle</h3>
+            <div class="price">$29 <span>One-time</span></div>
+            <p>Get the complete Node 22 OAuth 2.1 PKCE server, Cloudflare Worker, <code>SKILL.md</code>, Cursor config, RFC 9728 metadata, plus 1 BYOK client portal.</p>
+          </div>
+          <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/axmezq">Get $29 Pass →</a>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag tag-amber">PACK 06 v3.0 · 12 TEMPLATES</span>
+            <h3>Production SaaS MCP Kit</h3>
+            <div class="price">$19 <span>w/ MCP19 (reg. $29)</span></div>
+            <p>12 zero-dependency Node 22 + Cloudflare Worker servers (36 tools): Stripe, Notion, GitHub, Shopify, Postgres, Slack, Linear, HubSpot, Airtable, Jira, Zendesk &amp; Supabase.</p>
+          </div>
+          <a class="btn" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v3.0 →</a>
+        </div>
+        <div class="card card-featured">
+          <div>
+            <span class="tag tag-amber">DONE-FOR-YOU · 48H SLA</span>
+            <h3>48h MCP Migration Sprint</h3>
+            <div class="price">$149 <span>Fixed scope</span></div>
+            <p>Hand us your Custom GPT or Gemini Gem + OpenAPI 3.x spec. We deliver a verified OAuth 2.1 Remote MCP server, <code>SKILL.md</code>, and compliance report in 48 hours.</p>
+          </div>
+          <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/tzjabr">Book $149 Sprint →</a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>6. Frequently Asked Questions</h2>
+      <details class="faq" open>
+        <summary>Why should teams convert Custom GPTs and Gemini Gems into SKILL.md files?</summary>
+        <p>Hosted assistant builders lock prompts and tool definitions behind vendor UIs. Plain-text <code>SKILL.md</code>, <code>CLAUDE.md</code>, and Cursor <code>.mdc</code> files live in Git, survive platform sunsets, and pair cleanly with standard <code>.mcp.json</code> bindings.</p>
+      </details>
+      <details class="faq">
+        <summary>What vendor-locked tokens does custom-gpt-to-skill-md flag and rewrite?</summary>
+        <p>It detects <code>code_interpreter</code>, <code>dalle</code>, <code>browse_web</code>, <code>chatgpt.com/g/</code>, <code>gemini.google.com/gem</code>, Google Drive Workspace lock-ins, and hardcoded static API keys, producing an explicit diff summary.</p>
+      </details>
+      <details class="faq">
+        <summary>Can I convert prompts without installing anything?</summary>
+        <p>Yes — use <a href="/tools/skill-md-converter/">/tools/skill-md-converter/</a> in your browser or invoke the live <code>convert_gpt_prompt_to_skill_md</code> MCP tool.</p>
+      </details>
+      <details class="faq">
+        <summary>When should I upgrade to the $29 ActionBridge Pass or $149 48h Sprint?</summary>
+        <p>Upgrade to the <code>$29</code> Pass when you want the ready-to-deploy 9-file OAuth 2.1 server bundle and BYOK portal. Book the <code>$149</code> 48h Sprint for fixed-scope end-to-end delivery.</p>
+      </details>
+    </section>
+
+    <section>
+      <h2>Related Guides &amp; Tools</h2>
+      <div class="cross-links">
+        <a class="pill-link" href="/tools/skill-md-converter/">SKILL.md Converter Tool →</a>
+        <a class="pill-link" href="/tools/openapi-to-mcp-preview/">OpenAPI → MCP Preview Tool →</a>
+        <a class="pill-link" href="/migrate-custom-gpt-to-mcp/">Custom GPT → MCP Guide →</a>
+        <a class="pill-link" href="/migrate-gemini-gems-to-mcp/">Gemini Gems → MCP Guide →</a>
+        <a class="pill-link" href="/mcp-compliance-checklist/">2026 MCP Compliance Checklist →</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/claim/">Order Claim Portal</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

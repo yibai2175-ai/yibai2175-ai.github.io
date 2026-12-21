@@ -4,10 +4,14 @@
   <url><loc>https://yibai2175-ai.github.io/guides/</loc><priority>0.95</priority></url>
   <url><loc>https://yibai2175-ai.github.io/tools/</loc><priority>0.95</priority></url>
   <url><loc>https://yibai2175-ai.github.io/jp/</loc><priority>0.95</priority></url>
+  <url><loc>https://yibai2175-ai.github.io/jp/tools/</loc><priority>0.95</priority></url>
+  <url><loc>https://yibai2175-ai.github.io/jp/spring-2027-stem-lecture-kit/</loc><priority>0.9</priority></url>
   <url><loc>https://yibai2175-ai.github.io/jp/custom-gpt-mcp-migration/</loc><priority>0.9</priority></url>
   <url><loc>https://yibai2175-ai.github.io/jp/python-physics-lab/</loc><priority>0.9</priority></url>
   <url><loc>https://yibai2175-ai.github.io/jp/rfc-9728-oauth-mcp-guide/</loc><priority>0.9</priority></url>
   <url><loc>https://yibai2175-ai.github.io/jp/physics-latex-checker/</loc><priority>0.9</priority></url>
+  <url><loc>https://yibai2175-ai.github.io/custom-gpt-to-skill-md/</loc><priority>0.9</priority></url>
+  <url><loc>https://yibai2175-ai.github.io/double-pendulum-and-fourier-lab/</loc><priority>0.9</priority></url>
   <url><loc>https://yibai2175-ai.github.io/mcp-compliance-checklist/</loc><priority>0.9</priority></url>
   <url><loc>https://yibai2175-ai.github.io/openapi-to-mcp-converter/</loc><priority>0.9</priority></url>
   <url><loc>https://yibai2175-ai.github.io/free-physics-simulation-lab/</loc><priority>0.9</priority></url>
@@ -16,6 +20,8 @@
   <url><loc>https://yibai2175-ai.github.io/tools/skill-md-converter/</loc><priority>0.9</priority></url>
   <url><loc>https://yibai2175-ai.github.io/tools/mcp-jsonrpc-tester/</loc><priority>0.9</priority></url>
   <url><loc>https://yibai2175-ai.github.io/tools/physics-latex-checker/</loc><priority>0.9</priority></url>
+  <url><loc>https://yibai2175-ai.github.io/tools/openapi-to-mcp-preview/</loc><priority>0.9</priority></url>
+  <url><loc>https://yibai2175-ai.github.io/tools/sympy-physics-verifier-cheatsheet/</loc><priority>0.9</priority></url>
   <url><loc>https://yibai2175-ai.github.io/lab/</loc><priority>0.9</priority></url>
   <url><loc>https://yibai2175-ai.github.io/store/</loc><priority>0.9</priority></url>
   <url><loc>https://yibai2175-ai.github.io/mcp/</loc><priority>0.9</priority></url>
@@ -28,4 +34,5 @@
   <url><loc>https://yibai2175-ai.github.io/python-physics-animations/</loc><priority>0.9</priority></url>
   <url><loc>https://yibai2175-ai.github.io/claim/</loc><priority>0.7</priority></url>
   <url><loc>https://yibai2175-ai.github.io/llms.txt</loc><priority>0.6</priority></url>
+  <url><loc>https://yibai2175-ai.github.io/llms-full.txt</loc><priority>0.6</priority></url>
 </urlset>

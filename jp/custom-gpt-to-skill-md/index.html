@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Custom GPT・Gemini GemをSKILL.md / CLAUDE.md / Cursor .mdcへ移行する完全ガイド | ActionBridge Labs</title>
+  <meta name="description" content="廃止・移行対象のOpenAI Custom GPTやGoogle Gemini Gemを、Git管理可能なSKILL.md・CLAUDE.md・Cursor .mdc・.mcp.jsonへ変換する日本語完全ガイド。MIT製CLI custom-gpt-to-skill-md、無料ブラウザ変換ツール、公開6ツール/mcp、ActionBridge Pass（約¥4,400 / $29）、48h移行代行（約¥22,500 / $149）。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/custom-gpt-to-skill-md/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/custom-gpt-to-skill-md/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/custom-gpt-to-skill-md/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/custom-gpt-to-skill-md/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="Custom GPT・Gemini Gem → SKILL.md / CLAUDE.md / Cursor .mdc 移行ガイド（日本語版）" />
+  <meta property="og:description" content="ベンダーロックインを解消し、プロンプト資産をポータブルなSKILL.md・CLAUDE.md・.mdc・.mcp.jsonへ変換。無料ブラウザツール・MIT CLI・6ライブ/mcpツール対応。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/custom-gpt-to-skill-md/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Custom GPT / Gemini Gem → SKILL.md 完全ガイド | ActionBridge Labs" />
+  <meta name="twitter:description" content="MIT製custom-gpt-to-skill-md、無料変換ツール、ActionBridge Pass（約¥4,400 / $29）、48h移行代行（約¥22,500 / $149）。" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Custom GPTとGemini GemをポータブルなSKILL.md・CLAUDE.md・Cursor .mdcへ移行する完全ガイド",
+    "description": "YAMLフロントマター付きSKILL.md、CLAUDE.md、Cursor .mdc、.mcp.jsonへの変換手順、ベンダー依存トークンの自動検出・置換、MIT製CLI custom-gpt-to-skill-md、無料ブラウザ変換ツール、公開6ツール/mcp（convert_gpt_prompt_to_skill_md・audit_rfc9728_config）、ActionBridge Pass（約¥4,400 / $29）、48h移行代行（約¥22,500 / $149）の日本語ガイド。",
+    "url": "https://yibai2175-ai.github.io/jp/custom-gpt-to-skill-md/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/jp/custom-gpt-to-skill-md/",
+    "inLanguage": "ja",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "Custom GPT移行",
+      "Gemini Gems移行",
+      "SKILL.md",
+      "CLAUDE.md",
+      "Cursor .mdc",
+      "Model Context Protocol"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "なぜCustom GPTやGemini GemをSKILL.mdファイルへ変換するべきですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "クラウド型アシスタントの指示文はcode_interpreterやdalleなどの独自ツール名に依存しており、サービス終了や仕様変更時に再利用できなくなります。SKILL.md・CLAUDE.md・Cursor .mdcへ変換すれば、Gitでバージョン管理しつつ標準の.mcp.jsonと組み合わせて複数エージェントで運用できます。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "どのベンダー依存トークンを自動検出・無害化しますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "code_interpreter、dalle、browse_web、chatgpt.com/g/リンク、gemini.google.com/gemリンク、Google Drive Workspace依存、およびハードコードされた静的APIキーを自動検出し、差分レポートを出力します。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Node.jsをインストールせずにブラウザだけで変換できますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "はい。完全クライアントサイド実行（サーバー保存ゼロ）の無料ツール /tools/skill-md-converter/ が使えるほか、公開6ツールRemote MCPエンドポイントのconvert_gpt_prompt_to_skill_mdをClaude CodeやCursorから直接呼び出せます。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "$29 ActionBridge Pass（約¥4,400）と$149 48h移行代行（約¥22,500）の選び方は？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "自社でデプロイ可能なNode 22 + Cloudflare Worker OAuth 2.1 PKCEサーバー一式（9ファイル.ZIP＋BYOKポータル1枠）が欲しい場合は約¥4,400（$29）のActionBridge Passを、Custom GPTとOpenAPI仕様の移行からRFC 9728検証まで丸ごと任せたい場合は固定価格の約¥22,500（$149）48h移行代行スプリントをお選びください。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 20% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.7; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12.5px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.1em; color:var(--violet); text-transform:uppercase; }
+    h1 { font-size:clamp(25px,4vw,38px); line-height:1.25; margin:8px 0 14px; max-width:880px; }
+    h2 { font-size:22px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:16.5px; max-width:800px; margin:0 0 22px; }
+    .callout { background:#081a30; border:1px solid rgba(167,139,250,0.4); border-left:4px solid var(--violet); border-radius:12px; padding:14px 18px; margin:16px 0 26px; font-size:14.2px; color:#e2e8f0; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; line-height:1.55; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:13.8px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-violet { background:#1b1740; color:var(--violet); }
+    .price { font-weight:800; color:#fff; font-size:19px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:12.5px; font-weight:600; display:block; margin-top:2px; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; margin:14px 0 24px; background:var(--panel); border:1px solid var(--border); border-radius:12px; overflow:hidden; font-size:13.5px; }
+    th, td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel-alt); color:#fff; font-weight:700; }
+    tr:last-child td { border-bottom:none; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    details.faq { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-bottom:10px; }
+    details.faq summary { cursor:pointer; font-weight:700; color:#fff; font-size:15px; }
+    details.faq p { margin:10px 0 0; color:var(--muted); font-size:14px; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } th, td { padding:10px; font-size:12.5px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/jp/">JPハブ</a>
+        <a href="/jp/tools/">無料ツール9種</a>
+        <a href="/jp/pack06-mcp-templates/">Pack 06 v4.0</a>
+        <a href="/jp/rfc-9728-oauth-mcp-guide/">RFC 9728</a>
+        <a href="/jp/custom-gpt-mcp-migration/">MCP移行</a>
+        <a href="/guides/">全ガイド</a>
+        <a href="/custom-gpt-to-skill-md/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / Custom GPT &amp; Gemini Gem → SKILL.md 移行ガイド</div>
+
+    <section>
+      <div class="kicker">MIT CLI · ベンダーロックイン解消 · 公開6ツール /mcp 対応</div>
+      <h1>Custom GPT・Gemini Gemを<code>SKILL.md</code>・<code>CLAUDE.md</code>・Cursor <code>.mdc</code>へ変換する完全ガイド</h1>
+      <p class="lead">
+        AIサービスの仕様変更やCustom GPT / Gemini Gemの廃止のたびにプロンプトを書き直す必要はありません。エクスポートしたJSONや手順書テキストを、Gitで管理可能な<code>SKILL.md</code>・<code>CLAUDE.md</code>・<code>.cursor/rules/*.mdc</code>・<code>.mcp.json</code>へ一括変換できます。
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/tools/skill-md-converter/">無料ブラウザ変換ツールを開く →</a>
+        <a class="btn btn-accent" href="https://github.com/yibai2175-ai/custom-gpt-to-skill-md">MIT: custom-gpt-to-skill-md →</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/axmezq">ActionBridge Pass（約¥4,400 / $29）</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/tzjabr">48h移行代行（約¥22,500 / $149）</a>
+      </div>
+      <div class="callout">
+        <strong>インストール不要の2つの方法：</strong> サーバー保存ゼロでブラウザ完結する <a href="/tools/skill-md-converter/">/tools/skill-md-converter/</a> を使うか、Claude Code / Cursorから公開6ツール<code>/mcp</code>の<code>convert_gpt_prompt_to_skill_md</code>を直接呼び出してください。
+      </div>
+    </section>
+
+    <section>
+      <h2>1. クイックスタート：MIT公開 <code>custom-gpt-to-skill-md</code></h2>
+      <p style="color:var(--muted);font-size:14.5px;">
+        npm外部依存ゼロのNode.js 22 CLI。決定論的パーサー・ベンダー依存語チェック・<code>examples/</code>の実例フィクスチャ3本を同梱しています。
+      </p>
+      <div class="code-box">git clone https://github.com/yibai2175-ai/custom-gpt-to-skill-md.git
+cd custom-gpt-to-skill-md
+
+# 内蔵セルフテストを実行
+node test/selftest.mjs
+node bin/gpt-to-skill.mjs --self-test
+
+# Custom GPT JSONを全フォーマットへ一括変換
+node bin/gpt-to-skill.mjs examples/stripe-custom-gpt.json --format all --out-dir ./migrated-stripe
+
+# Gemini Gem手順書MarkdownをSKILL.md＋JSON監査レポートへ変換
+node bin/gpt-to-skill.mjs examples/gemini-gem-research-sop.md --format skill --json</div>
+    </section>
+
+    <section>
+      <h2>2. 出力フォーマット一覧（1度書けば複数エージェントで再利用）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>生成ファイル</th>
+              <th>主な対応クライアント</th>
+              <th>構造と用途</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>SKILL.md</code></td>
+              <td>Claude Code / Codex CLI / Open Agent Skills</td>
+              <td>YAMLフロントマター（<code>name</code>, <code>description</code>, <code>triggers</code>, <code>mcp_servers</code>）＋整理済みSOP本文。</td>
+            </tr>
+            <tr>
+              <td><code>CLAUDE.md</code></td>
+              <td>Claude Code / Claude Desktop</td>
+              <td>リポジトリ単位の振る舞い規則・安全ガードレール・MCPツール呼出ルール。</td>
+            </tr>
+            <tr>
+              <td><code>.cursor/rules/&lt;slug&gt;.mdc</code></td>
+              <td>Cursor IDE</td>
+              <td><code>description</code>・<code>globs</code>・<code>alwaysApply</code>付きMDCルール。チームGit共有に最適。</td>
+            </tr>
+            <tr>
+              <td><code>.mcp.json</code></td>
+              <td>Claude Code / Cursor / VS Code MCP</td>
+              <td>静的APIキーゼロの正規Streamable HTTP <code>/mcp</code>設定（OAuth 2.1 PKCE <code>S256</code>対応）。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. 自動検出・無害化されるベンダー依存トークン</h2>
+      <div class="grid">
+        <div class="card">
+          <div>
+            <span class="tag tag-violet">ツール依存</span>
+            <h3>独自ツール識別子</h3>
+            <p><code>code_interpreter</code>・<code>dalle</code>・<code>browse_web</code>を検出し、ローカル実行・図解・HTTP MCPツール表現へ置換提案します。</p>
+          </div>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag tag-amber">URL・環境依存</span>
+            <h3>廃止予定の共有リンク</h3>
+            <p><code>chatgpt.com/g/</code>・<code>gemini.google.com/gem</code>・Google Drive Workspace依存を検出し、移行漏れを防ぎます。</p>
+          </div>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag">セキュリティリスク</span>
+            <h3>静的APIキー・ヘッダ</h3>
+            <p>ハードコードされた<code>X-API-Key</code>や固定Bearerトークンを警告し、RFC 9728＋OAuth 2.1 PKCE <code>S256</code>への置換を案内します。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>4. 公開6ツール Remote MCP（認証不要）から直接呼び出す</h2>
+      <div class="code-box">claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp</div>
+      <p style="color:var(--muted);font-size:14.2px;">
+        接続後、<code>convert_gpt_prompt_to_skill_md</code>でプロンプト変換、<code>audit_rfc9728_config</code>でRFC 9728設定監査をそのまま実行できます。<a href="/tools/mcp-jsonrpc-tester/">無料JSON-RPC 2.0テスター</a>でもブラウザ検証可能です。
+      </p>
+    </section>
+
+    <section>
+      <h2>5. 移行プランの比較（円換算目安）</h2>
+      <div class="grid">
+        <div class="card">
+          <div>
+            <span class="tag tag-emerald">無料 · MIT &amp; ブラウザ</span>
+            <h3>自前プロンプト変換</h3>
+            <div class="price">¥0 ($0) <span>MITライセンス</span></div>
+            <p><code>custom-gpt-to-skill-md</code>や<code>/tools/skill-md-converter/</code>で変換し、<code>mcp-rfc9728-probe</code>で10項目検証。</p>
+          </div>
+          <a class="btn" href="/tools/skill-md-converter/">無料ツールを使う →</a>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag">ACTIONBRIDGE PASS</span>
+            <h3>9ファイル OAuth 2.1 MCPバンドル</h3>
+            <div class="price">約¥4,400 ($29) <span>買い切り（USD決済）</span></div>
+            <p>Node 22 OAuth 2.1 PKCEサーバー、Cloudflare Worker、<code>SKILL.md</code>、Cursor設定、RFC 9728メタデータ＋BYOKポータル1枠。</p>
+          </div>
+          <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/axmezq">Passを入手（$29）→</a>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag tag-amber">PACK 06 v4.0 · 16テンプレート</span>
+            <h3>本番SaaS MCPサーバーキット</h3>
+            <div class="price">約¥2,900 ($19) <span>コード MCP19（通常 $29 / 約¥4,400）</span></div>
+            <p>Stripe・Notion・GitHub・Google Calendar・Salesforce・Discord・Sentryなど全16種（48ツール）の本番想定サーバーを収録。</p>
+          </div>
+          <a class="btn" href="/jp/pack06-mcp-templates/">Pack 06 v4.0詳細 →</a>
+        </div>
+        <div class="card card-featured">
+          <div>
+            <span class="tag tag-amber">丸ごと代行 · 48時間納品</span>
+            <h3>48h MCP移行代行スプリント</h3>
+            <div class="price">約¥22,500 ($149) <span>固定価格（USD決済）</span></div>
+            <p>Custom GPT / Gemini GemとOpenAPI仕様書を、検証済みOAuth 2.1 Remote MCPサーバー・<code>SKILL.md</code>・監査レポート付きで48時間以内に納品。</p>
+          </div>
+          <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/tzjabr">スプリントを申し込む →</a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>6. よくある質問（FAQ）</h2>
+      <details class="faq" open>
+        <summary>なぜCustom GPTやGemini GemをSKILL.mdファイルへ変換するべきですか？</summary>
+        <p>独自UIや独自ツール名へのロックインを防ぎ、Git管理・レビュー可能な<code>SKILL.md</code>・<code>CLAUDE.md</code>・Cursor <code>.mdc</code>資産へ切り替えることで、今後のプラットフォーム変更に左右されなくなります。</p>
+      </details>
+      <details class="faq">
+        <summary>どのベンダー依存トークンを自動検出・無害化しますか？</summary>
+        <p><code>code_interpreter</code>・<code>dalle</code>・<code>browse_web</code>・<code>chatgpt.com/g/</code>・<code>gemini.google.com/gem</code>・Google Drive Workspace依存・ハードコードAPIキーを自動検出し差分出力します。</p>
+      </details>
+      <details class="faq">
+        <summary>Node.jsをインストールせずにブラウザだけで変換できますか？</summary>
+        <p>はい。<a href="/tools/skill-md-converter/">/tools/skill-md-converter/</a>で完全ローカル変換できるほか、公開6ツール<code>/mcp</code>の<code>convert_gpt_prompt_to_skill_md</code>も利用可能です。</p>
+      </details>
+      <details class="faq">
+        <summary>$29 ActionBridge Pass（約¥4,400）と$149 48h移行代行（約¥22,500）の選び方は？</summary>
+        <p>自社でデプロイするひな形9ファイル一式なら約¥4,400（$29）のPass、仕様書から検証・納品まで一括で任せたい場合は約¥22,500（$149）の48h移行代行スプリントが最適です。</p>
+      </details>
+    </section>
+
+    <section>
+      <h2>関連ガイド・無料ツール</h2>
+      <div class="cross-links">
+        <a class="pill-link" href="/jp/pack06-mcp-templates/">Pack 06 v4.0（16テンプレート）→</a>
+        <a class="pill-link" href="/jp/custom-gpt-mcp-migration/">Custom GPT → MCP移行ガイド →</a>
+        <a class="pill-link" href="/jp/tools/">無料ブラウザツール全9種 →</a>
+        <a class="pill-link" href="/jp/rfc-9728-oauth-mcp-guide/">RFC 9728 完全ガイド →</a>
+        <a class="pill-link" href="/custom-gpt-to-skill-md/" hreflang="en" lang="en">English Version →</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>お問い合わせ: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/claim/">注文受取ポータル</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

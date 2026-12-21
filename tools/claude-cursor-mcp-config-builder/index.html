@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Claude &amp; Cursor MCP Config Builder (.mcp.json, Desktop, CLI) | ActionBridge Labs</title>
+  <meta name="description" content="Free zero-backend multi-client MCP configuration builder generating .mcp.json, claude_desktop_config.json, .cursor/mcp.json, and claude mcp add --transport http CLI commands. Includes instant presets for ActionBridge Live /mcp (6 public tools) and all 16 Pack 06 v4.0 enterprise templates." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/tools/claude-cursor-mcp-config-builder/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="Claude &amp; Cursor MCP Config Builder" />
+  <meta property="og:description" content="Stack and customize ActionBridge Live /mcp plus all 16 Pack 06 v4.0 OAuth 2.1 MCP templates, then export .mcp.json, claude_desktop_config.json, .cursor/mcp.json, and claude mcp add CLI scripts." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/tools/claude-cursor-mcp-config-builder/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Claude Code, Desktop &amp; Cursor MCP Config Builder" />
+  <meta name="twitter:description" content="Zero-backend browser tool generating .mcp.json, claude_desktop_config.json, .cursor/mcp.json, and claude mcp add commands for 17 presets and custom Remote MCP servers." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Claude & Cursor MCP Config Builder",
+    "url": "https://yibai2175-ai.github.io/tools/claude-cursor-mcp-config-builder/",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Any (client-side web browser)",
+    "browserRequirements": "Requires JavaScript",
+    "isAccessibleForFree": true,
+    "description": "Zero-backend browser utility that stacks and configures Remote Streamable HTTP MCP servers and exports .mcp.json, claude_desktop_config.json, .cursor/mcp.json, and claude mcp add --transport http CLI commands with presets for ActionBridge Live /mcp (6 public tools) and all 16 Pack 06 v4.0 templates.",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "featureList": [
+      "Multi-client config generator for .mcp.json, claude_desktop_config.json, .cursor/mcp.json, and claude mcp add CLI commands",
+      "Instant presets for ActionBridge Live /mcp (6 public tools) and all 16 Pack 06 v4.0 enterprise templates (48 tools)",
+      "Multi-server stacking, search, category filters, and inline URL/slug/scope editing",
+      "Custom Remote MCP server builder with optional Bearer env-var header injection",
+      "Claude Desktop mode toggle between mcp-remote stdio bridge and direct HTTP transport",
+      "One-click Copy and Download actions for every config file and full JSON bundle"
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.55; min-height:100vh; overflow-x:hidden; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code { font-family:ui-monospace,SFMono-Regular,monospace; font-size:0.92em; color:#bae6fd; word-break:break-word; }
+    .wrap { max-width:1180px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:28px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; overflow-wrap:anywhere; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(25px,4.2vw,40px); line-height:1.15; margin:8px 0 12px; max-width:920px; color:#fff; }
+    h2 { font-size:19px; margin:0 0 10px; color:#fff; }
+    h3 { font-size:15px; margin:0; color:#fff; }
+    .lead { color:var(--muted); font-size:16px; max-width:840px; margin:0 0 18px; }
+    .privacy-pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; padding:4px 10px; border-radius:999px; background:#06281e; border:1px solid rgba(52,211,153,0.35); color:var(--emerald); margin-bottom:18px; max-width:100%; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-bottom:16px; }
+    .kpi-card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:11px 13px; min-width:0; }
+    .kpi-label { font-size:10.5px; font-family:ui-monospace,SFMono-Regular,monospace; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); }
+    .kpi-val { font-size:20px; font-weight:800; color:#fff; margin-top:2px; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .kpi-val.cyan { color:var(--cyan); }
+    .kpi-val.emerald { color:var(--emerald); }
+    .kpi-val.amber { color:var(--amber); }
+    .kpi-val.violet { color:var(--violet); }
+    .tool-layout { display:grid; grid-template-columns:minmax(300px,430px) minmax(0,1fr); gap:20px; align-items:start; }
+    .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:16px; padding:20px; min-width:0; }
+    .outputs { display:grid; gap:16px; min-width:0; }
+    .out-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; min-width:0; }
+    .out-card-cyan { border-top:3px solid var(--cyan); }
+    .out-card-emerald { border-top:3px solid var(--emerald); }
+    .out-card-violet { border-top:3px solid var(--violet); }
+    .out-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+    .out-meta { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; color:var(--muted); overflow-wrap:anywhere; }
+    .btn-group { display:flex; flex-wrap:wrap; gap:8px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 12px; border-radius:9px; font-weight:700; font-size:12.5px; border:1px solid var(--border); color:#fff; background:var(--panel-alt); cursor:pointer; font-family:inherit; text-decoration:none; transition:border-color 0.15s ease, background 0.15s ease; }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-sm { padding:5px 10px; font-size:11.5px; border-radius:8px; }
+    .btn-lg { padding:11px 18px; font-size:14px; border-radius:10px; }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-primary:hover { background:#7dd3fc; border-color:#7dd3fc; }
+    .btn-emerald { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-emerald:hover { background:#6ee7b7; border-color:#6ee7b7; }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-amber:hover { background:#fbbf24; border-color:#fbbf24; }
+    .btn-rose { background:transparent; color:var(--rose); border-color:rgba(251,113,133,0.4); }
+    .btn-rose:hover { border-color:var(--rose); background:#2e0f1c; }
+    .btn-copied { background:#06281e; border-color:var(--emerald); color:var(--emerald); }
+    input[type="text"], input[type="url"], select { width:100%; padding:9px 11px; border-radius:10px; border:1px solid var(--border); background:#030a18; color:#f8fafc; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12.5px; outline:none; transition:border-color 0.15s ease, box-shadow 0.15s ease; }
+    input[type="text"]:focus, input[type="url"]:focus, select:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(56,189,248,0.16); }
+    .field { margin-bottom:10px; }
+    .field label { display:block; font-size:12px; font-weight:700; color:#cbd5e1; margin-bottom:4px; }
+    .filter-bar { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 12px; }
+    .chip { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:999px; padding:4px 10px; font-size:11.5px; font-weight:600; cursor:pointer; font-family:inherit; }
+    .chip:hover { border-color:var(--cyan); color:#fff; }
+    .chip.active { background:#102546; border-color:var(--cyan); color:#fff; }
+    .quick-row { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+    .preset-list { display:grid; gap:7px; max-height:430px; overflow-y:auto; padding-right:2px; }
+    .preset-item { display:flex; align-items:flex-start; gap:10px; background:#030a18; border:1px solid var(--border); border-radius:11px; padding:10px 11px; cursor:pointer; transition:border-color 0.15s ease, background 0.15s ease; min-width:0; }
+    .preset-item:hover { border-color:rgba(56,189,248,0.6); }
+    .preset-item.selected { background:rgba(16,37,70,0.72); border-color:var(--cyan); }
+    .preset-item input[type="checkbox"] { margin-top:3px; accent-color:var(--cyan); width:15px; height:15px; flex-shrink:0; cursor:pointer; }
+    .preset-body { min-width:0; flex:1; }
+    .preset-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; }
+    .preset-name { font-weight:700; font-size:13px; color:#f8fafc; }
+    .preset-badge { font-family:ui-monospace,SFMono-Regular,monospace; font-size:10px; font-weight:700; padding:1px 6px; border-radius:999px; text-transform:uppercase; }
+    .pb-live { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.4); }
+    .pb-core { background:#102546; color:var(--cyan); border:1px solid rgba(56,189,248,0.35); }
+    .pb-v4 { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.45); }
+    .pb-custom { background:#1f163b; color:var(--violet); border:1px solid rgba(167,139,250,0.4); }
+    .preset-sub { font-size:11px; color:var(--muted); font-family:ui-monospace,SFMono-Regular,monospace; margin-top:3px; overflow-wrap:anywhere; }
+    .custom-box { margin-top:16px; padding-top:16px; border-top:1px solid var(--border); }
+    .custom-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .tab-bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:10px; }
+    .tab-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:9px; padding:7px 12px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:ui-monospace,SFMono-Regular,monospace; transition:border-color 0.15s ease, background 0.15s ease, color 0.15s ease; }
+    .tab-btn:hover { border-color:var(--cyan); color:#fff; }
+    .tab-btn.active { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .opts-bar { display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:10px 12px; border-radius:10px; background:var(--panel-alt); border:1px solid var(--border); margin-bottom:12px; font-size:12px; color:#cbd5e1; }
+    .opts-group { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+    .opts-bar select { width:auto; padding:4px 8px; font-size:12px; }
+    .opts-bar label { display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
+    .opts-bar input[type="checkbox"] { accent-color:var(--cyan); width:14px; height:14px; }
+    .code-box { margin:0; max-width:100%; background:#030a18; border:1px solid var(--border); border-radius:10px; padding:14px; overflow-x:auto; max-height:460px; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; line-height:1.5; color:#bae6fd; white-space:pre; word-break:normal; }
+    .code-box.wrap-lines { white-space:pre-wrap; word-break:break-word; }
+    .active-list { display:grid; gap:10px; }
+    .active-card { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:12px; min-width:0; }
+    .active-card-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+    .active-fields { display:grid; grid-template-columns:minmax(120px,160px) 1fr; gap:8px; }
+    .active-fields-row2 { display:grid; grid-template-columns:1fr minmax(140px,190px); gap:8px; margin-top:8px; }
+    .tool-tags { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+    .tool-tag { font-family:ui-monospace,SFMono-Regular,monospace; font-size:10.5px; padding:2px 7px; border-radius:6px; background:#0d1b36; border:1px solid var(--border); color:#bae6fd; overflow-wrap:anywhere; }
+    .table-wrap { width:100%; overflow-x:auto; border:1px solid var(--border); border-radius:10px; background:#030a18; }
+    table { width:100%; border-collapse:collapse; font-size:12px; min-width:520px; }
+    th, td { text-align:left; padding:8px 10px; border-bottom:1px solid rgba(30,51,87,0.7); vertical-align:top; }
+    th { color:var(--muted); font-family:ui-monospace,SFMono-Regular,monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:0.06em; background:rgba(11,22,44,0.85); }
+    tr:last-child td { border-bottom:none; }
+    td.mono { font-family:ui-monospace,SFMono-Regular,monospace; color:#bae6fd; word-break:break-all; }
+    .empty-state { padding:18px; border:1px dashed var(--border); border-radius:12px; text-align:center; color:var(--muted); font-size:13px; }
+    .notice-bar { margin-top:8px; padding:8px 11px; border-radius:9px; font-size:12px; background:#2e0f1c; border:1px solid rgba(251,113,133,0.45); color:#fecdd3; display:none; }
+    .notice-bar.visible { display:block; }
+    .notice-bar.ok { background:#06281e; border-color:rgba(52,211,153,0.35); color:#a7f3d0; }
+    .cta-band { margin-top:36px; display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:16px; }
+    .cta-card { background:linear-gradient(160deg,#12203f 0%,#0b152a 100%); border:1px solid var(--border); border-radius:16px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; min-width:0; }
+    .cta-card-featured { border-color:rgba(245,158,11,0.65); }
+    .cta-card p { color:var(--muted); font-size:14px; margin:6px 0 14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .price { font-weight:800; color:#fff; font-size:22px; margin:2px 0 4px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .cta-btns { display:flex; flex-wrap:wrap; gap:10px; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:920px) {
+      .tool-layout { grid-template-columns:1fr; }
+    }
+    @media (max-width:600px) {
+      .wrap { padding:22px 14px 56px; }
+      .panel, .out-card, .cta-card { padding:15px; }
+      .custom-grid, .active-fields, .active-fields-row2 { grid-template-columns:1fr; }
+      .btn { font-size:12px; padding:7px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav aria-label="Primary navigation">
+        <a href="/">Hub</a>
+        <a href="/tools/">Tools</a>
+        <a href="/guides/">Guides</a>
+        <a href="/tools/oauth21-pkce-s256-generator/">PKCE Generator</a>
+        <a href="/tools/rfc9728-generator/">RFC 9728 Tool</a>
+        <a href="/store/">Store</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/tools/">Tools</a> / Claude &amp; Cursor MCP Config Builder</div>
+
+    <section>
+      <div class="kicker">Multi-Client Config Builder · .mcp.json · Claude Desktop · Cursor · CLI</div>
+      <h1>Claude &amp; Cursor MCP Config Builder</h1>
+      <p class="lead">
+        Stack presets for <strong>ActionBridge Live <code>/mcp</code> (6 public tools)</strong> and all <strong>16 Pack 06 <code>v4.0</code> OAuth 2.1 templates (48 tools)</strong>—or add your own Remote MCP server—and export ready-to-paste <code>.mcp.json</code>, <code>claude_desktop_config.json</code>, <code>.cursor/mcp.json</code>, and <code>claude mcp add --transport http</code> commands.
+      </p>
+      <div class="privacy-pill">100% Client-Side · 17 Instant Presets + Custom Servers · Zero Data Leaves Your Browser</div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Active configuration summary">
+      <div class="kpi-card">
+        <div class="kpi-label">Active Servers</div>
+        <div class="kpi-val cyan" id="kpi-servers">1</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Catalog Presets</div>
+        <div class="kpi-val emerald">17</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Guarded / Public Tools</div>
+        <div class="kpi-val amber" id="kpi-tools">6</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Unique Scopes</div>
+        <div class="kpi-val violet" id="kpi-scopes">0</div>
+      </div>
+    </section>
+
+    <main class="tool-layout">
+      <section class="panel" aria-label="Server presets and custom server form">
+        <h2>1. Pick Presets (Stack Multiple)</h2>
+        <div class="field">
+          <label for="preset-search" class="sr-only">Filter presets</label>
+          <input id="preset-search" type="text" placeholder="Search Stripe, Postgres, Sentry, Google Calendar..." autocomplete="off" spellcheck="false" />
+        </div>
+
+        <div class="filter-bar" id="category-filters" role="group" aria-label="Preset categories">
+          <button type="button" class="chip active" data-cat="all">All (17)</button>
+          <button type="button" class="chip" data-cat="live">Live Public (1)</button>
+          <button type="button" class="chip" data-cat="core">Core SaaS (8)</button>
+          <button type="button" class="chip" data-cat="ops">Data &amp; Support (4)</button>
+          <button type="button" class="chip" data-cat="v4">Enterprise v4.0 (4)</button>
+        </div>
+
+        <div class="quick-row">
+          <button type="button" class="btn btn-sm" id="btn-sel-live">Only Live</button>
+          <button type="button" class="btn btn-sm" id="btn-sel-core4">Core 4</button>
+          <button type="button" class="btn btn-sm" id="btn-sel-v4new">New v4.0 (4)</button>
+          <button type="button" class="btn btn-sm" id="btn-sel-all">All 17</button>
+          <button type="button" class="btn btn-sm btn-rose" id="btn-sel-clear">Clear</button>
+        </div>
+
+        <div class="preset-list" id="preset-list" aria-label="Available MCP server presets"></div>
+
+        <div class="custom-box">
+          <h3>Add Custom Remote MCP Server</h3>
+          <div class="out-meta" style="margin:4px 0 10px;">Append any Streamable HTTP endpoint to your active stack.</div>
+          <div class="custom-grid">
+            <div class="field">
+              <label for="custom-slug">Server Slug</label>
+              <input id="custom-slug" type="text" placeholder="internal-erp-mcp" autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="field">
+              <label for="custom-env">Bearer Env Var (optional)</label>
+              <input id="custom-env" type="text" placeholder="INTERNAL_MCP_TOKEN" autocomplete="off" spellcheck="false" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="custom-url">Streamable HTTP Endpoint URL</label>
+            <input id="custom-url" type="url" placeholder="https://mcp.yourcompany.com/mcp" autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="field">
+            <label for="custom-scopes">Scopes (comma or space separated)</label>
+            <input id="custom-scopes" type="text" placeholder="mcp:read, orders:write" autocomplete="off" spellcheck="false" />
+          </div>
+          <button type="button" id="btn-add-custom" class="btn btn-primary" style="width:100%;">+ Add Custom Server</button>
+          <div id="custom-notice" class="notice-bar" role="status"></div>
+        </div>
+      </section>
+
+      <section class="outputs" aria-label="Generated client configurations">
+        <article class="out-card out-card-cyan">
+          <div class="out-head">
+            <div>
+              <h3>2. Generated Client Config</h3>
+              <div class="out-meta" id="active-file-hint">Save to project root as <code>.mcp.json</code></div>
+            </div>
+            <div class="btn-group">
+              <button type="button" id="btn-copy-config" class="btn btn-primary">Copy Config</button>
+              <button type="button" id="btn-dl-config" class="btn">Download File</button>
+              <button type="button" id="btn-dl-bundle" class="btn">Download All JSON</button>
+            </div>
+          </div>
+
+          <div class="tab-bar" role="tablist" aria-label="MCP client config formats">
+            <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="mcp-json">.mcp.json</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="desktop">claude_desktop_config.json</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="cursor">.cursor/mcp.json</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="cli">claude mcp add CLI</button>
+          </div>
+
+          <div class="opts-bar" id="tab-options-bar">
+            <div class="opts-group" id="opt-cli-scope-wrap" style="display:none;">
+              <span>CLI Scope:</span>
+              <select id="opt-cli-scope" aria-label="Claude CLI scope">
+                <option value="project">project (.mcp.json)</option>
+                <option value="local">local (private)</option>
+                <option value="user">user (global)</option>
+              </select>
+            </div>
+            <div class="opts-group" id="opt-desktop-mode-wrap" style="display:none;">
+              <span>Desktop Mode:</span>
+              <select id="opt-desktop-mode" aria-label="Claude Desktop transport mode">
+                <option value="mcp-remote">mcp-remote bridge (stdio -> HTTP)</option>
+                <option value="direct-http">Direct HTTP url/type</option>
+              </select>
+            </div>
+            <label>
+              <input type="checkbox" id="opt-include-headers" checked />
+              <span>Emit Bearer env headers when configured</span>
+            </label>
+            <label>
+              <input type="checkbox" id="opt-include-meta" />
+              <span>Include comments/metadata in CLI script</span>
+            </label>
+          </div>
+
+          <pre id="out-config" class="code-box"></pre>
+        </article>
+
+        <article class="out-card out-card-emerald">
+          <div class="out-head">
+            <div>
+              <h3>3. Customize Active Stack (<span id="active-stack-count">1</span>)</h3>
+              <div class="out-meta">Override endpoint domains, server slugs, scopes, or auth env vars in real time.</div>
+            </div>
+          </div>
+          <div id="active-stack-list" class="active-list"></div>
+        </article>
+
+        <article class="out-card out-card-violet">
+          <div class="out-head">
+            <div>
+              <h3>4. Endpoint &amp; RFC 9728 Scope Summary</h3>
+              <div class="out-meta">Quick audit of canonical URIs, metadata discovery URLs, and declared scopes.</div>
+            </div>
+            <button type="button" id="btn-copy-summary" class="btn btn-sm">Copy Markdown Table</button>
+          </div>
+          <div class="table-wrap">
+            <table aria-label="Active MCP server summary">
+              <thead>
+                <tr>
+                  <th>Slug</th>
+                  <th>Endpoint</th>
+                  <th>RFC 9728 Discovery</th>
+                  <th>Scopes</th>
+                </tr>
+              </thead>
+              <tbody id="summary-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <section class="cta-band" aria-label="Templates and migration resources">
+      <div class="cta-card cta-card-featured">
+        <div>
+          <span class="tag tag-amber">PACK 06 v4.0 · 16 TEMPLATES / 48 TOOLS</span>
+          <h2>Download All 16 Production Servers</h2>
+          <div class="price">$19 <span>w/ code MCP19 (reg. $29)</span></div>
+          <p>
+            Every Pack 06 preset above ships ready to run on Node.js 22 &amp; Cloudflare Workers with RFC 9728 metadata, <code>401</code> challenges, PKCE <code>S256</code>, SSRF guards, dry-run safety checks, and 16/16 automated self-tests.
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v4.0 →</a>
+        </div>
+      </div>
+
+      <div class="cta-card">
+        <div>
+          <span class="tag tag-emerald">OPEN SOURCE · MIT CLI</span>
+          <h2>Convert Custom GPTs with <code>custom-gpt-to-skill-md</code></h2>
+          <p>
+            Turn legacy Custom GPT instructions and Gemini Gems into portable <code>SKILL.md</code>, <code>CLAUDE.md</code>, Cursor <code>.mdc</code> rules, and <code>.mcp.json</code> bundles locally with zero dependencies.
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-emerald" href="https://github.com/yibai2175-ai/custom-gpt-to-skill-md">View on GitHub →</a>
+          <a class="btn btn-lg" href="/tools/oauth21-pkce-s256-generator/">PKCE Generator</a>
+        </div>
+      </div>
+
+      <div class="cta-card">
+        <div>
+          <span class="tag">DONE-FOR-YOU · 48H SPRINT</span>
+          <h2>48h MCP Migration Sprint</h2>
+          <div class="price">$149 <span>Fixed scope · End-to-end verified</span></div>
+          <p>
+            We migrate your OpenAPI 3.x API or internal SaaS stack into a live OAuth 2.1 Remote MCP server with tested Claude Code, Claude Desktop, and Cursor configs delivered in 48 hours.
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-primary" href="https://yibai4.gumroad.com/l/tzjabr">Book 48h Sprint ($149) →</a>
+        </div>
+      </div>
+    </section>
+
+    <div id="copy-live" class="sr-only" aria-live="polite"></div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/tools/">All Tools</a> · <a href="/guides/">Guides Hub</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const PRESET_CATALOG = [
+        {
+          id: "actionbridge-live",
+          slug: "actionbridge",
+          name: "ActionBridge Live /mcp (6 Public Tools)",
+          category: "live",
+          badge: "LIVE",
+          badgeClass: "pb-live",
+          url: "https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp",
+          scopes: "",
+          envVar: "",
+          authMode: "public",
+          tools: [
+            "diagnose_openapi_mcp_migration",
+            "audit_physics_latex",
+            "autofix_physics_latex",
+            "generate_mcp_migration_plan",
+            "convert_gpt_prompt_to_skill_md",
+            "audit_rfc9728_config"
+          ]
+        },
+        {
+          id: "01-stripe",
+          slug: "stripe-billing-mcp",
+          name: "01. Stripe Billing MCP",
+          category: "core",
+          badge: "PACK 06",
+          badgeClass: "pb-core",
+          url: "https://stripe-mcp.example.com/mcp",
+          scopes: "billing:read, refunds:draft",
+          envVar: "STRIPE_MCP_TOKEN",
+          authMode: "oauth",
+          tools: ["get_invoice_summary", "list_active_subscriptions", "draft_refund_review"]
+        },
+        {
+          id: "02-notion",
+          slug: "notion-workspace-mcp",
+          name: "02. Notion Workspace MCP",
+          category: "core",
+          badge: "PACK 06",
+          badgeClass: "pb-core",
+          url: "https://notion-mcp.example.com/mcp",
+          scopes: "notion:read, notion:append",
+          envVar: "NOTION_MCP_TOKEN",
+          authMode: "oauth",
+          tools: ["search_workspace_pages", "get_page_properties", "append_action_item"]
+        },
+        {
+          id: "03-github",
+          slug: "github-ops-mcp",
+          name: "03. GitHub Ops MCP",
+          category: "core",
+          badge: "PACK 06",
+          badgeClass: "pb-core",
+          url: "https://github-mcp.example.com/mcp",
+          scopes: "repo:read, issues:triage",
+          envVar: "GITHUB_MCP_TOKEN",
+          authMode: "oauth",
+          tools: ["list_open_prs", "get_ci_run_summary", "triage_issue_labels"]
+        },
+        {
+          id: "04-shopify",
+          slug: "shopify-commerce-mcp",
+          name: "04. Shopify Commerce MCP",
+          category: "core",
+          badge: "PACK 06",
+          badgeClass: "pb-core",
+          url: "https://shopify-mcp.example.com/mcp",
+          scopes: "orders:read, inventory:read",
+          envVar: "SHOPIFY_MCP_TOKEN",
+          authMode: "oauth",
+          tools: ["get_order_fulfillment", "check_inventory_sku", "calculate_refund_quote"]
+        },
+        {
+          id: "05-postgres",
+          slug: "postgres-readonly-mcp",
+          name: "05. Postgres Readonly MCP",
+          category: "ops",
+          badge: "PACK 06",
+          badgeClass: "pb-core",
+          url: "https://postgres-mcp.example.com/mcp",
+          scopes: "db:schema:read, db:explain",
+          envVar: "POSTGRES_MCP_TOKEN",
+          authMode: "oauth",
+          tools: ["describe_schema_tables", "validate_readonly_sql", "explain_query_plan"]
+        },
+        {
+          id: "06-slack",
+          slug: "slack-ops-mcp",
+          name: "06. Slack Ops MCP",
+          category: "core",
+          badge: "PACK 06",
+          badgeClass: "pb-core",
+          url: "https://slack-mcp.example.com/mcp",
+          scopes: "channels:read, channels:history, chat:write",
+          envVar: "SLACK_MCP_TOKEN",
+          authMode: "oauth",
+          tools: ["get_channel_digest", "search_thread_messages", "draft_guarded_post"]
+        },
+        {
+          id: "07-linear",
+          slug: "linear-issues-mcp",
+          name: "07. Linear Issues MCP",
+          category: "core",
+          badge: "PACK 06",
+          badgeClass: "pb-core",
+          url: "https://linear-mcp.example.com/mcp",
+          scopes: "issues:read, cycles:read, issues:write",
+          envVar: "LINEAR_MCP_TOKEN",
+          authMode: "oauth",
+          tools: ["search_linear_issues", "get_sprint_triage", "transition_issue_state"]
+        },
+        {
+          id: "08-hubspot",
+          slug: "hubspot-crm-mcp",
+          name: "08. HubSpot CRM MCP",
+          category: "core",
+          badge: "PACK 06",
+          badgeClass: "pb-core",
+          url: "https://hubspot-mcp.example.com/mcp",
+          scopes: "crm.objects.contacts.read, crm.objects.deals.read, crm.objects.notes.write",
+          envVar: "HUBSPOT_MCP_TOKEN",
+          authMode: "oauth",
+          tools: ["search_crm_contacts", "get_pipeline_deals", "create_deal_desk_note"]
+        },
+        {
+          id: "09-airtable",
+          slug: "airtable-records-mcp",
+          name: "09. Airtable Records MCP",
+          category: "ops",
+          badge: "PACK 06",
+          badgeClass: "pb-core",
+          url: "https://airtable-mcp.example.com/mcp",
+          scopes: "schema.bases:read, data.records:read, data.records:write",
+          envVar: "AIRTABLE_MCP_TOKEN",
+          authMode: "oauth",
+          tools: ["get_base_schema", "query_airtable_records", "upsert_airtable_record"]
+        },
+        {
+          id: "10-jira",
+          slug: "jira-cloud-mcp",
+          name: "10. Jira Cloud MCP",
+          category: "core",
+          badge: "PACK 06",
+          badgeClass: "pb-core",
+          url: "https://jira-mcp.example.com/mcp",
+          scopes: "read:jira-work, write:jira-work, read:jira-user",
+          envVar: "JIRA_MCP_TOKEN",
+          authMode: "oauth",
+          tools: ["search_jira_issues", "get_sprint_velocity", "guarded_issue_transition_comment"]
+        },
+        {
+          id: "11-zendesk",
+          slug: "zendesk-support-mcp",
+          name: "11. Zendesk Support MCP",
+          category: "ops",
+          badge: "PACK 06",
+          badgeClass: "pb-core",
+          url: "https://zendesk-mcp.example.com/mcp",
+          scopes: "tickets:read, tickets:write, users:read",
+          envVar: "ZENDESK_MCP_TOKEN",
+          authMode: "oauth",
+          tools: ["search_sla_ticket_queue", "get_ticket_thread_digest", "draft_ticket_response"]
+        },
+        {
+          id: "12-supabase",
+          slug: "supabase-readonly-mcp",
+          name: "12. Supabase Readonly MCP",
+          category: "ops",
+          badge: "PACK 06",
+          badgeClass: "pb-core",
+          url: "https://supabase-mcp.example.com/mcp",
+          scopes: "rest:schema.read, rest:rows.read, metrics:read",
+          envVar: "SUPABASE_MCP_TOKEN",
+          authMode: "oauth",
+          tools: ["get_postgrest_catalog", "query_rls_readonly", "get_aggregate_metrics"]
+        },
+        {
+          id: "13-google-calendar",
+          slug: "google-calendar-mcp",
+          name: "13. Google Calendar MCP",
+          category: "v4",
+          badge: "NEW v4.0",
+          badgeClass: "pb-v4",
+          url: "https://gcal-mcp.example.com/mcp",
+          scopes: "calendar:events.readonly, calendar:freebusy, calendar:events.write",
+          envVar: "GCAL_MCP_TOKEN",
+          authMode: "oauth",
+          tools: ["list_calendar_events", "check_free_busy", "create_calendar_event"]
+        },
+        {
+          id: "14-salesforce",
+          slug: "salesforce-crm-mcp",
+          name: "14. Salesforce CRM MCP",
+          category: "v4",
+          badge: "NEW v4.0",
+          badgeClass: "pb-v4",
+          url: "https://salesforce-mcp.example.com/mcp",
+          scopes: "api, soql:readonly, tasks:write",
+          envVar: "SALESFORCE_MCP_TOKEN",
+          authMode: "oauth",
+          tools: ["query_soql_readonly", "lookup_salesforce_account", "create_salesforce_task"]
+        },
+        {
+          id: "15-discord",
+          slug: "discord-ops-mcp",
+          name: "15. Discord Ops MCP",
+          category: "v4",
+          badge: "NEW v4.0",
+          badgeClass: "pb-v4",
+          url: "https://discord-mcp.example.com/mcp",
+          scopes: "messages:read, members:audit, alerts:write",
+          envVar: "DISCORD_MCP_TOKEN",
+          authMode: "oauth",
+          tools: ["read_channel_messages", "audit_guild_members", "post_ops_alert"]
+        },
+        {
+          id: "16-sentry",
+          slug: "sentry-triage-mcp",
+          name: "16. Sentry Triage MCP",
+          category: "v4",
+          badge: "NEW v4.0",
+          badgeClass: "pb-v4",
+          url: "https://sentry-mcp.example.com/mcp",
+          scopes: "issues:read, events:read, issues:write",
+          envVar: "SENTRY_MCP_TOKEN",
+          authMode: "oauth",
+          tools: ["list_unresolved_issues", "inspect_issue_stacktrace", "triage_sentry_issue"]
+        }
+      ];
+
+      const TAB_META = {
+        "mcp-json": { file: ".mcp.json", hint: "Save to project root as .mcp.json (Claude Code project-scoped MCP)", mime: "application/json" },
+        "desktop": { file: "claude_desktop_config.json", hint: "Merge into ~/Library/Application Support/Claude/claude_desktop_config.json (or %APPDATA%/Claude/)", mime: "application/json" },
+        "cursor": { file: "cursor-mcp.json", hint: "Save to project .cursor/mcp.json or global ~/.cursor/mcp.json", mime: "application/json" },
+        "cli": { file: "install-mcp-servers.sh", hint: "Run in terminal to register Streamable HTTP servers with Claude Code CLI", mime: "text/x-shellscript" }
+      };
+
+      let activeTab = "mcp-json";
+      let activeCategory = "all";
+      let customCounter = 1;
+      const selectedServers = [];
+
+      const elPresetSearch = document.getElementById("preset-search");
+      const elPresetList = document.getElementById("preset-list");
+      const elActiveStackList = document.getElementById("active-stack-list");
+      const elActiveStackCount = document.getElementById("active-stack-count");
+      const elOutConfig = document.getElementById("out-config");
+      const elActiveFileHint = document.getElementById("active-file-hint");
+      const elSummaryTbody = document.getElementById("summary-tbody");
+
+      const elKpiServers = document.getElementById("kpi-servers");
+      const elKpiTools = document.getElementById("kpi-tools");
+      const elKpiScopes = document.getElementById("kpi-scopes");
+
+      const elOptCliScopeWrap = document.getElementById("opt-cli-scope-wrap");
+      const elOptCliScope = document.getElementById("opt-cli-scope");
+      const elOptDesktopModeWrap = document.getElementById("opt-desktop-mode-wrap");
+      const elOptDesktopMode = document.getElementById("opt-desktop-mode");
+      const elOptIncludeHeaders = document.getElementById("opt-include-headers");
+      const elOptIncludeMeta = document.getElementById("opt-include-meta");
+
+      const elCustomSlug = document.getElementById("custom-slug");
+      const elCustomEnv = document.getElementById("custom-env");
+      const elCustomUrl = document.getElementById("custom-url");
+      const elCustomScopes = document.getElementById("custom-scopes");
+      const elCustomNotice = document.getElementById("custom-notice");
+      const elBtnAddCustom = document.getElementById("btn-add-custom");
+
+      const elBtnCopyConfig = document.getElementById("btn-copy-config");
+      const elBtnDlConfig = document.getElementById("btn-dl-config");
+      const elBtnDlBundle = document.getElementById("btn-dl-bundle");
+      const elBtnCopySummary = document.getElementById("btn-copy-summary");
+      const elCopyLive = document.getElementById("copy-live");
+
+      function clonePreset(p) {
+        return {
+          id: p.id,
+          slug: p.slug,
+          name: p.name,
+          badge: p.badge,
+          badgeClass: p.badgeClass,
+          url: p.url,
+          scopes: p.scopes,
+          envVar: p.envVar,
+          authMode: p.authMode,
+          tools: p.tools.slice(),
+          isCustom: Boolean(p.isCustom)
+        };
+      }
+
+      function slugify(raw) {
+        const s = (raw || "")
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9_-]+/g, "-")
+          .replace(/^-+|-+$/g, "");
+        return s || "remote-mcp";
+      }
+
+      function sanitizeEnvVar(raw) {
+        return (raw || "")
+          .trim()
+          .toUpperCase()
+          .replace(/[^A-Z0-9_]+/g, "_")
+          .replace(/^_+|_+$/g, "");
+      }
+
+      function normalizeUrl(raw) {
+        const trimmed = (raw || "").trim();
+        if (!trimmed) return "https://mcp.example.com/mcp";
+        try {
+          const u = new URL(trimmed);
+          if (u.pathname.length > 1 && u.pathname.endsWith("/")) {
+            return (u.origin + u.pathname).replace(/\/+$/, "");
+          }
+          return u.pathname === "/" ? u.origin : u.origin + u.pathname;
+        } catch (_err) {
+          return trimmed.replace(/\/+$/, "");
+        }
+      }
+
+      function getDiscoveryUrl(endpointUrl) {
+        try {
+          const u = new URL(endpointUrl);
+          return u.origin + "/.well-known/oauth-protected-resource";
+        } catch (_err) {
+          return "N/A";
+        }
+      }
+
+      function parseScopes(raw) {
+        const out = [];
+        const seen = new Set();
+        const parts = (raw || "").split(/[\s,]+/);
+        for (let i = 0; i < parts.length; i += 1) {
+          const s = parts[i].trim();
+          if (s && !seen.has(s)) {
+            seen.add(s);
+            out.push(s);
+          }
+        }
+        return out;
+      }
+
+      function isSelected(id) {
+        for (let i = 0; i < selectedServers.length; i += 1) {
+          if (selectedServers[i].id === id) return true;
+        }
+        return false;
+      }
+
+      function togglePresetById(id) {
+        const idx = selectedServers.findIndex(function (s) { return s.id === id; });
+        if (idx >= 0) {
+          selectedServers.splice(idx, 1);
+        } else {
+          const p = PRESET_CATALOG.find(function (item) { return item.id === id; });
+          if (p) selectedServers.push(clonePreset(p));
+        }
+        renderAll();
+      }
+
+      function uniqueSlugs(servers) {
+        const counts = {};
+        return servers.map(function (s) {
+          const base = slugify(s.slug);
+          counts[base] = (counts[base] || 0) + 1;
+          return counts[base] === 1 ? base : base + "-" + counts[base];
+        });
+      }
+
+      function buildMcpJsonObject() {
+        const includeHeaders = elOptIncludeHeaders.checked;
+        const slugs = uniqueSlugs(selectedServers);
+        const obj = { mcpServers: {} };
+        for (let i = 0; i < selectedServers.length; i += 1) {
+          const srv = selectedServers[i];
+          const url = normalizeUrl(srv.url);
+          const entry = {
+            type: "http",
+            url: url
+          };
+          if (includeHeaders && srv.authMode === "bearer" && sanitizeEnvVar(srv.envVar)) {
+            entry.headers = {
+              Authorization: "Bearer ${" + sanitizeEnvVar(srv.envVar) + "}"
+            };
+          }
+          obj.mcpServers[slugs[i]] = entry;
+        }
+        return obj;
+      }
+
+      function buildCursorJsonObject() {
+        const includeHeaders = elOptIncludeHeaders.checked;
+        const slugs = uniqueSlugs(selectedServers);
+        const obj = { mcpServers: {} };
+        for (let i = 0; i < selectedServers.length; i += 1) {
+          const srv = selectedServers[i];
+          const url = normalizeUrl(srv.url);
+          const entry = {
+            url: url,
+            type: "http"
+          };
+          if (includeHeaders && srv.authMode === "bearer" && sanitizeEnvVar(srv.envVar)) {
+            entry.headers = {
+              Authorization: "Bearer ${env:" + sanitizeEnvVar(srv.envVar) + "}"
+            };
+          }
+          obj.mcpServers[slugs[i]] = entry;
+        }
+        return obj;
+      }
+
+      function buildDesktopJsonObject() {
+        const mode = elOptDesktopMode.value;
+        const includeHeaders = elOptIncludeHeaders.checked;
+        const slugs = uniqueSlugs(selectedServers);
+        const obj = { mcpServers: {} };
+        for (let i = 0; i < selectedServers.length; i += 1) {
+          const srv = selectedServers[i];
+          const url = normalizeUrl(srv.url);
+          const envName = sanitizeEnvVar(srv.envVar);
+          if (mode === "direct-http") {
+            const entry = {
+              type: "http",
+              url: url
+            };
+            if (includeHeaders && srv.authMode === "bearer" && envName) {
+              entry.headers = {
+                Authorization: "Bearer ${" + envName + "}"
+              };
+            }
+            obj.mcpServers[slugs[i]] = entry;
+          } else {
+            const args = ["-y", "mcp-remote", url];
+            if (includeHeaders && srv.authMode === "bearer" && envName) {
+              args.push("--header", "Authorization:${AUTH_HEADER}");
+            }
+            const entry = {
+              command: "npx",
+              args: args
+            };
+            if (includeHeaders && srv.authMode === "bearer" && envName) {
+              entry.env = {
+                AUTH_HEADER: "Bearer <SET_" + envName + ">"
+              };
+            }
+            obj.mcpServers[slugs[i]] = entry;
+          }
+        }
+        return obj;
+      }
+
+      function buildCliScript() {
+        const scope = elOptCliScope.value;
+        const includeHeaders = elOptIncludeHeaders.checked;
+        const includeMeta = elOptIncludeMeta.checked;
+        const slugs = uniqueSlugs(selectedServers);
+
+        if (selectedServers.length === 0) {
+          return "# Select at least one MCP preset or add a custom server.";
+        }
+
+        const lines = [];
+        if (includeMeta) {
+          lines.push("#!/usr/bin/env bash");
+          lines.push("set -euo pipefail");
+          lines.push("# Generated by ActionBridge Labs Claude & Cursor MCP Config Builder");
+          lines.push("");
+        }
+
+        for (let i = 0; i < selectedServers.length; i += 1) {
+          const srv = selectedServers[i];
+          const slug = slugs[i];
+          const url = normalizeUrl(srv.url);
+          const envName = sanitizeEnvVar(srv.envVar);
+          const scopeList = parseScopes(srv.scopes);
+
+          if (includeMeta) {
+            lines.push("# " + srv.name + (scopeList.length ? " | scopes: " + scopeList.join(" ") : " | public CORS"));
+          }
+          let cmd = "claude mcp add --transport http --scope " + scope + " " + slug + " " + url;
+          if (includeHeaders && srv.authMode === "bearer" && envName) {
+            cmd += ' --header "Authorization: Bearer ${' + envName + '}"';
+          }
+          lines.push(cmd);
+          if (includeMeta) {
+            lines.push("");
+          }
+        }
+        return lines.join("\n").replace(/\n+$/, "");
+      }
+
+      function getCurrentOutputText() {
+        if (activeTab === "mcp-json") return JSON.stringify(buildMcpJsonObject(), null, 2);
+        if (activeTab === "desktop") return JSON.stringify(buildDesktopJsonObject(), null, 2);
+        if (activeTab === "cursor") return JSON.stringify(buildCursorJsonObject(), null, 2);
+        return buildCliScript();
+      }
+
+      function renderPresetList() {
+        const q = elPresetSearch.value.trim().toLowerCase();
+        while (elPresetList.firstChild) {
+          elPresetList.removeChild(elPresetList.firstChild);
+        }
+
+        let visibleCount = 0;
+        for (let i = 0; i < PRESET_CATALOG.length; i += 1) {
+          const p = PRESET_CATALOG[i];
+          if (activeCategory !== "all" && p.category !== activeCategory) continue;
+          if (q) {
+            const hay = (p.name + " " + p.slug + " " + p.scopes + " " + p.tools.join(" ")).toLowerCase();
+            if (hay.indexOf(q) < 0) continue;
+          }
+          visibleCount += 1;
+
+          const checked = isSelected(p.id);
+          const item = document.createElement("label");
+          item.className = "preset-item" + (checked ? " selected" : "");
+          item.setAttribute("data-preset-id", p.id);
+
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = checked;
+          cb.addEventListener("change", function () {
+            togglePresetById(p.id);
+          });
+
+          const body = document.createElement("div");
+          body.className = "preset-body";
+
+          const top = document.createElement("div");
+          top.className = "preset-top";
+
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "preset-name";
+          nameSpan.textContent = p.name;
+
+          const badge = document.createElement("span");
+          badge.className = "preset-badge " + p.badgeClass;
+          badge.textContent = p.badge;
+
+          top.appendChild(nameSpan);
+          top.appendChild(badge);
+
+          const sub = document.createElement("div");
+          sub.className = "preset-sub";
+          sub.textContent = p.slug + " · " + p.tools.length + " tools" + (p.scopes ? " · " + p.scopes : " · public");
+
+          body.appendChild(top);
+          body.appendChild(sub);
+          item.appendChild(cb);
+          item.appendChild(body);
+          elPresetList.appendChild(item);
+        }
+
+        if (visibleCount === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "No presets match your filter. Try clearing the search box.";
+          elPresetList.appendChild(empty);
+        }
+      }
+
+      function renderActiveStack() {
+        elActiveStackCount.textContent = String(selectedServers.length);
+        while (elActiveStackList.firstChild) {
+          elActiveStackList.removeChild(elActiveStackList.firstChild);
+        }
+
+        if (selectedServers.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "No servers selected. Toggle presets on the left or add a custom server.";
+          elActiveStackList.appendChild(empty);
+          return;
+        }
+
+        for (let i = 0; i < selectedServers.length; i += 1) {
+          const srv = selectedServers[i];
+          const card = document.createElement("div");
+          card.className = "active-card";
+
+          const head = document.createElement("div");
+          head.className = "active-card-head";
+
+          const titleWrap = document.createElement("div");
+          titleWrap.style.display = "flex";
+          titleWrap.style.alignItems = "center";
+          titleWrap.style.gap = "8px";
+          titleWrap.style.flexWrap = "wrap";
+
+          const title = document.createElement("strong");
+          title.style.fontSize = "13.5px";
+          title.textContent = srv.name;
+
+          const badge = document.createElement("span");
+          badge.className = "preset-badge " + (srv.badgeClass || "pb-custom");
+          badge.textContent = srv.badge || "CUSTOM";
+
+          titleWrap.appendChild(title);
+          titleWrap.appendChild(badge);
+
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "btn btn-sm btn-rose";
+          removeBtn.textContent = "Remove";
+          removeBtn.addEventListener("click", (function (serverId) {
+            return function () {
+              const idx = selectedServers.findIndex(function (x) { return x.id === serverId; });
+              if (idx >= 0) {
+                selectedServers.splice(idx, 1);
+                renderAll();
+              }
+            };
+          })(srv.id));
+
+          head.appendChild(titleWrap);
+          head.appendChild(removeBtn);
+
+          const row1 = document.createElement("div");
+          row1.className = "active-fields";
+
+          const slugField = document.createElement("div");
+          const slugLabel = document.createElement("label");
+          slugLabel.textContent = "Slug";
+          slugLabel.style.display = "block";
+          slugLabel.style.fontSize = "11px";
+          slugLabel.style.color = "#94a3b8";
+          slugLabel.style.marginBottom = "3px";
+          const slugInput = document.createElement("input");
+          slugInput.type = "text";
+          slugInput.value = srv.slug;
+          slugInput.spellcheck = false;
+          slugInput.addEventListener("input", (function (sRef) {
+            return function (e) {
+              sRef.slug = e.target.value;
+              renderOutputsAndSummary();
+            };
+          })(srv));
+          slugField.appendChild(slugLabel);
+          slugField.appendChild(slugInput);
+
+          const urlField = document.createElement("div");
+          const urlLabel = document.createElement("label");
+          urlLabel.textContent = "Endpoint URL (/mcp)";
+          urlLabel.style.display = "block";
+          urlLabel.style.fontSize = "11px";
+          urlLabel.style.color = "#94a3b8";
+          urlLabel.style.marginBottom = "3px";
+          const urlInput = document.createElement("input");
+          urlInput.type = "url";
+          urlInput.value = srv.url;
+          urlInput.spellcheck = false;
+          urlInput.addEventListener("input", (function (sRef) {
+            return function (e) {
+              sRef.url = e.target.value;
+              renderOutputsAndSummary();
+            };
+          })(srv));
+          urlField.appendChild(urlLabel);
+          urlField.appendChild(urlInput);
+
+          row1.appendChild(slugField);
+          row1.appendChild(urlField);
+
+          const row2 = document.createElement("div");
+          row2.className = "active-fields-row2";
+
+          const scopesField = document.createElement("div");
+          const scopesLabel = document.createElement("label");
+          scopesLabel.textContent = "Scopes";
+          scopesLabel.style.display = "block";
+          scopesLabel.style.fontSize = "11px";
+          scopesLabel.style.color = "#94a3b8";
+          scopesLabel.style.marginBottom = "3px";
+          const scopesInput = document.createElement("input");
+          scopesInput.type = "text";
+          scopesInput.value = srv.scopes;
+          scopesInput.placeholder = "public (no auth required)";
+          scopesInput.spellcheck = false;
+          scopesInput.addEventListener("input", (function (sRef) {
+            return function (e) {
+              sRef.scopes = e.target.value;
+              renderOutputsAndSummary();
+            };
+          })(srv));
+          scopesField.appendChild(scopesLabel);
+          scopesField.appendChild(scopesInput);
+
+          const authField = document.createElement("div");
+          const authLabel = document.createElement("label");
+          authLabel.textContent = "Auth Mode";
+          authLabel.style.display = "block";
+          authLabel.style.fontSize = "11px";
+          authLabel.style.color = "#94a3b8";
+          authLabel.style.marginBottom = "3px";
+          const authSelect = document.createElement("select");
+          const optOauth = document.createElement("option");
+          optOauth.value = "oauth";
+          optOauth.textContent = "OAuth 2.1 (Auto)";
+          const optPublic = document.createElement("option");
+          optPublic.value = "public";
+          optPublic.textContent = "Public (No Token)";
+          const optBearer = document.createElement("option");
+          optBearer.value = "bearer";
+          optBearer.textContent = "Bearer Env Header";
+          authSelect.appendChild(optOauth);
+          authSelect.appendChild(optPublic);
+          authSelect.appendChild(optBearer);
+          authSelect.value = srv.authMode || "oauth";
+          authSelect.addEventListener("change", (function (sRef) {
+            return function (e) {
+              sRef.authMode = e.target.value;
+              if (sRef.authMode === "bearer" && !sRef.envVar) {
+                sRef.envVar = sanitizeEnvVar(sRef.slug) + "_TOKEN";
+              }
+              renderOutputsAndSummary();
+            };
+          })(srv));
+          authField.appendChild(authLabel);
+          authField.appendChild(authSelect);
+
+          row2.appendChild(scopesField);
+          row2.appendChild(authField);
+
+          card.appendChild(head);
+          card.appendChild(row1);
+          card.appendChild(row2);
+
+          if (srv.tools && srv.tools.length > 0) {
+            const tags = document.createElement("div");
+            tags.className = "tool-tags";
+            for (let t = 0; t < srv.tools.length; t += 1) {
+              const tag = document.createElement("span");
+              tag.className = "tool-tag";
+              tag.textContent = srv.tools[t];
+              tags.appendChild(tag);
+            }
+            card.appendChild(tags);
+          }
+
+          elActiveStackList.appendChild(card);
+        }
+      }
+
+      function renderOutputsAndSummary() {
+        const meta = TAB_META[activeTab];
+        elActiveFileHint.textContent = meta.hint;
+        elOptCliScopeWrap.style.display = activeTab === "cli" ? "flex" : "none";
+        elOptDesktopModeWrap.style.display = activeTab === "desktop" ? "flex" : "none";
+        elOutConfig.classList.toggle("wrap-lines", activeTab === "cli");
+        elOutConfig.textContent = getCurrentOutputText();
+
+        let totalTools = 0;
+        const uniqueScopeSet = new Set();
+        for (let i = 0; i < selectedServers.length; i += 1) {
+          totalTools += (selectedServers[i].tools || []).length;
+          const sl = parseScopes(selectedServers[i].scopes);
+          for (let j = 0; j < sl.length; j += 1) uniqueScopeSet.add(sl[j]);
+        }
+        elKpiServers.textContent = String(selectedServers.length);
+        elKpiTools.textContent = String(totalTools);
+        elKpiScopes.textContent = String(uniqueScopeSet.size);
+
+        while (elSummaryTbody.firstChild) {
+          elSummaryTbody.removeChild(elSummaryTbody.firstChild);
+        }
+        const slugs = uniqueSlugs(selectedServers);
+        if (selectedServers.length === 0) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 4;
+          td.style.color = "#94a3b8";
+          td.style.textAlign = "center";
+          td.textContent = "No active servers.";
+          tr.appendChild(td);
+          elSummaryTbody.appendChild(tr);
+          return;
+        }
+        for (let i = 0; i < selectedServers.length; i += 1) {
+          const srv = selectedServers[i];
+          const normUrl = normalizeUrl(srv.url);
+          const tr = document.createElement("tr");
+
+          const tdSlug = document.createElement("td");
+          tdSlug.className = "mono";
+          tdSlug.textContent = slugs[i];
+
+          const tdUrl = document.createElement("td");
+          tdUrl.className = "mono";
+          tdUrl.textContent = normUrl;
+
+          const tdDisc = document.createElement("td");
+          tdDisc.className = "mono";
+          tdDisc.textContent = srv.authMode === "public" ? "Public (no 401)" : getDiscoveryUrl(normUrl);
+
+          const tdScope = document.createElement("td");
+          const sl = parseScopes(srv.scopes);
+          tdScope.textContent = sl.length ? sl.join(", ") : "public";
+
+          tr.appendChild(tdSlug);
+          tr.appendChild(tdUrl);
+          tr.appendChild(tdDisc);
+          tr.appendChild(tdScope);
+          elSummaryTbody.appendChild(tr);
+        }
+      }
+
+      function renderAll() {
+        renderPresetList();
+        renderActiveStack();
+        renderOutputsAndSummary();
+      }
+
+      function buildMarkdownSummary() {
+        const slugs = uniqueSlugs(selectedServers);
+        const lines = [
+          "| Slug | Endpoint | RFC 9728 Metadata | Scopes |",
+          "| --- | --- | --- | --- |"
+        ];
+        for (let i = 0; i < selectedServers.length; i += 1) {
+          const srv = selectedServers[i];
+          const normUrl = normalizeUrl(srv.url);
+          const disc = srv.authMode === "public" ? "Public (no 401)" : getDiscoveryUrl(normUrl);
+          const sl = parseScopes(srv.scopes);
+          lines.push("| `" + slugs[i] + "` | `" + normUrl + "` | `" + disc + "` | " + (sl.length ? "`" + sl.join("`, `") + "`" : "public") + " |");
+        }
+        return lines.join("\n");
+      }
+
+      async function copyText(text, btn) {
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch (_err) {
+            copied = false;
+          }
+        }
+        if (!copied) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "readonly");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            copied = document.execCommand("copy");
+          } catch (_err) {
+            copied = false;
+          }
+          document.body.removeChild(ta);
+        }
+        const orig = btn.dataset.origLabel || btn.textContent;
+        btn.dataset.origLabel = orig;
+        btn.textContent = copied ? "Copied!" : "Copy failed";
+        if (copied) {
+          btn.classList.add("btn-copied");
+          elCopyLive.textContent = "Copied to clipboard.";
+        }
+        window.setTimeout(function () {
+          btn.textContent = orig;
+          btn.classList.remove("btn-copied");
+        }, 1400);
+      }
+
+      function downloadFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType || "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 500);
+      }
+
+      document.querySelectorAll(".tab-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeTab = btn.getAttribute("data-tab") || "mcp-json";
+          document.querySelectorAll(".tab-btn").forEach(function (b) {
+            const on = b === btn;
+            b.classList.toggle("active", on);
+            b.setAttribute("aria-selected", on ? "true" : "false");
+          });
+          renderOutputsAndSummary();
+        });
+      });
+
+      document.querySelectorAll("#category-filters .chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          activeCategory = chip.getAttribute("data-cat") || "all";
+          document.querySelectorAll("#category-filters .chip").forEach(function (c) {
+            c.classList.toggle("active", c === chip);
+          });
+          renderPresetList();
+        });
+      });
+
+      elPresetSearch.addEventListener("input", renderPresetList);
+
+      [elOptCliScope, elOptDesktopMode, elOptIncludeHeaders, elOptIncludeMeta].forEach(function (el) {
+        el.addEventListener("change", renderOutputsAndSummary);
+      });
+
+      document.getElementById("btn-sel-live").addEventListener("click", function () {
+        selectedServers.length = 0;
+        selectedServers.push(clonePreset(PRESET_CATALOG[0]));
+        renderAll();
+      });
+
+      document.getElementById("btn-sel-core4").addEventListener("click", function () {
+        selectedServers.length = 0;
+        ["01-stripe", "02-notion", "03-github", "04-shopify"].forEach(function (id) {
+          const p = PRESET_CATALOG.find(function (x) { return x.id === id; });
+          if (p) selectedServers.push(clonePreset(p));
+        });
+        renderAll();
+      });
+
+      document.getElementById("btn-sel-v4new").addEventListener("click", function () {
+        selectedServers.length = 0;
+        ["13-google-calendar", "14-salesforce", "15-discord", "16-sentry"].forEach(function (id) {
+          const p = PRESET_CATALOG.find(function (x) { return x.id === id; });
+          if (p) selectedServers.push(clonePreset(p));
+        });
+        renderAll();
+      });
+
+      document.getElementById("btn-sel-all").addEventListener("click", function () {
+        selectedServers.length = 0;
+        for (let i = 0; i < PRESET_CATALOG.length; i += 1) {
+          selectedServers.push(clonePreset(PRESET_CATALOG[i]));
+        }
+        renderAll();
+      });
+
+      document.getElementById("btn-sel-clear").addEventListener("click", function () {
+        selectedServers.length = 0;
+        renderAll();
+      });
+
+      elBtnAddCustom.addEventListener("click", function () {
+        const rawUrl = elCustomUrl.value.trim();
+        let parsed = null;
+        try {
+          parsed = new URL(rawUrl);
+        } catch (_err) {
+          parsed = null;
+        }
+        if (!parsed || (parsed.protocol !== "https:" && parsed.protocol !== "http:")) {
+          elCustomNotice.textContent = "Enter a valid http:// or https:// MCP endpoint URL.";
+          elCustomNotice.className = "notice-bar visible";
+          return;
+        }
+        const slug = slugify(elCustomSlug.value || parsed.hostname.split(".")[0] + "-mcp");
+        const envVar = sanitizeEnvVar(elCustomEnv.value);
+        const scopes = elCustomScopes.value.trim();
+        const serverObj = {
+          id: "custom-" + customCounter,
+          slug: slug,
+          name: "Custom: " + slug,
+          badge: "CUSTOM",
+          badgeClass: "pb-custom",
+          url: normalizeUrl(rawUrl),
+          scopes: scopes,
+          envVar: envVar,
+          authMode: envVar ? "bearer" : "oauth",
+          tools: [],
+          isCustom: true
+        };
+        customCounter += 1;
+        selectedServers.push(serverObj);
+
+        elCustomSlug.value = "";
+        elCustomEnv.value = "";
+        elCustomUrl.value = "";
+        elCustomScopes.value = "";
+        elCustomNotice.textContent = "Added " + slug + " to your active stack.";
+        elCustomNotice.className = "notice-bar visible ok";
+        renderAll();
+      });
+
+      elBtnCopyConfig.addEventListener("click", function () {
+        copyText(elOutConfig.textContent || "", elBtnCopyConfig);
+      });
+
+      elBtnDlConfig.addEventListener("click", function () {
+        const meta = TAB_META[activeTab];
+        downloadFile(meta.file, (elOutConfig.textContent || "") + "\n", meta.mime);
+      });
+
+      elBtnDlBundle.addEventListener("click", function () {
+        const bundle = {
+          generated_at: new Date().toISOString(),
+          dot_mcp_json: buildMcpJsonObject(),
+          claude_desktop_config_json: buildDesktopJsonObject(),
+          cursor_mcp_json: buildCursorJsonObject(),
+          claude_cli_commands: buildCliScript().split("\n").filter(Boolean)
+        };
+        downloadFile("mcp-multi-client-bundle.json", JSON.stringify(bundle, null, 2), "application/json");
+      });
+
+      elBtnCopySummary.addEventListener("click", function () {
+        copyText(buildMarkdownSummary(), elBtnCopySummary);
+      });
+
+      // Default selection: ActionBridge Live /mcp (6 public tools)
+      selectedServers.push(clonePreset(PRESET_CATALOG[0]));
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

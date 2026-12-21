@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pack 06 v4.0：本番MCP OAuth 2.1テンプレート16種（48ツール）完全解説 | ActionBridge Labs</title>
+  <meta name="description" content="Node 22＋Cloudflare Worker両対応の本番想定OAuth 2.1 Remote MCPサーバーテンプレート全16種（48ツール・16/16セルフテスト合格）。クーポンMCP19で約¥2,900（$19 / 通常$29）。48h移行代行スプリント（約¥22,500 / $149）とも比較解説。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/pack06-mcp-templates/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/pack06-mcp-templates/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/claude-mcp-server-templates/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/claude-mcp-server-templates/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="Pack 06 v4.0 — 本番MCP OAuth 2.1テンプレート全16種 / 48ツール（約¥2,900 / $19 w/ MCP19）" />
+  <meta property="og:description" content="Stripe・Notion・GitHubからGoogle Calendar・Salesforce・Discord・Sentryまで全16種。RFC 9728・PKCE S256・SSRFガード・dry_run安全保護付き。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/pack06-mcp-templates/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Pack 06 v4.0（16テンプレート / 48ツール）日本語公式ガイド" />
+  <meta name="twitter:description" content="約¥2,900（$19 w/ MCP19）・16/16セルフテスト合格。48h MCP移行代行（約¥22,500 / $149）も選択可能。" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Pack 06 v4.0：16種の本番想定MCP OAuth 2.1サーバーテンプレート（48ツール）完全ガイド",
+    "description": "Stripe、Notion、GitHub、Shopify、Postgres、Slack、Linear、HubSpot、Airtable、Jira、Zendesk、Supabaseに加え、v4.0でGoogle Calendar・Salesforce・Discord・Sentryを追加した全16テンプレート（48ツール）の仕様と価格（約¥2,900 / $19 w/ MCP19）、48h移行代行スプリント（約¥22,500 / $149）との比較。",
+    "url": "https://yibai2175-ai.github.io/jp/pack06-mcp-templates/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/jp/pack06-mcp-templates/",
+    "inLanguage": "ja",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "MCP Server Templates",
+      "OAuth 2.1",
+      "RFC 9728",
+      "PKCE S256",
+      "Cloudflare Workers",
+      "Node.js 22"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Pack 06 v4.0と無料MIT版 mcp-oauth21-starter の違いは何ですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "無料のmcp-oauth21-starterはHacker News読取専用リファレンス実装です。Pack 06 v4.0（約¥2,900 / $19 w/ MCP19）はStripe・Notion・GitHub・Google Calendar・Salesforce・Discord・Sentryなど商用SaaS・DB向け全16テンプレート（48ツール）と16/16自動セルフテストを収録しています。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "v4.0で新しく追加された4つのエンタープライズテンプレートは何ですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Google Calendar（予定取得・空き確認・dry_run付き作成）、Salesforce CRM（読取専用SOQL・取引先照会・dry_run付きタスク作成）、Discord Ops（履歴取得・メンバー監査・dry_run付き通知）、Sentry Triage（未解決Issue一覧・スタックトレース確認・dry_run付き解決/割当）の4種（計12ツール）です。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "日本円での支払い・クーポンMCP19の使い方は？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Gumroad決済は米ドル（USD）建てです。チェックアウト画面でコード MCP19 を入力すると通常$29（約¥4,400）から$10割引の$19（約¥2,900目安）で購入できます。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "自社独自APIの移行まで代行してもらえますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "はい。48h Done-For-You MCP移行代行スプリント（約¥22,500 / $149固定）をご予約いただければ、独自OpenAPI 3.0/3.1仕様書や既存Custom GPTから検証済みOAuth 2.1 Remote MCPサーバーを構築・納品します。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 20% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.7; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1060px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12.5px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.1em; color:var(--amber); text-transform:uppercase; }
+    h1 { font-size:clamp(25px,4vw,38px); line-height:1.25; margin:8px 0 14px; max-width:900px; }
+    h2 { font-size:22px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:16.5px; max-width:820px; margin:0 0 22px; }
+    .callout { background:#081a30; border:1px solid rgba(245,158,11,0.45); border-left:4px solid var(--amber); border-radius:12px; padding:14px 18px; margin:16px 0 26px; font-size:14.2px; color:#fef3c7; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:13.8px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-violet { background:#1b1740; color:var(--violet); }
+    .price { font-weight:800; color:#fff; font-size:21px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:12.5px; font-weight:600; display:block; margin-top:2px; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; margin:14px 0 24px; background:var(--panel); border:1px solid var(--border); border-radius:12px; overflow:hidden; font-size:13.5px; }
+    th, td { text-align:left; padding:10px 13px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel-alt); color:#fff; font-weight:700; }
+    tr:last-child td { border-bottom:none; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    details.faq { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-bottom:10px; }
+    details.faq summary { cursor:pointer; font-weight:700; color:#fff; font-size:15px; }
+    details.faq p { margin:10px 0 0; color:var(--muted); font-size:14px; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } th, td { padding:9px; font-size:12.5px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/jp/">JPハブ</a>
+        <a href="/jp/tools/">無料ツール9種</a>
+        <a href="/jp/custom-gpt-to-skill-md/">SKILL.md移行</a>
+        <a href="/jp/rfc-9728-oauth-mcp-guide/">RFC 9728</a>
+        <a href="/jp/custom-gpt-mcp-migration/">MCP移行</a>
+        <a href="/guides/">全ガイド</a>
+        <a href="/claude-mcp-server-templates/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / Pack 06 v4.0 本番MCPテンプレート全16種</div>
+
+    <section>
+      <div class="kicker">PACK 06 v4.0 · 16テンプレート / 48ツール · 16/16セルフテスト合格</div>
+      <h1>Pack 06 v4.0：本番想定MCP OAuth 2.1サーバーテンプレート全16種（48ツール）</h1>
+      <p class="lead">
+        Stripe・Notion・GitHubなどの定番SaaSから、<code>v4.0</code>で新追加されたGoogle Calendar・Salesforce CRM・Discord Ops・Sentry Triageまで。すべてのテンプレートが依存ゼロNode 22サーバー＋Cloudflare Worker両対応で、RFC 9728・OAuth 2.1 PKCE <code>S256</code>・SSRFガード・<code>dry_run</code>保護を標準装備しています。
+      </p>
+      <div class="callout">
+        <strong>特別価格クーポン <code>MCP19</code>：</strong> チェックアウト時に<code>MCP19</code>を入力すると、通常<code>$29</code>（約¥4,400）→ <strong><code>$19</code>（約¥2,900目安）</strong>で購入できます。決済通貨は米ドル（USD）です。
+      </div>
+      <div class="cta-row">
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v4.0 を入手（約¥2,900 / $19）→</a>
+        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/tzjabr">48h移行代行（約¥22,500 / $149）→</a>
+        <a class="btn" href="/tools/claude-cursor-mcp-config-builder/">16種プリセット設定ビルダー →</a>
+      </div>
+    </section>
+
+    <section>
+      <h2>1. 全16テンプレート・48ツール一覧（<code>v4.0</code>）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>テンプレート名</th>
+              <th>主なツール（各3ツール）</th>
+              <th>バージョン</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>01</td><td><strong>Stripe</strong></td><td>課金・顧客検索・返金プレビュー（<code>dry_run</code>対応）</td><td>継続収録</td></tr>
+            <tr><td>02</td><td><strong>Notion</strong></td><td>ページ検索・DB取得・ページ作成（<code>dry_run</code>対応）</td><td>継続収録</td></tr>
+            <tr><td>03</td><td><strong>GitHub</strong></td><td>Issue/PR検索・ファイル参照・コメント作成</td><td>継続収録</td></tr>
+            <tr><td>04</td><td><strong>Shopify</strong></td><td>注文/商品取得・在庫確認・下書き更新</td><td>継続収録</td></tr>
+            <tr><td>05</td><td><strong>Postgres</strong></td><td>読取専用SQL・スキーマ一覧・安全制限クエリ</td><td>読取専用</td></tr>
+            <tr><td>06</td><td><strong>Slack</strong></td><td>チャンネル検索・履歴取得・メッセージ送信</td><td>継続収録</td></tr>
+            <tr><td>07</td><td><strong>Linear</strong></td><td>Issue一覧・状態参照・チケット作成</td><td>継続収録</td></tr>
+            <tr><td>08</td><td><strong>HubSpot</strong></td><td>コンタクト検索・商談参照・メモ登録</td><td>継続収録</td></tr>
+            <tr><td>09</td><td><strong>Airtable</strong></td><td>ベース取得・レコード検索・行追加</td><td>継続収録</td></tr>
+            <tr><td>10</td><td><strong>Jira</strong></td><td>JQL検索・課題詳細・コメント/作成</td><td>継続収録</td></tr>
+            <tr><td>11</td><td><strong>Zendesk</strong></td><td>チケット一覧・会話参照・返信下書き</td><td>継続収録</td></tr>
+            <tr><td>12</td><td><strong>Supabase</strong></td><td>読取専用テーブル照会・RPC参照・RLS前提設計</td><td>読取専用</td></tr>
+            <tr><td>13</td><td><strong>Google Calendar</strong></td><td>予定一覧・空き時間確認・予定作成（<code>dry_run</code>）</td><td><span class="tag tag-emerald">v4.0 新着</span></td></tr>
+            <tr><td>14</td><td><strong>Salesforce CRM</strong></td><td>読取専用SOQL・取引先照会・タスク作成（<code>dry_run</code>）</td><td><span class="tag tag-emerald">v4.0 新着</span></td></tr>
+            <tr><td>15</td><td><strong>Discord Ops</strong></td><td>履歴読取・メンバー監査・アラート投稿（<code>dry_run</code>）</td><td><span class="tag tag-emerald">v4.0 新着</span></td></tr>
+            <tr><td>16</td><td><strong>Sentry Triage</strong></td><td>未解決Issue一覧・スタックトレース確認・解決/割当（<code>dry_run</code>）</td><td><span class="tag tag-emerald">v4.0 新着</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. 全テンプレートに標準実装されたセキュリティ要件</h2>
+      <div class="grid">
+        <div class="card">
+          <div>
+            <span class="tag">RFC 9728 + 401</span>
+            <h3>完全準拠ディスカバリー</h3>
+            <p><code>/.well-known/oauth-protected-resource</code>メタデータJSONと未認証時の<code>401 WWW-Authenticate: Bearer resource_metadata=...</code>を実装。</p>
+          </div>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag tag-emerald">OAuth 2.1 PKCE S256</span>
+            <h3>静的APIキー非露出</h3>
+            <p>PKCE <code>S256</code>検証を必須化し、各SaaSのAPIキーはサーバー側の環境変数のみに隔離します。</p>
+          </div>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag tag-amber">SSRFガード &amp; dry_run</span>
+            <h3>安全重視のツール設計</h3>
+            <p>書き込み系操作に<code>dry_run</code>プレビュー保護を組み込み、16本すべての自動セルフテストが合格する品質を維持。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. 導入プラン比較（無料MIT vs Pack 06 v4.0 vs 48h代行）</h2>
+      <div class="grid">
+        <div class="card">
+          <div>
+            <span class="tag tag-emerald">無料 · MITライセンス</span>
+            <h3>mcp-oauth21-starter</h3>
+            <div class="price">¥0 ($0) <span>学習・検証用リファレンス</span></div>
+            <p>Hacker News読取専用の単体OAuth 2.1 + RFC 9728スターター。<code>openapi-to-mcp-ts</code>（第8 MITリポジトリ）と併用すれば独自APIの雛形生成も可能。</p>
+          </div>
+          <a class="btn" href="https://github.com/yibai2175-ai/mcp-oauth21-starter">GitHubで見る →</a>
+        </div>
+        <div class="card card-featured">
+          <div>
+            <span class="tag tag-amber">一番人気 · 16テンプレート / 48ツール</span>
+            <h3>Pack 06 v4.0 本番キット</h3>
+            <div class="price">約¥2,900 ($19) <span>コード MCP19（通常 $29 / 約¥4,400）</span></div>
+            <p>商用SaaS・DB 16種のNode 22＋Cloudflare Worker実装（<code>worker.ts</code> / <code>wrangler.toml</code>含む）とモックモード・一括セルフテストを収録。</p>
+          </div>
+          <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v4.0 を購入 →</a>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag">DONE-FOR-YOU · 48時間納品</span>
+            <h3>48h MCP移行代行スプリント</h3>
+            <div class="price">約¥22,500 ($149) <span>固定価格（USD決済）</span></div>
+            <p>自社独自のOpenAPI 3.0/3.1仕様や廃止予定のCustom GPTを、RFC 9728検証済みのOAuth 2.1 Remote MCPサーバーへ48時間以内に移行納品。</p>
+          </div>
+          <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/tzjabr">代行スプリントを予約 →</a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>4. よくある質問（FAQ）</h2>
+      <details class="faq" open>
+        <summary>Pack 06 v4.0と無料MIT版 mcp-oauth21-starter の違いは何ですか？</summary>
+        <p>無料MIT版はHacker Newsリーダーの最小リファレンス実装です。Pack 06 <code>v4.0</code>は16種類の実務向けSaaS/DBサーバー（48ツール）とNode 22 / Cloudflare Worker両対応コードを収録しています。</p>
+      </details>
+      <details class="faq">
+        <summary>v4.0で新しく追加された4つのエンタープライズテンプレートは何ですか？</summary>
+        <p>Google Calendar・Salesforce CRM・Discord Ops・Sentry Triageの4テンプレート（計12ツール、すべて<code>dry_run</code>安全保護付き）が追加されました。</p>
+      </details>
+      <details class="faq">
+        <summary>日本円での支払い・クーポンMCP19の使い方は？</summary>
+        <p>Gumroadの決済画面で<code>MCP19</code>を入力すると、<code>$29</code>から<code>$10</code>割引の<code>$19</code>（約¥2,900目安・USD決済）になります。</p>
+      </details>
+      <details class="faq">
+        <summary>自社独自APIの移行まで代行してもらえますか？</summary>
+        <p>はい。<code>$149</code>（約¥22,500目安）の48h MCP移行代行スプリントにて、独自OpenAPI仕様や既存Custom GPTの完全移行・検証を承ります。</p>
+      </details>
+    </section>
+
+    <section>
+      <h2>関連ガイド・無料ツール</h2>
+      <div class="cross-links">
+        <a class="pill-link" href="/tools/claude-cursor-mcp-config-builder/">16種プリセット設定ビルダー →</a>
+        <a class="pill-link" href="/tools/oauth21-pkce-s256-generator/">PKCE S256ジェネレーター →</a>
+        <a class="pill-link" href="/jp/rfc-9728-oauth-mcp-guide/">RFC 9728 完全ガイド →</a>
+        <a class="pill-link" href="/jp/custom-gpt-to-skill-md/">SKILL.md 移行ガイド →</a>
+        <a class="pill-link" href="/claude-mcp-server-templates/" hreflang="en" lang="en">English Version →</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>お問い合わせ: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/claim/">注文受取ポータル</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

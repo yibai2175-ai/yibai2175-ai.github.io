@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Claude Code, Cursor &amp; Claude Desktop MCP OAuth 2.1 Setup Guide | ActionBridge Labs</title>
+  <meta name="description" content="Step-by-step setup guide for connecting Claude Code, Cursor, and Claude Desktop to Remote Streamable HTTP MCP servers with OAuth 2.1, PKCE S256, and RFC 9728 metadata discovery. Includes free PKCE generator and multi-client config builder." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/claude-code-mcp-oauth-setup/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/claude-code-mcp-oauth-setup/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/claude-code-mcp-oauth-setup/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="Claude Code, Cursor &amp; Claude Desktop — OAuth 2.1 + PKCE S256 + RFC 9728 MCP Setup" />
+  <meta property="og:description" content="Configure .mcp.json, .cursor/mcp.json, claude_desktop_config.json, and claude mcp add with working OAuth 2.1 PKCE S256 and RFC 9728 discovery." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/claude-code-mcp-oauth-setup/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Claude Code / Cursor / Desktop MCP OAuth 2.1 Setup Guide" />
+  <meta name="twitter:description" content="Free PKCE S256 generator, multi-client config builder, Pack 06 v4.0 (16 templates / 48 tools), and $149 48h Sprint." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Step-by-Step Claude Code, Cursor, and Claude Desktop OAuth 2.1 MCP Setup Guide",
+    "description": "Complete configuration walkthrough for Streamable HTTP Remote MCP clients using OAuth 2.1 Authorization Code + PKCE S256 and RFC 9728 Protected Resource Metadata, linking free tools (/tools/oauth21-pkce-s256-generator/, /tools/claude-cursor-mcp-config-builder/), live audit_rfc9728_config MCP tool, Pack 06 v4.0 (16 templates / 48 tools), and the $149 48h Sprint.",
+    "url": "https://yibai2175-ai.github.io/claude-code-mcp-oauth-setup/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/claude-code-mcp-oauth-setup/",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "Claude Code MCP",
+      "Cursor MCP",
+      "Claude Desktop MCP",
+      "OAuth 2.1",
+      "PKCE S256",
+      "RFC 9728"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Where do Claude Code, Cursor, and Claude Desktop store Remote MCP configuration files?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Claude Code uses project-level .mcp.json (or the claude mcp add --transport http CLI command). Cursor reads .cursor/mcp.json inside the workspace root. Claude Desktop reads claude_desktop_config.json under its OS application support directory. Use our free Multi-Client Config Builder to emit all four formats simultaneously."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why does my OAuth 2.1 MCP handshake fail before opening the browser login?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Most handshake failures occur when an unauthenticated POST /mcp does not return HTTP 401 with a WWW-Authenticate: Bearer resource_metadata header, or when /.well-known/oauth-protected-resource advertises a trailing-slash mismatch (/mcp/ instead of /mcp). Run audit_rfc9728_config or mcp-rfc9728-probe to verify."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Should I embed static API keys in .mcp.json or claude_desktop_config.json?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Committing static API keys or long-lived bearer tokens into client config files creates credential leak risk. Terminate OAuth 2.1 PKCE S256 at your Streamable HTTP gateway and keep upstream API keys exclusively in server-side environment secrets."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I test my live MCP connection without writing any code?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Attach our free zero-key 6-tool public endpoint via claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp and generate PKCE S256 and client configs in our free browser tools."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 20% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.65; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(28px,4.4vw,42px); line-height:1.15; margin:8px 0 14px; max-width:880px; }
+    h2 { font-size:23px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:17px; max-width:810px; margin:0 0 22px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .callout { background:#081a30; border:1px solid rgba(56,189,248,0.4); border-left:4px solid var(--cyan); border-radius:12px; padding:14px 18px; margin:16px 0 26px; font-size:14.5px; color:#e2e8f0; }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; line-height:1.55; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-violet { background:#1b1740; color:var(--violet); }
+    .price { font-weight:800; color:#fff; font-size:20px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; margin:14px 0 24px; background:var(--panel); border:1px solid var(--border); border-radius:12px; overflow:hidden; font-size:14px; }
+    th, td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel-alt); color:#fff; font-size:12.5px; letter-spacing:0.03em; text-transform:uppercase; }
+    tr:last-child td { border-bottom:none; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    details.faq { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-bottom:10px; }
+    details.faq summary { cursor:pointer; font-weight:700; color:#fff; font-size:15px; }
+    details.faq p { margin:10px 0 0; color:var(--muted); font-size:14px; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } th, td { padding:10px; font-size:13px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/">Hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/tools/">9 Free Tools</a>
+        <a href="/mcp/">MCP Workbench</a>
+        <a href="/lab/">14-Model Lab</a>
+        <a href="/store/">Store</a>
+        <a href="https://github.com/yibai2175-ai">GitHub</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / Claude Code, Cursor &amp; Desktop MCP OAuth 2.1 Setup</div>
+
+    <section>
+      <div class="kicker">OAuth 2.1 · PKCE S256 · RFC 9728 · Claude Code / Cursor / Claude Desktop</div>
+      <h1>Step-by-Step OAuth 2.1 MCP Setup for Claude Code, Cursor &amp; Claude Desktop</h1>
+      <p class="lead">
+        Most Remote MCP connection failures happen before a single tool runs — usually a missing <code>401 WWW-Authenticate</code> challenge, a trailing-slash mismatch in <code>/.well-known/oauth-protected-resource</code>, or a misformatted client JSON file. Follow this 4-step workflow and use our two new free browser generators to ship cleanly on the first try.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/tools/oauth21-pkce-s256-generator/">Open PKCE S256 Generator →</a>
+        <a class="btn btn-accent" href="/tools/claude-cursor-mcp-config-builder/">Open Multi-Client Config Builder →</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v4.0 ($19 w/ MCP19)</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/tzjabr">48h Migration Sprint ($149)</a>
+      </div>
+    </section>
+
+    <section>
+      <h2>Step 1 — Align RFC 9728 Discovery &amp; Canonical <code>/mcp</code> URI</h2>
+      <p style="color:var(--muted);font-size:15px;">
+        Your Streamable HTTP server must respond to unauthenticated <code>POST /mcp</code> with HTTP <code>401 Unauthorized</code> pointing clients to the Protected Resource Metadata document. Every URI must match strictly with <strong>no trailing slash</strong>.
+      </p>
+      <div class="code-box"># 1. Verify the 401 WWW-Authenticate challenge
+curl -i -X POST https://your-mcp-host.example/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize"}'
+
+# Expected header:
+# HTTP/2 401
+# WWW-Authenticate: Bearer resource_metadata="https://your-mcp-host.example/.well-known/oauth-protected-resource"
+
+# 2. Verify Protected Resource Metadata JSON
+curl -s https://your-mcp-host.example/.well-known/oauth-protected-resource</div>
+      <div class="code-box">{
+  "resource": "https://your-mcp-host.example/mcp",
+  "authorization_servers": ["https://auth.your-mcp-host.example"],
+  "bearer_methods_supported": ["header"],
+  "scopes_supported": ["mcp:read", "mcp:write"]
+}</div>
+    </section>
+
+    <section>
+      <h2>Step 2 — Generate Real Web Crypto PKCE <code>S256</code> &amp; Verify Flow</h2>
+      <p style="color:var(--muted);font-size:15px;">
+        OAuth 2.1 requires Authorization Code with PKCE using <code>code_challenge_method=S256</code> (never <code>plain</code>). Use <a href="/tools/oauth21-pkce-s256-generator/">Tool 08: OAuth 2.1 PKCE S256 Generator</a> to compute cryptographically random RFC 7636 <code>code_verifier</code>, Base64URL SHA-256 <code>code_challenge</code>, <code>state</code>, authorization URLs, and copyable <code>curl</code> verification snippets right inside your browser.
+      </p>
+      <div class="callout">
+        <strong>Audit live in 10 checks:</strong> Run <code>npx</code> / Node 22 with <a href="https://github.com/yibai2175-ai/mcp-rfc9728-probe"><code>mcp-rfc9728-probe</code></a> or invoke our 6th live zero-key MCP tool <code>audit_rfc9728_config</code> directly from Claude Code or Cursor.
+      </div>
+    </section>
+
+    <section>
+      <h2>Step 3 — Generate Exact Configs for All 3 Clients</h2>
+      <p style="color:var(--muted);font-size:15px;">
+        Skip syntax typos across editors. <a href="/tools/claude-cursor-mcp-config-builder/">Tool 09: Claude &amp; Cursor MCP Config Builder</a> includes instant presets for the live 6-tool ActionBridge <code>/mcp</code> endpoint plus all <strong>16 Pack 06 v4.0 templates</strong>.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th>Config Target</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Claude Code (CLI)</strong></td>
+              <td><code>claude mcp add --transport http ...</code></td>
+              <td>Attaches HTTP transport globally or per project with zero local Node process.</td>
+            </tr>
+            <tr>
+              <td><strong>Claude Code (Repo)</strong></td>
+              <td><code>.mcp.json</code></td>
+              <td>Commit-safe project config sharing endpoints without leaking secrets.</td>
+            </tr>
+            <tr>
+              <td><strong>Cursor IDE</strong></td>
+              <td><code>.cursor/mcp.json</code></td>
+              <td>Workspace-scoped MCP binding paired with <code>.cursor/rules/*.mdc</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>Claude Desktop</strong></td>
+              <td><code>claude_desktop_config.json</code></td>
+              <td>Uses remote URL or Streamable HTTP bridge configuration under OS App Support.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="code-box"># Instant test: attach our free zero-key 6-tool public endpoint in Claude Code
+claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp
+
+# Example .mcp.json / .cursor/mcp.json entry (no static API keys!)
+{
+  "mcpServers": {
+    "actionbridge": {
+      "type": "http",
+      "url": "https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp"
+    }
+  }
+}</div>
+    </section>
+
+    <section>
+      <h2>Step 4 — Common Handshake Errors &amp; Fast Fixes</h2>
+      <div class="grid">
+        <div class="card">
+          <div>
+            <span class="tag tag-amber">ERROR: TRAILING SLASH</span>
+            <h3><code>/mcp/</code> vs <code>/mcp</code> Mismatch</h3>
+            <p>Never auto-redirect <code>POST /mcp</code> to <code>/mcp/</code>. RFC 9728 compares <code>resource</code> strings verbatim, so redirects drop headers and invalidate token audience claims.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag tag-violet">ERROR: CORS PREFLIGHT</span>
+            <h3>Missing <code>Mcp-Session-Id</code></h3>
+            <p>Browser-based clients require <code>OPTIONS /mcp</code> to allow <code>Authorization</code> and expose <code>Mcp-Session-Id</code> via <code>Access-Control-Expose-Headers</code>.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag tag-emerald">ERROR: STATIC KEYS</span>
+            <h3>Hardcoded <code>X-API-Key</code></h3>
+            <p>Keep upstream SaaS tokens strictly in server env vars behind OAuth 2.1. Never paste production API keys inside <code>.mcp.json</code> or OpenAPI definitions.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Skip Manual OAuth Wiring</h2>
+      <div class="grid">
+        <div class="card">
+          <div>
+            <span class="tag tag-emerald">FREE BROWSER TOOLS</span>
+            <h3>Tools 08 &amp; 09</h3>
+            <div class="price">$0 <span>Zero backend</span></div>
+            <p>Generate PKCE <code>S256</code> pairs, RFC 9728 JSON, and multi-client configs for all 16 SaaS presets in seconds.</p>
+          </div>
+          <div class="cta-row" style="margin:0;">
+            <a class="btn" href="/tools/oauth21-pkce-s256-generator/">PKCE Tool →</a>
+            <a class="btn" href="/tools/claude-cursor-mcp-config-builder/">Config Builder →</a>
+          </div>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag tag-amber">PACK 06 v4.0 · 16 TEMPLATES / 48 TOOLS</span>
+            <h3>Production MCP OAuth 2.1 Kit</h3>
+            <div class="price">$19 <span>w/ MCP19 (reg. $29)</span></div>
+            <p>16 complete Node 22 + Cloudflare Worker servers (incl. new Google Calendar, Salesforce, Discord &amp; Sentry) passing 16/16 self-tests with RFC 9728 + PKCE <code>S256</code> + <code>dry_run</code> guards.</p>
+          </div>
+          <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v4.0 →</a>
+        </div>
+        <div class="card card-featured">
+          <div>
+            <span class="tag tag-amber">DONE-FOR-YOU · 48H SLA</span>
+            <h3>48h MCP Migration Sprint</h3>
+            <div class="price">$149 <span>Fixed scope</span></div>
+            <p>We wire OAuth 2.1 PKCE <code>S256</code>, RFC 9728 discovery, client configs, and 10-check probe verification for your API or retired Custom GPT in 48 hours.</p>
+          </div>
+          <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/tzjabr">Book $149 Sprint →</a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Frequently Asked Questions</h2>
+      <details class="faq" open>
+        <summary>Where do Claude Code, Cursor, and Claude Desktop store Remote MCP configuration files?</summary>
+        <p>Claude Code reads <code>.mcp.json</code> (or accepts <code>claude mcp add --transport http</code>). Cursor reads <code>.cursor/mcp.json</code>. Claude Desktop reads <code>claude_desktop_config.json</code>. Generate all four instantly at <a href="/tools/claude-cursor-mcp-config-builder/">/tools/claude-cursor-mcp-config-builder/</a>.</p>
+      </details>
+      <details class="faq">
+        <summary>Why does my OAuth 2.1 MCP handshake fail before opening the browser login?</summary>
+        <p>Check that unauthenticated <code>POST /mcp</code> returns <code>401</code> with <code>WWW-Authenticate: Bearer resource_metadata=...</code> and that <code>/.well-known/oauth-protected-resource</code> returns exact canonical <code>/mcp</code> without a trailing slash.</p>
+      </details>
+      <details class="faq">
+        <summary>Should I embed static API keys in .mcp.json or claude_desktop_config.json?</summary>
+        <p>No. Terminate OAuth 2.1 PKCE <code>S256</code> at your MCP gateway and store upstream keys strictly server-side.</p>
+      </details>
+      <details class="faq">
+        <summary>Can I test my live MCP connection without writing any code?</summary>
+        <p>Yes — attach our free zero-key 6-tool endpoint via <code>claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp</code> and inspect payloads in <a href="/tools/mcp-jsonrpc-tester/">/tools/mcp-jsonrpc-tester/</a>.</p>
+      </details>
+    </section>
+
+    <section>
+      <h2>Related Guides &amp; Tools</h2>
+      <div class="cross-links">
+        <a class="pill-link" href="/tools/oauth21-pkce-s256-generator/">PKCE S256 Generator →</a>
+        <a class="pill-link" href="/tools/claude-cursor-mcp-config-builder/">Config Builder →</a>
+        <a class="pill-link" href="/openapi-to-mcp-typescript/">OpenAPI → Zod/TS Guide →</a>
+        <a class="pill-link" href="/rfc-9728-oauth-mcp-guide/">RFC 9728 Deep-Dive →</a>
+        <a class="pill-link" href="/mcp-compliance-checklist/">2026 Compliance Checklist →</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/claim/">Order Claim Portal</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

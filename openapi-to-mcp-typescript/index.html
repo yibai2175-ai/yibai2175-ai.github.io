@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OpenAPI 3.0 / 3.1 to Zod &amp; TypeScript MCP Tools Guide | ActionBridge Labs</title>
+  <meta name="description" content="Deep-dive engineering guide to converting OpenAPI 3.0 and 3.1 specifications into typed Zod schemas, MCP tools.json manifests, safety annotations, and Streamable HTTP /mcp handlers using the zero-dependency MIT repo openapi-to-mcp-ts." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/openapi-to-mcp-typescript/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/openapi-to-mcp-typescript/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/openapi-to-mcp-typescript/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="OpenAPI 3.0 / 3.1 to Zod &amp; TypeScript MCP Tools — Engineering Guide" />
+  <meta property="og:description" content="Generate typed Zod schemas, MCP annotations, dry_run guards, and Streamable HTTP /mcp handlers from OpenAPI 3.0/3.1 with zero npm dependencies via openapi-to-mcp-ts." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/openapi-to-mcp-typescript/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="OpenAPI 3.0/3.1 to Zod &amp; TypeScript MCP Tools | ActionBridge Labs" />
+  <meta name="twitter:description" content="8th MIT repo openapi-to-mcp-ts, free browser previewer, Pack 06 v4.0 (16 templates / 48 tools, $19 w/ MCP19), and $149 48h Sprint." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Converting OpenAPI 3.0 and 3.1 Specs to Typed Zod and TypeScript MCP Tools",
+    "description": "Engineering guide covering cycle-safe local $ref and allOf resolution, MCP safety annotations, --dry-run-guard injection, Zod schema emission, and Streamable HTTP /mcp handler scaffolding using openapi-to-mcp-ts (8th MIT repo), /tools/openapi-to-mcp-preview/, Pack 06 v4.0 (16 templates / 48 tools), and the $149 48h Sprint.",
+    "url": "https://yibai2175-ai.github.io/openapi-to-mcp-typescript/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/openapi-to-mcp-typescript/",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "OpenAPI 3.0",
+      "OpenAPI 3.1",
+      "TypeScript",
+      "Zod",
+      "Model Context Protocol",
+      "Streamable HTTP",
+      "OAuth 2.1"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How does openapi-to-mcp-ts differ from the browser OpenAPI-to-MCP Previewer?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The browser tool at /tools/openapi-to-mcp-preview/ is ideal for instant zero-install JSON previews and quick Zod exports. The MIT Node 22 CLI openapi-to-mcp-ts adds YAML parsing, cycle-safe local $ref and allOf composition, --dry-run-guard injection on mutating routes, a runnable mcp-handler.mjs Streamable HTTP scaffold, and a reusable GitHub Action."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does openapi-to-mcp-ts install external npm packages?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. It runs strictly on Node.js 22 built-in modules with zero external runtime dependencies, making it safe for air-gapped CI pipelines and strict supply-chain audits."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How are MCP safety annotations inferred from OpenAPI HTTP methods?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "GET and HEAD operations receive readOnlyHint: true and destructiveHint: false. PUT operations default to idempotentHint: true. POST, PATCH, and DELETE operations receive readOnlyHint: false, with DELETE marked destructiveHint: true and optional dry_run: boolean guards injected when --dry-run-guard is enabled."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "When should I move from generated scaffolds to Pack 06 v4.0 or the $149 48h Sprint?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Use openapi-to-mcp-ts when you want to generate typed tool definitions from your own OpenAPI spec. Upgrade to Pack 06 v4.0 ($19 with code MCP19) for 16 production-hardened Node 22 and Cloudflare Worker OAuth 2.1 MCP servers (48 tools), or book the fixed-scope $149 48h Sprint for end-to-end delivery."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 20% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.65; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(28px,4.4vw,42px); line-height:1.15; margin:8px 0 14px; max-width:880px; }
+    h2 { font-size:23px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:17px; max-width:810px; margin:0 0 22px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .callout { background:#081a30; border:1px solid rgba(56,189,248,0.4); border-left:4px solid var(--cyan); border-radius:12px; padding:14px 18px; margin:16px 0 26px; font-size:14.5px; color:#e2e8f0; }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; line-height:1.55; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-violet { background:#1b1740; color:var(--violet); }
+    .price { font-weight:800; color:#fff; font-size:20px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; margin:14px 0 24px; background:var(--panel); border:1px solid var(--border); border-radius:12px; overflow:hidden; font-size:14px; }
+    th, td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel-alt); color:#fff; font-size:12.5px; letter-spacing:0.03em; text-transform:uppercase; }
+    tr:last-child td { border-bottom:none; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    details.faq { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-bottom:10px; }
+    details.faq summary { cursor:pointer; font-weight:700; color:#fff; font-size:15px; }
+    details.faq p { margin:10px 0 0; color:var(--muted); font-size:14px; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } th, td { padding:10px; font-size:13px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/">Hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/tools/">9 Free Tools</a>
+        <a href="/mcp/">MCP Workbench</a>
+        <a href="/lab/">14-Model Lab</a>
+        <a href="/store/">Store</a>
+        <a href="https://github.com/yibai2175-ai">GitHub</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / OpenAPI 3.0/3.1 to TypeScript &amp; Zod MCP</div>
+
+    <section>
+      <div class="kicker">8th MIT Repo · Zero-Dependency Node 22 · OpenAPI 3.0 / 3.1 → Zod + MCP</div>
+      <h1>Convert OpenAPI 3.0 / 3.1 Specs into Zod &amp; TypeScript MCP Tools</h1>
+      <p class="lead">
+        Hand-writing MCP tool schemas from REST API specs introduces silent drift, missing safety annotations, and dangerous write endpoints. Use our 8th MIT-licensed tool — <code>openapi-to-mcp-ts</code> — to deterministically emit <code>tools.json</code>, TypeScript <code>schemas.zod.ts</code>, and a Streamable HTTP <code>mcp-handler.mjs</code> scaffold directly from OpenAPI 3.0/3.1 JSON or YAML.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/yibai2175-ai/openapi-to-mcp-ts">MIT Repo: openapi-to-mcp-ts →</a>
+        <a class="btn btn-accent" href="/tools/openapi-to-mcp-preview/">Try Free Browser Previewer →</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v4.0 ($19 w/ MCP19)</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/tzjabr">48h Migration Sprint ($149)</a>
+      </div>
+      <div class="callout">
+        <strong>Instant browser check first?</strong> Paste your OpenAPI JSON (or try Stripe, Notion, or GitHub presets) in <a href="/tools/openapi-to-mcp-preview/">/tools/openapi-to-mcp-preview/</a> with zero install and zero backend storage. When you are ready for YAML, recursive <code>$ref</code>/<code>allOf</code> resolution, and CI enforcement, switch to <code>openapi-to-mcp-ts</code>.
+      </div>
+    </section>
+
+    <section>
+      <h2>1. Quickstart: Run <code>openapi-to-mcp-ts</code> in Node 22</h2>
+      <p style="color:var(--muted);font-size:15px;">
+        Built strictly with zero npm dependencies on Node.js 22 built-ins. Ships as a CLI (<code>bin/openapi-to-mcp.mjs</code>), ESM library (<code>src/index.mjs</code>), reusable GitHub Action (<code>action.yml</code>), and three fixture specs under <code>examples/</code>.
+      </p>
+      <div class="code-box">git clone https://github.com/yibai2175-ai/openapi-to-mcp-ts.git
+cd openapi-to-mcp-ts
+
+# Run the automated self-test suite
+node test/selftest.mjs
+node bin/openapi-to-mcp.mjs --self-test
+
+# Generate tools.json, schemas.zod.ts, and mcp-handler.mjs with dry_run guards
+node bin/openapi-to-mcp.mjs examples/stripe-billing.json \
+  --dry-run-guard \
+  --out-dir ./dist-stripe-mcp
+
+# Convert Notion or GitHub OpenAPI fixtures
+node bin/openapi-to-mcp.mjs examples/notion-docs.json --out-dir ./dist-notion-mcp
+node bin/openapi-to-mcp.mjs examples/github-ops.json --dry-run-guard --out-dir ./dist-github-mcp</div>
+    </section>
+
+    <section>
+      <h2>2. Generated Output Artifacts</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Artifact</th>
+              <th>Format</th>
+              <th>What It Produces</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>tools.json</code></td>
+              <td>MCP <code>tools/list</code> JSON</td>
+              <td>Normalized snake_case tool names, descriptions, resolved JSON Schema <code>inputSchema</code>, and inferred safety <code>annotations</code>.</td>
+            </tr>
+            <tr>
+              <td><code>schemas.zod.ts</code></td>
+              <td>TypeScript + Zod</td>
+              <td>Strict typed <code>z.object(...)</code> validators, enum/literal constraints, optional/nullable mappings, and inferred TypeScript input types.</td>
+            </tr>
+            <tr>
+              <td><code>mcp-handler.mjs</code></td>
+              <td>Node 22 Streamable HTTP</td>
+              <td>Minimal zero-dependency <code>POST /mcp</code> JSON-RPC 2.0 scaffold supporting <code>initialize</code>, <code>tools/list</code>, and safe <code>tools/call</code> stubs.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. Core Engineering Safeguards Built Into the Pipeline</h2>
+      <div class="grid">
+        <div class="card">
+          <div>
+            <span class="tag">CYCLE-SAFE $REF</span>
+            <h3>Local <code>$ref</code> &amp; <code>allOf</code> Resolution</h3>
+            <p>Resolves nested <code>#/components/schemas/*</code> pointers and merges <code>allOf</code> object compositions while tracking visited pointers to prevent infinite recursion on self-referential APIs.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag tag-emerald">SAFETY ANNOTATIONS</span>
+            <h3>MCP Hints Inferred per Verb</h3>
+            <p>Automatically sets <code>readOnlyHint</code>, <code>destructiveHint</code>, <code>idempotentHint</code>, and <code>openWorldHint</code> from HTTP methods so Claude Code, Cursor, and Desktop know when to prompt users.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag tag-amber">--DRY-RUN-GUARD</span>
+            <h3>Mutating Operation Protection</h3>
+            <p>Injects an optional <code>dry_run: boolean</code> parameter on <code>POST</code>, <code>PUT</code>, <code>PATCH</code>, and <code>DELETE</code> tools so AI agents can preview side effects before committing real writes.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>4. How Safety Annotations &amp; Zod Schemas Map</h2>
+      <div class="code-box">// Generated excerpt from schemas.zod.ts (--dry-run-guard enabled)
+import { z } from "zod";
+
+export const createRefundInputSchema = z.object({
+  payment_intent: z.string().describe("Stripe PaymentIntent ID"),
+  amount: z.number().int().positive().optional(),
+  reason: z.enum(["duplicate", "fraudulent", "requested_by_customer"]).optional(),
+  dry_run: z.boolean().optional().default(true)
+    .describe("Preview mutation payload without executing upstream write"),
+});
+
+export type CreateRefundInput = z.infer&lt;typeof createRefundInputSchema&gt;;</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>HTTP Method</th>
+              <th><code>readOnlyHint</code></th>
+              <th><code>destructiveHint</code></th>
+              <th><code>idempotentHint</code></th>
+              <th><code>dry_run</code> Guard</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>GET</code> / <code>HEAD</code></td><td><code>true</code></td><td><code>false</code></td><td><code>true</code></td><td>Not needed</td></tr>
+            <tr><td><code>PUT</code></td><td><code>false</code></td><td><code>false</code></td><td><code>true</code></td><td>Injected w/ flag</td></tr>
+            <tr><td><code>POST</code> / <code>PATCH</code></td><td><code>false</code></td><td><code>false</code></td><td><code>false</code></td><td>Injected w/ flag</td></tr>
+            <tr><td><code>DELETE</code></td><td><code>false</code></td><td><code>true</code></td><td><code>true</code></td><td>Injected w/ flag</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>5. CI Verification &amp; GitHub Action</h2>
+      <p style="color:var(--muted);font-size:15px;">
+        Add <code>openapi-to-mcp-ts</code> directly in pull requests to catch breaking OpenAPI changes before they ship to MCP clients, then validate your live endpoint with <a href="https://github.com/yibai2175-ai/mcp-rfc9728-probe"><code>mcp-rfc9728-probe</code></a>.
+      </p>
+      <div class="code-box">- name: Generate typed MCP tools &amp; Zod schemas
+  uses: yibai2175-ai/openapi-to-mcp-ts@v1.0.0
+  with:
+    spec: openapi.yaml
+    out-dir: ./generated-mcp
+    dry-run-guard: "true"</div>
+    </section>
+
+    <section>
+      <h2>6. Choose Your Path to Production</h2>
+      <div class="grid">
+        <div class="card">
+          <div>
+            <span class="tag tag-emerald">FREE · 8TH MIT REPO</span>
+            <h3>OpenAPI → MCP TypeScript CLI</h3>
+            <div class="price">$0 <span>MIT License</span></div>
+            <p>Zero-dependency Node 22 CLI, ESM library, GitHub Action, and 3 OpenAPI fixtures. Ideal for custom APIs and CI schema generation.</p>
+          </div>
+          <a class="btn" href="https://github.com/yibai2175-ai/openapi-to-mcp-ts">Clone on GitHub →</a>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag tag-amber">PACK 06 v4.0 · 16 TEMPLATES / 48 TOOLS</span>
+            <h3>Production SaaS MCP Kit</h3>
+            <div class="price">$19 <span>w/ MCP19 (reg. $29)</span></div>
+            <p>Skip boilerplate auth wiring. 16 ready-to-deploy Node 22 + Cloudflare Worker OAuth 2.1 servers: Stripe, Notion, GitHub, Shopify, Postgres, Slack, Linear, HubSpot, Airtable, Jira, Zendesk, Supabase, Google Calendar, Salesforce, Discord &amp; Sentry.</p>
+          </div>
+          <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v4.0 →</a>
+        </div>
+        <div class="card card-featured">
+          <div>
+            <span class="tag tag-amber">DONE-FOR-YOU · 48H SLA</span>
+            <h3>48h MCP Migration Sprint</h3>
+            <div class="price">$149 <span>Fixed scope</span></div>
+            <p>Send your OpenAPI 3.0/3.1 spec (or retired Custom GPT / Gem). Receive a deployed-ready OAuth 2.1 PKCE <code>S256</code> MCP server, typed Zod schemas, and RFC 9728 compliance report in 48 hours.</p>
+          </div>
+          <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/tzjabr">Book $149 Sprint →</a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>7. Frequently Asked Questions</h2>
+      <details class="faq" open>
+        <summary>How does openapi-to-mcp-ts differ from the browser OpenAPI-to-MCP Previewer?</summary>
+        <p>The browser previewer at <a href="/tools/openapi-to-mcp-preview/">/tools/openapi-to-mcp-preview/</a> runs instantaneously with zero install for JSON specs. The MIT CLI adds YAML parsing, cycle-safe <code>$ref</code>/<code>allOf</code> resolution, <code>--dry-run-guard</code> injection, runnable <code>mcp-handler.mjs</code> output, and CI GitHub Action automation.</p>
+      </details>
+      <details class="faq">
+        <summary>Does openapi-to-mcp-ts install external npm packages?</summary>
+        <p>No — it uses Node.js 22 built-ins exclusively with zero third-party runtime dependencies.</p>
+      </details>
+      <details class="faq">
+        <summary>How are MCP safety annotations inferred from OpenAPI HTTP methods?</summary>
+        <p><code>GET</code>/<code>HEAD</code> map to <code>readOnlyHint: true</code>; <code>PUT</code> and <code>DELETE</code> set <code>idempotentHint: true</code>; <code>DELETE</code> sets <code>destructiveHint: true</code>; mutating operations optionally gain a <code>dry_run: boolean</code> guard.</p>
+      </details>
+      <details class="faq">
+        <summary>When should I move from generated scaffolds to Pack 06 v4.0 or the $149 48h Sprint?</summary>
+        <p>Grab Pack 06 <code>v4.0</code> (<code>$19 w/ MCP19</code>) when you want 16 battle-tested OAuth 2.1 PKCE <code>S256</code> + RFC 9728 SaaS connectors (48 tools), or book the <code>$149</code> 48h Sprint for fixed-scope delivery of your own API.</p>
+      </details>
+    </section>
+
+    <section>
+      <h2>Related Guides &amp; Tools</h2>
+      <div class="cross-links">
+        <a class="pill-link" href="/tools/openapi-to-mcp-preview/">OpenAPI → MCP Preview Tool →</a>
+        <a class="pill-link" href="/claude-code-mcp-oauth-setup/">Claude Code / Cursor OAuth Setup →</a>
+        <a class="pill-link" href="/openapi-to-mcp-converter/">OpenAPI 3.x Auditor Guide →</a>
+        <a class="pill-link" href="/rfc-9728-oauth-mcp-guide/">RFC 9728 OAuth 2.1 Guide →</a>
+        <a class="pill-link" href="/claude-mcp-server-templates/">Compare Pack 06 v4.0 Templates →</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/claim/">Order Claim Portal</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lorenz Strange Attractor Chaos &amp; 2D Double-Slit Wave Interference Lab v4.0 | Yibai Studio</title>
+  <meta name="description" content="Interactive physics guide to twin-RK4 3D Lorenz chaotic strange attractors (Lyapunov divergence) and 2D double-slit quantum wave interference (which-path visibility V) inside the free 14-model 60fps /lab v4.0, Free Starter v3.0, and Mega-Bundle v4.0." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/lorenz-and-double-slit-lab/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/lorenz-and-double-slit-lab/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/lorenz-and-double-slit-lab/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="3D Lorenz Strange Attractor &amp; 2D Double-Slit Wave Interference — 60fps Lab v4.0" />
+  <meta property="og:description" content="Explore twin-RK4 chaos divergence and quantum double-slit interference visibility live at 60fps with Dark Cinema &amp; Lecture Paper themes." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/lorenz-and-double-slit-lab/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Lorenz Chaos &amp; Double-Slit Wave Lab v4.0 | Yibai Studio" />
+  <meta name="twitter:description" content="Models 13 &amp; 14 in /lab v4.0 (14 models total): twin-RK4 Lorenz strange attractor and 2D double-slit optical/quantum wave interference." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Interactive Physics Guide: Twin-RK4 3D Lorenz Attractor and 2D Double-Slit Wave Interference",
+    "description": "Mathematical and interactive walkthrough of Models 13 (lorenz_attractor) and 14 (wave_interference) in Yibai Studio's 14-model 60fps /lab v4.0, linked to Free Starter v3.0 (6 Colab scenes) and All-Access Mega-Bundle v4.0 ($45 w/ BUNDLE45).",
+    "url": "https://yibai2175-ai.github.io/lorenz-and-double-slit-lab/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/lorenz-and-double-slit-lab/",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": {
+      "@type": "Organization",
+      "name": "Yibai Studio",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "Lorenz Attractor",
+      "Chaos Theory",
+      "Lyapunov Exponent",
+      "Double-Slit Interference",
+      "Quantum Decoherence",
+      "Runge-Kutta RK4"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How does Model 13 (lorenz_attractor) visualize butterfly-effect sensitivity?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Model 13 integrates two Lorenz trajectories simultaneously using 4th-order Runge-Kutta (RK4) with classic defaults sigma=10, rho=28, and beta=2.667 separated initially by delta_x0 = 1e-4. A live inset plots log10(||delta_r(t)||) versus time to show exponential Lyapunov separation before saturation."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What parameters control the 2D double-slit wave interference simulation?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Model 14 lets you adjust optical wavelength lambda (400-700 nm), slit separation d (micrometers), screen distance L (cm), and which-path decoherence visibility V (0.00-1.00). The readout updates the exact fringe spacing delta_y = lambda * L / d in millimeters live."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I project both models in lectures and export video clips?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Both models run free at 60fps in any modern browser with zero login, support bright-classroom Lecture Paper mode (?theme=paper), and export 5-second WebM loops directly from the canvas."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Where can I download pure-Python Colab notebooks matching /lab?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Download the Free STEM & MCP Starter Pack v3.0 ($0+) for a verified 6-scene Google Colab notebook, or upgrade to All-Access Mega-Bundle v4.0 ($45 with code BUNDLE45) containing all 5 STEM packs upgraded to v2.0."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 22% 0%,#082838 0%,var(--bg) 52%); color:var(--text); line-height:1.65; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--emerald); text-transform:uppercase; }
+    h1 { font-size:clamp(28px,4.4vw,42px); line-height:1.15; margin:8px 0 14px; max-width:880px; }
+    h2 { font-size:23px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:17px; max-width:810px; margin:0 0 22px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--emerald); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; line-height:1.55; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-violet { background:#1b1740; color:var(--violet); }
+    .price { font-weight:800; color:#fff; font-size:20px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; margin:14px 0 24px; background:var(--panel); border:1px solid var(--border); border-radius:12px; overflow:hidden; font-size:14px; }
+    th, td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel-alt); color:#fff; font-size:12.5px; letter-spacing:0.03em; text-transform:uppercase; }
+    tr:last-child td { border-bottom:none; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    details.faq { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-bottom:10px; }
+    details.faq summary { cursor:pointer; font-weight:700; color:#fff; font-size:15px; }
+    details.faq p { margin:10px 0 0; color:var(--muted); font-size:14px; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } th, td { padding:10px; font-size:13px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/">Hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/tools/">9 Free Tools</a>
+        <a href="/lab/">14-Model Lab</a>
+        <a href="/spring-2027-stem-lecture-kit/">Spring 2027 Kit</a>
+        <a href="/store/">Store</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / Lorenz Attractor &amp; Double-Slit Wave Lab</div>
+
+    <section>
+      <div class="kicker">60fps Browser Lab v4.0 · Models 13 &amp; 14 · Dual Themes · 5s WebM Export</div>
+      <h1>3D Lorenz Strange Attractor &amp; 2D Double-Slit Wave Interference at 60fps</h1>
+      <p class="lead">
+        Two flagship physics engines launched inside the free 14-model HTML5 Canvas STEM Lab (<code>v4.0</code>): rotate a twin-RK4 3D Lorenz chaotic attractor as trajectories separate exponentially from <code>Δx₀ = 1e-4</code>, and sweep which-path quantum decoherence visibility <code>V</code> across a real-time 2D double-slit wave field.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-accent" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=lorenz_attractor">Launch Model 13: Lorenz Attractor →</a>
+        <a class="btn btn-primary" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=wave_interference">Launch Model 14: Double-Slit Waves →</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/adsbb">Free Starter Pack v3.0 ($0+)</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Mega-Bundle v4.0 ($45 w/ BUNDLE45)</a>
+      </div>
+    </section>
+
+    <section>
+      <h2>1. Model 13 — Lorenz Strange Attractor Chaos (Twin RK4)</h2>
+      <p style="color:var(--muted);font-size:15px;">
+        Direct link: <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=lorenz_attractor"><code>/lab?model=lorenz_attractor</code></a> (append <code>&amp;theme=paper</code> for bright classroom projection).
+      </p>
+      <div class="grid">
+        <div class="card">
+          <div>
+            <span class="tag tag-amber">3D PROJECTION · TWIN RK4</span>
+            <h3>Dual Trajectories on the Butterfly Lobe</h3>
+            <p>Watch two deterministic orbits evolve simultaneously from nearly identical states (<code>Δx₀ = 1e-4</code>). Rotate yaw smoothly in 3D with cyan/amber trails in Dark Cinema or high-contrast deep teal/crimson in Lecture Paper.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag tag-emerald">LIVE LYAPUNOV INSET</span>
+            <h3>Real-Time Separation Telemetry</h3>
+            <p>A synchronized right-hand chart plots <code>log10(‖Δr(t)‖)</code> vs. time while displaying live <code>x, y, z</code> coordinates and positive Lyapunov divergence rate before the orbit spans both lobes.</p>
+          </div>
+        </div>
+      </div>
+      <div class="code-box">dx/dt = sigma * (y - x)
+dy/dt = x * (rho - z) - y
+dz/dt = x * y - beta * z
+
+Defaults: sigma = 10.0 · rho = 28.0 · beta = 2.667 · delta_x0 = 1e-4
+Interactive sliders: sigma · rho · beta · 3D yaw angle · Reset twin state</div>
+    </section>
+
+    <section>
+      <h2>2. Model 14 — 2D Double-Slit Optical &amp; Quantum Wave Interference</h2>
+      <p style="color:var(--muted);font-size:15px;">
+        Direct link: <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=wave_interference"><code>/lab?model=wave_interference</code></a> (supports Dark Cinema, Lecture Paper &amp; 5s WebM capture).
+      </p>
+      <div class="grid">
+        <div class="card">
+          <div>
+            <span class="tag tag-violet">2D COHERENT WAVEFIELD</span>
+            <h3>Real-Time Phase &amp; Fringe Heatmap</h3>
+            <p>Two spherical wave emitters behind a barrier interfere in real time across a 2D optical field colored by physical wavelength <code>λ</code> (400–700 nm), illustrating constructive crests and nodal destructive rays.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag">DECOHERENCE VISIBILITY V</span>
+            <h3>Detector Screen &amp; Fringe Spacing</h3>
+            <p>Sweep which-path visibility <code>V</code> from <code>1.00</code> (pure coherent fringes) down to <code>0.00</code> (classical incoherent sum). Reads exact fringe spacing <code>Δy = λL / d</code> in millimeters live.</p>
+          </div>
+        </div>
+      </div>
+      <div class="code-box">I(y)    = I0 * [1 + V * cos(2 * pi * d * y / (lambda * L))] * sinc^2(pi * a * y / (lambda * L))
+delta_y = lambda * L / d
+
+Interactive sliders: wavelength lambda (400-700 nm) · slit spacing d (um) · screen distance L (cm) · visibility V (0.00-1.00)</div>
+    </section>
+
+    <section>
+      <h2>3. Classroom &amp; Creator Deep Links</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Use Case</th>
+              <th>One-Click Deep Link</th>
+              <th>Best Mode</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Nonlinear Dynamics / Chaos Lecture</td>
+              <td><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=lorenz_attractor&amp;theme=paper">Lorenz Attractor (Paper) →</a></td>
+              <td>Bright projector contrast</td>
+            </tr>
+            <tr>
+              <td>YouTube Shorts / Reels Chaos Loop</td>
+              <td><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=lorenz_attractor&amp;theme=dark">Lorenz Attractor (Dark) →</a></td>
+              <td>5s WebM capture ready</td>
+            </tr>
+            <tr>
+              <td>Quantum Measurement &amp; Optics Lecture</td>
+              <td><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=wave_interference&amp;theme=paper">Double-Slit Waves (Paper) →</a></td>
+              <td>Sweep V = 1.0 → 0.0 live</td>
+            </tr>
+            <tr>
+              <td>Full 14-Model Lab v4.0 Tour</td>
+              <td><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab">All 14 Models (/lab) →</a></td>
+              <td>Photonics to Lorenz &amp; Double-Slit</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>4. Go Beyond the Browser: Starter v3.0 &amp; Mega-Bundle v4.0</h2>
+      <div class="grid">
+        <div class="card">
+          <div>
+            <span class="tag tag-emerald">FREE LEAD MAGNET · v3.0</span>
+            <h3>Free STEM &amp; MCP Starter Pack v3.0</h3>
+            <div class="price">$0+ <span>Pay what you want</span></div>
+            <p>Upgraded to a verified <strong>6-scene</strong> zero-TeXLive Google Colab notebook (DCT, Photonic, Hofstadter, Neural Saddle, Double Pendulum Chaos &amp; Fourier Epicycles) plus offline LaTeX linter &amp; coupon vault.</p>
+          </div>
+          <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/adsbb">Download Starter v3.0 →</a>
+        </div>
+        <div class="card card-featured">
+          <div>
+            <span class="tag tag-amber">BEST VALUE · ALL 5 PACKS v2.0</span>
+            <h3>All-Access Mega-Bundle v4.0</h3>
+            <div class="price">$45 <span>w/ BUNDLE45 (reg. $59)</span></div>
+            <p>Every Yibai Studio STEM pack upgraded to <code>v2.0</code> ($106 value): 8 pure-Python dual-theme scenes, 5 SymPy + LaTeX referee CLI, 7 visual algorithms, 6 editable LaTeX workbooks &amp; dual 10-slide animated PPTX decks (232 native animations).</p>
+          </div>
+          <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Get Mega-Bundle v4.0 →</a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>5. Frequently Asked Questions</h2>
+      <details class="faq" open>
+        <summary>How does Model 13 (lorenz_attractor) visualize butterfly-effect sensitivity?</summary>
+        <p>It integrates two Lorenz orbits simultaneously via RK4 from a <code>1e-4</code> offset in <code>x</code> with defaults <code>σ=10</code>, <code>ρ=28</code>, <code>β=2.667</code>, plotting live <code>log10(‖Δr(t)‖)</code> divergence beside the rotating 3D attractor.</p>
+      </details>
+      <details class="faq">
+        <summary>What parameters control the 2D double-slit wave interference simulation?</summary>
+        <p>Sliders adjust optical wavelength <code>λ</code> (400–700 nm), slit spacing <code>d</code> (μm), screen distance <code>L</code> (cm), and which-path visibility <code>V</code> (0.00–1.00), updating fringe spacing <code>Δy = λL/d</code> live.</p>
+      </details>
+      <details class="faq">
+        <summary>Can I project both models in lectures and export video clips?</summary>
+        <p>Yes — free at 60fps with zero login, projector-ready <code>?theme=paper</code> mode, and 5-second WebM export.</p>
+      </details>
+      <details class="faq">
+        <summary>Where can I download pure-Python Colab notebooks matching /lab?</summary>
+        <p>Grab Free Starter Pack <code>v3.0</code> (<code>$0+</code>, 6 runnable Colab scenes) or All-Access Mega-Bundle <code>v4.0</code> (<code>$45 w/ BUNDLE45</code>).</p>
+      </details>
+    </section>
+
+    <section>
+      <h2>Related Guides &amp; Resources</h2>
+      <div class="cross-links">
+        <a class="pill-link" href="/double-pendulum-and-fourier-lab/">Double Pendulum &amp; Fourier Guide →</a>
+        <a class="pill-link" href="/free-physics-simulation-lab/">14-Model Lab Directory →</a>
+        <a class="pill-link" href="/spring-2027-stem-lecture-kit/">Spring 2027 Lecture Kit →</a>
+        <a class="pill-link" href="/tools/sympy-physics-verifier-cheatsheet/">SymPy Unit Checker Tool →</a>
+        <a class="pill-link" href="/guides/">All Guides Hub →</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/claim/">Order Claim Portal</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Migrate Retired Custom GPT Actions to OAuth 2.1 MCP Server | ActionBridge Labs</title>
+  <meta name="description" content="Step-by-step engineering guide to migrate retired Custom GPT Actions (Dec 11, 2026 consumer / Feb 28, 2027 Enterprise) to a Streamable HTTP OAuth 2.1 PKCE S256 Remote MCP server with RFC 9728 discovery and a 9-file Node 22 + Cloudflare Worker bundle." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/migrate-custom-gpt-to-mcp/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="Migrate Retired Custom GPT Actions to OAuth 2.1 MCP Server" />
+  <meta property="og:description" content="Replace retired Custom GPT OpenAPI Actions with Streamable HTTP /mcp, OAuth 2.1 PKCE S256, RFC 9728 metadata, and a 9-file Node 22 + Cloudflare Worker .ZIP bundle." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/migrate-custom-gpt-to-mcp/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Migrate Retired Custom GPT Actions to OAuth 2.1 MCP Server" />
+  <meta name="twitter:description" content="Dec 11, 2026 &amp; Feb 28, 2027 cutoffs, one-command claude mcp add probe, 9-check offline linter, and 9-file Node 22 + Cloudflare Worker migration bundle." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "ActionBridge MCP v1.4.0",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Cross-platform (Node.js 22, Cloudflare Workers, Streamable HTTP)",
+    "url": "https://yibai2175-ai.github.io/migrate-custom-gpt-to-mcp/",
+    "downloadUrl": "https://yibai4.gumroad.com/l/axmezq",
+    "softwareVersion": "1.4.0",
+    "description": "Deterministic OpenAPI-to-MCP migration linter and 9-file Node 22 + Cloudflare Worker bundle generator for replacing retired Custom GPT Actions with OAuth 2.1 PKCE S256 Remote MCP servers.",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "offers": [
+      {
+        "@type": "Offer",
+        "name": "ActionBridge Free Starter Pack",
+        "price": "0",
+        "priceCurrency": "USD",
+        "url": "https://yibai4.gumroad.com/l/adsbb"
+      },
+      {
+        "@type": "Offer",
+        "name": "ActionBridge Pass (9-File .ZIP Bundle)",
+        "price": "29",
+        "priceCurrency": "USD",
+        "url": "https://yibai4.gumroad.com/l/axmezq"
+      },
+      {
+        "@type": "Offer",
+        "name": "Hosted Remote MCP Pro (Monthly)",
+        "price": "19",
+        "priceCurrency": "USD",
+        "url": "https://yibai4.gumroad.com/l/yjrbd"
+      }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "When are Custom GPT Actions retired?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Consumer Custom GPTs were retired on December 11, 2026. Enterprise and FedRAMP environments follow on February 28, 2027. Existing external share URLs (chatgpt.com/g/...) and static API-key OpenAPI Actions stop working on modern MCP-based connectors."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why do static X-API-Key or Bearer headers fail in 2026 MCP clients?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Modern 2026 ChatGPT Connectors, Claude Custom Connectors, and Cursor enforce Streamable HTTP (/mcp) with RFC 9728 Protected Resource Metadata discovery and OAuth 2.1 Authorization Code + PKCE (S256). Static credentials embedded in OpenAPI YAML schemas are rejected; legacy keys must be injected server-side inside an OAuth-protected MCP gateway."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What must an unauthenticated POST /mcp probe return?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "It must return HTTP 401 Unauthorized with a WWW-Authenticate header pointing to Bearer resource_metadata=\"https://your-host/.well-known/oauth-protected-resource\". The canonical resource URI in that metadata must match your exact no-trailing-slash /mcp URL."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How can I test ActionBridge MCP in Claude Code without an API key?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Run: claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp. This connects directly to the public zero-key read-only server exposing diagnose_openapi_mcp_migration, audit_physics_latex, and autofix_physics_latex."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is included in the $29 ActionBridge Pass .ZIP bundle?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The one-time $29 ActionBridge Pass exports a 9-file migration bundle containing a Node 22 OAuth 2.1 PKCE server (server.mjs), Cloudflare Worker counterpart (worker.ts + wrangler.toml), portable SKILL.md, .mcp.json and Cursor configs, RFC 9728 metadata, deployment guide, and 1 zero-key BYOK client portal."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "When should I choose Hosted Remote MCP Pro ($19/mo) instead of self-hosting?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Choose Hosted Remote MCP Pro ($19/mo) if you manage multiple client or team integrations and want up to 10 live Streamable HTTP /mcp/:slug endpoints plus 10 zero-key BYOK client portals without maintaining Cloudflare Workers, TLS, or OAuth state yourself."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.6; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(27px,4.4vw,42px); line-height:1.15; margin:8px 0 14px; max-width:860px; }
+    h2 { font-size:23px; margin:42px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:17px; max-width:780px; margin:0 0 24px; }
+    .alert { background:#181020; border:1px solid rgba(251,113,133,0.45); border-left:4px solid var(--rose); border-radius:12px; padding:14px 18px; margin:18px 0 26px; font-size:14px; color:#ffe4e6; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:14px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; }
+    table { width:100%; border-collapse:collapse; margin:14px 0 24px; background:var(--panel); border:1px solid var(--border); border-radius:12px; overflow:hidden; font-size:14px; }
+    th, td { text-align:left; padding:12px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel-alt); color:#fff; font-size:13px; letter-spacing:0.03em; text-transform:uppercase; }
+    tr:last-child td { border-bottom:none; }
+    .table-wrap { overflow-x:auto; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .price { font-weight:800; color:#fff; font-size:20px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    ul.clean { padding-left:20px; color:var(--muted); font-size:15px; }
+    ul.clean li { margin-bottom:8px; }
+    ul.clean strong { color:#fff; }
+    details.faq { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-bottom:10px; }
+    details.faq summary { cursor:pointer; font-weight:700; color:#fff; font-size:15px; }
+    details.faq p { margin:10px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } th, td { padding:10px; font-size:13px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/">Hub</a>
+        <a href="/mcp/">MCP Workbench</a>
+        <a href="/lab/">60fps Lab</a>
+        <a href="/store/">Store</a>
+        <a href="/claim/">Claim</a>
+        <a href="https://github.com/yibai2175-ai/actionbridge-mcp">GitHub</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / Track A — Software &amp; AI Agencies / Custom GPT → OAuth 2.1 MCP Migration</div>
+
+    <section>
+      <div class="kicker">OpenAPI → Streamable HTTP · OAuth 2.1 PKCE S256 · RFC 9728</div>
+      <h1>Migrate Retired Custom GPT Actions to an OAuth 2.1 Remote MCP Server</h1>
+      <p class="lead">
+        Replace static API-key OpenAPI schemas and broken <code>chatgpt.com/g/...</code> links with a compliant Streamable HTTP (<code>/mcp</code>) server, server-side secret injection, and a zero-key-storage BYOK client portal—ready for Claude, ChatGPT Connectors, and Cursor.
+      </p>
+
+      <div class="alert">
+        <strong>Retirement Cutoffs:</strong> Consumer Custom GPTs were retired on <strong>December 11, 2026</strong>. Enterprise and FedRAMP cutoffs follow on <strong>February 28, 2027</strong>. Modern 2026 MCP clients reject static <code>X-API-Key</code> or shared <code>Bearer</code> headers inside OpenAPI specs.
+      </div>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/mcp/">Launch Free Diagnostic Workbench</a>
+        <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/axmezq">Get ActionBridge Pass — $29 (9-File .ZIP)</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/yjrbd">Hosted Pro — $19/mo (10 Endpoints)</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/adsbb">Free $0+ Starter Pack</a>
+      </div>
+    </section>
+
+    <section>
+      <h2>1. Connect the Live Zero-Key Reference MCP Server</h2>
+      <p style="color:var(--muted);font-size:15px;">
+        Test our public read-only Streamable HTTP server right inside Claude Code—no API key required. It exposes <code>diagnose_openapi_mcp_migration</code>, <code>audit_physics_latex</code>, and <code>autofix_physics_latex</code>.
+      </p>
+      <div class="code-box">claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp</div>
+      <p style="color:var(--muted);font-size:14px;">
+        Official MCP Registry namespace: <code>io.github.yibai2175-ai/actionbridge-mcp</code> (<strong>v1.4.0</strong>, MIT core engine).
+      </p>
+    </section>
+
+    <section>
+      <h2>2. Why Legacy Custom GPT Actions Fail in 2026</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Requirement</th>
+              <th>Retired Custom GPT Action</th>
+              <th>2026 Remote MCP Standard</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Transport</strong></td>
+              <td>Ad-hoc OpenAPI REST calls</td>
+              <td><strong>Streamable HTTP (<code>/mcp</code>)</strong> JSON-RPC</td>
+            </tr>
+            <tr>
+              <td><strong>Authentication</strong></td>
+              <td>Static <code>apiKey</code> or shared <code>Bearer</code> header</td>
+              <td><strong>OAuth 2.1 + PKCE (<code>S256</code>)</strong> with server-side secret injection</td>
+            </tr>
+            <tr>
+              <td><strong>Discovery</strong></td>
+              <td>Manual YAML paste into vendor UI</td>
+              <td><strong>RFC 9728</strong> <code>/.well-known/oauth-protected-resource</code></td>
+            </tr>
+            <tr>
+              <td><strong>401 Probe Contract</strong></td>
+              <td>Not enforced</td>
+              <td><code>401</code> + <code>WWW-Authenticate: Bearer resource_metadata="..."</code> matching exact no-trailing-slash <code>/mcp</code></td>
+            </tr>
+            <tr>
+              <td><strong>Tool Safety</strong></td>
+              <td>Prompt-only disclaimers</td>
+              <td>Protocol-level <code>readOnlyHint</code>, <code>destructiveHint</code>, <code>idempotentHint</code></td>
+            </tr>
+            <tr>
+              <td><strong>External Share Links</strong></td>
+              <td><code>chatgpt.com/g/...</code> (retired)</td>
+              <td>Standalone zero-key <strong>BYOK Client Portal (<code>/p/:slug</code>)</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. Audit Your OpenAPI 3.x Spec Offline (9 Deterministic Checks)</h2>
+      <p style="color:var(--muted);font-size:15px;">
+        Never paste private internal OpenAPI specs into an LLM just to check migration readiness. Clone the MIT CLI and run 9 deterministic checks locally in Node.js 22 with zero network calls:
+      </p>
+      <div class="code-box">git clone https://github.com/yibai2175-ai/actionbridge-mcp.git
+cd actionbridge-mcp
+node bin/actionbridge-lint.mjs --spec ./your-openapi.yaml --prompt ./instructions.md</div>
+      <ul class="clean">
+        <li><strong><code>RETIRED_HOST_LINK</code></strong> — flags dead <code>chatgpt.com/g/</code> and <code>gemini.google.com/gem</code> URLs.</li>
+        <li><strong><code>OPENAPI_PRESENT</code> / <code>OPENAPI_VALID</code></strong> — strict OpenAPI 3.x JSON/YAML parsing with recursive <code>$ref</code>/<code>allOf</code>/<code>oneOf</code>/<code>anyOf</code> resolution.</li>
+        <li><strong><code>HTTPS_UPSTREAM</code></strong> — blocks SSRF targets (<code>localhost</code>, <code>127.0.0.1</code>, <code>169.254.169.254</code>, RFC1918 ranges).</li>
+        <li><strong><code>STATIC_API_KEY_BLOCKER</code></strong> — catches embedded <code>apiKey</code>/<code>bearer</code> schemes that modern MCP hosts reject.</li>
+        <li><strong><code>OPERATION_IDS</code></strong> — verifies deterministic tool names (&le;64 chars) or synthesizes <code>method_path</code> slugs.</li>
+        <li><strong><code>MCP_ANNOTATIONS</code></strong> — infers <code>readOnlyHint</code>, <code>destructiveHint</code>, <code>idempotentHint</code>, and <code>openWorldHint</code>.</li>
+        <li><strong><code>SKILL_INSTRUCTIONS</code></strong> — extracts vendor-locked prompts into portable <code>SKILL.md</code> frontmatter.</li>
+        <li><strong><code>OAUTH_DISCOVERY</code></strong> — checks RFC 9728 metadata &amp; PKCE <code>S256</code> readiness.</li>
+        <li><strong><code>RFC9728_CANONICAL_PROBE</code></strong> (v1.4.0) — validates canonical no-trailing-slash <code>/mcp</code> resource URI alignment so DCR and discovery never fail silently.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>4. What Ships Inside the 9-File Node 22 + Cloudflare Worker .ZIP</h2>
+      <p style="color:var(--muted);font-size:15px;">
+        Exported directly from your diagnosed OpenAPI spec via the <strong>ActionBridge Pass ($29)</strong>:
+      </p>
+      <div class="grid">
+        <div class="card"><div><span class="tag">EDGE RUNTIME</span><h3>Cloudflare Worker + Wrangler</h3><p><code>worker.ts</code> and <code>wrangler.toml</code> with strict <code>401 WWW-Authenticate</code> RFC 9728 probe, OAuth 2.1 PKCE <code>S256</code>, and encrypted upstream secret injection.</p></div></div>
+        <div class="card"><div><span class="tag">SELF-HOSTED</span><h3>Zero-Dep Node 22 Server</h3><p><code>node-server/server.mjs</code> using native <code>node:http</code> + <code>node:crypto</code> for Cloud Run, Fly.io, Docker, or any VPS with canonical no-trailing-slash <code>/mcp</code>.</p></div></div>
+        <div class="card"><div><span class="tag">PORTABILITY</span><h3>SKILL.md, .mcp.json &amp; Portal</h3><p>Portable agent instructions, Claude/Cursor MCP config, deployment checklist, and 1 standalone zero-key-storage BYOK client portal link.</p></div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>5. Migration Options &amp; Pricing</h2>
+      <div class="grid">
+        <div class="card">
+          <div>
+            <span class="tag tag-emerald">ONE-TIME DOWNLOAD</span>
+            <h3>ActionBridge Pass (9-File .ZIP)</h3>
+            <div class="price">$29 <span>One-time</span></div>
+            <p>Node 22 OAuth 2.1 PKCE server, Cloudflare Worker, <code>SKILL.md</code>, Cursor config, RFC 9728 metadata, and 1 BYOK portal.</p>
+          </div>
+          <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/axmezq">Get ActionBridge Pass →</a>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag">HOSTED SAAS</span>
+            <h3>Hosted Remote MCP Pro</h3>
+            <div class="price">$19/mo <span>Up to 10 endpoints</span></div>
+            <p>10 live Streamable HTTP <code>/mcp/:slug</code> endpoints + 10 zero-key BYOK client portals. Zero DevOps or TLS upkeep.</p>
+          </div>
+          <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/yjrbd">Subscribe Pro →</a>
+        </div>
+        <div class="card" data-sku="pack06_mcp_kit">
+          <div>
+            <span class="tag tag-amber">NEW · 5 TEMPLATES</span>
+            <h3>Pack 06 — Production MCP Kit</h3>
+            <div class="price">$19 <span>w/ MCP19 (reg. $29)</span></div>
+            <p>5 working Node 22 + Cloudflare Worker OAuth 2.1 MCP servers (Stripe, Notion, GitHub, Shopify, Postgres read-only) with dry-run mock mode.</p>
+          </div>
+          <!-- TODO(coordinator): replace with direct Pack 06 Gumroad URL -->
+          <a class="btn" href="https://yibai4.gumroad.com">View on Gumroad →</a>
+        </div>
+        <div class="card" data-sku="mcp_migration_sprint">
+          <div>
+            <span class="tag tag-amber">DONE-FOR-YOU</span>
+            <h3>48h Migration Sprint</h3>
+            <div class="price">$149 <span>Fixed scope</span></div>
+            <p>We convert your retired Custom GPT or Gemini Gem + OpenAPI spec into a verified OAuth 2.1 MCP deployment in 48 hours.</p>
+          </div>
+          <!-- TODO(coordinator): replace with direct Migration Sprint Gumroad URL -->
+          <a class="btn" href="https://yibai4.gumroad.com">Book on Gumroad →</a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>6. Frequently Asked Questions</h2>
+      <details class="faq" open>
+        <summary>When are Custom GPT Actions retired?</summary>
+        <p>Consumer Custom GPTs were retired on December 11, 2026. Enterprise and FedRAMP environments follow on February 28, 2027. Existing external share URLs (<code>chatgpt.com/g/...</code>) and static API-key OpenAPI Actions stop working on modern MCP-based connectors.</p>
+      </details>
+      <details class="faq">
+        <summary>Why do static X-API-Key or Bearer headers fail in 2026 MCP clients?</summary>
+        <p>Modern 2026 ChatGPT Connectors, Claude Custom Connectors, and Cursor enforce Streamable HTTP (<code>/mcp</code>) with RFC 9728 Protected Resource Metadata discovery and OAuth 2.1 Authorization Code + PKCE (<code>S256</code>). Static credentials embedded in OpenAPI YAML schemas are rejected; legacy keys must be injected server-side inside an OAuth-protected MCP gateway.</p>
+      </details>
+      <details class="faq">
+        <summary>What must an unauthenticated POST /mcp probe return?</summary>
+        <p>It must return HTTP <code>401 Unauthorized</code> with a header <code>WWW-Authenticate: Bearer resource_metadata="https://your-host/.well-known/oauth-protected-resource"</code>. The canonical resource URI in that metadata must match your exact no-trailing-slash <code>/mcp</code> URL.</p>
+      </details>
+      <details class="faq">
+        <summary>How can I test ActionBridge MCP in Claude Code without an API key?</summary>
+        <p>Run <code>claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp</code>. This connects directly to the public zero-key read-only server exposing <code>diagnose_openapi_mcp_migration</code>, <code>audit_physics_latex</code>, and <code>autofix_physics_latex</code>.</p>
+      </details>
+      <details class="faq">
+        <summary>What is included in the $29 ActionBridge Pass .ZIP bundle?</summary>
+        <p>The one-time $29 ActionBridge Pass exports a 9-file migration bundle containing a Node 22 OAuth 2.1 PKCE server (<code>server.mjs</code>), Cloudflare Worker counterpart (<code>worker.ts</code> + <code>wrangler.toml</code>), portable <code>SKILL.md</code>, <code>.mcp.json</code> and Cursor configs, RFC 9728 metadata, deployment guide, and 1 zero-key BYOK client portal.</p>
+      </details>
+      <details class="faq">
+        <summary>When should I choose Hosted Remote MCP Pro ($19/mo) instead of self-hosting?</summary>
+        <p>Choose Hosted Remote MCP Pro ($19/mo) if you manage multiple client or team integrations and want up to 10 live Streamable HTTP <code>/mcp/:slug</code> endpoints plus 10 zero-key BYOK client portals without maintaining Cloudflare Workers, TLS, or OAuth state yourself.</p>
+      </details>
+    </section>
+
+    <section>
+      <h2>Related Guides &amp; Tools</h2>
+      <div class="cross-links">
+        <a class="pill-link" href="/migrate-gemini-gems-to-mcp/">Migrate Gemini Gems to SKILL.md &amp; MCP →</a>
+        <a class="pill-link" href="/physics-latex-checker/">Physics LaTeX Auto-Fixer →</a>
+        <a class="pill-link" href="/python-physics-animations/">Pure Python Physics Animations →</a>
+        <a class="pill-link" href="https://dev.to/yibai2175/migrating-retired-custom-gpts-and-gemini-gems-to-oauth-21-remote-mcp-servers-and-byok-portals-2oc5">Deep-Dive Dev.to Guide 01 →</a>
+        <a class="pill-link" href="https://dev.to/yibai2175/building-a-6-model-browser-physics-lab-and-zero-key-remote-mcp-server-for-scientific-auditing-2379">Dev.to Guide 05: Live MCP Architecture →</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/claim/">Order Claim Portal</a></span>
+    </footer>
+  </div>
+</body>
+</html>

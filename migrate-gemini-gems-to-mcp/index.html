@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Migrate Google Gemini Gems to Portable SKILL.md &amp; MCP | ActionBridge Labs</title>
+  <meta name="description" content="Replace sunset personal Google Gemini Gems (Dec 17, 2026 / March 2027 Workspace transition) with vendor-neutral SKILL.md instructions, .mcp.json configs, an offline MIT CLI linter, and zero-key BYOK client portals." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/migrate-gemini-gems-to-mcp/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="Migrate Google Gemini Gems to Portable SKILL.md &amp; MCP" />
+  <meta property="og:description" content="Dec 17, 2026 &amp; March 2027 transition guide: extract Gemini Gems into portable SKILL.md + OAuth 2.1 Remote MCP + zero-key BYOK portals." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/migrate-gemini-gems-to-mcp/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Migrate Google Gemini Gems to Portable SKILL.md &amp; MCP" />
+  <meta name="twitter:description" content="Offline MIT CLI linter, portable SKILL.md frontmatter, zero-key BYOK portals, ActionBridge Pass ($29), and Hosted Pro ($19/mo)." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "ActionBridge SKILL.md & MCP Exporter v1.4.0",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Cross-platform (Node.js 22, Cloudflare Workers, Browser)",
+    "url": "https://yibai2175-ai.github.io/migrate-gemini-gems-to-mcp/",
+    "downloadUrl": "https://yibai4.gumroad.com/l/axmezq",
+    "softwareVersion": "1.4.0",
+    "description": "Offline MIT CLI linter and portable SKILL.md + MCP exporter for migrating Google Gemini Gems into vendor-neutral agent workflows and zero-key BYOK client portals.",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "offers": [
+      {
+        "@type": "Offer",
+        "name": "ActionBridge Free Starter Pack",
+        "price": "0",
+        "priceCurrency": "USD",
+        "url": "https://yibai4.gumroad.com/l/adsbb"
+      },
+      {
+        "@type": "Offer",
+        "name": "ActionBridge Pass (9-File .ZIP Bundle)",
+        "price": "29",
+        "priceCurrency": "USD",
+        "url": "https://yibai4.gumroad.com/l/axmezq"
+      },
+      {
+        "@type": "Offer",
+        "name": "Hosted Remote MCP Pro (Monthly)",
+        "price": "19",
+        "priceCurrency": "USD",
+        "url": "https://yibai4.gumroad.com/l/yjrbd"
+      }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "When are Google Gemini Gems being transitioned?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Personal Google Gemini Gems were sunset on December 17, 2026, with Google Workspace transitions beginning in March 2027. Teams relying on gemini.google.com/gem/... links or proprietary system prompt boxes should export instructions into portable SKILL.md and .mcp.json formats."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is a portable SKILL.md file?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "SKILL.md is a plain Markdown specification with structured YAML frontmatter (name, description, allowed tools, safety rules, and constraints) that works across Claude Code, Cursor, Gemini CLI, and custom MCP hosts without rewriting prompts per vendor."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How does ActionBridge audit my Gemini Gem instructions offline?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The open-source MIT CLI (node bin/actionbridge-lint.mjs) runs completely offline in Node.js 22. It flags retired host links (gemini.google.com/gem and chatgpt.com/g/), vendor-locked tool phrases, and OpenAPI blockers without sending any data over the network."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do BYOK client portals replace shared Gem links?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "ActionBridge BYOK portals (/p/:slug) give external clients or subscribers a permanent browser URL pre-loaded with your assistant instructions and connected MCP tools. Users supply their own API key strictly in their local browser session with zero server-side key storage."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do I need Hosted Pro ($19/mo) or is the $29 ActionBridge Pass enough?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "For 1 self-hosted assistant with a Cloudflare Worker or Node 22 server, the one-time $29 ActionBridge Pass .ZIP is enough (includes 1 BYOK portal export). For agencies or SaaS teams managing up to 10 live /mcp/:slug endpoints and 10 hosted BYOK portals, choose Hosted Remote MCP Pro ($19/mo)."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I migrate both Gemini Gems and Custom GPTs with the same bundle?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Both retired assistant formats compile down to the exact same portable target: SKILL.md for instructions, .mcp.json for client wiring, Streamable HTTP /mcp with OAuth 2.1 PKCE S256 for backend actions, and a BYOK portal URL for external sharing."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 82% 0%,#161c42 0%,var(--bg) 52%); color:var(--text); line-height:1.6; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--violet); text-transform:uppercase; }
+    h1 { font-size:clamp(27px,4.4vw,42px); line-height:1.15; margin:8px 0 14px; max-width:860px; }
+    h2 { font-size:23px; margin:42px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:17px; max-width:780px; margin:0 0 24px; }
+    .alert { background:#15122b; border:1px solid rgba(167,139,250,0.45); border-left:4px solid var(--violet); border-radius:12px; padding:14px 18px; margin:18px 0 26px; font-size:14px; color:#ede9fe; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:14px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#1b1740; color:var(--violet); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .price { font-weight:800; color:#fff; font-size:20px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    table { width:100%; border-collapse:collapse; margin:14px 0 24px; background:var(--panel); border:1px solid var(--border); border-radius:12px; overflow:hidden; font-size:14px; }
+    th, td { text-align:left; padding:12px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel-alt); color:#fff; font-size:13px; letter-spacing:0.03em; text-transform:uppercase; }
+    tr:last-child td { border-bottom:none; }
+    .table-wrap { overflow-x:auto; }
+    details.faq { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-bottom:10px; }
+    details.faq summary { cursor:pointer; font-weight:700; color:#fff; font-size:15px; }
+    details.faq p { margin:10px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } th, td { padding:10px; font-size:13px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/">Hub</a>
+        <a href="/mcp/">MCP Workbench</a>
+        <a href="/lab/">60fps Lab</a>
+        <a href="/store/">Store</a>
+        <a href="/claim/">Claim</a>
+        <a href="https://github.com/yibai2175-ai/actionbridge-mcp">GitHub</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / Track A — Software &amp; AI Agencies / Gemini Gems → SKILL.md &amp; MCP Migration</div>
+
+    <section>
+      <div class="kicker">Vendor-Neutral Agents · SKILL.md · Offline MIT CLI · BYOK Portals</div>
+      <h1>Migrate Google Gemini Gems to Portable <code>SKILL.md</code> and Remote MCP</h1>
+      <p class="lead">
+        Stop locking critical prompts, rubrics, and tool workflows inside proprietary web UIs. Export retired Gemini Gems into plain Markdown <code>SKILL.md</code> specs, standard <code>.mcp.json</code> configs, and zero-key-storage BYOK client portals that run across Claude, Cursor, ChatGPT, and Gemini CLI.
+      </p>
+
+      <div class="alert">
+        <strong>Transition Timeline:</strong> Personal Google Gemini Gems were sunset on <strong>December 17, 2026</strong>. Google Workspace transitions begin in <strong>March 2027</strong>. Move your prompts and external share links to open standards before Workspace cutovers disrupt team or client workflows.
+      </div>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/mcp/">Open ActionBridge Workbench</a>
+        <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/axmezq">Get ActionBridge Pass — $29</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/yjrbd">Hosted Pro — $19/mo</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/adsbb">Free $0+ Starter Pack</a>
+      </div>
+    </section>
+
+    <section>
+      <h2>1. The 3-File Portable Replacement for Every Gemini Gem</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Gemini Gem Piece</th>
+              <th>Portable Open Standard</th>
+              <th>Why It Lasts</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>System Prompt Box</strong></td>
+              <td><code>SKILL.md</code> (YAML frontmatter + Markdown)</td>
+              <td>Version-controlled in Git; works in Claude, Cursor, Gemini CLI, and custom agents.</td>
+            </tr>
+            <tr>
+              <td><strong>Tools / External APIs</strong></td>
+              <td><code>.mcp.json</code> + Streamable HTTP <code>/mcp</code></td>
+              <td>OAuth 2.1 PKCE <code>S256</code> + explicit <code>readOnlyHint</code> / <code>destructiveHint</code> metadata.</td>
+            </tr>
+            <tr>
+              <td><strong>Shared <code>gem/...</code> URL</strong></td>
+              <td>BYOK Client Portal (<code>/p/:slug</code>)</td>
+              <td>Permanent share URL where clients bring their own key in-browser (zero server storage).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Example Portable <code>SKILL.md</code> Output</h2>
+      <p style="color:var(--muted);font-size:15px;">
+        Instead of losing nuanced rules when a Gem retires, ActionBridge compiles them into clean, diffable Markdown:
+      </p>
+      <div class="code-box">---
+name: revops-deal-reviewer
+description: Review live pipeline health before drafting follow-up emails.
+allowed-tools: mcp__actionbridge__list_deals, mcp__actionbridge__draft_followup
+safety: read-only default; require confirmation before destructive actions
+---
+
+# RevOps Deal Reviewer
+
+1. Always fetch live deal status via MCP before generating client copy.
+2. Flag stalled opportunities older than 14 days with specific next actions.
+3. Never trigger archive or delete endpoints without explicit user approval.</div>
+    </section>
+
+    <section>
+      <h2>3. Offline MIT CLI Audit (Zero Data Leaves Your Machine)</h2>
+      <p style="color:var(--muted);font-size:15px;">
+        Run our MIT-licensed linter locally in Node.js 22 to scan exported Gem prompts and OpenAPI files for retired URLs, vendor-locked phrases (like attached knowledge files or proprietary image generators), and OAuth 2.1 blockers:
+      </p>
+      <div class="code-box">git clone https://github.com/yibai2175-ai/actionbridge-mcp.git
+cd actionbridge-mcp
+npm run lint
+node bin/actionbridge-lint.mjs --prompt ./my-gem-instructions.md</div>
+      <p style="color:var(--muted);font-size:14px;">
+        Or connect directly to the live zero-key remote MCP server to run checks from inside your editor:
+      </p>
+      <div class="code-box">claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp</div>
+    </section>
+
+    <section>
+      <h2>4. Choose Your Migration Path</h2>
+      <div class="grid">
+        <div class="card">
+          <div>
+            <span class="tag tag-emerald">FREE $0+</span>
+            <h3>Starter Pack &amp; MIT CLI</h3>
+            <div class="price">$0+ <span>Pay what you want</span></div>
+            <p>Remote MCP quickstart, offline 9-check linter (GitHub MIT), and Colab sampler bundle.</p>
+          </div>
+          <a class="btn" href="https://yibai4.gumroad.com/l/adsbb">Download Free →</a>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag">SELF-HOSTED</span>
+            <h3>ActionBridge Pass (9-File .ZIP)</h3>
+            <div class="price">$29 <span>One-time</span></div>
+            <p>Exports <code>SKILL.md</code>, <code>.mcp.json</code>, Cursor config, Node 22 + Cloudflare Worker OAuth 2.1 server, and 1 zero-key BYOK portal.</p>
+          </div>
+          <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/axmezq">Get ActionBridge Pass →</a>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag">TEAM / AGENCY</span>
+            <h3>Hosted Remote MCP Pro</h3>
+            <div class="price">$19/mo <span>Up to 10 endpoints</span></div>
+            <p>10 live Streamable HTTP <code>/mcp/:slug</code> endpoints + 10 zero-key BYOK client portals to replace every retired Gem share link.</p>
+          </div>
+          <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/yjrbd">Subscribe Pro →</a>
+        </div>
+        <div class="card" data-sku="mcp_migration_sprint">
+          <div>
+            <span class="tag tag-amber">DONE-FOR-YOU</span>
+            <h3>48h Migration Sprint</h3>
+            <div class="price">$149 <span>Fixed scope</span></div>
+            <p>Send your Gemini Gem instructions and API spec; receive a tested OAuth 2.1 MCP server + <code>SKILL.md</code> + BYOK portal in 48 hours.</p>
+          </div>
+          <!-- TODO(coordinator): replace with direct Migration Sprint Gumroad URL -->
+          <a class="btn" href="https://yibai4.gumroad.com">Book on Gumroad →</a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>5. Frequently Asked Questions</h2>
+      <details class="faq" open>
+        <summary>When are Google Gemini Gems being transitioned?</summary>
+        <p>Personal Google Gemini Gems were sunset on December 17, 2026, with Google Workspace transitions beginning in March 2027. Teams relying on <code>gemini.google.com/gem/...</code> links or proprietary system prompt boxes should export instructions into portable <code>SKILL.md</code> and <code>.mcp.json</code> formats.</p>
+      </details>
+      <details class="faq">
+        <summary>What is a portable SKILL.md file?</summary>
+        <p><code>SKILL.md</code> is a plain Markdown specification with structured YAML frontmatter (name, description, allowed tools, safety rules, and constraints) that works across Claude Code, Cursor, Gemini CLI, and custom MCP hosts without rewriting prompts per vendor.</p>
+      </details>
+      <details class="faq">
+        <summary>How does ActionBridge audit my Gemini Gem instructions offline?</summary>
+        <p>The open-source MIT CLI (<code>node bin/actionbridge-lint.mjs</code>) runs completely offline in Node.js 22. It flags retired host links (<code>gemini.google.com/gem</code> and <code>chatgpt.com/g/</code>), vendor-locked tool phrases, and OpenAPI blockers without sending any data over the network.</p>
+      </details>
+      <details class="faq">
+        <summary>How do BYOK client portals replace shared Gem links?</summary>
+        <p>ActionBridge BYOK portals (<code>/p/:slug</code>) give external clients or subscribers a permanent browser URL pre-loaded with your assistant instructions and connected MCP tools. Users supply their own API key strictly in their local browser session with zero server-side key storage.</p>
+      </details>
+      <details class="faq">
+        <summary>Do I need Hosted Pro ($19/mo) or is the $29 ActionBridge Pass enough?</summary>
+        <p>For 1 self-hosted assistant with a Cloudflare Worker or Node 22 server, the one-time $29 ActionBridge Pass .ZIP is enough (includes 1 BYOK portal export). For agencies or SaaS teams managing up to 10 live <code>/mcp/:slug</code> endpoints and 10 hosted BYOK portals, choose Hosted Remote MCP Pro ($19/mo).</p>
+      </details>
+      <details class="faq">
+        <summary>Can I migrate both Gemini Gems and Custom GPTs with the same bundle?</summary>
+        <p>Yes. Both retired assistant formats compile down to the exact same portable target: <code>SKILL.md</code> for instructions, <code>.mcp.json</code> for client wiring, Streamable HTTP <code>/mcp</code> with OAuth 2.1 PKCE <code>S256</code> for backend actions, and a BYOK portal URL for external sharing.</p>
+      </details>
+    </section>
+
+    <section>
+      <h2>Related Guides &amp; Tools</h2>
+      <div class="cross-links">
+        <a class="pill-link" href="/migrate-custom-gpt-to-mcp/">Migrate Custom GPT Actions to MCP →</a>
+        <a class="pill-link" href="/physics-latex-checker/">Physics LaTeX Auto-Fixer →</a>
+        <a class="pill-link" href="/python-physics-animations/">Pure Python Physics Animations →</a>
+        <a class="pill-link" href="https://dev.to/yibai2175/migrating-retired-custom-gpts-and-gemini-gems-to-oauth-21-remote-mcp-servers-and-byok-portals-2oc5">Deep-Dive Dev.to Guide 01 →</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/claim/">Order Claim Portal</a></span>
+    </footer>
+  </div>
+</body>
+</html>

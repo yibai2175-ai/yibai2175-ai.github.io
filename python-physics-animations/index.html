@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pure Python Physics Animations Without TeXLive (Matplotlib + Colab) | Yibai Studio</title>
+  <meta name="description" content="Render broadcast-grade physics and math animations in pure Python without installing TeXLive. Explore our 8-model 60fps browser lab (Bloch, SSH, Hofstadter, ECC) with 5s WebM export, free Colab starter pack, and instant Matplotlib kits." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/python-physics-animations/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="Pure Python Physics Animations Without TeXLive" />
+  <meta property="og:description" content="Zero-TeXLive Matplotlib Computer Modern mathtext, multi-layer PIL bloom, 8-model 60fps browser lab (incl. Bloch, SSH, Hofstadter, ECC) with 5s WebM export &amp; Colab notebooks." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/python-physics-animations/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Pure Python Physics Animations Without TeXLive" />
+  <meta name="twitter:description" content="Skip 4 GB TeXLive installs. Pure Python + NumPy + Matplotlib physics visuals, 8-model 60fps lab with WebM export, Free $0+ Colab pack &amp; All-Access Bundle ($45 w/ BUNDLE45)." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Yibai Studio 8-Model Physics Lab & Pure-Python Animation Kits",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Web Browser, Python 3 (Google Colab, macOS, Linux, Windows)",
+    "url": "https://yibai2175-ai.github.io/python-physics-animations/",
+    "downloadUrl": "https://yibai4.gumroad.com/l/adsbb",
+    "softwareVersion": "2.5.0",
+    "description": "Zero-TeXLive pure-Python physics and CS animation kits plus an 8-model 60fps interactive browser lab (Photonic, Joukowsky, Conic, 8x8 DCT, Bloch, SSH, Hofstadter, ECC) with 5s WebM export and Google Colab notebooks.",
+    "author": {
+      "@type": "Organization",
+      "name": "Yibai Studio",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "offers": [
+      {
+        "@type": "Offer",
+        "name": "Free STEM & MCP Starter Pack (Colab)",
+        "price": "0",
+        "priceCurrency": "USD",
+        "url": "https://yibai4.gumroad.com/l/adsbb"
+      },
+      {
+        "@type": "Offer",
+        "name": "Pack 01 — STEM Visual Explainer Kit (w/ EARLY19)",
+        "price": "19",
+        "priceCurrency": "USD",
+        "url": "https://yibai4.gumroad.com/l/zndgil"
+      },
+      {
+        "@type": "Offer",
+        "name": "Pack 03 — Visual Algorithms & Quantum (w/ ALGO14)",
+        "price": "14",
+        "priceCurrency": "USD",
+        "url": "https://yibai4.gumroad.com/l/nvhfdx"
+      },
+      {
+        "@type": "Offer",
+        "name": "All-Access Mega-Bundle (Packs 01–05 w/ BUNDLE45)",
+        "price": "45",
+        "priceCurrency": "USD",
+        "url": "https://yibai4.gumroad.com/l/hrtmnw"
+      },
+      {
+        "@type": "Offer",
+        "name": "48h Custom STEM Animation Reel (15s)",
+        "price": "79",
+        "priceCurrency": "USD",
+        "url": "https://yibai4.gumroad.com/l/kodakm"
+      }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Do I need to install TeXLive or Manim to run these Python physics animations?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Every animation uses Matplotlib's built-in Computer Modern mathtext engine, NumPy, Pillow (for optional multi-layer bloom), and FFmpeg—zero 4 GB TeXLive installs required. All kits also ship with verified Google Colab .ipynb notebooks."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which 8 interactive models are inside the free 60fps browser lab?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The free browser lab (/lab) includes 8 real-time 60fps simulations: (1) Photonic Time-Reflection, (2) Joukowsky Airfoil Lift, (3) Shifted Extrema & Conic, (4) 8x8 2D DCT Cosine Basis, (5) Quantum Bloch Sphere & Lindblad, (6) 1D Topological SSH Winding, (7) Hofstadter Butterfly Fractal Spectrum, and (8) Elliptic Curve Cryptography (Group Law)."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I export video clips directly from the browser lab?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Each model supports 1080p PNG snapshot export, a Dark Cinema / Lecture Paper theme toggle, shareable URLs (?model=...&theme=...), and instant 5-second WebM recording straight from the HTML5 Canvas."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is the best value if I want all Python source kits and Colab notebooks?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The All-Access Mega-Bundle (Packs 01–05) with promo code BUNDLE45 is $45 (regularly $59) and includes every Yibai Studio kit plus 4 verified Google Colab .ipynb notebooks in one instant ZIP download."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do the kits include both 16:9 YouTube and 9:16 TikTok/Shorts formats?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Pack 01 ($19 w/ EARLY19) and Pack 03 ($14 w/ ALGO14) render both 16:9 widescreen and 9:16 vertical layouts in Dark Cinema and Lecture Paper themes."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I commission a bespoke 1080p animation for my paper, channel, or lecture?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Our 48h Custom STEM Animation service delivers SymPy-verified 1080p MP4 animations (16:9 and/or 9:16, Dark or Paper) for $79 (15s) or $149 (30–45s) via Gumroad."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 75% 0%,#0b2749 0%,var(--bg) 52%); color:var(--text); line-height:1.6; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(27px,4.4vw,42px); line-height:1.15; margin:8px 0 14px; max-width:860px; }
+    h2 { font-size:23px; margin:42px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:17px; max-width:780px; margin:0 0 24px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:14px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
+    .grid-kits { display:grid; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .price { font-weight:800; color:#fff; font-size:20px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    details.faq { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-bottom:10px; }
+    details.faq summary { cursor:pointer; font-weight:700; color:#fff; font-size:15px; }
+    details.faq p { margin:10px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/">Hub</a>
+        <a href="/lab/">60fps Lab</a>
+        <a href="/mcp/">MCP Workbench</a>
+        <a href="/store/">Store</a>
+        <a href="/claim/">Claim</a>
+        <a href="https://github.com/yibai2175-ai">GitHub</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / Track B — Physics, Math &amp; STEM / Pure Python Physics Animations</div>
+
+    <section>
+      <div class="kicker">Zero TeXLive · Matplotlib + NumPy · Google Colab · 5s WebM Export</div>
+      <h1>Pure Python Physics Animations Without Installing TeXLive</h1>
+      <p class="lead">
+        Skip multi-gigabyte LaTeX setups. Build crisp Computer Modern equations, multi-layer PIL bloom, and Dark Cinema / Lecture Paper explainers using pure Python—or explore all <strong>8 real-time 60fps models</strong> directly in your browser with instant <strong>5s WebM export</strong>.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/lab/">Launch 8-Model 60fps Lab</a>
+        <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/adsbb">Get Free $0+ Colab Starter Pack</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/hrtmnw">All-Access Bundle — $45 w/ BUNDLE45</a>
+        <a class="btn" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/showcase">Watch 1080p Reels</a>
+      </div>
+    </section>
+
+    <section>
+      <h2>1. Explore All 8 Live 60fps Browser Models (Free, 5s WebM Export)</h2>
+      <p style="color:var(--muted);font-size:15px;">
+        Every model supports Dark Cinema / Lecture Paper theme switching, shareable deep links (<code>?model=...&amp;theme=...</code>), 1080p PNG export, and 5-second WebM video capture straight from Canvas:
+      </p>
+      <div class="grid">
+        <div class="card"><div><span class="tag">01 · PHOTONICS</span><h3>Photonic Time-Reflection</h3><p>Abrupt refractive index jump conserving wavevector <em>k</em> with live forward &amp; time-reversed echo packets.</p></div><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=photonic">Open Model →</a></div>
+        <div class="card"><div><span class="tag">02 · AERODYNAMICS</span><h3>Joukowsky Airfoil Lift</h3><p>Conformal mapping streamlines, Kutta-condition snap, and live circulation telemetry.</p></div><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=joukowsky">Open Model →</a></div>
+        <div class="card"><div><span class="tag">03 · CALCULUS</span><h3>Shifted Extrema &amp; Conic</h3><p>Harmonic focal-chord invariance paired with live curve tangent &amp; extrema visualization.</p></div><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=calculus">Open Model →</a></div>
+        <div class="card"><div><span class="tag">04 · DSP &amp; JPEG</span><h3>8×8 2D Cosine Basis</h3><p>Interactive Zig-Zag 64-wave DCT reconstruction with real-time PSNR and Parseval energy bars.</p></div><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=dct">Open Model →</a></div>
+        <div class="card"><div><span class="tag">05 · QUANTUM</span><h3>Bloch Sphere &amp; Lindblad</h3><p>Rabi precession, T₁ relaxation &amp; T₂* dephasing dynamics, and purity Tr(ρ²) decay.</p></div><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=bloch">Open Model →</a></div>
+        <div class="card"><div><span class="tag">06 · TOPOLOGY</span><h3>1D SSH Winding &amp; Edge Modes</h3><p>Momentum-space Bloch loop paired with an exact N=16 Jacobi symmetric eigensolver.</p></div><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=ssh">Open Model →</a></div>
+        <div class="card"><div><span class="tag">07 · FRACTAL QM</span><h3>Hofstadter Butterfly</h3><p>Exact Harper equation eigenvalue spectrum E(α) across magnetic flux p/q with subband gap readout.</p></div><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=hofstadter">Open Model →</a></div>
+        <div class="card"><div><span class="tag">08 · CRYPTOGRAPHY</span><h3>Elliptic Curve Crypto (ECC)</h3><p>Real curve y² = x³ + ax + b, animated chord-and-tangent P + Q = R addition, and scalar multiplication k·P.</p></div><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=ecc">Open Model →</a></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Zero-TeXLive Matplotlib Equation Setup (3 Lines)</h2>
+      <p style="color:var(--muted);font-size:15px;">
+        Matplotlib ships with built-in Computer Modern glyphs (<code>usetex=False</code>), so equations render identically on Google Colab, laptops, and headless Linux CI in milliseconds:
+      </p>
+      <div class="code-box">import matplotlib.pyplot as plt
+
+plt.rcParams.update({
+    "text.usetex": False,
+    "mathtext.fontset": "cm",
+    "font.family": "serif",
+})</div>
+      <p style="color:var(--muted);font-size:14px;">
+        Browse free MIT teaser scripts in <a href="https://github.com/yibai2175-ai/python-stem-physics-animations">python-stem-physics-animations</a> and <a href="https://github.com/yibai2175-ai/visual-algorithms-python">visual-algorithms-python</a>.
+      </p>
+    </section>
+
+    <section>
+      <h2>3. Pure-Python Animation Kits, Colab Notebooks &amp; Custom Reels</h2>
+      <div class="grid-kits">
+        <div class="card">
+          <div>
+            <span class="tag tag-emerald">FREE $0+</span>
+            <h3>Free STEM &amp; MCP Starter Pack</h3>
+            <div class="price">$0+ <span>Pay what you want</span></div>
+            <p>Verified Colab sampler (DCT + Photonics + LaTeX linter), 2 MIT Python teasers &amp; remote MCP quickstart.</p>
+          </div>
+          <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/adsbb">Download Free →</a>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag tag-amber">BEST VALUE · 58% OFF</span>
+            <h3>All-Access Mega-Bundle (01–05)</h3>
+            <div class="price">$45 <span>w/ BUNDLE45 (reg. $59)</span></div>
+            <p>Every Yibai Studio kit + 4 verified Google Colab <code>.ipynb</code> notebooks in one instant ZIP.</p>
+          </div>
+          <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/hrtmnw">Get Bundle →</a>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag">PACK 01</span>
+            <h3>STEM Visual Explainer Kit</h3>
+            <div class="price">$19 <span>w/ EARLY19 (reg. $29)</span></div>
+            <p>5 pure-Python physics/math scenes (16:9 + 9:16, Dark &amp; Paper) + verified Colab <code>.ipynb</code>.</p>
+          </div>
+          <a class="btn" href="https://yibai4.gumroad.com/l/zndgil">Get Pack 01 →</a>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag">PACK 03</span>
+            <h3>Visual Algorithms &amp; Quantum</h3>
+            <div class="price">$14 <span>w/ ALGO14 (reg. $19)</span></div>
+            <p>64-wave DCT, RANDU vs Xoshiro FFT, 180° shutter, Bloch phasors, 2.5D bokeh + Colab <code>.ipynb</code>.</p>
+          </div>
+          <a class="btn" href="https://yibai4.gumroad.com/l/nvhfdx">Get Pack 03 →</a>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag">PACK 04</span>
+            <h3>AP/IB/Olympiad LaTeX + Python</h3>
+            <div class="price">$14 <span>w/ CALC14 (reg. $19)</span></div>
+            <p>4 editable <code>.tex</code> workbooks, PDFs, 60-pt teacher rubric, Python sims + Colab <code>.ipynb</code>.</p>
+          </div>
+          <a class="btn" href="https://yibai4.gumroad.com/l/evgdqu">Get Pack 04 →</a>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag">BESPOKE SERVICE</span>
+            <h3>48h Custom STEM Animation Reel</h3>
+            <div class="price">$79 / $149 <span>15s / 30–45s</span></div>
+            <p>SymPy-verified bespoke 1080p MP4 animations (16:9 and/or 9:16, Dark or Paper) for courses &amp; channels.</p>
+          </div>
+          <a class="btn" href="https://yibai4.gumroad.com/l/kodakm">Commission Reel →</a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>4. Frequently Asked Questions</h2>
+      <details class="faq" open>
+        <summary>Do I need to install TeXLive or Manim to run these Python physics animations?</summary>
+        <p>No. Every animation uses Matplotlib's built-in Computer Modern mathtext engine, NumPy, Pillow (for optional multi-layer bloom), and FFmpeg—zero 4 GB TeXLive installs required. All kits also ship with verified Google Colab <code>.ipynb</code> notebooks.</p>
+      </details>
+      <details class="faq">
+        <summary>Which 8 interactive models are inside the free 60fps browser lab?</summary>
+        <p>The free browser lab (<code>/lab</code>) includes 8 real-time 60fps simulations: (1) Photonic Time-Reflection, (2) Joukowsky Airfoil Lift, (3) Shifted Extrema &amp; Conic, (4) 8×8 2D DCT Cosine Basis, (5) Quantum Bloch Sphere &amp; Lindblad, (6) 1D Topological SSH Winding, (7) Hofstadter Butterfly Fractal Spectrum, and (8) Elliptic Curve Cryptography (Group Law).</p>
+      </details>
+      <details class="faq">
+        <summary>Can I export video clips directly from the browser lab?</summary>
+        <p>Yes. Each model supports 1080p PNG snapshot export, a Dark Cinema / Lecture Paper theme toggle, shareable URLs (<code>?model=...&amp;theme=...</code>), and instant 5-second WebM recording straight from the HTML5 Canvas.</p>
+      </details>
+      <details class="faq">
+        <summary>What is the best value if I want all Python source kits and Colab notebooks?</summary>
+        <p>The All-Access Mega-Bundle (Packs 01–05) with promo code <code>BUNDLE45</code> is $45 (regularly $59) and includes every Yibai Studio kit plus 4 verified Google Colab <code>.ipynb</code> notebooks in one instant ZIP download.</p>
+      </details>
+      <details class="faq">
+        <summary>Do the kits include both 16:9 YouTube and 9:16 TikTok/Shorts formats?</summary>
+        <p>Yes. Pack 01 ($19 w/ <code>EARLY19</code>) and Pack 03 ($14 w/ <code>ALGO14</code>) render both 16:9 widescreen and 9:16 vertical layouts in Dark Cinema and Lecture Paper themes.</p>
+      </details>
+      <details class="faq">
+        <summary>Can I commission a bespoke 1080p animation for my paper, channel, or lecture?</summary>
+        <p>Yes. Our 48h Custom STEM Animation service delivers SymPy-verified 1080p MP4 animations (16:9 and/or 9:16, Dark or Paper) for $79 (15s) or $149 (30–45s) via Gumroad.</p>
+      </details>
+    </section>
+
+    <section>
+      <h2>Related Guides &amp; Articles</h2>
+      <div class="cross-links">
+        <a class="pill-link" href="/physics-latex-checker/">Physics LaTeX Auto-Fixer →</a>
+        <a class="pill-link" href="/migrate-custom-gpt-to-mcp/">Custom GPT → OAuth 2.1 MCP →</a>
+        <a class="pill-link" href="https://dev.to/yibai2175/broadcast-grade-physics-animations-in-pure-python-without-texlive-bloom-computer-modern-32p7">Dev.to Guide 02: Bloom &amp; CM Math →</a>
+        <a class="pill-link" href="https://dev.to/yibai2175/jpeg-64-wave-2d-dct-prng-spectral-artifacts-and-180-degree-shutter-motion-blur-from-scratch-in-41om">Dev.to Guide 04: 64-Wave DCT &amp; PRNG →</a>
+        <a class="pill-link" href="https://dev.to/yibai2175/elliptic-curve-group-law-and-the-hofstadter-butterfly-fractal-spectrum-in-pure-python-39nn">Dev.to Guide 06: ECC &amp; Hofstadter →</a>
+        <a class="pill-link" href="https://dev.to/yibai2175/physically-based-thin-lens-bokeh-and-5-layer-25d-volumetric-parallax-from-scratch-in-numpy-ln">Dev.to Guide 07: Bokeh &amp; 2.5D Parallax →</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/claim/">Order Claim Portal</a></span>
+    </footer>
+  </div>
+</body>
+</html>

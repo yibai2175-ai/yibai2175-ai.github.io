@@ -38,6 +38,8 @@
       { "@type": "WebPage", "name": "Studio Hub", "url": "https://yibai2175-ai.github.io/" },
       { "@type": "CollectionPage", "name": "Free Browser Tools Hub (17 Tools)", "url": "https://yibai2175-ai.github.io/tools/" },
       { "@type": "CollectionPage", "name": "Japanese Free Browser Tools Hub (20 Tools)", "url": "https://yibai2175-ai.github.io/jp/tools/" },
+      { "@type": "TechArticle", "name": "Defending Against MCP Tool Poisoning, Zero-Width Unicode & IPv6-Mapped SSRF (2026 Guide)", "url": "https://yibai2175-ai.github.io/guides/mcp-tool-poisoning-ssrf-defense/" },
+      { "@type": "TechArticle", "name": "Defending Against MCP Tool Poisoning, Zero-Width Unicode & IPv6-Mapped SSRF (JA)", "url": "https://yibai2175-ai.github.io/jp/guides/mcp-tool-poisoning-ssrf-defense/" },
       { "@type": "TechArticle", "name": "Fix Mcp-Session-Id CORS, OPTIONS 204 & HTTP 308 /mcp/ Redirects (52-Server Guide)", "url": "https://yibai2175-ai.github.io/guides/fix-mcp-session-id-cors-308/" },
       { "@type": "TechArticle", "name": "Fix Mcp-Session-Id CORS, OPTIONS 204 & HTTP 308 /mcp/ Redirects (JA)", "url": "https://yibai2175-ai.github.io/jp/guides/fix-mcp-session-id-cors-308/" },
       { "@type": "TechArticle", "name": "Custom GPT Actions & Gemini Gems to OAuth 2.1 Remote MCP Migration Guide", "url": "https://yibai2175-ai.github.io/guides/custom-gpt-actions-to-oauth21-mcp/" },
@@ -191,6 +193,7 @@
 
     <h2>Track A — OAuth 2.1 Remote MCP, Benchmark, Config Doctor &amp; Security (EN Playbooks)</h2>
     <div class="grid">
+      <div class="card"><div><span class="tag tag-rose">NEW · 2026 SECURITY PLAYBOOK</span><h3>MCP Tool Poisoning, Zero-Width &amp; SSRF Defense</h3><p>Defend against <code>&lt;IMPORTANT&gt;</code> injections, invisible <code>\u200B</code> Unicode, Node 22 hex-mapped SSRF (<code>[::ffff:a9fe:a9fe]</code>), and missing <code>readOnlyHint</code>/<code>dry_run</code> guards with Tool #22 &amp; <code>mcp-security-audit</code>.</p></div><a href="/guides/mcp-tool-poisoning-ssrf-defense/">Read Security Guide →</a></div>
       <div class="card"><div><span class="tag tag-rose">NEW · 52-SERVER FIX GUIDE</span><h3>Fix Mcp-Session-Id CORS, OPTIONS 204 &amp; HTTP 308</h3><p>Fix <code>84.6%</code> missing <code>Mcp-Session-Id</code>, <code>57.7%</code> <code>/mcp/</code>, <code>53.8%</code> <code>OPTIONS</code>, and <code>25.0%</code> PRM failures in Express/Node 22, Cloudflare Worker TS &amp; FastAPI Pure ASGI + <code>?tab=headers</code>.</p></div><a href="/guides/fix-mcp-session-id-cors-308/">Read Fix Guide →</a></div>
       <div class="card"><div><span class="tag tag-amber">NEW · MIGRATION + ROI</span><h3>Custom GPT &amp; Gemini Gems → OAuth 2.1 MCP</h3><p>Side-by-side comparison, 7-step architecture, <code>−49.7%</code> / <code>−65.3%</code> token trimming, and DIY Pack 06 (<code>$19 w/ MCP19</code>) vs. <code>$149</code> 48h Sprint ROI matrix.</p></div><a href="/guides/custom-gpt-actions-to-oauth21-mcp/">Read Migration Guide →</a></div>
       <div class="card"><div><span class="tag tag-amber">NEW · 15TH MIT REPO · TOOL #16</span><h3>MCP Server Benchmark Guide</h3><p><code>p50/p95/p99</code> latency, cold starts &amp; SLA budgets via <code>mcp-server-benchmark</code> &amp; <code>/tools/mcp-latency-and-sla-estimator/</code>.</p></div><a href="/mcp-server-benchmark-guide/">Read Benchmark Guide →</a></div>
@@ -227,8 +230,9 @@
       <div class="card"><div><span class="tag tag-emerald">DUAL-TRACK HUB</span><h3>Yibai Studio × ActionBridge Home</h3><p>Main dual-track landing hub with 10-tool MCP <code>v2.1.0</code> quickstart, 22-model <code>/lab v6.0</code> showcase, all 12 Gumroad SKUs, and 16 MIT repos.</p></div><a href="/">Visit Main Hub →</a></div>
     </div>
 
-    <h2>Japanese Edition — Localized Guides, Tools &amp; Storefront (JP Pages · 49/49 Pairs)</h2>
+    <h2>Japanese Edition — Localized Guides, Tools &amp; Storefront (JP Pages · 52/52 Pairs)</h2>
     <div class="grid">
+      <div class="card"><div><span class="tag tag-rose">JA · NEW · 2026 SECURITY</span><h3>MCP Tool Poisoning, Zero-Width &amp; SSRF (JA)</h3><p>Japanese defense playbook for <code>&lt;IMPORTANT&gt;</code>, <code>\u200B</code>, Node 22 hex-mapped SSRF &amp; <code>dry_run</code> paired with <code>/guides/mcp-tool-poisoning-ssrf-defense/</code>.</p></div><a href="/jp/guides/mcp-tool-poisoning-ssrf-defense/" hreflang="ja" lang="ja">Open JP Security Guide →</a></div>
       <div class="card"><div><span class="tag tag-rose">JA · NEW · 52-SERVER FIX</span><h3>Fix Mcp-Session-Id CORS &amp; HTTP 308 (JA)</h3><p>Japanese Express/Worker/FastAPI Pure ASGI remediation guide paired with <code>/guides/fix-mcp-session-id-cors-308/</code>.</p></div><a href="/jp/guides/fix-mcp-session-id-cors-308/" hreflang="ja" lang="ja">Open JP CORS/308 Guide →</a></div>
       <div class="card"><div><span class="tag tag-amber">JA · NEW · MIGRATION + ROI</span><h3>Custom GPT &amp; Gems → OAuth 2.1 MCP (JA)</h3><p>Japanese 7-step migration, <code>−49.7%</code> / <code>−65.3%</code> token trimming &amp; ROI matrix paired with <code>/guides/custom-gpt-actions-to-oauth21-mcp/</code>.</p></div><a href="/jp/guides/custom-gpt-actions-to-oauth21-mcp/" hreflang="ja" lang="ja">Open JP Migration Guide →</a></div>
       <div class="card"><div><span class="tag tag-amber">JA · STOREFRONT HUB</span><h3>Japanese Hub (All 12 SKUs)</h3><p>Japanese storefront with JPY reference pricing, 10 live <code>/mcp</code> tools (<code>v2.1.0</code>), 22-model <code>/lab v6.0</code>, 17 free tools, and 16 MIT repos.</p></div><a href="/jp/" hreflang="ja" lang="ja">Open /jp/ →</a></div>
@@ -285,7 +289,7 @@
       <a class="pill-link" href="https://github.com/yibai2175-ai/visual-algorithms-python">visual-algorithms-python (MIT) →</a>
       <a class="pill-link" href="/llms.txt">llms.txt →</a>
       <a class="pill-link" href="/llms-full.txt">llms-full.txt →</a>
-      <a class="pill-link" href="/sitemap.xml">sitemap.xml (113 routes) →</a>
+      <a class="pill-link" href="/sitemap.xml">sitemap.xml (119 routes) →</a>
     </div>
 
     <footer>

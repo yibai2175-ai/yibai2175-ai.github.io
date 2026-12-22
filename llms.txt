@@ -1,22 +1,22 @@
 # Yibai Studio x ActionBridge Labs
 
-> Two focused engineering toolkits indexed across **127 sitemap routes** (`125` HTML pages + `llms.txt` + `llms-full.txt`), **`26/26` EN & JP interactive zero-backend browser tools**, **`56/56` reciprocal EN/JP `hreflang` pairs**, **`18` MIT-licensed GitHub repositories**, **`17` live zero-key `/mcp` tools (`v2.2.0`)**, and **`24` real-time 60fps browser physics simulations (`/lab v6.5`)**:
-> - **ActionBridge Labs**: OAuth 2.1 Remote MCP `v2.2.0` (`17` live read-only tools), the **52-Server 2026 Live MCP Compliance Benchmark** (`228/379 PASS 60.2%`, `3/52` full `7/7`, `84.6%` missing `Mcp-Session-Id`), 5-tab `/playground` (Runner, `?tab=optimizer`, `?tab=config`, `?tab=headers` offline `curl -i` header & PRM auditor, `?tab=sprint` Sprint Readiness Workbench), RFC 9728 discovery, CORS/308 & Custom GPT migration guides, and **Pack 06 `v6.0`** (`22` production MCP templates / `66` tools; `$19 w/ MCP19`).
+> Two focused engineering toolkits indexed across **129 sitemap routes** (`127` HTML pages + `llms.txt` + `llms-full.txt`), **`27/27` EN & JP interactive zero-backend browser tools**, **`57/57` reciprocal EN/JP `hreflang` pairs**, **`18` MIT-licensed GitHub repositories**, **`18` live zero-key `/mcp` tools (`v2.2.0`)**, and **`24` real-time 60fps browser physics simulations (`/lab v6.5`)**:
+> - **ActionBridge Labs**: OAuth 2.1 Remote MCP `v2.2.0` (`18` live read-only tools), the **52-Server 2026 Live MCP Compliance Benchmark** (`228/379 PASS 60.2%`, `3/52` full `7/7`, `84.6%` missing `Mcp-Session-Id`), 5-tab `/playground` (Runner, `?tab=optimizer`, `?tab=config`, `?tab=headers` offline `curl -i` header & PRM auditor, `?tab=sprint` Sprint Readiness Workbench), RFC 9728 discovery, CORS/308 & Custom GPT migration guides, and **Pack 06 `v6.0`** (`22` production MCP templates / `66` tools; `$19 w/ MCP19`).
 > - **Yibai Studio**: Zero-TeXLive pure-Python STEM physics animations (**Pack 01 `v3.0`** `10` dual-theme scenes, **Pack 02 `v3.0`** `8` SymPy verifiers + arXiv Preflight, **Free Starter `v4.0`** `8`-scene Colab, **Mega-Bundle `v5.0`** `$45 w/ BUNDLE45`), **`24`-model 60fps `/lab v6.5`** with governing LaTeX equation copy & 5s WebM export, and deterministic LaTeX/SI/BibTeX/arXiv auditing CLIs.
 
 - Canonical hub (EN): https://yibai2175-ai.github.io/
 - Japanese hub (JA): https://yibai2175-ai.github.io/jp/
-- Guides hub (all 127 sitemap routes): https://yibai2175-ai.github.io/guides/
-- Free browser tools hub (26/26 EN / JA): https://yibai2175-ai.github.io/tools/ | https://yibai2175-ai.github.io/jp/tools/
+- Guides hub (all 129 sitemap routes): https://yibai2175-ai.github.io/guides/
+- Free browser tools hub (27/27 EN / JA): https://yibai2175-ai.github.io/tools/ | https://yibai2175-ai.github.io/jp/tools/
 - 52-Server 2026 MCP Compliance Benchmark (EN / JA): https://yibai2175-ai.github.io/reports/mcp-2026-compliance-benchmark/ | https://yibai2175-ai.github.io/jp/reports/mcp-2026-compliance-benchmark/
 - MCP Tool Poisoning, Zero-Width Unicode & IPv6-Mapped SSRF Defense Guide (EN / JA): https://yibai2175-ai.github.io/guides/mcp-tool-poisoning-ssrf-defense/ | https://yibai2175-ai.github.io/jp/guides/mcp-tool-poisoning-ssrf-defense/
 - Fix `Mcp-Session-Id` CORS, `OPTIONS 204` & HTTP `308` Guide (EN / JA): https://yibai2175-ai.github.io/guides/fix-mcp-session-id-cors-308/ | https://yibai2175-ai.github.io/jp/guides/fix-mcp-session-id-cors-308/
 - Custom GPT Actions & Gemini Gems to OAuth 2.1 MCP Migration Guide (EN / JA): https://yibai2175-ai.github.io/guides/custom-gpt-actions-to-oauth21-mcp/ | https://yibai2175-ai.github.io/jp/guides/custom-gpt-actions-to-oauth21-mcp/
 - Live Cloud Run app: https://actionbridge-mcp-hf3mflzhvq-de.a.run.app
-- Zero-key Remote MCP endpoint (`v2.2.0`, 17 live read-only tools, `7/7` applicable `mcp-rfc9728-probe --public-mcp` PASS, protocol `2025-03-26`): `https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp`
+- Zero-key Remote MCP endpoint (`v2.2.0`, 18 live read-only tools, `7/7` applicable `mcp-rfc9728-probe --public-mcp` PASS, protocol `2025-03-26`): `https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp`
 - Official MCP Registry namespace: `io.github.yibai2175-ai/actionbridge-mcp`
 - Full technical reference: https://yibai2175-ai.github.io/llms-full.txt
-- XML Sitemap (`127` routes, `125` HTML pages): https://yibai2175-ai.github.io/sitemap.xml
+- XML Sitemap (`129` routes, `127` HTML pages): https://yibai2175-ai.github.io/sitemap.xml
 - Contact: yibai2175@gmail.com
 - Storefront: https://yibai4.gumroad.com
 
@@ -26,7 +26,7 @@
 claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp
 ```
 
-Live 17 read-only tools on `/mcp` (`v2.2.0`): `diagnose_openapi_mcp_migration`, `audit_physics_latex`, `autofix_physics_latex`, `generate_mcp_migration_plan`, `convert_gpt_prompt_to_skill_md`, `audit_rfc9728_config`, `audit_mcp_tool_security`, `audit_mcp_token_budget`, `diagnose_mcp_client_config`, `audit_si_units_latex`, `diff_mcp_tool_schemas`, `audit_bibtex_citations`, `audit_mcp_http_headers`, `scan_mcp_tool_poisoning`, `generate_rfc9728_prm_bundle`, `inspect_mcp_jwt_pkce`, `convert_mcp_stdio_to_http`.
+Live 18 read-only tools on `/mcp` (`v2.2.0`): `diagnose_openapi_mcp_migration`, `audit_physics_latex`, `autofix_physics_latex`, `generate_mcp_migration_plan`, `convert_gpt_prompt_to_skill_md`, `audit_rfc9728_config`, `audit_mcp_tool_security`, `audit_mcp_token_budget`, `diagnose_mcp_client_config`, `audit_si_units_latex`, `diff_mcp_tool_schemas`, `audit_bibtex_citations`, `audit_mcp_http_headers`, `scan_mcp_tool_poisoning`, `generate_rfc9728_prm_bundle`, `inspect_mcp_jwt_pkce`, `convert_mcp_stdio_to_http`, `simulate_mcp_transport_error`.
 
 ## Canonical 52-Server 2026 Live MCP Compliance Benchmark
 
@@ -46,7 +46,7 @@ Measured strictly read-only on `2026-12-22T02:26:19Z` to `04:25:34Z UTC` across 
 ## ActionBridge Cloud Run Interactive Workbenches
 
 - [MCP Diagnostic Workbench](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app) (redirected from https://yibai2175-ai.github.io/mcp/): Free browser OpenAPI-to-MCP 9-check auditor, 9-file `.ZIP` bundle exporter, and BYOK portal builder.
-- [`/playground` — Tab 1: Live 17-Tool `/mcp` JSON-RPC Runner](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground): Call all 17 public read-only `v2.2.0` tools live with Clean vs. Broken presets, latency telemetry, Copy `curl`, and Copy `.mcp.json`.
+- [`/playground` — Tab 1: Live 18-Tool `/mcp` JSON-RPC Runner](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground): Call all 18 public read-only `v2.2.0` tools live with Clean vs. Broken presets, latency telemetry, Copy `curl`, and Copy `.mcp.json`.
 - [`/playground?tab=optimizer` — Tab 2: Instant Token Optimizer](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=optimizer): Paste `tools/list` JSON to audit schema bloat, preview trimmed definitions, and measure token savings without mutating source files.
 - [`/playground?tab=config` — Tab 3: Multi-Client MCP Config Generator](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=config): Generate copy-paste `.mcp.json`, `claude_desktop_config.json`, `.cursor/mcp.json`, and `claude mcp add` snippets for live `/mcp` and custom endpoints.
 - [`/playground?tab=headers` — Tab 4: Offline `curl -i` Header & PRM Auditor](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=headers): 100% client-side 7-check auditor for private-VPC / staging MCP servers (catches `Bearer,` comma bug, missing `Mcp-Session-Id`, `OPTIONS` failures, and `307`/`301` redirects) with copyable Express / Cloudflare Worker / FastAPI Pure ASGI patches.
@@ -55,15 +55,15 @@ Measured strictly read-only on `2026-12-22T02:26:19Z` to `04:25:34Z UTC` across 
 - [`/showcase` — Interactive Product Catalog & Storefront Mirror](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/showcase) (redirected from https://yibai2175-ai.github.io/store/): Browse all 12 verified Gumroad SKUs, promos, and live demos.
 - [`/claim` — Order Claim & Intake Vault](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/claim) (redirected from https://yibai2175-ai.github.io/claim/): Instant self-serve pack directory (**`8` downloadable ZIPs + `2` done-for-you 48h services**), Gumroad license verification, download tokens, and 48h sprint brief intake.
 
-## All 26/26 Free Browser Tools — English (`/tools/`)
+## All 27/27 Free Browser Tools — English (`/tools/`)
 
-Zero login, zero API keys, zero backend storage (`25` execute 100% locally in browser memory; only JSON-RPC 2.0 Tester sends a request when you click Run).
+Zero login, zero API keys, zero backend storage (`26` execute 100% locally in browser memory; only JSON-RPC 2.0 Tester sends a request when you click Run).
 
-- [Free Browser Tools Hub (EN)](https://yibai2175-ai.github.io/tools/): Complete index of all 26 English browser utilities.
+- [Free Browser Tools Hub (EN)](https://yibai2175-ai.github.io/tools/): Complete index of all 27 English browser utilities.
 1. [RFC 9728 & PKCE S256 Generator](https://yibai2175-ai.github.io/tools/rfc9728-generator/): `/.well-known/oauth-protected-resource` JSON, `401 WWW-Authenticate`, WebCrypto SHA-256 PKCE `S256`, `claude mcp add`, and Cursor `.mcp.json`.
 2. [MCP Migration ROI Calculator](https://yibai2175-ai.github.io/tools/migration-roi-calculator/): Compare DIY migration hours vs. Pack 06 `v6.0` (`$19 w/ MCP19`) vs. `$149` 48h Sprint with Copy Executive Markdown Brief.
 3. [Custom GPT & Gemini Gem to SKILL.md Converter](https://yibai2175-ai.github.io/tools/skill-md-converter/): Converts retired prompts into portable YAML `SKILL.md` + `.mcp.json` with vendor-lock diff report.
-4. [MCP JSON-RPC 2.0 Tester](https://yibai2175-ai.github.io/tools/mcp-jsonrpc-tester/): Streamable HTTP `POST /mcp` builder for `initialize`, `tools/list`, and all 17 live read-only tools with copyable `curl` and live CORS Run.
+4. [MCP JSON-RPC 2.0 Tester](https://yibai2175-ai.github.io/tools/mcp-jsonrpc-tester/): Streamable HTTP `POST /mcp` builder for `initialize`, `tools/list`, and all 18 live read-only tools with copyable `curl` and live CORS Run.
 5. [Physics LaTeX Quick-Linter & Auto-Fixer](https://yibai2175-ai.github.io/tools/physics-latex-checker/): Deterministic LaTeX checks (delimiters, `\vec`/`\mathbf`, upright `\mathrm{d}`, labels, numeric contradictions) with Auto-Fix.
 6. [OpenAPI 3.x to MCP Previewer](https://yibai2175-ai.github.io/tools/openapi-to-mcp-preview/): Extracts MCP `tools/list` definitions, safety annotations, and TypeScript Zod schemas (Stripe, Notion, GitHub presets).
 7. [SymPy Physics Verifier Cheat Sheet & Unit Checker](https://yibai2175-ai.github.io/tools/sympy-physics-verifier-cheatsheet/): Dimensional-analysis checker, SI <-> Natural-unit (`hbar=c=1`) converter, and SymPy recipes for SSH, Haldane, Bloch/Lindblad & Mohr/Euler.
@@ -86,12 +86,13 @@ Zero login, zero API keys, zero backend storage (`25` execute 100% locally in br
 24. [MCP OAuth 2.1 JWT aud / iss / scope & PKCE S256 Inspector](https://yibai2175-ai.github.io/tools/mcp-jwt-aud-pkce-inspector/): Offline synthetic JWT Base64URL decoder & 6-point RFC 8707 validator (3-segment non-`none` `alg`, exact `aud` vs canonical MCP resource catching trailing-slash & token passthrough bugs, `iss` match, `exp`/`nbf` with skew/deterministic reference clock, required `scope`), 5 presets (Auth0/WorkOS), live Web Crypto PKCE `S256` generator/verifier, and Node 22 (`jose`) / Python FastAPI (`PyJWT`) snippets.
 25. [MCP stdio to Streamable HTTP + OAuth 2.1 Migrator](https://yibai2175-ai.github.io/tools/mcp-stdio-to-streamable-http-migrator/): 100% client-side migrator converting local `stdio` `.mcp.json` / `claude_desktop_config.json` to remote Streamable HTTP + OAuth 2.1. Flags static `env` secrets and inline credential args, generates a server-side secret-migration checklist, exports copyable configs across 4 tabs (Claude Code, Cursor, Claude Desktop `mcp-remote`, VS Code Copilot), and generates runnable Express/Node 22, Cloudflare Worker TS & FastAPI Pure ASGI scaffolds with CORS `Mcp-Session-Id`, HTTP `308`, and RFC 9728 PRM across 5 one-click presets.
 26. [MCP 307/308 Redirect, CORS Preflight & JSON-RPC Error Code Simulator](https://yibai2175-ai.github.io/tools/mcp-error-cors-redirect-simulator/): 100% client-side simulator with 6 interactive failure-mode scenarios (`307` trailing-slash HTTPS->HTTP downgrade, missing `Access-Control-Expose-Headers: Mcp-Session-Id`, blocked `OPTIONS` preflight `401`/`405`, `WWW-Authenticate: Bearer,` comma syntax bug, JSON-RPC error triage `-32600`/`-32601`/`-32602`/`-32001`/`-32700`/`isError: true`, and Nginx SSE buffering), editable raw HTTP/JSON-RPC inspector, root-cause/spec/client-impact diagnostics, and 4 copyable stack fixes (Express/Node 22, Cloudflare Worker TS, FastAPI/Pure ASGI, Nginx Reverse Proxy).
+27. [Legacy MCP HTTP+SSE (2024-11-05) to Streamable HTTP (2025-03-26 / 2025-06-18+) Migrator & Compatibility Checker](https://yibai2175-ai.github.io/tools/mcp-sse-to-streamable-http-migrator/): 100% client-side migrator converting legacy `GET /sse` + `POST /messages?sessionId=...` deployments to unified `POST/GET/DELETE /mcp` with `Mcp-Session-Id`, `MCP-Protocol-Version`, `Accept: application/json, text/event-stream`, `Origin` checks, and RFC 9728 OAuth 2.1. Includes 5 realistic presets (Express `SSEServerTransport`, Python FastMCP `/sse`, Cloudflare Durable Object SSE, Nginx Proxied `/sse` + `/messages`, Dual-Mode Backwards-Compat Bridge), side-by-side protocol diff matrix, breaking-change risk score & checklist, and 3 copyable code tabs (TypeScript `@modelcontextprotocol/sdk`, Python FastAPI/Starlette ASGI, Nginx Reverse Proxy).
 
-## All 26/26 Free Browser Tools — Japanese (`/jp/tools/`)
+## All 27/27 Free Browser Tools — Japanese (`/jp/tools/`)
 
-100% localized Japanese UI parity with all 26 English tools (`26/26` reciprocal EN/JA `hreflang` pairs; `19` MCP/OAuth/AI + `7` Physics/SymPy/LaTeX/arXiv).
+100% localized Japanese UI parity with all 27 English tools (`27/27` reciprocal EN/JA `hreflang` pairs; `20` MCP/OAuth/AI + `7` Physics/SymPy/LaTeX/arXiv).
 
-- [Free Browser Tools Hub (JA)](https://yibai2175-ai.github.io/jp/tools/): Complete index of all 26 Japanese-UI browser utilities.
+- [Free Browser Tools Hub (JA)](https://yibai2175-ai.github.io/jp/tools/): Complete index of all 27 Japanese-UI browser utilities.
 1. [RFC 9728 & PKCE S256 Generator (JA)](https://yibai2175-ai.github.io/jp/tools/rfc9728-generator/)
 2. [MCP Migration ROI Calculator (JA)](https://yibai2175-ai.github.io/jp/tools/migration-roi-calculator/)
 3. [Custom GPT & Gemini Gem to SKILL.md Converter (JA)](https://yibai2175-ai.github.io/jp/tools/skill-md-converter/)
@@ -118,13 +119,14 @@ Zero login, zero API keys, zero backend storage (`25` execute 100% locally in br
 24. [MCP OAuth 2.1 JWT aud / iss / scope & PKCE S256 Inspector (JA)](https://yibai2175-ai.github.io/jp/tools/mcp-jwt-aud-pkce-inspector/)
 25. [MCP stdio to Streamable HTTP + OAuth 2.1 Migrator (JA)](https://yibai2175-ai.github.io/jp/tools/mcp-stdio-to-streamable-http-migrator/)
 26. [MCP 307/308 Redirect, CORS Preflight & JSON-RPC Error Code Simulator (JA)](https://yibai2175-ai.github.io/jp/tools/mcp-error-cors-redirect-simulator/)
+27. [Legacy MCP HTTP+SSE (2024-11-05) to Streamable HTTP (2025-03-26 / 2025-06-18+) Migrator & Compatibility Checker (JA)](https://yibai2175-ai.github.io/jp/tools/mcp-sse-to-streamable-http-migrator/)
 
-## Site Inventory Summary (127 Sitemap Routes / 125 HTML Pages)
+## Site Inventory Summary (129 Sitemap Routes / 127 HTML Pages)
 
 - **EN hubs (`3`)**: `/`, `/guides/`, `/tools/`
 - **JA hubs (`2`)**: `/jp/`, `/jp/tools/`
-- **EN interactive tools (`26`)**: `/tools/<slug>/` (all listed above)
-- **JA interactive tools (`26`)**: `/jp/tools/<slug>/` (all listed above)
+- **EN interactive tools (`27`)**: `/tools/<slug>/` (all listed above)
+- **JA interactive tools (`27`)**: `/jp/tools/<slug>/` (all listed above)
 - **Cloud Run redirect stubs (`4`)**: `/lab/`, `/store/`, `/mcp/`, `/claim/`
 - **EN case studies (`2`)**: `/case-studies/stripe-gpt-to-mcp-48h/`, `/case-studies/stem-physics-explainer-reel/`
 - **JA case studies (`2`)**: `/jp/case-studies/stripe-gpt-to-mcp-48h/`, `/jp/case-studies/stem-physics-explainer-reel/`
@@ -132,7 +134,7 @@ Zero login, zero API keys, zero backend storage (`25` execute 100% locally in br
 - **EN engineering guides (`33`)**: `/guides/mcp-tool-poisoning-ssrf-defense/`, `/guides/fix-mcp-session-id-cors-308/`, `/guides/custom-gpt-actions-to-oauth21-mcp/`, `/guides/foucault-pendulum-coriolis/`, `/guides/karman-vortex-street-lbm/`, `/guides/mcp-schema-diff-bibtex-ci/`, `/mcp-server-benchmark-guide/`, `/latex-si-units-style-guide/`, `/three-body-and-ising-phase-lab/`, `/mcp-client-config-troubleshooting/`, `/arxiv-latex-preflight-checklist/`, `/quantum-tunneling-and-vortex-lab/`, `/mcp-token-budget-optimization/`, `/pack06-20-mcp-oauth-templates/`, `/maxwell-fdtd-and-quantum-oscillator-lab/`, `/mcp-security-audit-guide/`, `/sympy-quantum-physics-verification/`, `/black-hole-lensing-and-normal-modes-lab/`, `/openapi-to-mcp-typescript/`, `/claude-code-mcp-oauth-setup/`, `/lorenz-and-double-slit-lab/`, `/custom-gpt-to-skill-md/`, `/double-pendulum-and-fourier-lab/`, `/mcp-compliance-checklist/`, `/openapi-to-mcp-converter/`, `/free-physics-simulation-lab/`, `/rfc-9728-oauth-mcp-guide/`, `/claude-mcp-server-templates/`, `/spring-2027-stem-lecture-kit/`, `/migrate-custom-gpt-to-mcp/`, `/migrate-gemini-gems-to-mcp/`, `/physics-latex-checker/`, `/python-physics-animations/`
 - **JA engineering guides (`25`)**: `/jp/guides/mcp-tool-poisoning-ssrf-defense/`, `/jp/guides/fix-mcp-session-id-cors-308/`, `/jp/guides/custom-gpt-actions-to-oauth21-mcp/`, `/jp/guides/foucault-pendulum-coriolis/`, `/jp/guides/karman-vortex-street-lbm/`, `/jp/guides/mcp-schema-diff-bibtex-ci/`, `/jp/mcp-server-benchmark/`, `/jp/latex-si-units-guide/`, `/jp/three-body-ising-lab/`, `/jp/mcp-config-doctor/`, `/jp/arxiv-latex-preflight/`, `/jp/quantum-tunneling-lab/`, `/jp/mcp-token-budget/`, `/jp/pack06-20-mcp-templates/`, `/jp/maxwell-quantum-lab/`, `/jp/mcp-security-audit/`, `/jp/sympy-physics-verification/`, `/jp/free-physics-lab/`, `/jp/pack06-mcp-templates/`, `/jp/custom-gpt-to-skill-md/`, `/jp/spring-2027-stem-lecture-kit/`, `/jp/custom-gpt-mcp-migration/`, `/jp/python-physics-lab/`, `/jp/rfc-9728-oauth-mcp-guide/`, `/jp/physics-latex-checker/`
 - **Plain-text LLM indexes (`2`)**: `/llms.txt`, `/llms-full.txt`
-- **Reciprocal EN/JP `hreflang` pairs**: **`56/56`**
+- **Reciprocal EN/JP `hreflang` pairs**: **`57/57`**
 
 ## Open-Source GitHub Repositories (18 MIT)
 
@@ -148,7 +150,7 @@ All CLI audits support CI-ready PR reports (`--markdown` with shields.io badges)
 8. [stem-animation-qa-cli](https://github.com/yibai2175-ai/stem-animation-qa-cli): Pure-Python QA CLI & GitHub Action checking mathtext pitfalls, 16:9/9:16 safe zones, NaN/energy drift, 48kHz audio loudness (`-6 dBFS`), and font glyph coverage (#12).
 9. [mcp-security-audit](https://github.com/yibai2175-ai/mcp-security-audit): Zero-dependency Node 22 CLI, ESM library & GitHub Action auditing `.mcp.json` and `tools/list` across 10 security checks (`--markdown`, non-mutating `--fix-preview`) (#9).
 10. [sympy-physics-verifier](https://github.com/yibai2175-ai/sympy-physics-verifier): Python 3.12 + SymPy CLI & GitHub Action verifying `[M,L,T]` SI dimensions, 1D SSH winding, 2-level Lindblad CPTP positivity, and Mohr/Euler invariants (`--markdown`) (#10).
-11. [actionbridge-mcp](https://github.com/yibai2175-ai/actionbridge-mcp): Offline 9-check OpenAPI-to-MCP CLI linter, 9-file bundle exporter, and live **17-tool** remote MCP server (`v2.2.0`).
+11. [actionbridge-mcp](https://github.com/yibai2175-ai/actionbridge-mcp): Offline 9-check OpenAPI-to-MCP CLI linter, 9-file bundle exporter, and live **18-tool** remote MCP server (`v2.2.0`).
 12. [openapi-to-mcp-ts](https://github.com/yibai2175-ai/openapi-to-mcp-ts): Zero-dependency Node 22 CLI, ESM library & GitHub Action converting OpenAPI 3.0/3.1 into `tools.json`, TypeScript `schemas.zod.ts`, and Streamable HTTP handler (`--markdown`, `--dry-run-guard`).
 13. [mcp-oauth21-starter](https://github.com/yibai2175-ai/mcp-oauth21-starter): Standalone MIT OAuth 2.1 + RFC 9728 starter (Node 22 + Cloudflare Worker) with public Hacker News reader tools.
 14. [mcp-rfc9728-probe](https://github.com/yibai2175-ai/mcp-rfc9728-probe): Zero-dependency Node 22 CLI & GitHub Action probing any Streamable HTTP MCP endpoint across 10 RFC 9728 / OAuth 2.1 / CORS compliance checks (`--markdown`, `--fix`).
@@ -177,4 +179,4 @@ Primary promo codes: **`MCP19`** (Pack 06 `$19`, reg. `$29`), **`BUNDLE45`** (Al
 ## Optional
 
 - [Complete Technical Reference (`llms-full.txt`)](https://yibai2175-ai.github.io/llms-full.txt)
-- [XML Sitemap (`127` routes / `125` HTML pages)](https://yibai2175-ai.github.io/sitemap.xml)
+- [XML Sitemap (`129` routes / `127` HTML pages)](https://yibai2175-ai.github.io/sitemap.xml)

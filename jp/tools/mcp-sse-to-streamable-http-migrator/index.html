@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>旧MCP HTTP+SSE (2024-11-05) → Streamable HTTP (2025-06-18+) 移行ツール・互換性チェッカー（無料）| ActionBridge Labs</title>
+  <meta name="description" content="完全クライアントサイド・外部送信ゼロ。旧MCP HTTP+SSE（GET /sse + POST /messages?sessionId=...）を統合Streamable HTTP（POST/GET/DELETE /mcp）へ移行診断。5種プリセット、プロトコル差分表、破壊的変更リスクスコア、TypeScript（@modelcontextprotocol/sdk）・Python FastAPI/Starlette純ASGI・Nginxリバースプロキシの修正コードを即生成。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/tools/mcp-sse-to-streamable-http-migrator/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/tools/mcp-sse-to-streamable-http-migrator/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/tools/mcp-sse-to-streamable-http-migrator/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/tools/mcp-sse-to-streamable-http-migrator/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="旧MCP HTTP+SSE (2024-11-05) → Streamable HTTP (2025-06-18+) 移行ツール・互換性チェッカー" />
+  <meta property="og:description" content="GET /sse + POST /messages?sessionId=... 構成を統合 /mcp + Mcp-Session-Id + MCP-Protocol-Version + RFC 9728 OAuth 2.1 へブラウザ完結で移行設計。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/tools/mcp-sse-to-streamable-http-migrator/" />
+  <meta property="og:image" content="https://yibai2175-ai.github.io/assets/og/og-tools-jp.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="旧MCP HTTP+SSE → Streamable HTTP 移行ツール | ActionBridge Labs" />
+  <meta name="twitter:description" content="完全日本語UI・外部通信ゼロ。5プリセット、プロトコル差分マトリクス、リスク評価、TS/FastAPI/Nginx移行コード生成。" />
+  <meta name="twitter:image" content="https://yibai2175-ai.github.io/assets/og/og-tools-jp.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "旧MCP HTTP+SSE (2024-11-05) → Streamable HTTP (2025-03-26 / 2025-06-18+) 移行ツール＆互換性チェッカー",
+    "url": "https://yibai2175-ai.github.io/jp/tools/mcp-sse-to-streamable-http-migrator/",
+    "inLanguage": "ja",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web Browser",
+    "browserRequirements": "Requires JavaScript",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "ブラウザ内で100%ローカル動作するMCPトランスポート移行アナライザー。旧HTTP+SSE（2024-11-05 GET /sse + POST /messages?sessionId=...）から統合Streamable HTTP（2025-03-26 / 2025-06-18+ POST/GET/DELETE /mcp）への移行を診断し、Mcp-Session-Id・MCP-Protocol-Version・Accept・Origin検証・RFC 9728 OAuth 2.1を含むTypeScript/FastAPI/Nginxコードを生成します。",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "featureList": [
+      "5つの実践プリセット（Express SSEServerTransport、Python FastMCP /sse、Cloudflare Durable Object SSE、Nginx /sse + /messages、デュアルモード互換ブリッジ）",
+      "2024-11-05 vs 2025-06-18+ のプロトコル＆ヘッダー差分マトリクス",
+      "破壊的変更リスクスコア（0〜100）とライブ移行チェックリスト",
+      "コピー可能な3スタックコードタブ：TypeScript (@modelcontextprotocol/sdk)、Python FastAPI / Starlette ASGI、Nginxリバースプロキシ",
+      "検証用 curl -i コマンドとMarkdown移行レポート出力"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "MCP HTTP+SSE（2024-11-05）とStreamable HTTP（2025-03-26 / 2025-06-18+）の違いは何ですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "旧2024-11-05仕様では長寿命の GET /sse と別エンドポイントの POST /messages?sessionId=... の2本が必要でした。Streamable HTTPは POST / GET / DELETE を受ける単一の /mcp エンドポイントに統合し、Mcp-Session-Id ヘッダーでのセッション管理、Accept: application/json, text/event-stream によるネゴシエーション、MCP-Protocol-Version（2025-06-18+）検証、RFC 9728 OAuth 2.1 メタデータに対応します。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "既存の /sse クライアントを止めずに無停止移行できますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "可能です。「デュアルモード互換ブリッジ」プリセットを使い、新 /mcp と旧 /sse・/messages を並行稼働させつつ旧パスへ Deprecation・Sunset ヘッダーを返し、User-Agent で利用状況を確認してから段階的に廃止してください。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "なぜ MCP-Protocol-Version と Origin ヘッダーの検証が必要ですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "MCP 2025-06-18では初期化後のリクエストに MCP-Protocol-Version が必須となり、未対応バージョンは HTTP 400 で拒否します。また全リクエストで Origin ヘッダーを検証（未許可なら HTTP 403）することで、ローカルや社内MCPサーバーへのDNSリバインディング攻撃を防止できます。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "貼り付けたコードやエンドポイントURLは外部サーバーへ送信されますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "いいえ。コード解析・リスク採点・差分表・TS/Python/Nginx移行コード生成はすべてブラウザのメモリ内で100%ローカル実行され、外部通信やテレメトリは一切発生しません。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    html, body { max-width:100%; overflow-x:clip; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.62; min-height:100vh; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code, pre { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; overflow-wrap:anywhere; }
+    code { font-size:0.9em; color:#bae6fd; }
+    .wrap { max-width:1160px; margin:0 auto; padding:32px 20px 68px; min-width:0; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:26px; border-bottom:1px solid var(--border); padding-bottom:14px; }
+    .brand { font-weight:800; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12.5px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.1em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(22px,3.6vw,36px); line-height:1.22; margin:8px 0 12px; max-width:980px; color:#fff; }
+    h2 { font-size:20px; margin:34px 0 12px; color:#fff; border-bottom:1px solid var(--border); padding-bottom:7px; }
+    h3 { font-size:15.5px; margin:0 0 4px; color:#fff; }
+    .lead { color:var(--muted); font-size:15.2px; max-width:900px; margin:0 0 16px; }
+    .badge-row { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px; }
+    .badge { display:inline-block; padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .b-emerald { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.38); }
+    .b-amber { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.45); }
+    .b-cyan { background:#0e2545; color:var(--cyan); border:1px solid rgba(56,189,248,0.38); }
+    .b-rose { background:#2e0f1c; color:#fda4af; border:1px solid rgba(251,113,133,0.48); }
+    .safety-note { background:#211706; border:1px solid rgba(245,158,11,0.48); border-left:4px solid var(--amber); border-radius:11px; padding:11px 14px; font-size:12.8px; color:#fde68a; margin:0 0 22px; overflow-wrap:anywhere; }
+    .tool-layout { display:grid; grid-template-columns:minmax(min(220px, 100%), 410px) minmax(0, 1fr); gap:20px; align-items:start; }
+    @media (max-width:940px) { .tool-layout { grid-template-columns:minmax(0, 1fr); } }
+    .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:14px; padding:20px; min-width:0; max-width:100%; }
+    .panel-sticky { position:sticky; top:16px; }
+    @media (max-width:940px) { .panel-sticky { position:static; } }
+    .section-lbl { font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); margin:0 0 8px; display:block; }
+    .preset-grid { display:grid; grid-template-columns:minmax(0, 1fr); gap:7px; margin:0 0 14px; }
+    .preset-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:9px; padding:8px 11px; font-size:12px; font-weight:700; cursor:pointer; font-family:inherit; max-width:100%; overflow-wrap:anywhere; text-align:left; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .preset-btn:hover { border-color:var(--cyan); color:#fff; }
+    .preset-btn.active { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .preset-btn .sc-tag { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10px; padding:2px 6px; border-radius:5px; background:rgba(255,255,255,0.08); flex-shrink:0; }
+    .preset-btn.active .sc-tag { background:rgba(5,8,20,0.18); color:#050814; }
+    .field { margin-bottom:12px; min-width:0; }
+    .field label { display:block; font-size:12.2px; font-weight:700; color:#e2e8f0; margin-bottom:5px; }
+    .field-row-2 { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(130px, 100%), 1fr)); gap:10px; }
+    input[type="text"], input[type="url"], select, textarea { width:100%; max-width:100%; min-width:0; padding:8px 10px; border-radius:9px; border:1px solid var(--border); background:#030a18; color:#f8fafc; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.8px; outline:none; }
+    textarea { resize:vertical; min-height:200px; line-height:1.45; overflow-wrap:anywhere; }
+    input:focus, select:focus, textarea:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(56,189,248,0.16); }
+    .field-hint { font-size:11.4px; color:var(--muted); margin-top:4px; line-height:1.48; overflow-wrap:anywhere; }
+    .btn-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; max-width:100%; min-width:0; padding:8px 13px; border-radius:9px; font-weight:700; font-size:12.5px; border:1px solid var(--border); color:#fff; background:var(--panel-alt); cursor:pointer; font-family:inherit; text-decoration:none; text-align:center; overflow-wrap:anywhere; }
+    .btn:hover { border-color:var(--cyan); text-decoration:none; }
+    .btn-sm { padding:6px 10px; font-size:11.5px; border-radius:8px; }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-emerald { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-copied { background:#06281e; color:var(--emerald); border-color:var(--emerald); }
+    .outputs { display:grid; gap:16px; min-width:0; }
+    .status-banner { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-top:3px solid var(--emerald); border-radius:14px; padding:16px 18px; min-width:0; }
+    .status-banner.is-warn { border-top-color:var(--amber); }
+    .status-banner.is-fail { border-top-color:var(--rose); }
+    .score-num { font-size:24px; font-weight:900; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--emerald); line-height:1.1; }
+    .status-banner.is-warn .score-num { color:var(--amber); }
+    .status-banner.is-fail .score-num { color:var(--rose); }
+    .status-text { min-width:0; flex:1 1 180px; }
+    .status-title { font-size:15px; font-weight:800; color:#fff; overflow-wrap:anywhere; }
+    .status-sub { font-size:12px; color:var(--muted); margin-top:2px; overflow-wrap:anywhere; }
+    .stat-row { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(120px, 100%), 1fr)); gap:10px; min-width:0; }
+    .stat-box { background:#030a18; border:1px solid var(--border); border-radius:10px; padding:10px 12px; min-width:0; }
+    .stat-val { font-size:17px; font-weight:800; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:#fff; line-height:1.2; overflow-wrap:anywhere; }
+    .stat-val.rose { color:var(--rose); }
+    .stat-val.amber { color:var(--amber); }
+    .stat-val.emerald { color:var(--emerald); }
+    .stat-val.cyan { color:var(--cyan); }
+    .stat-lbl { font-size:11px; color:var(--muted); margin-top:2px; }
+    .out-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; min-width:0; max-width:100%; }
+    .out-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
+    .out-meta { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--muted); overflow-wrap:anywhere; margin-top:2px; }
+    .table-wrap { width:100%; max-width:100%; overflow-x:auto; border:1px solid var(--border); border-radius:10px; background:#030a18; }
+    table.diff-tbl { width:100%; border-collapse:collapse; font-size:12px; text-align:left; }
+    table.diff-tbl th, table.diff-tbl td { padding:9px 10px; border-bottom:1px solid rgba(30,51,87,0.7); vertical-align:top; overflow-wrap:anywhere; word-break:break-word; }
+    table.diff-tbl th { font-size:10.8px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); background:#071226; }
+    table.diff-tbl tr:last-child td { border-bottom:none; }
+    .diff-old { color:#fca5a5; }
+    .diff-new { color:#6ee7b7; }
+    .code-box { margin:0; max-width:100%; background:#030a18; border:1px solid var(--border); border-radius:10px; padding:12px 14px; font-size:11.6px; line-height:1.5; color:#bae6fd; white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word; max-height:430px; overflow-y:auto; }
+    .code-box.emerald-box { color:#6ee7b7; border-color:rgba(52,211,153,0.4); }
+    .tabs { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px; }
+    .tab-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:9px; padding:7px 11px; font-size:11.8px; font-weight:700; cursor:pointer; font-family:inherit; max-width:100%; overflow-wrap:anywhere; }
+    .tab-btn:hover { border-color:var(--cyan); color:#fff; }
+    .tab-btn.active { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .chk-list { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+    .chk-item { display:flex; align-items:flex-start; gap:9px; background:#030a18; border:1px solid var(--border); border-radius:9px; padding:9px 11px; min-width:0; overflow-wrap:anywhere; font-size:12.4px; }
+    .chk-item.pass { border-color:rgba(52,211,153,0.35); }
+    .chk-item.warn { border-color:rgba(245,158,11,0.45); background:#1a1306; }
+    .chk-item.fail { border-color:rgba(251,113,133,0.5); background:#1d0b14; }
+    .pill { flex-shrink:0; display:inline-block; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10px; font-weight:700; padding:2px 7px; border-radius:6px; min-width:54px; text-align:center; }
+    .pill-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.45); }
+    .pill-warn { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.5); }
+    .pill-fail { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.55); }
+    .chk-body { min-width:0; flex:1 1 auto; }
+    .chk-body strong { color:#fff; display:block; font-size:12.4px; overflow-wrap:anywhere; }
+    .chk-body span { color:var(--muted); font-size:11.6px; overflow-wrap:anywhere; }
+    .cta-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap:14px; margin-top:14px; }
+    .cta-card { background:linear-gradient(160deg,#12203f 0%,#0b152a 100%); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; min-width:0; overflow-wrap:anywhere; }
+    .cta-card.featured { border-color:rgba(245,158,11,0.6); }
+    .cta-card p { margin:5px 0 0; font-size:13px; color:var(--muted); }
+    .tag { display:inline-block; font-size:10.5px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:7px; }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    details.faq { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin-bottom:10px; }
+    details.faq summary { font-weight:700; color:#fff; cursor:pointer; font-size:14.5px; }
+    details.faq p { margin:8px 0 0; color:var(--muted); font-size:13.5px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:9px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 13px; font-size:12.5px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:46px; padding-top:18px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) {
+      .wrap { padding:20px 12px 48px; }
+      .panel, .out-card, .status-banner, .cta-card { padding:13px; }
+      .code-box { font-size:10.8px; padding:10px 11px; }
+      .chk-item { flex-wrap:wrap; }
+      .table-wrap { border:none; background:transparent; overflow-x:visible; }
+      table.diff-tbl thead { display:none; }
+      table.diff-tbl, table.diff-tbl tbody, table.diff-tbl tr, table.diff-tbl td { display:block; width:100%; }
+      table.diff-tbl tr { background:#030a18; border:1px solid var(--border); border-radius:9px; padding:8px 10px; margin-bottom:8px; }
+      table.diff-tbl td { padding:4px 0; border-bottom:1px dashed rgba(30,51,87,0.6); }
+      table.diff-tbl td:last-child { border-bottom:none; }
+      table.diff-tbl td::before { content:attr(data-label); display:block; font-size:9.8px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; text-transform:uppercase; color:var(--muted); margin-bottom:2px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
+      <nav aria-label="メインナビゲーション">
+        <a href="/jp/">JPハブ</a>
+        <a href="/jp/tools/">日本語ツール27種</a>
+        <a href="/jp/tools/rfc9728-prm-json-generator/">ツール#23 PRM</a>
+        <a href="/jp/tools/mcp-stdio-to-streamable-http-migrator/">ツール#25 stdio</a>
+        <a href="/jp/tools/mcp-error-cors-redirect-simulator/">ツール#26 診断</a>
+        <a href="/tools/mcp-sse-to-streamable-http-migrator/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / <a href="/jp/tools/">ツール一覧</a> / 旧MCP HTTP+SSE → Streamable HTTP 移行ツール</div>
+
+    <div class="kicker">ツール #27 · 27/27 EN/JPパリティ達成 · 全54ページ · 外部送信ゼロ</div>
+    <h1>旧MCP HTTP+SSE（<code>2024-11-05</code>）→ Streamable HTTP（<code>2025-03-26</code> / <code>2025-06-18+</code>）移行ツール</h1>
+    <p class="lead">
+      旧式の <code>GET /sse</code> + <code>POST /messages?sessionId=...</code> 構成を解析し、<code>Mcp-Session-Id</code>・<code>MCP-Protocol-Version</code>・<code>Accept: application/json, text/event-stream</code>・<code>Origin</code>検証・RFC 9728 OAuth 2.1を備えた統合 <code>POST/GET/DELETE /mcp</code> 移行コードを生成します。
+    </p>
+    <div class="badge-row">
+      <span class="badge b-emerald">完全クライアントサイド・外部送信ゼロ</span>
+      <span class="badge b-cyan">5実践プリセット・3スタック移行コード</span>
+      <span class="badge b-amber">2024-11-05 → 2025-06-18+ · RFC 9728</span>
+    </div>
+    <div class="safety-note" role="note">
+      <strong>オフライン移行ワークベンチ：</strong> コード解析・破壊的変更リスク評価・差分表・修正コード出力はすべてブラウザのメモリ内でのみ実行され、<strong>外部通信は一切発生しません</strong>。本番コードや設定を貼り付ける際は実トークンや内部ホスト名を伏せ字にしてください。
+    </div>
+
+    <main class="tool-layout">
+      <section class="panel panel-sticky" aria-label="旧SSEプリセットと移行条件設定">
+        <span class="section-lbl">1. 旧HTTP+SSEプリセットを読み込む（5種）</span>
+        <div class="preset-grid" role="group" aria-label="旧MCP HTTP+SSEプリセット">
+          <button type="button" class="preset-btn active" data-preset="express_sse"><span>1. Express SSEServerTransport</span><span class="sc-tag">NODE</span></button>
+          <button type="button" class="preset-btn" data-preset="python_fastmcp"><span>2. Python FastMCP /sse</span><span class="sc-tag">ASGI</span></button>
+          <button type="button" class="preset-btn" data-preset="cf_do_sse"><span>3. Cloudflare Durable Object SSE</span><span class="sc-tag">EDGE</span></button>
+          <button type="button" class="preset-btn" data-preset="nginx_sse"><span>4. Nginx プロキシ /sse + /messages</span><span class="sc-tag">PROXY</span></button>
+          <button type="button" class="preset-btn" data-preset="dual_bridge"><span>5. デュアルモード互換ブリッジ</span><span class="sc-tag">BRIDGE</span></button>
+        </div>
+
+        <span class="section-lbl">2. 移行先 Streamable HTTP 仕様</span>
+        <div class="field-row-2">
+          <div class="field">
+            <label for="inp-endpoint">正規 /mcp URL</label>
+            <input type="url" id="inp-endpoint" value="https://mcp.example.com/mcp" spellcheck="false" />
+          </div>
+          <div class="field">
+            <label for="inp-origin">許可ブラウザ Origin</label>
+            <input type="url" id="inp-origin" value="https://app.example.com" spellcheck="false" />
+          </div>
+        </div>
+        <div class="field-row-2">
+          <div class="field">
+            <label for="inp-sse-path">旧 SSE パス</label>
+            <input type="text" id="inp-sse-path" value="/sse" spellcheck="false" />
+          </div>
+          <div class="field">
+            <label for="inp-msg-path">旧 POST パス</label>
+            <input type="text" id="inp-msg-path" value="/messages" spellcheck="false" />
+          </div>
+        </div>
+        <div class="field-row-2">
+          <div class="field">
+            <label for="inp-target-ver">ターゲット仕様</label>
+            <select id="inp-target-ver">
+              <option value="2025-06-18" selected>2025-06-18（推奨）</option>
+              <option value="2025-03-26">2025-03-26</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="inp-auth-mode">認証 / メタデータ</label>
+            <select id="inp-auth-mode">
+              <option value="oauth" selected>OAuth 2.1 + RFC 9728 PRM</option>
+              <option value="public">パブリック（認証なし）</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="inp-session-mode">移行モード</label>
+          <select id="inp-session-mode">
+            <option value="stateful" selected>統合ステートフル（/mcp + Mcp-Session-Id + DELETE）</option>
+            <option value="dual">デュアルモード互換（/sse + /messages に Sunset 付与）</option>
+            <option value="stateless">ステートレス JSON（/mcp リクエスト単位）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="inp-source">3. 旧コード・ルート定義・Nginx設定</label>
+          <textarea id="inp-source" spellcheck="false" aria-label="旧HTTP+SSE設定またはサーバーコード"></textarea>
+          <div class="field-hint">Express・FastMCP・Worker・Nginxの設定を貼り付けると、リスクスコア・チェック項目・差分表が即時更新されます。</div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm" id="btn-reset">プリセットをリセット</button>
+          <button type="button" class="btn btn-sm" id="btn-copy-md">移行レポートMDをコピー</button>
+        </div>
+      </section>
+
+      <div class="outputs">
+        <div class="status-banner is-fail" id="status-banner">
+          <div class="status-text">
+            <div class="status-title" id="status-title">旧HTTP+SSE構成を解析中...</div>
+            <div class="status-sub" id="status-sub">2024-11-05 → 2025-06-18+ の破壊的変更とRFC 9728適合性をローカル判定します。</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="score-num" id="risk-score">0/100</div>
+            <span class="badge b-rose" id="risk-badge">HIGH RISK</span>
+          </div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-box">
+            <div class="stat-val rose" id="stat-risk">HIGH</div>
+            <div class="stat-lbl">破壊リスク</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val rose" id="stat-fails">0</div>
+            <div class="stat-lbl">阻害項目</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val amber" id="stat-warns">0</div>
+            <div class="stat-lbl">警告</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val emerald" id="stat-pass">0</div>
+            <div class="stat-lbl">準備完了</div>
+          </div>
+        </div>
+
+        <section class="out-card" aria-label="プロトコルおよびヘッダー差分マトリクス">
+          <div class="out-head">
+            <div>
+              <h3>1. プロトコル＆ヘッダー差分マトリクス</h3>
+              <div class="out-meta" id="diff-meta">MCP 2024-11-05 (HTTP+SSE) vs 2025-06-18+ (Streamable HTTP)</div>
+            </div>
+            <span class="badge b-cyan" id="diff-target-badge">2025-06-18+</span>
+          </div>
+          <div class="table-wrap">
+            <table class="diff-tbl" aria-label="プロトコル差分比較テーブル">
+              <thead>
+                <tr>
+                  <th>比較項目</th>
+                  <th>旧仕様 <code>2024-11-05</code>（HTTP+SSE）</th>
+                  <th id="diff-col-new">新仕様 <code>2025-06-18+</code>（Streamable HTTP）</th>
+                  <th>状態</th>
+                </tr>
+              </thead>
+              <tbody id="diff-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="out-card" aria-label="破壊的変更チェックリスト">
+          <div class="out-head">
+            <div>
+              <h3>2. 破壊的変更リスク・チェックリスト</h3>
+              <div class="out-meta">貼り付けたコード・設定の静的ローカル解析結果</div>
+            </div>
+          </div>
+          <ul class="chk-list" id="chk-list"></ul>
+        </section>
+
+        <section class="out-card" aria-label="コピー可能な移行コードテンプレート">
+          <div class="out-head">
+            <div>
+              <h3>3. コピー可能な移行コード（3スタック）</h3>
+              <div class="out-meta" id="code-meta">TypeScript (@modelcontextprotocol/sdk) · server.ts</div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-copy-code">コードをコピー</button>
+          </div>
+          <div class="tabs" role="tablist" aria-label="移行コードスタック切替">
+            <button type="button" class="tab-btn active" data-tab="ts">TypeScript (@modelcontextprotocol/sdk)</button>
+            <button type="button" class="tab-btn" data-tab="python">Python FastAPI / Starlette ASGI</button>
+            <button type="button" class="tab-btn" data-tab="nginx">Nginx リバースプロキシ</button>
+          </div>
+          <pre class="code-box" id="out-code"></pre>
+        </section>
+
+        <section class="out-card" aria-label="検証用curlコマンド">
+          <div class="out-head">
+            <div>
+              <h3>4. 統合 <code>/mcp</code> の <code>curl -i</code> 検証コマンド</h3>
+              <div class="out-meta">OPTIONS 204・Accept・MCP-Protocol-Version・DELETE・308・PRM を一括確認</div>
+            </div>
+            <button type="button" class="btn btn-emerald btn-sm" id="btn-copy-curl">curlをコピー</button>
+          </div>
+          <pre class="code-box emerald-box" id="out-curl"></pre>
+        </section>
+      </div>
+    </main>
+
+    <h2>次のステップ：OAuth 2.1検証・障害再現・48h移行代行</h2>
+    <div class="cta-grid">
+      <div class="cta-card">
+        <div>
+          <span class="tag tag-cyan">ツール #23 · #25 · #26 連携</span>
+          <h3>関連MCP移行・診断ツール</h3>
+          <p>ツール#23（RFC 9728 PRM＆<code>WWW-Authenticate</code>）、ツール#25（<code>stdio</code>→Streamable HTTP移行）、ツール#26（<code>307/308</code>・CORS・JSON-RPC障害シミュレーター）と併用できます。</p>
+        </div>
+        <div class="btn-row" style="margin-top:0;">
+          <a class="btn btn-primary btn-sm" href="/jp/tools/rfc9728-prm-json-generator/">#23 PRM →</a>
+          <a class="btn btn-sm" href="/jp/tools/mcp-stdio-to-streamable-http-migrator/">#25 stdio →</a>
+          <a class="btn btn-sm" href="/jp/tools/mcp-error-cors-redirect-simulator/">#26 診断 →</a>
+        </div>
+      </div>
+      <div class="cta-card">
+        <div>
+          <span class="tag tag-emerald">ライブ検証 · SPRINT タブ</span>
+          <h3>スプリント準備診断ワークベンチ</h3>
+          <p>トランスポート移行・OAuth 2.1・CORS・<code>308</code>・トークン予算・セキュリティの残課題を <code>/playground?tab=sprint</code> でスコープ整理できます。</p>
+        </div>
+        <a class="btn btn-emerald btn-sm" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=sprint">?tab=sprint を開く →</a>
+      </div>
+      <div class="cta-card featured">
+        <div>
+          <span class="tag tag-amber">PACK 06 v6.0 · クーポン: MCP19</span>
+          <h3>本番MCP OAuth 2.1 テンプレート22種</h3>
+          <p><code>Mcp-Session-Id</code> CORS・HTTP <code>308</code>・RFC 9728 PRM組み込み済みの監査済みNode 22＋Cloudflare Worker実装集（<strong>$19 w/ MCP19</strong>・通常$29／約¥2,900）。</p>
+        </div>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06を入手（$19 w/ MCP19） →</a>
+      </div>
+      <div class="cta-card">
+        <div>
+          <span class="tag tag-emerald">丸投げ対応 · 48時間スプリント</span>
+          <h3>$149 48h MCP準拠化スプリント</h3>
+          <p>旧<code>/sse</code>リポジトリやステージングURLをお送りください。RFC 9728・CORS・リダイレクト全7/7合格のStreamable HTTP＋OAuth 2.1構成を48時間で納品します（約¥22,500）。</p>
+        </div>
+        <a class="btn" href="https://yibai4.gumroad.com/l/tzjabr">$149 48hスプリントを予約 →</a>
+      </div>
+    </div>
+
+    <h2>よくある質問（FAQ）</h2>
+    <details class="faq" open>
+      <summary>MCP HTTP+SSE（<code>2024-11-05</code>）とStreamable HTTP（<code>2025-03-26</code> / <code>2025-06-18+</code>）の違いは何ですか？</summary>
+      <p>旧<code>2024-11-05</code>仕様では長寿命の <code>GET /sse</code> と別エンドポイントの <code>POST /messages?sessionId=...</code> の2本が必要でした。Streamable HTTPは <code>POST</code> / <code>GET</code> / <code>DELETE</code> を受ける単一の <code>/mcp</code> エンドポイントに統合し、<code>Mcp-Session-Id</code> ヘッダーでのセッション管理、<code>Accept: application/json, text/event-stream</code> によるネゴシエーション、<code>MCP-Protocol-Version</code>（<code>2025-06-18+</code>）検証、RFC 9728 OAuth 2.1 メタデータに対応します。</p>
+    </details>
+    <details class="faq">
+      <summary>既存の <code>/sse</code> クライアントを止めずに無停止移行できますか？</summary>
+      <p>可能です。「デュアルモード互換ブリッジ」プリセットを使い、新 <code>/mcp</code> と旧 <code>/sse</code>・<code>/messages</code> を並行稼働させつつ旧パスへ <code>Deprecation</code>・<code>Sunset</code> ヘッダーを返し、User-Agent で利用状況を確認してから段階的に廃止してください。</p>
+    </details>
+    <details class="faq">
+      <summary>なぜ <code>MCP-Protocol-Version</code> と <code>Origin</code> ヘッダーの検証が必要ですか？</summary>
+      <p>MCP <code>2025-06-18</code> では初期化後のリクエストに <code>MCP-Protocol-Version</code> が必須となり、未対応バージョンは HTTP <code>400</code> で拒否します。また全リクエストで <code>Origin</code> ヘッダーを検証（未許可なら HTTP <code>403</code>）することで、ローカルや社内MCPサーバーへのDNSリバインディング攻撃を防止できます。</p>
+    </details>
+    <details class="faq">
+      <summary>貼り付けたコードやエンドポイントURLは外部サーバーへ送信されますか？</summary>
+      <p>いいえ。コード解析・リスク採点・差分表・TS/Python/Nginx移行コード生成はすべてブラウザのメモリ内で100%ローカル実行され、外部通信やテレメトリは一切発生しません。</p>
+    </details>
+
+    <h2>関連ツール・ガイド</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/jp/tools/rfc9728-prm-json-generator/">ツール#23: RFC 9728 PRM生成 →</a>
+      <a class="pill-link" href="/jp/tools/mcp-jwt-aud-pkce-inspector/">ツール#24: JWT aud/iss/scope &amp; PKCE →</a>
+      <a class="pill-link" href="/jp/tools/mcp-stdio-to-streamable-http-migrator/">ツール#25: stdio → HTTP移行 →</a>
+      <a class="pill-link" href="/jp/tools/mcp-error-cors-redirect-simulator/">ツール#26: 307/CORS/RPC診断 →</a>
+      <a class="pill-link" href="/jp/guides/fix-mcp-session-id-cors-308/">Mcp-Session-Id / 308 修正ガイド →</a>
+      <a class="pill-link" href="/jp/tools/">日本語ツール全27種 →</a>
+      <a class="pill-link" href="/tools/mcp-sse-to-streamable-http-migrator/" hreflang="en" lang="en">English Version →</a>
+    </div>
+
+    <footer>
+      <span>&copy; 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>連絡先: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · 100%クライアントサイド · 外部通信ゼロ</span>
+    </footer>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    var PRESETS = {
+      express_sse: {
+        endpoint: "https://mcp.example.com/mcp",
+        origin: "https://app.example.com",
+        ssePath: "/sse",
+        msgPath: "/messages",
+        targetVer: "2025-06-18",
+        authMode: "oauth",
+        sessionMode: "stateful",
+        source: [
+          'import express from "express";',
+          'import { SSEServerTransport } from "@modelcontextprotocol/sdk/server/sse.js";',
+          "const app = express();",
+          "const transports = new Map();",
+          'app.get("/sse", async (req, res) => {',
+          '  const token = req.query.apiKey; // アンチパターン: クエリ秘密情報',
+          '  const transport = new SSEServerTransport("/messages", res);',
+          "  transports.set(transport.sessionId, transport);",
+          "  await server.connect(transport);",
+          "});",
+          'app.post("/messages", async (req, res) => {',
+          "  const transport = transports.get(req.query.sessionId);",
+          "  await transport.handlePostMessage(req, res);",
+          "});"
+        ].join("\n")
+      },
+      python_fastmcp: {
+        endpoint: "https://mcp.example.com/mcp",
+        origin: "https://app.example.com",
+        ssePath: "/sse",
+        msgPath: "/messages",
+        targetVer: "2025-06-18",
+        authMode: "oauth",
+        sessionMode: "stateful",
+        source: [
+          "from fastmcp import FastMCP",
+          "from starlette.applications import Starlette",
+          "from starlette.middleware.cors import CORSMiddleware",
+          'mcp = FastMCP("analytics-mcp")',
+          "# 旧 2024-11-05 SSE マウント（既定で末尾スラッシュ307リダイレクト有効）",
+          "app = Starlette(routes=[...mcp.sse_app().routes])",
+          'app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"])',
+          "# 未設定: expose_headers=['Mcp-Session-Id', 'MCP-Protocol-Version'], DELETE, RFC 9728 PRM"
+        ].join("\n")
+      },
+      cf_do_sse: {
+        endpoint: "https://edge-mcp.example.com/mcp",
+        origin: "https://app.example.com",
+        ssePath: "/sse",
+        msgPath: "/sse/message",
+        targetVer: "2025-06-18",
+        authMode: "oauth",
+        sessionMode: "stateful",
+        source: [
+          "// Cloudflare Worker + Durable Object 旧 SSE 実装",
+          'if (url.pathname === "/sse" && req.method === "GET") {',
+          "  return stub.fetch(req); // セッションごとに ReadableStream を保持",
+          "}",
+          'if (url.pathname === "/sse/message" && req.method === "POST") {',
+          '  const sessionId = url.searchParams.get("sessionId");',
+          "  return stub.fetch(req);",
+          "}",
+          "// 未設定: 統合 /mcp, Mcp-Session-Id ヘッダー, Origin検証, Last-Event-ID, PRM"
+        ].join("\n")
+      },
+      nginx_sse: {
+        endpoint: "https://mcp.example.com/mcp",
+        origin: "https://app.example.com",
+        ssePath: "/sse",
+        msgPath: "/messages",
+        targetVer: "2025-06-18",
+        authMode: "oauth",
+        sessionMode: "stateful",
+        source: [
+          "location /sse {",
+          "  proxy_pass http://127.0.0.1:8080/sse;",
+          "  # 未設定: proxy_buffering off, proxy_http_version 1.1, Connection '', X-Accel-Buffering no",
+          "  proxy_read_timeout 60s;",
+          "}",
+          "location /messages {",
+          "  proxy_pass http://127.0.0.1:8080/messages;",
+          "  # 末尾スラッシュで X-Forwarded-Proto なしの 307 Location: http://... が返る",
+          "}"
+        ].join("\n")
+      },
+      dual_bridge: {
+        endpoint: "https://mcp.example.com/mcp",
+        origin: "https://app.example.com",
+        ssePath: "/sse",
+        msgPath: "/messages",
+        targetVer: "2025-06-18",
+        authMode: "oauth",
+        sessionMode: "dual",
+        source: [
+          "// デュアルモード段階移行: 統合 /mcp と旧 /sse を並行稼働",
+          'app.all("/mcp", streamableHttpHandler); // POST, GET, DELETE + Mcp-Session-Id',
+          'app.get("/sse", (req, res) => {',
+          '  res.setHeader("Deprecation", "true");',
+          '  res.setHeader("Sunset", "Wed, 30 Jun 2027 00:00:00 GMT");',
+          "  return legacySseHandler(req, res);",
+          "});",
+          'app.post("/messages", legacyMessagesHandler);',
+          'app.get("/.well-known/oauth-protected-resource/mcp", prmHandler);'
+        ].join("\n")
+      }
+    };
+
+    var TAB_META = {
+      ts: "TypeScript (@modelcontextprotocol/sdk) · server.ts",
+      python: "Python FastAPI / Starlette ASGI · app.py",
+      nginx: "Nginx リバースプロキシ · /etc/nginx/conf.d/mcp.conf"
+    };
+
+    var state = {
+      preset: "express_sse",
+      tab: "ts",
+      lastResult: null
+    };
+
+    var els = {
+      endpoint: document.getElementById("inp-endpoint"),
+      origin: document.getElementById("inp-origin"),
+      ssePath: document.getElementById("inp-sse-path"),
+      msgPath: document.getElementById("inp-msg-path"),
+      targetVer: document.getElementById("inp-target-ver"),
+      authMode: document.getElementById("inp-auth-mode"),
+      sessionMode: document.getElementById("inp-session-mode"),
+      source: document.getElementById("inp-source"),
+      banner: document.getElementById("status-banner"),
+      statusTitle: document.getElementById("status-title"),
+      statusSub: document.getElementById("status-sub"),
+      riskScore: document.getElementById("risk-score"),
+      riskBadge: document.getElementById("risk-badge"),
+      statRisk: document.getElementById("stat-risk"),
+      statFails: document.getElementById("stat-fails"),
+      statWarns: document.getElementById("stat-warns"),
+      statPass: document.getElementById("stat-pass"),
+      diffMeta: document.getElementById("diff-meta"),
+      diffTargetBadge: document.getElementById("diff-target-badge"),
+      diffColNew: document.getElementById("diff-col-new"),
+      diffTbody: document.getElementById("diff-tbody"),
+      chkList: document.getElementById("chk-list"),
+      codeMeta: document.getElementById("code-meta"),
+      outCode: document.getElementById("out-code"),
+      outCurl: document.getElementById("out-curl"),
+      btnReset: document.getElementById("btn-reset"),
+      btnCopyMd: document.getElementById("btn-copy-md"),
+      btnCopyCode: document.getElementById("btn-copy-code"),
+      btnCopyCurl: document.getElementById("btn-copy-curl")
+    };
+
+    function safeUrl(raw, fallback) {
+      try {
+        var u = new URL((raw || "").trim() || fallback);
+        if (u.protocol !== "https:" && u.protocol !== "http:") return new URL(fallback);
+        return u;
+      } catch (_e) {
+        return new URL(fallback);
+      }
+    }
+
+    function cleanPath(val, fallback) {
+      var p = (val || "").trim() || fallback;
+      if (p.charAt(0) !== "/") p = "/" + p;
+      return p.replace(/\/+$/, "") || "/";
+    }
+
+    function copyText(text, btn, defaultLabel) {
+      function markCopied() {
+        btn.classList.add("btn-copied");
+        btn.textContent = "コピー済!";
+        window.setTimeout(function () {
+          btn.classList.remove("btn-copied");
+          btn.textContent = defaultLabel;
+        }, 1500);
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(markCopied).catch(function () {
+          fallbackCopy(text, markCopied);
+        });
+      } else {
+        fallbackCopy(text, markCopied);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (_e) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    function analyze() {
+      var ep = safeUrl(els.endpoint.value, "https://mcp.example.com/mcp");
+      var epPath = ep.pathname.replace(/\/+$/, "") || "/mcp";
+      var canonical = ep.origin + epPath;
+      var prmUrl = ep.origin + "/.well-known/oauth-protected-resource" + epPath;
+      var originUrl = safeUrl(els.origin.value, "https://app.example.com").origin;
+      var ssePath = cleanPath(els.ssePath.value, "/sse");
+      var msgPath = cleanPath(els.msgPath.value, "/messages");
+      var targetVer = els.targetVer.value;
+      var authMode = els.authMode.value;
+      var sessionMode = els.sessionMode.value;
+      var src = els.source.value || "";
+
+      var hasLegacySse = /\/sse\b|SSEServerTransport|sse_app/i.test(src);
+      var hasQuerySession = /sessionId|searchParams\.get\(["']sessionId/i.test(src);
+      var hasQuerySecret = /req\.query\.(apiKey|token|key|secret)|query\(["'](api_?key|token)/i.test(src);
+      var hasUnifiedMcp = /\/mcp\b|StreamableHTTPServerTransport|streamableHttpHandler/i.test(src);
+      var hasSessionHeader = /Mcp-Session-Id/i.test(src);
+      var hasProtoVer = /MCP-Protocol-Version/i.test(src);
+      var hasExposeHeaders = /expose[_-]?headers|Access-Control-Expose-Headers/i.test(src);
+      var hasWildcardCors = /allow_origins\s*=\s*\[\s*["']\*["']\s*\]|Access-Control-Allow-Origin:\s*\*/i.test(src);
+      var hasOriginCheck = /Origin|allowedOrigins/i.test(src) && !hasWildcardCors;
+      var hasDelete = /\bDELETE\b|app\.delete/i.test(src);
+      var hasPrm = /oauth-protected-resource|WWW-Authenticate|prmHandler/i.test(src);
+      var hasBufferingRisk = /proxy_pass/i.test(src) && !/proxy_buffering\s+off/i.test(src);
+      var hasSunset = /Deprecation|Sunset/i.test(src);
+      var hasTrailingSlashRisk = /307|trailing\s*slash|redirect_slashes|末尾スラッシュ/i.test(src) && !/redirect_slashes\s*=\s*False|308/i.test(src);
+
+      var checks = [
+        {
+          id: "unified_endpoint",
+          level: hasUnifiedMcp ? "pass" : "fail",
+          title: "統合 /mcp エンドポイント（" + ssePath + " + " + msgPath + " を置換）",
+          detail: hasUnifiedMcp
+            ? "統合 " + epPath + " ルートを検出しました。POST / GET / DELETE / OPTIONS を同一ハンドラーに集約してください。"
+            : "分割された旧ルート（" + ssePath + " + " + msgPath + "）が検出されました。Streamable HTTPでは " + epPath + " 1本に統合が必要です。"
+        },
+        {
+          id: "session_header",
+          level: sessionMode === "stateless" ? "pass" : (hasSessionHeader && !hasQuerySession ? "pass" : (hasSessionHeader && hasQuerySession ? "warn" : "fail")),
+          title: "Mcp-Session-Id ヘッダー（?sessionId=... から移行）",
+          detail: sessionMode === "stateless"
+            ? "ステートレスモードでは Mcp-Session-Id を不要とできます。メモリ内セッション親和性に依存しない設計にしてください。"
+            : (hasQuerySession
+              ? "クエリ文字列 sessionId が残っています。リクエスト・レスポンス双方を Mcp-Session-Id ヘッダーへ移行してください。"
+              : (hasSessionHeader ? "Mcp-Session-Id ヘッダーの参照を確認しました。" : "Mcp-Session-Id ヘッダー管理およびセッション参照が未検出です。"))
+        },
+        {
+          id: "protocol_ver",
+          level: targetVer === "2025-06-18" ? (hasProtoVer ? "pass" : "warn") : "pass",
+          title: "MCP-Protocol-Version ヘッダー（" + targetVer + "）",
+          detail: hasProtoVer
+            ? "MCP-Protocol-Version ヘッダーを参照しています。未対応バージョンは HTTP 400 で拒否してください。"
+            : "MCP-Protocol-Version 検証を追加してください（移行中は未指定時 2025-03-26 扱い、不正値は 400 返却）。"
+        },
+        {
+          id: "cors_expose",
+          level: hasExposeHeaders ? "pass" : "fail",
+          title: "CORS 公開ヘッダー：Mcp-Session-Id, MCP-Protocol-Version",
+          detail: hasExposeHeaders
+            ? "Expose-Headers 設定を確認しました。OPTIONS プリフライトが認証前に 204 を返すことを確認してください。"
+            : "Access-Control-Expose-Headers がないと、ブラウザMCPクライアントは Mcp-Session-Id を null と読み取りセッションを破棄します。"
+        },
+        {
+          id: "origin_check",
+          level: hasOriginCheck ? "pass" : (hasWildcardCors ? "fail" : "warn"),
+          title: "Origin 検証＆DNSリバインディング防御",
+          detail: hasOriginCheck
+            ? "明示的な Origin 許可リストが設定されています。"
+            : (hasWildcardCors
+              ? "ワイルドカード CORS（*）を検出しました。" + originUrl + " 等の明示的許可リストに変更し、未許可Originは 403 を返してください。"
+              : "DNSリバインディング対策として Origin ヘッダー検証（不正Originは HTTP 403）を追加してください。")
+        },
+        {
+          id: "delete_term",
+          level: sessionMode === "stateless" ? "pass" : (hasDelete ? "pass" : "warn"),
+          title: "DELETE " + epPath + " セッション終了処理",
+          detail: sessionMode === "stateless"
+            ? "ステートレスモードでは DELETE " + epPath + " に 405 Method Not Allowed を返せます。"
+            : (hasDelete ? "DELETE による明示的なセッション終了を確認しました。" : "ストリームリーク防止のため DELETE " + epPath + "（正常200/204、不明セッション404）を実装してください。")
+        },
+        {
+          id: "auth_prm",
+          level: authMode === "public" ? "pass" : (hasQuerySecret ? "fail" : (hasPrm ? "pass" : "fail")),
+          title: authMode === "public" ? "パブリックモード（認証なし）" : "RFC 9728 OAuth 2.1＆Protected Resource Metadata",
+          detail: authMode === "public"
+            ? "パブリック読取モードです。レート制限と Origin 検証は有効のまま維持してください。"
+            : (hasQuerySecret
+              ? "重大：クエリ文字列のAPIキー／トークンを検出しました。Authorization: Bearer＋RFC 9728 PRM（" + prmUrl + "）へ移行してください。"
+              : (hasPrm ? "RFC 9728 PRM エンドポイントを検出しました。Bearer直後のカンマ混入がないことを確認してください。" : "/.well-known/oauth-protected-resource" + epPath + " と 401 WWW-Authenticate ヘッダーが未検出です。"))
+        },
+        {
+          id: "proxy_buffering",
+          level: hasBufferingRisk ? "fail" : (hasTrailingSlashRisk ? "warn" : "pass"),
+          title: "プロキシバッファリング・タイムアウト・HTTPS 308",
+          detail: hasBufferingRisk
+            ? "proxy_buffering off が未設定です。X-Accel-Buffering: no、proxy_http_version 1.1、Connection ''、3600s タイムアウトを追加してください。"
+            : (hasTrailingSlashRisk
+              ? "307 末尾スラッシュリダイレクトの恐れがあります。redirect_slashes=False または HTTPS 維持の 308 を使用してください。"
+              : "スニペット上の明らかなバッファリング・307欠陥はありません。本番TLS終端越しに curl -i で確認してください。")
+        },
+        {
+          id: "dual_deprecation",
+          level: sessionMode === "dual" ? (hasSunset ? "pass" : "warn") : (hasLegacySse ? "warn" : "pass"),
+          title: "旧 " + ssePath + " の廃止予告（Deprecation / Sunset）",
+          detail: sessionMode === "dual"
+            ? (hasSunset ? "段階移行用の Deprecation / Sunset ヘッダーを確認しました。" : ssePath + " に Deprecation: true と Sunset ヘッダーを付与して移行を促してください。")
+            : (hasLegacySse ? "旧SSE参照が残っています。無停止移行時は「デュアルモード互換ブリッジ」を選択してください。" : "旧SSEパスの参照は見つかりませんでした。")
+        }
+      ];
+
+      var fails = 0, warns = 0, passes = 0;
+      checks.forEach(function (c) {
+        if (c.level === "fail") fails++;
+        else if (c.level === "warn") warns++;
+        else passes++;
+      });
+
+      var riskPoints = Math.min(100, fails * 18 + warns * 7);
+      var riskLabel = riskPoints >= 60 ? "CRITICAL" : (riskPoints >= 35 ? "HIGH" : (riskPoints >= 15 ? "MEDIUM" : "LOW"));
+
+      var diffRows = [
+        ["エンドポイント", "GET " + ssePath + " + POST " + msgPath + "?sessionId=...", "統合 POST / GET / DELETE " + epPath, hasUnifiedMcp ? "pass" : "fail"],
+        ["セッション管理", "クエリ ?sessionId=...（ログ漏洩リスク）", sessionMode === "stateless" ? "任意 / ステートレス JSON" : "ヘッダー Mcp-Session-Id（UUID）", (sessionMode === "stateless" || (hasSessionHeader && !hasQuerySession)) ? "pass" : "fail"],
+        ["バージョン通知", "後続POSTで省略", "MCP-Protocol-Version: " + targetVer, hasProtoVer ? "pass" : "warn"],
+        ["Accept交渉", "GETで text/event-stream のみ", "application/json, text/event-stream", "warn"],
+        ["CORS公開", "未設定が多くブラウザで null 読取", "Access-Control-Expose-Headers: Mcp-Session-Id, MCP-Protocol-Version", hasExposeHeaders ? "pass" : "fail"],
+        ["Origin防御", "未検証の実装が大半", "Origin検証 → 未許可は HTTP 403", hasOriginCheck ? "pass" : (hasWildcardCors ? "fail" : "warn")],
+        ["OAuth探索", "固定Bearerや ?apiKey= 直書き", authMode === "oauth" ? "RFC 9728 PRM + WWW-Authenticate: Bearer resource_metadata=\"...\"" : "パブリック / 認証なし", (authMode === "public" || (hasPrm && !hasQuerySecret)) ? "pass" : "fail"],
+        ["再接続・再開", "標準カーソルなし", "SSE event id: + Last-Event-ID", "warn"],
+        ["末尾スラッシュ", "301/307でPOST・HTTPSが脱落", "リダイレクトなし or HTTPS維持 308", hasTrailingSlashRisk ? "warn" : "pass"],
+        ["プロキシ設定", "既定60sタイムアウト＆バッファリング", "proxy_buffering off; X-Accel-Buffering: no; 3600s", hasBufferingRisk ? "fail" : "pass"]
+      ];
+
+      return {
+        epPath: epPath,
+        canonical: canonical,
+        origin: ep.origin,
+        prmUrl: prmUrl,
+        allowedOrigin: originUrl,
+        ssePath: ssePath,
+        msgPath: msgPath,
+        targetVer: targetVer,
+        authMode: authMode,
+        sessionMode: sessionMode,
+        checks: checks,
+        diffRows: diffRows,
+        fails: fails,
+        warns: warns,
+        passes: passes,
+        riskPoints: riskPoints,
+        riskLabel: riskLabel
+      };
+    }
+
+    function buildTypeScriptCode(r) {
+      var authBlock = r.authMode === "oauth"
+        ? [
+            'const PRM_URL = "' + r.prmUrl + '";',
+            'app.get("/.well-known/oauth-protected-resource' + r.epPath + '", (_req, res) => {',
+            '  res.setHeader("Cache-Control", "public, max-age=300");',
+            "  res.json({",
+            '    resource: "' + r.canonical + '",',
+            '    authorization_servers: ["https://auth.example.com"],',
+            '    bearer_methods_supported: ["header"],',
+            '    scopes_supported: ["mcp:tools:call"]',
+            "  });",
+            "});",
+            "function requireBearer(req: Request, res: Response): boolean {",
+            '  const auth = req.headers.authorization || "";',
+            '  if (!auth.startsWith("Bearer ") || auth.length < 16) {',
+            '    res.setHeader("WWW-Authenticate", `Bearer resource_metadata="${PRM_URL}", scope="mcp:tools:call"`);',
+            '    res.status(401).json({ jsonrpc: "2.0", id: null, error: { code: -32001, message: "Unauthorized" } });',
+            "    return false;",
+            "  }",
+            '  return true; // jose で署名・iss・exp・aud === "' + r.canonical + '" を検証',
+            "}"
+          ].join("\n")
+        : "// パブリックモード: Origin許可リストとレート制限を維持してください。\nfunction requireBearer(_req: Request, _res: Response): boolean { return true; }";
+
+      var sessionLogic = r.sessionMode === "stateless"
+        ? [
+            '  const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });',
+            '  res.on("close", () => transport.close());',
+            "  await mcpServer.connect(transport);",
+            "  await transport.handleRequest(req, res, req.body);"
+          ].join("\n")
+        : [
+            '  const sid = req.header("Mcp-Session-Id");',
+            "  let transport = sid ? sessions.get(sid) : undefined;",
+            '  if (!transport && req.method === "POST" && isInitializeRequest(req.body)) {',
+            "    transport = new StreamableHTTPServerTransport({",
+            "      sessionIdGenerator: () => randomUUID(),",
+            "      onsessioninitialized: (id) => { sessions.set(id, transport!); }",
+            "    });",
+            "    transport.onclose = () => { if (transport!.sessionId) sessions.delete(transport!.sessionId); };",
+            "    await mcpServer.connect(transport);",
+            "  }",
+            "  if (!transport) {",
+            '    return res.status(sid ? 404 : 400).json({ jsonrpc: "2.0", id: null, error: { code: -32000, message: "Session not found" } });',
+            "  }",
+            "  await transport.handleRequest(req, res, req.body);"
+          ].join("\n");
+
+      var dualBlock = r.sessionMode === "dual"
+        ? [
+            "",
+            "// 旧 2024-11-05 クライアント向けの段階廃止ブリッジ",
+            'app.get("' + r.ssePath + '", (_req, res) => {',
+            '  res.setHeader("Deprecation", "true");',
+            '  res.setHeader("Sunset", "Wed, 30 Jun 2027 00:00:00 GMT");',
+            '  res.setHeader("Link", "<' + r.canonical + '>; rel=\\"successor-version\\"");',
+            "  // 移行期間中は旧 SSEServerTransport へ委譲",
+            '  return res.status(410).json({ error: "legacy_sse_deprecated", migrate_to: "' + r.canonical + '" });',
+            "});"
+          ].join("\n")
+        : "";
+
+      return [
+        "// TypeScript (@modelcontextprotocol/sdk) — 統合 Streamable HTTP (" + r.targetVer + ")",
+        'import { randomUUID } from "node:crypto";',
+        'import express, { type Request, type Response } from "express";',
+        'import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";',
+        'import { isInitializeRequest } from "@modelcontextprotocol/sdk/types.js";',
+        "",
+        "const app = express();",
+        'app.use(express.json({ limit: "1mb" }));',
+        'const ALLOWED_ORIGINS = new Set(["' + r.allowedOrigin + '"]);',
+        'const SUPPORTED_VERSIONS = new Set(["2025-03-26", "2025-06-18"]);',
+        "const sessions = new Map<string, StreamableHTTPServerTransport>();",
+        "",
+        "// 末尾スラッシュ正規化（HTTPS維持 308）",
+        'app.all("' + r.epPath + '/", (_req, res) => res.redirect(308, "' + r.canonical + '"));',
+        "",
+        "// 認証前の Origin 検証＆CORS ヘッダー付与",
+        'app.use("' + r.epPath + '", (req, res, next) => {',
+        "  const origin = req.headers.origin;",
+        "  if (origin && !ALLOWED_ORIGINS.has(origin)) {",
+        '    return res.status(403).json({ error: "untrusted_origin" });',
+        "  }",
+        "  if (origin) {",
+        '    res.setHeader("Access-Control-Allow-Origin", origin);',
+        '    res.setHeader("Vary", "Origin");',
+        "  }",
+        '  res.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");',
+        '  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, Accept, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID");',
+        '  res.setHeader("Access-Control-Expose-Headers", "Mcp-Session-Id, MCP-Protocol-Version");',
+        '  if (req.method === "OPTIONS") return res.sendStatus(204);',
+        "  next();",
+        "});",
+        "",
+        authBlock,
+        "",
+        'app.all("' + r.epPath + '", async (req: Request, res: Response) => {',
+        "  if (!requireBearer(req, res)) return;",
+        '  const proto = req.header("MCP-Protocol-Version");',
+        "  if (proto && !SUPPORTED_VERSIONS.has(proto)) {",
+        '    return res.status(400).json({ error: "unsupported_protocol_version", supported: [...SUPPORTED_VERSIONS] });',
+        "  }",
+        '  if (req.method === "POST") {',
+        '    const accept = req.header("Accept") || "";',
+        '    if (!accept.includes("application/json") || !accept.includes("text/event-stream")) {',
+        '      return res.status(406).json({ error: "Accept must include application/json and text/event-stream" });',
+        "    }",
+        "  }",
+        '  res.setHeader("X-Accel-Buffering", "no");',
+        sessionLogic,
+        "});",
+        dualBlock
+      ].join("\n");
+    }
+
+    function buildPythonCode(r) {
+      var authSnippet = r.authMode === "oauth"
+        ? [
+            'PRM_URL = "' + r.prmUrl + '"',
+            '@app.get("/.well-known/oauth-protected-resource' + r.epPath + '")',
+            "async def protected_resource_metadata():",
+            "    return JSONResponse({",
+            '        "resource": "' + r.canonical + '",',
+            '        "authorization_servers": ["https://auth.example.com"],',
+            '        "bearer_methods_supported": ["header"],',
+            '        "scopes_supported": ["mcp:tools:call"],',
+            '    }, headers={"Cache-Control": "public, max-age=300"})',
+            ""
+          ].join("\n")
+        : "# パブリックモード: Origin許可リストとレート制限を有効にしてください。\n";
+
+      var dualSnippet = r.sessionMode === "dual"
+        ? [
+            "",
+            '@app.get("' + r.ssePath + '")',
+            "async def legacy_sse_deprecated():",
+            "    return JSONResponse(",
+            '        {"error": "legacy_sse_deprecated", "migrate_to": "' + r.canonical + '"},',
+            "        status_code=410,",
+            "        headers={",
+            '            "Deprecation": "true",',
+            '            "Sunset": "Wed, 30 Jun 2027 00:00:00 GMT",',
+            '            "Link": "<' + r.canonical + '>; rel=\\"successor-version\\"",',
+            "        },",
+            "    )"
+          ].join("\n")
+        : "";
+
+      return [
+        "# Python FastAPI / Starlette 純ASGI — Streamable HTTP (" + r.targetVer + ")",
+        "from fastapi import FastAPI, Request",
+        "from fastapi.middleware.cors import CORSMiddleware",
+        "from fastapi.responses import JSONResponse, RedirectResponse, Response",
+        "",
+        "app = FastAPI(redirect_slashes=False)  # 307 HTTPS→HTTP ダウングレードを防止",
+        'ALLOWED_ORIGINS = {"' + r.allowedOrigin + '"}',
+        'SUPPORTED_VERSIONS = {"2025-03-26", "2025-06-18"}',
+        "",
+        "app.add_middleware(",
+        "    CORSMiddleware,",
+        "    allow_origins=list(ALLOWED_ORIGINS),",
+        '    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],',
+        '    allow_headers=["Content-Type", "Authorization", "Accept", "Mcp-Session-Id", "MCP-Protocol-Version", "Last-Event-ID"],',
+        '    expose_headers=["Mcp-Session-Id", "MCP-Protocol-Version"],',
+        ")",
+        "",
+        authSnippet,
+        '@app.api_route("' + r.epPath + '/", methods=["GET", "POST", "DELETE"])',
+        "async def trailing_slash_308():",
+        '    return RedirectResponse(url="' + r.canonical + '", status_code=308)',
+        "",
+        '@app.api_route("' + r.epPath + '", methods=["GET", "POST", "DELETE", "OPTIONS"])',
+        "async def mcp_unified(request: Request):",
+        '    origin = request.headers.get("origin")',
+        "    if origin and origin not in ALLOWED_ORIGINS:",
+        '        return JSONResponse({"error": "untrusted_origin"}, status_code=403)',
+        '    if request.method == "OPTIONS":',
+        "        return Response(status_code=204)",
+        r.authMode === "oauth"
+          ? [
+              '    auth = request.headers.get("authorization", "")',
+              '    if not auth.startswith("Bearer ") or len(auth) < 16:',
+              '        hdr = f\'Bearer resource_metadata="{PRM_URL}", scope="mcp:tools:call"\'',
+              '        return JSONResponse({"error": "unauthorized"}, status_code=401, headers={"WWW-Authenticate": hdr})'
+            ].join("\n")
+          : "    # 必要に応じてレート制限を適用",
+        '    proto = request.headers.get("mcp-protocol-version")',
+        "    if proto and proto not in SUPPORTED_VERSIONS:",
+        '        return JSONResponse({"error": "unsupported_protocol_version"}, status_code=400)',
+        '    if request.method == "POST":',
+        '        accept = request.headers.get("accept", "")',
+        '        if "application/json" not in accept or "text/event-stream" not in accept:',
+        '            return JSONResponse({"error": "not_acceptable"}, status_code=406)',
+        '    # FastMCP / MCP SDK StreamableHTTPSessionManager へ委譲 (stateless=' + (r.sessionMode === "stateless" ? "True" : "False") + ")",
+        '    return JSONResponse({"ok": True, "protocol": proto or "' + r.targetVer + '"}, headers={"X-Accel-Buffering": "no"})',
+        dualSnippet
+      ].join("\n");
+    }
+
+    function buildNginxCode(r) {
+      var legacyBlock = r.sessionMode === "dual"
+        ? [
+            "",
+            "    # 旧 2024-11-05 互換ブリッジ（廃止ヘッダー付与）",
+            "    location = " + r.ssePath + " {",
+            '        add_header Deprecation "true" always;',
+            '        add_header Sunset "Wed, 30 Jun 2027 00:00:00 GMT" always;',
+            "        proxy_pass http://mcp_backend;",
+            "        proxy_http_version 1.1;",
+            '        proxy_set_header Connection "";',
+            "        proxy_buffering off;",
+            "        proxy_read_timeout 3600s;",
+            "    }",
+            "    location = " + r.msgPath + " {",
+            '        add_header Deprecation "true" always;',
+            "        proxy_pass http://mcp_backend;",
+            "        proxy_http_version 1.1;",
+            "    }"
+          ].join("\n")
+        : [
+            "",
+            "    # 旧 HTTP+SSE エンドポイントを移行案内付きで廃止",
+            "    location = " + r.ssePath + " {",
+            '        add_header Link "<' + r.canonical + '>; rel=\\"successor-version\\"" always;',
+            "        return 410 '{\"error\":\"legacy_sse_deprecated\",\"migrate_to\":\"" + r.canonical + "\"}';",
+            "    }",
+            "    location = " + r.msgPath + " {",
+            "        return 410 '{\"error\":\"legacy_sse_deprecated\",\"migrate_to\":\"" + r.canonical + "\"}';",
+            "    }"
+          ].join("\n");
+
+      return [
+        "# /etc/nginx/conf.d/mcp.conf — 統合 Streamable HTTP (" + r.targetVer + ")",
+        "upstream mcp_backend {",
+        "    server 127.0.0.1:8080;",
+        "    keepalive 32;",
+        "}",
+        "",
+        "server {",
+        "    listen 443 ssl http2;",
+        "    server_name " + new URL(r.canonical).host + ";",
+        "",
+        "    # 末尾スラッシュ正規化（HTTPS・メソッド保持 308）",
+        "    location = " + r.epPath + "/ {",
+        "        return 308 " + r.canonical + ";",
+        "    }",
+        "",
+        r.authMode === "oauth"
+          ? [
+              "    # RFC 9728 Protected Resource Metadata（認証不要で公開）",
+              "    location = /.well-known/oauth-protected-resource" + r.epPath + " {",
+              "        proxy_pass http://mcp_backend;",
+              "        proxy_set_header Host $host;",
+              "        proxy_set_header X-Forwarded-Proto https;",
+              "    }",
+              ""
+            ].join("\n")
+          : "",
+        "    # 統合 POST / GET / DELETE / OPTIONS エンドポイント",
+        "    location = " + r.epPath + " {",
+        "        if ($request_method = OPTIONS) {",
+        '            add_header Access-Control-Allow-Origin "' + r.allowedOrigin + '" always;',
+        '            add_header Access-Control-Allow-Methods "GET, POST, DELETE, OPTIONS" always;',
+        '            add_header Access-Control-Allow-Headers "Content-Type, Authorization, Accept, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID" always;',
+        '            add_header Access-Control-Expose-Headers "Mcp-Session-Id, MCP-Protocol-Version" always;',
+        "            add_header Access-Control-Max-Age 86400 always;",
+        "            return 204;",
+        "        }",
+        "        proxy_pass http://mcp_backend;",
+        "        proxy_http_version 1.1;",
+        '        proxy_set_header Connection "";',
+        "        proxy_set_header Host $host;",
+        "        proxy_set_header X-Forwarded-Proto https;",
+        "        proxy_buffering off;",
+        "        proxy_cache off;",
+        "        gzip off;",
+        "        proxy_read_timeout 3600s;",
+        "        proxy_send_timeout 3600s;",
+        '        add_header X-Accel-Buffering "no" always;',
+        '        add_header Cache-Control "no-cache, no-transform" always;',
+        '        add_header Access-Control-Expose-Headers "Mcp-Session-Id, MCP-Protocol-Version" always;',
+        "    }",
+        legacyBlock,
+        "}"
+      ].join("\n");
+    }
+
+    function buildCurl(r) {
+      var lines = [
+        "# 1. OPTIONS プリフライト確認（204 + Access-Control-Expose-Headers）",
+        'curl -i -X OPTIONS "' + r.canonical + '" \\',
+        '  -H "Origin: ' + r.allowedOrigin + '" \\',
+        '  -H "Access-Control-Request-Method: POST" \\',
+        '  -H "Access-Control-Request-Headers: Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version"',
+        "",
+        "# 2. 末尾スラッシュ正規化（HTTP 308 -> https://...）",
+        'curl -i -X POST "' + r.canonical + '/" -H "Content-Type: application/json" -d \'{}\'',
+        "",
+        "# 3. Streamable HTTP initialize（200 + Mcp-Session-Id または 401 WWW-Authenticate）",
+        'curl -i -X POST "' + r.canonical + '" \\',
+        '  -H "Accept: application/json, text/event-stream" \\',
+        '  -H "Content-Type: application/json" \\',
+        '  -H "MCP-Protocol-Version: ' + r.targetVer + '" \\',
+        "  -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"" + r.targetVer + "\",\"capabilities\":{},\"clientInfo\":{\"name\":\"curl-probe\",\"version\":\"1.0\"}}}'"
+      ];
+      if (r.authMode === "oauth") {
+        lines.push("", "# 4. RFC 9728 Protected Resource Metadata（200 JSON）", 'curl -i "' + r.prmUrl + '"');
+      }
+      if (r.sessionMode !== "stateless") {
+        lines.push("", "# 5. セッション終了 DELETE（200/204 または不明セッション404）", 'curl -i -X DELETE "' + r.canonical + '" -H "Mcp-Session-Id: sess_replace_me"');
+      }
+      return lines.join("\n");
+    }
+
+    function buildMarkdownReport(r) {
+      var lines = [
+        "# MCP HTTP+SSE (2024-11-05) → Streamable HTTP (" + r.targetVer + ") 移行レポート",
+        "",
+        "- **正規エンドポイント:** `" + r.canonical + "`",
+        "- **旧パス:** `" + r.ssePath + "`, `" + r.msgPath + "`",
+        "- **破壊リスクスコア:** **" + r.riskPoints + "/100 (" + r.riskLabel + ")**",
+        "- **サマリー:** 阻害 " + r.fails + "件 · 警告 " + r.warns + "件 · 準備完了 " + r.passes + "件",
+        "",
+        "## チェックリスト",
+        ""
+      ];
+      r.checks.forEach(function (c) {
+        lines.push("- [" + c.level.toUpperCase() + "] **" + c.title + "** — " + c.detail);
+      });
+      return lines.join("\n");
+    }
+
+    function render() {
+      var r = analyze();
+      state.lastResult = r;
+
+      els.banner.classList.remove("is-warn", "is-fail");
+      els.riskBadge.classList.remove("b-emerald", "b-amber", "b-rose");
+      els.statRisk.classList.remove("emerald", "amber", "rose");
+
+      if (r.riskPoints >= 60) {
+        els.banner.classList.add("is-fail");
+        els.riskBadge.classList.add("b-rose");
+        els.statRisk.classList.add("rose");
+        els.statusTitle.textContent = "破壊的変更リスク高 — 旧HTTP+SSEの重大ギャップを検出";
+      } else if (r.riskPoints >= 35) {
+        els.banner.classList.add("is-fail");
+        els.riskBadge.classList.add("b-rose");
+        els.statRisk.classList.add("rose");
+        els.statusTitle.textContent = "Streamable HTTP 移行に向けた主要改修が必要です";
+      } else if (r.riskPoints >= 15) {
+        els.banner.classList.add("is-warn");
+        els.riskBadge.classList.add("b-amber");
+        els.statRisk.classList.add("amber");
+        els.statusTitle.textContent = "中程度のリスク — ヘッダーとOrigin検証を仕上げてください";
+      } else {
+        els.riskBadge.classList.add("b-emerald");
+        els.statRisk.classList.add("emerald");
+        els.statusTitle.textContent = "Streamable HTTP (" + r.targetVer + ") 展開準備完了";
+      }
+      els.statusSub.textContent = "旧 " + r.ssePath + " + " + r.msgPath + " → 統合 " + r.canonical + "（" + r.sessionMode + " · " + r.authMode + "）";
+      els.riskScore.textContent = r.riskPoints + "/100";
+      els.riskBadge.textContent = r.riskLabel + " RISK";
+      els.statRisk.textContent = r.riskLabel;
+      els.statFails.textContent = String(r.fails);
+      els.statWarns.textContent = String(r.warns);
+      els.statPass.textContent = String(r.passes);
+
+      els.diffTargetBadge.textContent = r.targetVer + "+";
+      els.diffMeta.textContent = "MCP 2024-11-05 (HTTP+SSE) vs " + r.targetVer + "+ (Streamable HTTP)";
+      els.diffColNew.textContent = "新仕様 " + r.targetVer + "+（Streamable HTTP）";
+
+      while (els.diffTbody.firstChild) els.diffTbody.removeChild(els.diffTbody.firstChild);
+      r.diffRows.forEach(function (row) {
+        var tr = document.createElement("tr");
+        var labels = ["比較項目", "旧 2024-11-05", "新 " + r.targetVer + "+", "状態"];
+        for (var i = 0; i < 3; i++) {
+          var td = document.createElement("td");
+          td.setAttribute("data-label", labels[i]);
+          if (i === 1) td.className = "diff-old";
+          if (i === 2) td.className = "diff-new";
+          td.textContent = row[i];
+          tr.appendChild(td);
+        }
+        var tdStatus = document.createElement("td");
+        tdStatus.setAttribute("data-label", labels[3]);
+        var pill = document.createElement("span");
+        pill.className = "pill pill-" + row[3];
+        pill.textContent = row[3].toUpperCase();
+        tdStatus.appendChild(pill);
+        tr.appendChild(tdStatus);
+        els.diffTbody.appendChild(tr);
+      });
+
+      while (els.chkList.firstChild) els.chkList.removeChild(els.chkList.firstChild);
+      r.checks.forEach(function (c) {
+        var li = document.createElement("li");
+        li.className = "chk-item " + c.level;
+        var pill = document.createElement("span");
+        pill.className = "pill pill-" + c.level;
+        pill.textContent = c.level === "fail" ? "BLOCK" : (c.level === "warn" ? "WARN" : "READY");
+        var body = document.createElement("div");
+        body.className = "chk-body";
+        var strong = document.createElement("strong");
+        strong.textContent = c.title;
+        var span = document.createElement("span");
+        span.textContent = c.detail;
+        body.appendChild(strong);
+        body.appendChild(span);
+        li.appendChild(pill);
+        li.appendChild(body);
+        els.chkList.appendChild(li);
+      });
+
+      els.codeMeta.textContent = TAB_META[state.tab];
+      if (state.tab === "ts") els.outCode.textContent = buildTypeScriptCode(r);
+      else if (state.tab === "python") els.outCode.textContent = buildPythonCode(r);
+      else els.outCode.textContent = buildNginxCode(r);
+
+      els.outCurl.textContent = buildCurl(r);
+    }
+
+    function applyPreset(key) {
+      var p = PRESETS[key];
+      if (!p) return;
+      state.preset = key;
+      els.endpoint.value = p.endpoint;
+      els.origin.value = p.origin;
+      els.ssePath.value = p.ssePath;
+      els.msgPath.value = p.msgPath;
+      els.targetVer.value = p.targetVer;
+      els.authMode.value = p.authMode;
+      els.sessionMode.value = p.sessionMode;
+      els.source.value = p.source;
+      document.querySelectorAll(".preset-btn").forEach(function (btn) {
+        btn.classList.toggle("active", btn.getAttribute("data-preset") === key);
+      });
+      render();
+    }
+
+    document.querySelectorAll(".preset-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        applyPreset(btn.getAttribute("data-preset"));
+      });
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.tab = btn.getAttribute("data-tab");
+        document.querySelectorAll(".tab-btn").forEach(function (b) {
+          b.classList.toggle("active", b === btn);
+        });
+        render();
+      });
+    });
+
+    [els.endpoint, els.origin, els.ssePath, els.msgPath, els.targetVer, els.authMode, els.sessionMode, els.source].forEach(function (el) {
+      el.addEventListener("input", render);
+      el.addEventListener("change", render);
+    });
+
+    els.btnReset.addEventListener("click", function () { applyPreset(state.preset); });
+    els.btnCopyCode.addEventListener("click", function () { copyText(els.outCode.textContent, els.btnCopyCode, "コードをコピー"); });
+    els.btnCopyCurl.addEventListener("click", function () { copyText(els.outCurl.textContent, els.btnCopyCurl, "curlをコピー"); });
+    els.btnCopyMd.addEventListener("click", function () {
+      if (state.lastResult) copyText(buildMarkdownReport(state.lastResult), els.btnCopyMd, "移行レポートMDをコピー");
+    });
+
+    applyPreset("express_sse");
+  })();
+  </script>
+</body>
+</html>

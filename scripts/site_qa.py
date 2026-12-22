@@ -23,11 +23,11 @@ from pathlib import Path
 BASE_URL = "https://yibai2175-ai.github.io"
 ROOT = Path(__file__).resolve().parent.parent
 
-EXPECTED_HTML_COUNT = 117
+EXPECTED_HTML_COUNT = 119
 EXPECTED_OG_SIZE = (1200, 630)
-EXPECTED_SITEMAP_COUNT = 119
-EXPECTED_RECIPROCAL_HREFLANG = 52
-EXPECTED_TOOL_PAGES = 22
+EXPECTED_SITEMAP_COUNT = 121
+EXPECTED_RECIPROCAL_HREFLANG = 53
+EXPECTED_TOOL_PAGES = 23
 MIN_DEVTO_PNG_COUNT = 47
 EXPECTED_REPORT_PNGS = (
     "bench_18_rfc9728_matrix.png",
@@ -122,6 +122,7 @@ REPORT_SCRIPT_PAGES = (
     "jp/tools/mcp-cors-308-middleware-generator/index.html",
     "jp/tools/mcp-token-cost-roi-calculator/index.html",
     "jp/tools/mcp-tool-poisoning-scanner/index.html",
+    "jp/tools/rfc9728-prm-json-generator/index.html",
     "jp/tools/mcp-token-budget-calculator/index.html",
     "jp/tools/rfc9728-generator/index.html",
     "jp/tools/claude-cursor-mcp-config-builder/index.html",

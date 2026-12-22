@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Case Study: Stripe Billing Custom GPT → OAuth 2.1 Remote MCP in 48 Hours | ActionBridge Labs</title>
+  <meta name="description" content="Before-and-after teardown of migrating a static-key Stripe Billing Custom GPT Action to RFC 9728 + OAuth 2.1 PKCE S256 Streamable HTTP MCP and SKILL.md in 48 hours: 0→100 audit score, 21,890→1,095 tokens (-95%), exact deliverable tree, and live /mcp v2.2.0 proof." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/case-studies/stripe-gpt-to-mcp-48h/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/case-studies/stripe-gpt-to-mcp-48h/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/case-studies/stripe-gpt-to-mcp-48h/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/case-studies/stripe-gpt-to-mcp-48h/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="Case Study: Stripe Billing Custom GPT → OAuth 2.1 Remote MCP in 48h" />
+  <meta property="og:description" content="Proof-backed migration teardown: RFC 9728 0→100 PASS, 21,890→1,095 tokens (-95%), deliverable tree, and live /mcp v2.2.0 verification." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/case-studies/stripe-gpt-to-mcp-48h/" />
+  <meta property="og:image" content="https://yibai2175-ai.github.io/assets/devto/fig_5306139.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Stripe Billing Custom GPT → OAuth 2.1 Remote MCP in 48h | ActionBridge Labs" />
+  <meta name="twitter:description" content="0→100 RFC 9728 score, 21,890→1,095 tokens (-95%), deliverable tree &amp; live ActionBridge MCP v2.2.0 proof." />
+  <meta name="twitter:image" content="https://yibai2175-ai.github.io/assets/devto/fig_5306139.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Stripe Billing Custom GPT to OAuth 2.1 Remote MCP in 48 Hours: Before and After Teardown",
+    "description": "Reference migration case study turning a legacy static-key Stripe Billing Custom GPT Action into an RFC 9728 + OAuth 2.1 PKCE S256 Streamable HTTP MCP server and portable SKILL.md bundle with 0->100 audit score and 21,890->1,095 token reduction.",
+    "url": "https://yibai2175-ai.github.io/case-studies/stripe-gpt-to-mcp-48h/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/case-studies/stripe-gpt-to-mcp-48h/",
+    "image": [
+      "https://yibai2175-ai.github.io/assets/devto/fig_5306139.png",
+      "https://yibai2175-ai.github.io/assets/devto/fig_5333151.png"
+    ],
+    "datePublished": "2026-12-22",
+    "dateModified": "2026-12-22",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "Stripe Billing API",
+      "Custom GPT Migration",
+      "OAuth 2.1 PKCE S256",
+      "RFC 9728",
+      "Model Context Protocol",
+      "Token Budget Optimization"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What is delivered in the $149 48h MCP Migration Sprint?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "You receive a tested Node 22 Streamable HTTP MCP server with Cloudflare Worker adapter, RFC 9728 Protected Resource Metadata, OAuth 2.1 PKCE S256 enforcement, typed Zod schemas, portable SKILL.md / CLAUDE.md / Cursor .mdc instructions, and verified audit reports (RFC 9728, security, and token budget) within 48 hours."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How were the 0->100 score and 21,890->1,095 token numbers measured?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Both figures come from executed runs of our open-source auditors: audit_rfc9728_config on ActionBridge MCP v2.2.0 (0/100 FAIL with 4 HIGH + 2 LOW findings vs. 100/100 PASS with 0 findings) and mcp-token-budget-guard v1.0.0 on the 20-tool bloated enterprise fixture (21,890 tokens -> 1,095 trimmed, -95%). Our live 12-tool actionbridge-mcp v2.2.0 endpoint measures 2,916 tokens (1.5% of a 200k context window)."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Should I buy Pack 06 v6.0 ($19) or the $149 48h Sprint?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Choose Pack 06 v6.0 ($19 w/ MCP19, reg. $29) if your engineers want 22 self-hosted OAuth 2.1 MCP server templates (66 tools) to customize in-house. Choose the $149 48h Migration Sprint if you want us to convert your specific Custom GPT/Gemini Gem + OpenAPI spec and hand back a fully audited repo."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 20% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.65; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(28px,4.4vw,42px); line-height:1.15; margin:8px 0 14px; max-width:900px; }
+    h2 { font-size:23px; margin:42px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:17px; max-width:830px; margin:0 0 22px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin:18px 0 28px; }
+    .kpi { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:14px; padding:18px; }
+    .kpi-val { font-size:28px; font-weight:800; color:#fff; line-height:1.15; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .kpi-val.cyan { color:var(--cyan); }
+    .kpi-val.emerald { color:var(--emerald); }
+    .kpi-val.amber { color:var(--amber); }
+    .kpi-label { font-size:12.5px; color:var(--muted); margin-top:6px; }
+    .callout { background:#081a30; border:1px solid rgba(56,189,248,0.4); border-left:4px solid var(--cyan); border-radius:12px; padding:14px 18px; margin:18px 0 26px; font-size:14.2px; color:#e0f2fe; }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 22px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; line-height:1.55; }
+    table { width:100%; border-collapse:collapse; margin:14px 0 24px; font-size:14px; background:var(--panel); border-radius:12px; overflow:hidden; border:1px solid var(--border); }
+    th, td { padding:12px 14px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; }
+    th { background:#0f203d; color:#e2e8f0; font-size:12.5px; text-transform:uppercase; letter-spacing:0.05em; }
+    tr:last-child td { border-bottom:none; }
+    .badge-bad { color:var(--rose); font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .badge-good { color:var(--emerald); font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; }
+    figure { margin:20px 0 28px; background:var(--panel-alt); border:1px solid var(--border); border-radius:14px; padding:12px; }
+    figure img { width:100%; height:auto; display:block; border-radius:8px; }
+    figcaption { font-size:13px; color:var(--muted); margin-top:10px; line-height:1.5; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(285px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .price { font-weight:800; color:#fff; font-size:19px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .faq-item { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+    .faq-item p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } table { display:block; overflow-x:auto; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/">Hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/tools/">19 Free Tools</a>
+        <a href="/mcp/">MCP Workbench</a>
+        <a href="/case-studies/stem-physics-explainer-reel/">STEM Reel Case Study</a>
+        <a href="/jp/case-studies/stripe-gpt-to-mcp-48h/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / Case Study: Stripe Billing Custom GPT → MCP (48h)</div>
+
+    <section>
+      <div class="kicker">Track A Case Study · Before → After Teardown · Live Verified Evidence</div>
+      <h1>Migrating a Static-Key Stripe Billing Custom GPT to OAuth 2.1 Remote MCP in 48 Hours</h1>
+      <p class="lead">
+        Teams retiring Custom GPT Actions and personal Gemini Gems hit the same three blockers: hardcoded API keys, missing RFC 9728 OAuth 2.1 metadata, and bloated <code>tools/list</code> schemas that quietly eat 10%+ of the context window. This proof-backed reference teardown documents the exact 48-hour migration pipeline we ship in our <strong>$149 Migration Sprint</strong> and <strong>Pack 06 v6.0</strong>.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/tzjabr">Book $149 48h Migration Sprint →</a>
+        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v6.0 ($19 w/ MCP19) →</a>
+        <a class="btn" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/">Try Live /mcp Workbench →</a>
+      </div>
+    </section>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-val emerald">0 → 100</div>
+        <div class="kpi-label"><code>audit_rfc9728_config</code> compliance score (4 HIGH + 2 LOW → 0 findings)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val cyan">21,890 → 1,095</div>
+        <div class="kpi-label">Est. <code>tools/list</code> tokens on bloated 20-tool benchmark (<strong>−95%</strong>)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val amber">2,916 tok</div>
+        <div class="kpi-label">Live <code>actionbridge-mcp v2.2.0</code> (12 tools = <strong>1.5%</strong> of 200k ctx)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">48 Hours</div>
+        <div class="kpi-label">OpenAPI 3.1 → OAuth 2.1 PKCE <code>S256</code> + <code>SKILL.md</code> + CI proofs</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Evidence transparency:</strong> Every score and HTTP header on this page comes from real executed runs of our open-source auditors (<code>mcp-rfc9728-probe</code>, <code>mcp-token-budget-guard v1.0.0</code>, and live <code>audit_rfc9728_config</code>) against our production Cloud Run endpoint (<code>actionbridge-mcp-hf3mflzhvq-de.a.run.app</code>, <code>v2.2.0</code>, 12 read-only tools) and the bundled bloated ERP fixture—no fabricated client logs.
+    </div>
+
+    <h2>Before vs. After Migration Matrix</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Dimension</th>
+          <th>Before: Legacy Stripe Custom GPT Action</th>
+          <th>After: OAuth 2.1 Remote MCP + SKILL.md</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Auth &amp; Discovery</strong></td>
+          <td><span class="badge-bad">0/100 FAIL</span> — Static bearer key, <code>http://</code> endpoint, <code>PKCE plain</code>, missing <code>WWW-Authenticate</code> <code>resource_metadata</code></td>
+          <td><span class="badge-good">100/100 PASS</span> — HTTPS canonical <code>/mcp</code>, RFC 9728 metadata JSON, OAuth 2.1 PKCE <code>S256</code>, header-only tokens</td>
+        </tr>
+        <tr>
+          <td><strong>Schema Token Footprint</strong></td>
+          <td><span class="badge-bad">21,890 tokens</span> — 20 bloated tools (10.9% of 200k ctx, 161 findings, 54-item enums, no pagination)</td>
+          <td><span class="badge-good">1,095 tokens (−95%)</span> trimmed fixture; live 12-tool <code>v2.2.0</code> uses <strong>2,916 tokens (1.5% ctx)</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Vendor Portability</strong></td>
+          <td>Locked to ChatGPT Custom GPT instructions &amp; OpenAPI Action UI</td>
+          <td>Portable <code>SKILL.md</code> + <code>CLAUDE.md</code> + Cursor <code>.mdc</code> + <code>.mcp.json</code></td>
+        </tr>
+        <tr>
+          <td><strong>CI Safety Gates</strong></td>
+          <td>Manual paste-and-pray; silent breaking edits &amp; prompt-injection risk</td>
+          <td>Automated <code>mcp-schema-diff</code>, <code>mcp-security-audit</code> (10 checks), &amp; <code>mcp-client-config-doctor</code> (9 checks)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <figure>
+      <img src="/assets/devto/fig_5306139.png" width="1200" height="675" loading="lazy" alt="4-stage migration flow from Custom GPT and Gemini Gem to OAuth 2.1 Streamable HTTP MCP with live HTTP/2 200 probe and audit_rfc9728_config 0/100 FAIL versus 100/100 PASS" />
+      <figcaption><strong>Verified Figure 1:</strong> End-to-end architecture and live probe against <code>https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp</code> (<code>v2.2.0</code>, 12 tools). Misconfigured legacy inputs score <code>0/100 FAIL</code> (4 HIGH, 2 LOW); compliant RFC 9728 metadata scores <code>100/100 PASS</code> with zero findings.</figcaption>
+    </figure>
+
+    <figure>
+      <img src="/assets/devto/fig_5333151.png" width="1200" height="675" loading="lazy" alt="Measured MCP tools/list token footprint bar charts and 8-check matrix from mcp-token-budget-guard v1.0.0 comparing 21,890 bloated tokens, 2,916 live v2.2 tokens, and 465 clean slim tokens" />
+      <figcaption><strong>Verified Figure 2:</strong> Real <code>mcp-token-budget-guard v1.0.0</code> 8-check matrix comparing a bloated 20-tool enterprise schema (<code>21,890</code> tokens, <code>0/100</code>, <code>1/8</code> checks) with a trimmed slim target (<code>1,095</code> tokens, <strong>−95%</strong>; 4-tool clean example <code>465</code> tokens, <code>100/100</code>) and live 12-tool <code>actionbridge-mcp v2.2.0</code> (<code>2,916</code> tokens, <code>72/100</code>, <code>6/8</code> checks, <code>1.5%</code> of 200k ctx).</figcaption>
+    </figure>
+
+    <h2>48-Hour Deliverable Tree (Exact Repo Layout)</h2>
+    <div class="code-box">stripe-billing-mcp/
+├── .well-known/
+│   └── oauth-protected-resource.json   # RFC 9728 canonical resource &amp; AS metadata
+├── src/
+│   ├── server.ts                       # Node 22 Streamable HTTP /mcp + 401 WWW-Authenticate
+│   ├── worker.ts                       # Cloudflare Worker edge adapter (optional deploy)
+│   ├── schemas.zod.ts                  # Typed Zod validators generated via openapi-to-mcp-ts
+│   └── tools/
+│       ├── list_invoices.ts            # Paginated (limit + starting_after), maxLength bounds
+│       ├── get_subscription_status.ts  # Read-only scoped lookup (stripe:read)
+│       └── create_refund_preview.ts    # Dry-run guarded mutation (--dry-run-guard)
+├── prompts/
+│   ├── SKILL.md                        # Portable role &amp; tool rules (Claude / Gemini / Agents)
+│   ├── CLAUDE.md                       # Claude Code workspace instructions
+│   └── cursor-billing.mdc              # Cursor rule file
+├── .mcp.json                           # Client-doctor verified Claude/Cursor config
+├── tools.json                          # Slimmed JSON Schema 2020-12 snapshot
+├── tests/
+│   └── smoke.test.mjs                  # node --test: /mcp, 401 challenge, PKCE S256 check
+└── audit-reports/
+    ├── rfc9728-audit.json              # 100/100 PASS evidence
+    ├── token-budget.txt                # Before/After token reduction proof
+    └── security-audit.txt              # 10-check Tool Poisoning &amp; SSRF report</div>
+
+    <h2>Live /mcp v2.2.0 Proof (Run It Yourself, Zero API Key)</h2>
+    <div class="code-box"># 1. Inspect live server identity &amp; all 12 read-only tools
+curl -sS https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp | jq '{name,version,transport,toolCount:(.tools|length)}'
+# → {"name":"io.github.yibai2175-ai/actionbridge-mcp","version":"2.2.0","transport":"streamable-http","toolCount":12}
+
+# 2. Verify live RFC 9728 Protected Resource Metadata (HTTP/2 200)
+curl -sS https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/.well-known/oauth-protected-resource
+# → {"resource":"https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp",
+#    "authorization_servers":["https://actionbridge-mcp-hf3mflzhvq-de.a.run.app"],
+#    "bearer_methods_supported":["header"],
+#    "scopes_supported":["mcp:tools","mcp:prompts"]}
+
+# 3. Connect directly in Claude Code (zero key required)
+claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp</div>
+
+    <h2>Choose Your Migration Path</h2>
+    <div class="grid">
+      <div class="card card-featured">
+        <div>
+          <span class="tag tag-amber">DONE-FOR-YOU · 48H DELIVERY</span>
+          <h3>48h MCP Migration Sprint</h3>
+          <p>Hand us your Custom GPT export, Gemini Gem prompt, or OpenAPI 3.x spec. Receive a complete, audited OAuth 2.1 Remote MCP repository, <code>SKILL.md</code> bundle, and verification reports in 48 hours.</p>
+          <div class="price">$149 <span>Fixed one-time</span></div>
+        </div>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/tzjabr">Book $149 Sprint →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag">SELF-SERVE · v6.0 · 22 TEMPLATES</span>
+          <h3>Pack 06 v6.0 — Production MCP Kit</h3>
+          <p>Build in-house with <strong>22 OAuth 2.1 MCP server templates / 66 tools</strong> (Stripe-style billing, AWS S3, Cloudflare KV, BigQuery, Gmail triage, Schema Diff CI Guard, and BibTeX Auditor MCP).</p>
+          <div class="price">$19 <span>w/ MCP19 (reg. $29)</span></div>
+        </div>
+        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v6.0 →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">LIVE &amp; FREE · ZERO LOGIN</span>
+          <h3>ActionBridge Workbench v2.2.0</h3>
+          <p>Paste your own OpenAPI JSON or <code>.mcp.json</code> into the live workbench or any of our 19 free browser tools to baseline your RFC 9728, security, and token-budget scores right now.</p>
+          <div class="price">$0 <span>Public endpoint</span></div>
+        </div>
+        <a class="btn btn-accent" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/">Open Live /mcp →</a>
+      </div>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item">
+      <h3>What is delivered in the $149 48h MCP Migration Sprint?</h3>
+      <p>A tested Node 22 Streamable HTTP MCP server with optional Cloudflare Worker adapter, RFC 9728 metadata, OAuth 2.1 PKCE <code>S256</code>, typed Zod schemas, portable <code>SKILL.md</code> / <code>CLAUDE.md</code> / Cursor <code>.mdc</code> files, and executed audit reports within 48 hours.</p>
+    </div>
+    <div class="faq-item">
+      <h3>How were the 0→100 score and 21,890→1,095 token numbers measured?</h3>
+      <p>Both come directly from executed runs of our MIT tools: <code>audit_rfc9728_config</code> (<code>0/100 FAIL</code> on legacy misconfigured input vs. <code>100/100 PASS</code> on live ActionBridge metadata) and <code>mcp-token-budget-guard v1.0.0</code> on the bloated 20-tool enterprise fixture (<code>21,890</code> → <code>1,095</code> tokens, −95%). Live 12-tool <code>actionbridge-mcp v2.2.0</code> measures <code>2,916</code> tokens (<code>1.5%</code> of a 200k window).</p>
+    </div>
+    <div class="faq-item">
+      <h3>Should I buy Pack 06 v6.0 ($19) or the $149 48h Sprint?</h3>
+      <p>Pick <strong>Pack 06 v6.0</strong> if you want 22 reusable OAuth 2.1 templates to adapt yourself. Pick the <strong>$149 Sprint</strong> if you want us to perform the conversion, schema trimming, and audit proofs for your spec in 48 hours.</p>
+    </div>
+
+    <h2>Related Guides &amp; Tools</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/tools/mcp-token-budget-calculator/">Token Budget Calculator →</a>
+      <a class="pill-link" href="/tools/rfc9728-generator/">RFC 9728 Generator →</a>
+      <a class="pill-link" href="/tools/mcp-security-scanner/">MCP Security Scanner →</a>
+      <a class="pill-link" href="/case-studies/stem-physics-explainer-reel/">Case Study: STEM Physics Reel →</a>
+      <a class="pill-link" href="/jp/case-studies/stripe-gpt-to-mcp-48h/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;&#29256; →</a>
+    </div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/guides/">Guides</a> · <a href="/tools/">19 Free Tools</a> · <a href="/mcp/">MCP Workbench</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

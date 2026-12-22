@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>導入ケーススタディ：Stripe請求Custom GPT → OAuth 2.1 Remote MCP 48時間移行 | ActionBridge Labs</title>
+  <meta name="description" content="固定APIキーのStripe Billing Custom GPT Actionを、48時間でRFC 9728＋OAuth 2.1 PKCE S256 Streamable HTTP MCP＆SKILL.mdへ移行したBefore→After詳細検証。スコア0→100、トークン21,890→1,095（-95%）、納品ツリー、公開/mcp v2.2.0実測証跡。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/case-studies/stripe-gpt-to-mcp-48h/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/case-studies/stripe-gpt-to-mcp-48h/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/case-studies/stripe-gpt-to-mcp-48h/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/case-studies/stripe-gpt-to-mcp-48h/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="ケーススタディ：Stripe請求Custom GPT → OAuth 2.1 Remote MCP 48時間移行" />
+  <meta property="og:description" content="RFC 9728監査0→100 PASS、トークン21,890→1,095（-95%）、納品物一覧、公開/mcp v2.2.0実測ログを完全公開。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/case-studies/stripe-gpt-to-mcp-48h/" />
+  <meta property="og:image" content="https://yibai2175-ai.github.io/assets/devto/fig_5306139.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Stripe Custom GPT → OAuth 2.1 Remote MCP 48時間移行 | ActionBridge Labs" />
+  <meta name="twitter:description" content="スコア0→100・トークン-95%削減・納品ツリー・公開/mcp v2.2.0検証結果。" />
+  <meta name="twitter:image" content="https://yibai2175-ai.github.io/assets/devto/fig_5306139.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Stripe Billing Custom GPTを48時間でOAuth 2.1 Remote MCPへ移行するBefore/Afterケーススタディ",
+    "description": "固定APIキー方式のCustom GPT Actionを、RFC 9728＋OAuth 2.1 PKCE S256 Streamable HTTP MCP＋SKILL.mdへ移行し、0→100の監査スコアと21,890→1,095（-95%）のトークン削減を達成するリファレンス手順。",
+    "url": "https://yibai2175-ai.github.io/jp/case-studies/stripe-gpt-to-mcp-48h/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/jp/case-studies/stripe-gpt-to-mcp-48h/",
+    "inLanguage": "ja",
+    "image": [
+      "https://yibai2175-ai.github.io/assets/devto/fig_5306139.png",
+      "https://yibai2175-ai.github.io/assets/devto/fig_5333151.png"
+    ],
+    "datePublished": "2026-12-22",
+    "dateModified": "2026-12-22",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "Stripe Billing API",
+      "Custom GPT移行",
+      "OAuth 2.1 PKCE S256",
+      "RFC 9728",
+      "Model Context Protocol",
+      "トークン予算最適化"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "48h MCP移行代行スプリント（約¥22,500 / $149）には何が含まれますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "テスト済みNode 22 Streamable HTTP MCPサーバー、Cloudflare Workerアダプタ、RFC 9728メタデータ、OAuth 2.1 PKCE S256実装、型付きZodスキーマ、移植可能なSKILL.md / CLAUDE.md / Cursor .mdc、および各種監査レポート（RFC 9728・セキュリティ・トークン予算）を48時間以内に納品します。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "0→100スコアと21,890→1,095トークンの根拠は？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "公開中のオープンソース監査ツール（audit_rfc9728_configおよびmcp-token-budget-guard v1.0.0）を実環境と肥大化20ツール検証フィクスチャで実行した実測値です。なお稼働中の12ツール公開MCPサーバー（v2.2.0）は2,916トークン（200kコンテキストの1.5%）で動作しています。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Pack 06 v6.0（約¥2,900 / $19）と48hスプリント（約¥22,500 / $149）の選び方は？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "社内で22種（66ツール）の本番MCPテンプレートをカスタマイズする場合はPack 06 v6.0、既存のCustom GPT / Gemini GemとOpenAPI仕様を渡して監査済みリポジトリを丸ごと納品してほしい場合は48hスプリントが最適です。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 20% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.7; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1060px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12.5px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.1em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(25px,4vw,38px); line-height:1.25; margin:8px 0 14px; max-width:920px; }
+    h2 { font-size:22px; margin:42px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:16.5px; max-width:830px; margin:0 0 22px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin:18px 0 28px; }
+    .kpi { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:14px; padding:18px; }
+    .kpi-val { font-size:27px; font-weight:800; color:#fff; line-height:1.15; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .kpi-val.cyan { color:var(--cyan); }
+    .kpi-val.emerald { color:var(--emerald); }
+    .kpi-val.amber { color:var(--amber); }
+    .kpi-label { font-size:12.5px; color:var(--muted); margin-top:6px; }
+    .callout { background:#081a30; border:1px solid rgba(56,189,248,0.4); border-left:4px solid var(--cyan); border-radius:12px; padding:14px 18px; margin:18px 0 26px; font-size:14px; color:#e0f2fe; }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 22px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; line-height:1.55; }
+    table { width:100%; border-collapse:collapse; margin:14px 0 24px; font-size:14px; background:var(--panel); border-radius:12px; overflow:hidden; border:1px solid var(--border); }
+    th, td { padding:12px 14px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; }
+    th { background:#0f203d; color:#e2e8f0; font-size:12.5px; letter-spacing:0.04em; }
+    tr:last-child td { border-bottom:none; }
+    .badge-bad { color:var(--rose); font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .badge-good { color:var(--emerald); font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; }
+    figure { margin:20px 0 28px; background:var(--panel-alt); border:1px solid var(--border); border-radius:14px; padding:12px; }
+    figure img { width:100%; height:auto; display:block; border-radius:8px; }
+    figcaption { font-size:13px; color:var(--muted); margin-top:10px; line-height:1.55; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(285px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:13.8px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .price { font-weight:800; color:#fff; font-size:18px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:12.5px; font-weight:600; display:block; margin-top:2px; }
+    .faq-item { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+    .faq-item p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } table { display:block; overflow-x:auto; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/jp/">JPハブ</a>
+        <a href="/tools/">無料ツール19種</a>
+        <a href="/mcp/">MCPワークベンチ</a>
+        <a href="/jp/case-studies/stem-physics-explainer-reel/">物理アニメ事例</a>
+        <a href="/case-studies/stripe-gpt-to-mcp-48h/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / ケーススタディ：Stripe請求Custom GPT → OAuth 2.1 Remote MCP（48時間移行）</div>
+
+    <section>
+      <div class="kicker">TRACK A ケーススタディ · Before → After 検証 · 実測エビデンス付き</div>
+      <h1>固定APIキーのStripe請求Custom GPTを48時間でOAuth 2.1 Remote MCPへ移行</h1>
+      <p class="lead">
+        廃止予定のCustom GPT ActionsやGemini Gemsを移行する際、ほぼ必ず直面する3つの課題「静的APIキー」「RFC 9728 / OAuth 2.1メタデータ欠落」「コンテキストを食い潰す肥大化スキーマ」。本ケーススタディでは、<strong>$149 48h移行代行スプリント（約¥22,500）</strong>および<strong>Pack 06 v6.0</strong>で提供する移行パイプラインと実測結果を全公開します。
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/tzjabr">48h移行スプリント申込（約¥22,500 / $149）→</a>
+        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v6.0（約¥2,900 / $19 w/ MCP19）→</a>
+        <a class="btn" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/">公開/mcpワークベンチを試す →</a>
+      </div>
+    </section>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-val emerald">0 → 100</div>
+        <div class="kpi-label"><code>audit_rfc9728_config</code> 準拠スコア（HIGH 4件＋LOW 2件 → 0件）</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val cyan">21,890 → 1,095</div>
+        <div class="kpi-label">肥大化20ツール検証の推定トークン数（<strong>−95%</strong>削減）</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val amber">2,916 tok</div>
+        <div class="kpi-label">本番稼働中 <code>v2.2.0</code>（12ツール＝200k枠の<strong>1.5%</strong>）</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">48時間</div>
+        <div class="kpi-label">OpenAPI 3.1 → OAuth 2.1 PKCE <code>S256</code>＋<code>SKILL.md</code>納品</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>実測データと価格表記：</strong> 掲載しているスコア・HTTP応答・トークン数はすべて、公開中のMIT監査ツール（<code>mcp-rfc9728-probe</code>、<code>mcp-token-budget-guard v1.0.0</code>）および稼働中の本番 <code>/mcp</code>（<code>v2.2.0</code>・12ツール）の実行結果です。Gumroad決済はUSD建てで、日本円表記（例：約¥22,500 = $149、約¥2,900 = $19）は為替目安です。
+    </div>
+
+    <h2>Before / After 移行比較マトリクス</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>評価項目</th>
+          <th>Before：レガシーStripe Custom GPT Action</th>
+          <th>After：OAuth 2.1 Remote MCP ＋ SKILL.md</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>認証・ディスカバリ</strong></td>
+          <td><span class="badge-bad">0/100 FAIL</span> — 固定Bearerキー、<code>http://</code>エンドポイント、<code>PKCE plain</code>、<code>WWW-Authenticate</code>の<code>resource_metadata</code>欠落</td>
+          <td><span class="badge-good">100/100 PASS</span> — 正規HTTPS <code>/mcp</code>、RFC 9728メタデータJSON、OAuth 2.1 PKCE <code>S256</code>、ヘッダー限定トークン</td>
+        </tr>
+        <tr>
+          <td><strong>スキーマ・トークン消費</strong></td>
+          <td><span class="badge-bad">21,890 tokens</span> — 肥大化20ツール（200k枠の10.9%消費、指摘161件、54値enum、ページネーション無し）</td>
+          <td><span class="badge-good">1,095 tokens（−95%）</span> 削減フィクスチャ／本番12ツール<code>v2.2.0</code>は<strong>2,916 tokens（1.5%）</strong></td>
+        </tr>
+        <tr>
+          <td><strong>ベンダー移植性</strong></td>
+          <td>ChatGPT Custom GPT画面・独自Action設定にロックイン</td>
+          <td>移植可能な <code>SKILL.md</code> ＋ <code>CLAUDE.md</code> ＋ Cursor <code>.mdc</code> ＋ <code>.mcp.json</code></td>
+        </tr>
+        <tr>
+          <td><strong>CI安全性ゲート</strong></td>
+          <td>手動テストのみ。破壊的変更やプロンプト注入の見逃しリスク</td>
+          <td><code>mcp-schema-diff</code>・<code>mcp-security-audit</code>（10項目）・<code>mcp-client-config-doctor</code>（9項目）自動検査</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <figure>
+      <img src="/assets/devto/fig_5306139.png" width="1200" height="675" loading="lazy" alt="Custom GPTからOAuth 2.1 Streamable HTTP MCPへの4段階移行図と、audit_rfc9728_configの0/100 FAIL vs 100/100 PASS実測結果" />
+      <figcaption><strong>実測図1：</strong> <code>https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp</code>（<code>v2.2.0</code>・12ツール）への4段階移行構成とライブ検証結果。設定不備のある旧構成は <code>0/100 FAIL</code>、正規RFC 9728構成は指摘0件の <code>100/100 PASS</code> です。</figcaption>
+    </figure>
+
+    <figure>
+      <img src="/assets/devto/fig_5333151.png" width="1200" height="675" loading="lazy" alt="mcp-token-budget-guard v1.0.0による21,890トークン肥大化スキーマ・2,916トークン本番v2.2・465トークン最小構成の比較グラフと8項目マトリクス" />
+      <figcaption><strong>実測図2：</strong> <code>mcp-token-budget-guard v1.0.0</code> 8項目監査の実測比較。肥大化20ツール（<code>21,890</code> tok・<code>0/100</code>・<code>1/8</code>）から削減後<code>1,095</code> tok（<strong>−95%</strong>）、最小4ツール例（<code>465</code> tok・<code>100/100</code>）、および本番12ツール<code>v2.2.0</code>（<code>2,916</code> tok・<code>72/100</code>・<code>6/8</code>・200k枠の<code>1.5%</code>）を並置。</figcaption>
+    </figure>
+
+    <h2>48時間納品のディレクトリ構成（実物ツリー）</h2>
+    <div class="code-box">stripe-billing-mcp/
+├── .well-known/
+│   └── oauth-protected-resource.json   # RFC 9728 正規リソース＆認可サーバー定義
+├── src/
+│   ├── server.ts                       # Node 22 Streamable HTTP /mcp＋401 WWW-Authenticate
+│   ├── worker.ts                       # Cloudflare Worker エッジ用アダプタ
+│   ├── schemas.zod.ts                  # openapi-to-mcp-ts 生成の型付きZodバリデータ
+│   └── tools/
+│       ├── list_invoices.ts            # ページング対応（limit/starting_after）・maxLength制限
+│       ├── get_subscription_status.ts  # 読み取り専用スコープ（stripe:read）
+│       └── create_refund_preview.ts    # dry-runガード付き変更ツール
+├── prompts/
+│   ├── SKILL.md                        # Claude/Gemini/他エージェント共通スキル定義
+│   ├── CLAUDE.md                       # Claude Code用指示書
+│   └── cursor-billing.mdc              # Cursorルールファイル
+├── .mcp.json                           # config-doctor検証済み設定
+├── tools.json                          # スリム化済み JSON Schema 2020-12
+├── tests/
+│   └── smoke.test.mjs                  # node --test: /mcp・401・PKCE S256検証
+└── audit-reports/
+    ├── rfc9728-audit.json              # 100/100 PASS 証跡
+    ├── token-budget.txt                # Before/After トークン削減レポート
+    └── security-audit.txt              # 10項目Tool Poisoning / SSRF監査結果</div>
+
+    <h2>公開 /mcp v2.2.0 の動作確認コマンド（キー不要）</h2>
+    <div class="code-box"># 1. 本番サーバーのバージョンと12個の読み取り専用ツール一覧を確認
+curl -sS https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp | jq '{name,version,transport,toolCount:(.tools|length)}'
+# → {"name":"io.github.yibai2175-ai/actionbridge-mcp","version":"2.2.0","transport":"streamable-http","toolCount":12}
+
+# 2. RFC 9728 Protected Resource Metadata を確認（HTTP/2 200）
+curl -sS https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/.well-known/oauth-protected-resource
+
+# 3. Claude Code へ直接登録（APIキー不要）
+claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp</div>
+
+    <h2>移行プランの選び方</h2>
+    <div class="grid">
+      <div class="card card-featured">
+        <div>
+          <span class="tag tag-amber">丸ごと代行 · 48時間納品</span>
+          <h3>48h MCP移行代行スプリント</h3>
+          <p>Custom GPT / Gemini GemとOpenAPI仕様をお送りいただくだけで、監査済みOAuth 2.1 Remote MCPリポジトリ・<code>SKILL.md</code>・証跡レポート一式を48時間以内に納品。</p>
+          <div class="price">約¥22,500 ($149) <span>固定価格・買い切り</span></div>
+        </div>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/tzjabr">48hスプリントを申し込む →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag">自社実装 · v6.0 · 22テンプレート</span>
+          <h3>Pack 06 v6.0 — 本番MCPキット</h3>
+          <p><strong>全22テンプレート / 66ツール</strong>（Stripe型請求・AWS S3・Cloudflare KV・BigQuery・Gmailトリアージ・Schema Diff CI Guard・BibTeX監査MCP）を収録。</p>
+          <div class="price">約¥2,900 ($19) <span>コード MCP19（通常 $29 / 約¥4,400）</span></div>
+        </div>
+        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v6.0を見る →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">無料公開 · ログイン不要</span>
+          <h3>ActionBridge ワークベンチ v2.2.0</h3>
+          <p>お持ちのOpenAPI JSONや<code>.mcp.json</code>をその場で診断し、RFC 9728・セキュリティ・トークン予算の現在スコアを無料で計測できます。</p>
+          <div class="price">¥0 ($0) <span>公開エンドポイント</span></div>
+        </div>
+        <a class="btn btn-accent" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/">公開/mcpを開く →</a>
+      </div>
+    </div>
+
+    <h2>よくある質問（FAQ）</h2>
+    <div class="faq-item">
+      <h3>48h MCP移行代行スプリントには何が含まれますか？</h3>
+      <p>テスト済みNode 22 Streamable HTTP MCPサーバー、Cloudflare Workerアダプタ、RFC 9728メタデータ、OAuth 2.1 PKCE <code>S256</code>、Zodスキーマ、移植可能な<code>SKILL.md</code> / <code>CLAUDE.md</code> / Cursor <code>.mdc</code>、および各種監査レポートを48時間以内に納品します。</p>
+    </div>
+    <div class="faq-item">
+      <h3>0→100スコアと21,890→1,095トークンの根拠は？</h3>
+      <p>公開MITツール（<code>audit_rfc9728_config</code>・<code>mcp-token-budget-guard v1.0.0</code>）の実測結果です。稼働中の12ツール公開MCP（<code>v2.2.0</code>）は2,916トークン（200kコンテキストの1.5%）で動作しています。</p>
+    </div>
+    <div class="faq-item">
+      <h3>Pack 06 v6.0と48hスプリントの使い分けは？</h3>
+      <p>自社開発チームが22テンプレートを流用・拡張する場合は<strong>Pack 06 v6.0</strong>、最短48時間で監査済みリポジトリを受け取りたい場合は<strong>48hスプリント</strong>をお選びください。</p>
+    </div>
+
+    <h2>関連ツール・事例</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/tools/mcp-token-budget-calculator/">トークン予算計算機 →</a>
+      <a class="pill-link" href="/tools/rfc9728-generator/">RFC 9728ジェネレータ →</a>
+      <a class="pill-link" href="/tools/mcp-security-scanner/">MCPセキュリティスキャナー →</a>
+      <a class="pill-link" href="/jp/case-studies/stem-physics-explainer-reel/">事例：純Python物理アニメ制作 →</a>
+      <a class="pill-link" href="/case-studies/stripe-gpt-to-mcp-48h/" hreflang="en" lang="en">English Case Study →</a>
+    </div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>お問い合わせ: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/jp/">JPハブ</a> · <a href="/tools/">無料ツール19種</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>制作ケーススタディ：TeXLive不要・純Python物理解説アニメーション | Yibai Studio</title>
+  <meta name="description" content="TeXLive不要・純Pythonで制作する放送品質STEM物理解説リールの詳細事例。ダークシネマ＆プリントペーパー両テーマ、RK4エネルギー保存実測（max |ΔE/E0| = 3.33e-09 / mean 1.67e-09）、ホフスタッター蝶（q&lt;=40）、薄肉レンズCoC設計、48時間納品チェックリスト。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/case-studies/stem-physics-explainer-reel/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/case-studies/stem-physics-explainer-reel/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/case-studies/stem-physics-explainer-reel/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/case-studies/stem-physics-explainer-reel/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="制作ケーススタディ：TeXLive不要・純Python物理解説アニメーション" />
+  <meta property="og:description" content="ダーク＆ライト両テーマ、RK4保存則検証、ホフスタッター蝶フラクタル、薄肉レンズCoCボケ設計＆48時間納品QAリスト。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/case-studies/stem-physics-explainer-reel/" />
+  <meta property="og:image" content="https://yibai2175-ai.github.io/assets/devto/fig_5306140.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="純Python物理解説アニメーション制作事例 | Yibai Studio" />
+  <meta name="twitter:description" content="TeXLive不要・RK4エネルギー保存実測（3.33e-09）・ホフスタッター蝶・カスタム制作48時間納品。" />
+  <meta name="twitter:image" content="https://yibai2175-ai.github.io/assets/devto/fig_5306140.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "TeXLive不要・純Pythonで制作する放送品質STEM物理解説リールの制作事例と数値検証",
+    "description": "ダークシネマ＆プリントペーパー両テーマ対応、RK4相対エネルギー誤差実測（max |ΔE/E0| = 3.33e-09、平均1.67e-09）、ホフスタッター蝶固有値フラクタル、楕円曲線厳密有理点加算、薄肉レンズCoC 5層パララックス設計、48時間納品チェックリスト。",
+    "url": "https://yibai2175-ai.github.io/jp/case-studies/stem-physics-explainer-reel/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/jp/case-studies/stem-physics-explainer-reel/",
+    "inLanguage": "ja",
+    "image": [
+      "https://yibai2175-ai.github.io/assets/devto/fig_5306140.png",
+      "https://yibai2175-ai.github.io/assets/devto/fig_5331726.png"
+    ],
+    "datePublished": "2026-12-22",
+    "dateModified": "2026-12-22",
+    "author": {
+      "@type": "Organization",
+      "name": "Yibai Studio",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "純Python物理アニメーション",
+      "RK4エネルギー保存",
+      "ホフスタッター蝶",
+      "楕円曲線暗号",
+      "薄肉レンズボケCoC",
+      "STEM教材動画"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "TeXLiveやローカルLaTeX環境なしで再現できますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "はい。すべての数式はMatplotlib標準搭載のComputer Modern mathtextエンジンと純NumPy計算で描画するため、Python 3.10+ またはGoogle Colab上でRuntimeWarningゼロのまま再現できます。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "カスタムSTEMアニメーション制作（$79 / $149）の納品形式は？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "1080p MP4（16:9横長・9:16縦長に対応）、ダークシネマまたはプリントペーパーテーマ、SymPy・数値保存則チェック、stem-animation-qa-cli監査済みの状態で48時間以内に納品します。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Pack 01 v3.0（約¥2,900）とBundle v5.0（約¥6,800）の違いは？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Pack 01 v3.0（$19 w/ EARLY19・通常$29）は両テーマ10シーンの編集可能スクリプト＋Colabを収録。All-Access Mega-Bundle v5.0（$45 w/ BUNDLE45・通常$59）はPack 01〜06（SymPy検証、LaTeXワークブック、アニメーションPPTX、MCP 22テンプレート/66ツール）をすべて一括収録します。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 20% 0%,#0b2824 0%,var(--bg) 52%); color:var(--text); line-height:1.7; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1060px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12.5px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.1em; color:var(--emerald); text-transform:uppercase; }
+    h1 { font-size:clamp(25px,4vw,38px); line-height:1.25; margin:8px 0 14px; max-width:920px; }
+    h2 { font-size:22px; margin:42px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:16.5px; max-width:830px; margin:0 0 22px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--emerald); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin:18px 0 28px; }
+    .kpi { background:linear-gradient(160deg,#0c2128 0%,#081124 100%); border:1px solid var(--border); border-radius:14px; padding:18px; }
+    .kpi-val { font-size:26px; font-weight:800; color:#fff; line-height:1.15; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .kpi-val.cyan { color:var(--cyan); }
+    .kpi-val.emerald { color:var(--emerald); }
+    .kpi-val.amber { color:var(--amber); }
+    .kpi-label { font-size:12.5px; color:var(--muted); margin-top:6px; }
+    .callout { background:#06231c; border:1px solid rgba(52,211,153,0.4); border-left:4px solid var(--emerald); border-radius:12px; padding:14px 18px; margin:18px 0 26px; font-size:14px; color:#d1fae5; }
+    table { width:100%; border-collapse:collapse; margin:14px 0 24px; font-size:14px; background:var(--panel); border-radius:12px; overflow:hidden; border:1px solid var(--border); }
+    th, td { padding:12px 14px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; }
+    th { background:#0f203d; color:#e2e8f0; font-size:12.5px; letter-spacing:0.04em; }
+    tr:last-child td { border-bottom:none; }
+    figure { margin:20px 0 28px; background:var(--panel-alt); border:1px solid var(--border); border-radius:14px; padding:12px; }
+    figure img { width:100%; height:auto; display:block; border-radius:8px; }
+    figcaption { font-size:13px; color:var(--muted); margin-top:10px; line-height:1.55; }
+    ul.checklist { list-style:none; padding:0; margin:12px 0 26px; display:grid; gap:10px; }
+    ul.checklist li { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px 16px; font-size:14px; }
+    ul.checklist li strong { color:#fff; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(285px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:13.8px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .price { font-weight:800; color:#fff; font-size:18px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:12.5px; font-weight:600; display:block; margin-top:2px; }
+    .faq-item { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+    .faq-item p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--emerald); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } table { display:block; overflow-x:auto; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/jp/">JPハブ</a>
+        <a href="/lab/">24モデル実験室</a>
+        <a href="/tools/">無料ツール19種</a>
+        <a href="/jp/case-studies/stripe-gpt-to-mcp-48h/">MCP移行事例</a>
+        <a href="/case-studies/stem-physics-explainer-reel/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / 制作ケーススタディ：純Python物理解説アニメーション（TeXLive不要）</div>
+
+    <section>
+      <div class="kicker">TRACK B 制作事例 · TeXLive不要の放送品質パイプライン · 数値保存則検証済み</div>
+      <h1>純Pythonで描く放送品質STEM物理解説リール：両テーマ＆RK4保存則証明</h1>
+      <p class="lead">
+        物理・数学の解説動画では「見た目は綺麗だが数式や軌道が不正確」か「TeXLive導入が重く再現不能」の二択になりがちです。Yibai Studioは純Python＋NumPyだけで<strong>ダークシネマ＆プリントペーパー両テーマ</strong>の1080p映像を生成し、RK4エネルギー保存則・固有値フラクタル・薄肉レンズCoC光学まで自動化QA付きで納品します。
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/kodakm">カスタム制作を依頼（$79 / $149）→</a>
+        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/zndgil">Pack 01 v3.0（約¥2,900 / $19 w/ EARLY19）→</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Bundle v5.0（約¥6,800 / $45 w/ BUNDLE45）→</a>
+      </div>
+    </section>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-val emerald">3.33e-09</div>
+        <div class="kpi-label">RK4最大相対誤差 <code>|ΔE/E0|</code> 実測（平均 <code>1.67e-09</code>、2,000ステップ）</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val cyan">両テーマ出力</div>
+        <div class="kpi-label">Dark Cinema（動画用）＆ Print-Paper（論文・講義資料用）</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val amber">警告 0件</div>
+        <div class="kpi-label"><code>python3 -W error::RuntimeWarning</code> 完全通過・TeXLive不要</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">48時間</div>
+        <div class="kpi-label">1080p <code>16:9</code> / <code>9:16</code> MP4納品＋QAレポート付き</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>数理的透明性と価格表記：</strong> 下図はすべて純Python/NumPyスクリプトによる実出力であり、後加工で曲線を偽造していません。Gumroadでの決済はUSD建てで、日本円表記（約¥2,900 = $19、約¥6,800 = $45、約¥12,000 = $79、約¥22,500 = $149）は参考為替目安です。
+    </div>
+
+    <figure>
+      <img src="/assets/devto/fig_5306140.png" width="1200" height="675" loading="lazy" alt="ダークシネマ版連成振動子位相空間プロットとプリントペーパー版RK4相対エネルギー誤差グラフ（max |ΔE/E0| = 3.33e-09）" />
+      <figcaption><strong>実レンダリング1（両テーマ分割）：</strong> 連成振動子（<code>m = 1.0, k = 1.0, k_c = 0.18, dt = 0.02 s, t = 0..40 s</code>）。左側ダークシネマ版の位相空間ブルーム・うなり現象（<code>ω₊ = 1.000 rad/s</code>・<code>ω₋ = 1.166 rad/s</code>）と、右側プリントペーパー版のRK4エネルギー保存証明（<code>max |ΔE/E0| = 3.33e-09</code>、<code>mean = 1.67e-09</code>、警告0件）。</figcaption>
+    </figure>
+
+    <figure>
+      <img src="/assets/devto/fig_5331726.png" width="1200" height="675" loading="lazy" alt="ハーパー・ホフスタッター蝶フラクタル固有値スペクトル（q<=40）と楕円曲線 y^2=x^3-x+1 の厳密有理点加算 P(0,1)+Q(3,5)=R(-11/9,17/27)" />
+      <figcaption><strong>実レンダリング2（量子フラクタル＆厳密代数）：</strong> 磁束比 <code>α = p/q</code>（<code>q ≤ 40</code>）に対するホフスタッター蝶固有値スペクトルと、楕円曲線 <code>y² = x³ − x + 1</code> 上の厳密有理点加算 <code>P(0, 1) + Q(3, 5) = R(−11/9, 17/27)</code>（割線 <code>y = (4/3)x + 1</code>）。</figcaption>
+    </figure>
+
+    <h2>薄肉レンズ錯乱円（CoC）＆ 5層2.5Dパララックス設計仕様</h2>
+    <p style="color:var(--muted);font-size:14.5px;">数式を一切ボヤけさせず立体的な奥行きを出すため、線形光空間上で薄肉レンズ公式に基づく錯乱円（CoC）径を算出（<code>f = 50 mm</code>、36mmフルサイズ、ピント面 <code>d_f = 3.0 m</code>、<code>f/1.4</code>）し、5レイヤー合成を行っています。</p>
+    <table>
+      <thead>
+        <tr>
+          <th>レイヤー</th>
+          <th>奥行き <code>z</code></th>
+          <th>視差倍率</th>
+          <th><code>f/1.4</code> 時 CoC @1080p</th>
+          <th>役割</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>L0 · Sky / Nebula</strong></td><td><code>12.0 m</code></td><td><code>0.10×</code></td><td><code>24.2 px</code></td><td>最遠方の環境グラデーション背景</td></tr>
+        <tr><td><strong>L1 · Far Ridges</strong></td><td><code>6.5 m</code></td><td><code>0.28×</code></td><td><code>17.4 px</code></td><td>副次的な幾何学シルエット</td></tr>
+        <tr><td><strong>L2 · Mid Atmosphere</strong></td><td><code>4.2 m</code></td><td><code>0.55×</code></td><td><code>9.2 px</code></td><td>柔らかい大気粒子</td></tr>
+        <tr><td><strong>L3 · Focal Hero</strong></td><td><code>3.0 m</code></td><td><code>1.00×</code></td><td><code>0.0 px (SHARP)</code></td><td>数式・位相空間・座標軸（完全合焦）</td></tr>
+        <tr><td><strong>L4 · Fore Bokeh</strong></td><td><code>1.2 m</code></td><td><code>1.85×</code></td><td><code>48.4 px</code></td><td>7枚絞り／円形PSFの前ボケ光点</td></tr>
+      </tbody>
+    </table>
+
+    <h2>48時間カスタム制作・納品QAチェックリスト</h2>
+    <ul class="checklist">
+      <li><strong>[01] 物理モデル＆保存則ロック（0–6h）：</strong> 運動方程式・境界条件・保存量をSymPyおよび数値残差で確定（例：RK4誤差 <code>|ΔE/E0| &lt; 10⁻⁸</code>、ユニタリティ <code>R + T = 1.0000</code>）。</li>
+      <li><strong>[02] 両テーマ設計（6–20h）：</strong> YouTube・学会発表向けのDark Cinema、講義スライド・論文図版向けのPrint-PaperをComputer Modern mathtextで構築。</li>
+      <li><strong>[03] 決定論レンダリング（20–36h）：</strong> TeXLive不要の純Python/NumPy描画を <code>python3 -W error::RuntimeWarning</code> で警告ゼロ確認。</li>
+      <li><strong>[04] 自動QAゲート（36–42h）：</strong> MIT公開 <code>stem-animation-qa-cli</code> で数式記法・セーフゾーン・NaN/ドリフト・グリフ欠落・48kHz音声を検査。</li>
+      <li><strong>[05] 最終納品（42–48h）：</strong> 1080p MP4（<code>16:9</code> / <code>9:16</code>）、高解像度キーフレームPNG、再現検証ノートを一括納品。</li>
+    </ul>
+
+    <h2>オーダー制作／テンプレート一式のご利用</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">カスタム制作 · 48時間納品</span>
+          <h3>48h カスタムSTEM物理アニメ</h3>
+          <p>SymPy検証済みのオリジナル1080p MP4動画（<code>16:9</code> / <code>9:16</code>、ダークまたはペーパーテーマ）を48時間で制作納品。</p>
+          <div class="price">約¥12,000〜 ($79 / $149) <span>15秒 / 30–45秒</span></div>
+        </div>
+        <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/kodakm">カスタム制作を申し込む →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag">PACK 01 · v3.0 · 10シーン</span>
+          <h3>STEM Visual Explainer Kit v3.0</h3>
+          <p>両テーマ対応・編集可能な純Python物理/数学アニメ10シーン（<code>16:9</code> + <code>9:16</code>）＋検証済みColabノートブック。</p>
+          <div class="price">約¥2,900 ($19) <span>コード EARLY19（通常 $29 / 約¥4,400）</span></div>
+        </div>
+        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/zndgil">Pack 01 v3.0を見る →</a>
+      </div>
+
+      <div class="card card-featured">
+        <div>
+          <span class="tag tag-amber">最推奨 · 全6パック</span>
+          <h3>All-Access Mega-Bundle v5.0</h3>
+          <p>Pack 01 v3.0（10シーン）・Pack 02 v3.0（8 SymPy＋arXiv検査）・Pack 03〜05 v2.0・<strong>Pack 06 v6.0（22 MCPテンプレート / 66ツール）</strong>を完全収録。</p>
+          <div class="price">約¥6,800 ($45) <span>コード BUNDLE45（通常 $59 / 約¥9,000）</span></div>
+        </div>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">バンドルv5.0を入手 →</a>
+      </div>
+    </div>
+
+    <h2>よくある質問（FAQ）</h2>
+    <div class="faq-item">
+      <h3>TeXLiveやローカルLaTeX環境なしで再現できますか？</h3>
+      <p>はい。Matplotlib内蔵のComputer Modern mathtextエンジンと純NumPyで描画するため、Python 3.10+ やGoogle Colabで即再現可能です。</p>
+    </div>
+    <div class="faq-item">
+      <h3>カスタム制作（$79 / $149）の納品形式は？</h3>
+      <p>1080p MP4（<code>16:9</code>・<code>9:16</code>対応）、両テーマ選択可、数値検証結果と<code>stem-animation-qa-cli</code>チェック付きで48時間以内に納品します。</p>
+    </div>
+    <div class="faq-item">
+      <h3>Pack 01 v3.0とBundle v5.0の違いは？</h3>
+      <p><strong>Pack 01 v3.0</strong>は10シーン＋Colab単体、<strong>Bundle v5.0</strong>はSymPy検証（Pack 02 v3.0）・アルゴリズム・LaTeX教材・アニメーションPPTX・本番MCP 22テンプレート（Pack 06 v6.0）まで全6パック収録です。</p>
+    </div>
+
+    <h2>関連ガイド・ブラウザ実験室</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/lab/">24モデル60fps実験室 v6.5 →</a>
+      <a class="pill-link" href="/jp/guides/foucault-pendulum-coriolis/">モデル23：フーコーの振り子 →</a>
+      <a class="pill-link" href="/jp/guides/karman-vortex-street-lbm/">モデル24：カルマン渦列 →</a>
+      <a class="pill-link" href="/jp/case-studies/stripe-gpt-to-mcp-48h/">事例：48h MCP移行代行 →</a>
+      <a class="pill-link" href="/case-studies/stem-physics-explainer-reel/" hreflang="en" lang="en">English Case Study →</a>
+    </div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>お問い合わせ: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/jp/">JPハブ</a> · <a href="/lab/">24モデル実験室</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

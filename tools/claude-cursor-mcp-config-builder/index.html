@@ -4,11 +4,11 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Claude &amp; Cursor MCP Config Builder (.mcp.json, Desktop, CLI) | ActionBridge Labs</title>
-  <meta name="description" content="Free zero-backend multi-client MCP configuration builder generating .mcp.json, claude_desktop_config.json, .cursor/mcp.json, and claude mcp add --transport http CLI commands. Includes instant presets for ActionBridge Live /mcp (6 public tools) and all 16 Pack 06 v4.0 enterprise templates." />
+  <meta name="description" content="Free zero-backend multi-client MCP configuration builder generating .mcp.json, claude_desktop_config.json, .cursor/mcp.json, and claude mcp add --transport http CLI commands. Includes instant presets for ActionBridge Live /mcp (12 public tools) and all 16 Pack 06 v6.0 enterprise templates." />
   <link rel="canonical" href="https://yibai2175-ai.github.io/tools/claude-cursor-mcp-config-builder/" />
   <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
   <meta property="og:title" content="Claude &amp; Cursor MCP Config Builder" />
-  <meta property="og:description" content="Stack and customize ActionBridge Live /mcp plus all 16 Pack 06 v4.0 OAuth 2.1 MCP templates, then export .mcp.json, claude_desktop_config.json, .cursor/mcp.json, and claude mcp add CLI scripts." />
+  <meta property="og:description" content="Stack and customize ActionBridge Live /mcp plus all 22 Pack 06 v6.0 OAuth 2.1 MCP templates, then export .mcp.json, claude_desktop_config.json, .cursor/mcp.json, and claude mcp add CLI scripts." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://yibai2175-ai.github.io/tools/claude-cursor-mcp-config-builder/" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -24,7 +24,7 @@
     "operatingSystem": "Any (client-side web browser)",
     "browserRequirements": "Requires JavaScript",
     "isAccessibleForFree": true,
-    "description": "Zero-backend browser utility that stacks and configures Remote Streamable HTTP MCP servers and exports .mcp.json, claude_desktop_config.json, .cursor/mcp.json, and claude mcp add --transport http CLI commands with presets for ActionBridge Live /mcp (6 public tools) and all 16 Pack 06 v4.0 templates.",
+    "description": "Zero-backend browser utility that stacks and configures Remote Streamable HTTP MCP servers and exports .mcp.json, claude_desktop_config.json, .cursor/mcp.json, and claude mcp add --transport http CLI commands with presets for ActionBridge Live /mcp (12 public tools) and all 16 Pack 06 v6.0 templates.",
     "author": {
       "@type": "Organization",
       "name": "ActionBridge Labs",
@@ -43,7 +43,7 @@
     },
     "featureList": [
       "Multi-client config generator for .mcp.json, claude_desktop_config.json, .cursor/mcp.json, and claude mcp add CLI commands",
-      "Instant presets for ActionBridge Live /mcp (6 public tools) and all 16 Pack 06 v4.0 enterprise templates (48 tools)",
+      "Instant presets for ActionBridge Live /mcp (12 public tools) and all 22 Pack 06 v6.0 enterprise templates (66 tools)",
       "Multi-server stacking, search, category filters, and inline URL/slug/scope editing",
       "Custom Remote MCP server builder with optional Bearer env-var header injection",
       "Claude Desktop mode toggle between mcp-remote stdio bridge and direct HTTP transport",
@@ -196,7 +196,7 @@
       <div class="kicker">Multi-Client Config Builder · .mcp.json · Claude Desktop · Cursor · CLI</div>
       <h1>Claude &amp; Cursor MCP Config Builder</h1>
       <p class="lead">
-        Stack presets for <strong>ActionBridge Live <code>/mcp</code> (6 public tools)</strong> and all <strong>16 Pack 06 <code>v4.0</code> OAuth 2.1 templates (48 tools)</strong>—or add your own Remote MCP server—and export ready-to-paste <code>.mcp.json</code>, <code>claude_desktop_config.json</code>, <code>.cursor/mcp.json</code>, and <code>claude mcp add --transport http</code> commands.
+        Stack presets for <strong>ActionBridge Live <code>/mcp</code> (12 public tools)</strong> and all <strong>22 Pack 06 <code>v6.0</code> OAuth 2.1 templates (66 tools)</strong>—or add your own Remote MCP server—and export ready-to-paste <code>.mcp.json</code>, <code>claude_desktop_config.json</code>, <code>.cursor/mcp.json</code>, and <code>claude mcp add --transport http</code> commands.
       </p>
       <div class="privacy-pill">100% Client-Side · 17 Instant Presets + Custom Servers · Zero Data Leaves Your Browser</div>
     </section>
@@ -360,7 +360,7 @@
     <section class="cta-band" aria-label="Templates and migration resources">
       <div class="cta-card cta-card-featured">
         <div>
-          <span class="tag tag-amber">PACK 06 v4.0 · 16 TEMPLATES / 48 TOOLS</span>
+          <span class="tag tag-amber">PACK 06 v6.0 · 22 TEMPLATES / 66 TOOLS</span>
           <h2>Download All 16 Production Servers</h2>
           <div class="price">$19 <span>w/ code MCP19 (reg. $29)</span></div>
           <p>
@@ -368,7 +368,7 @@
           </p>
         </div>
         <div class="cta-btns">
-          <a class="btn btn-lg btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v4.0 →</a>
+          <a class="btn btn-lg btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v6.0 →</a>
         </div>
       </div>
 
@@ -1427,7 +1427,7 @@
         copyText(buildMarkdownSummary(), elBtnCopySummary);
       });
 
-      // Default selection: ActionBridge Live /mcp (6 public tools)
+      // Default selection: ActionBridge Live /mcp (12 public tools)
       selectedServers.push(clonePreset(PRESET_CATALOG[0]));
       renderAll();
     })();

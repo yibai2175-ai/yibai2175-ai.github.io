@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>arXiv LaTeX投稿前プレフライトチェッカー（10項目監査） | Yibai Studio</title>
+  <meta name="description" content="完全ローカル実行・外部送信ゼロの10項目arXiv LaTeX投稿前チェッカー。\pdfoutput=1漏れ、minted/svg等の禁止shell-escapeパッケージ、絶対パス図参照、.bbl漏れ、参照・引用切れ、重複ラベル、非ASCII混入、数式$・%罠、10MB/50MB容量制限を即監査。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/tools/arxiv-preflight-checker/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/tools/arxiv-preflight-checker/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/tools/arxiv-preflight-checker/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/tools/arxiv-preflight-checker/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="arXiv LaTeX投稿前プレフライトチェッカー（10項目監査・日本語UI）" />
+  <meta property="og:description" content="アップロード前にarXivコンパイル落ち原因を即検出。1クリック安全パッチプレビューとJSON監査レポート保存に対応。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/tools/arxiv-preflight-checker/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="10項目 arXiv LaTeX投稿前チェッカー" />
+  <meta name="twitter:description" content="minted/svg禁止・絶対パス図・.bbl漏れ・参照切れ・容量制限をブラウザ内だけで即チェック。" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "arXiv LaTeX投稿前プレフライトチェッカー",
+  "url": "https://yibai2175-ai.github.io/jp/tools/arxiv-preflight-checker/",
+  "inLanguage": "ja",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Any (client-side web browser)",
+  "browserRequirements": "Requires JavaScript",
+  "isAccessibleForFree": true,
+  "description": "LaTeX .tex原稿と投稿ファイルマニフェストをブラウザ内だけで10項目検証する無料arXivプレフライト監査ツール。documentclass・pdfoutput=1・minted/svg等の禁止パッケージ・絶対パス図・.bbl漏れ・ref/cite切れ・重複label・非ASCII混入・数式$/%罠・10MB/50MB容量制限をチェック。",
+  "author": {
+    "@type": "Organization",
+    "name": "Yibai Studio",
+    "url": "https://yibai2175-ai.github.io/",
+    "email": "yibai2175@gmail.com"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Yibai Studio × ActionBridge Labs",
+    "url": "https://yibai2175-ai.github.io/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "featureList": [
+    "OSS Python CLI arxiv-latex-preflight 互換の決定論10項目監査",
+    "3種の即時プリセット（正常APS/PRB論文・minted＆絶対パス違反・参照切れ＆.bbl漏れ）",
+    "0〜100の投稿準備スコア・PASS/FAIL判定・重要度別カウンター",
+    "1クリック安全パッチ（\\pdfoutput=1付与・禁止パッケージコメントアウト・図パス正規化・%エスケープ）",
+    "クリップボードコピーおよびJSON監査レポートダウンロード（外部送信ゼロ）"
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "なぜarXivは minted・svg・gnuplottex を使った論文を弾くのですか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "arXivはセキュリティ上 --shell-escape を無効化したサンドボックス環境でコンパイルします。外部コマンド実行が必要なパッケージは失敗するため、listings/verbatim や事前変換したPDF/EPS図へ置き換える必要があります。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": ".bibファイルがあるのに .bbl ファイルが必要な理由は？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "arXivはビルド時にBibTeXを実行しません。ローカルで一度bibtexを実行し、メイン.texと同じベース名のmain.bblを同梱するか、thebibliography環境を本文に埋め込んでください。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "arXivの画像・提出アーカイブの容量制限は？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "単一ファイル10MB超、提出全体50MB超が目安の上限として警告されます。ラスターPNG/JPGの圧縮やベクターPDF化、未使用ファイルの除外で容量を抑えてください。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "複数ファイルのLaTeXプロジェクト全体をCIで自動検査できますか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "はい。MITライセンスの純Python CLI＆GitHub Action yibai2175-ai/arxiv-latex-preflight を導入すれば、ディレクトリ全体の実ファイル容量・.bib/.bblキー・全参照をPRごとに自動検証できます。"
+      }
+    }
+  ]
+}
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    html, body { max-width:100%; overflow-x:clip; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.6; min-height:100vh; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code { font-family:ui-monospace,SFMono-Regular,monospace; font-size:0.92em; color:#bae6fd; overflow-wrap:anywhere; }
+    .wrap { max-width:1180px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:28px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; overflow-wrap:anywhere; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.1em; color:var(--violet); text-transform:uppercase; }
+    h1 { font-size:clamp(25px,4.2vw,40px); line-height:1.2; margin:8px 0 12px; max-width:900px; color:#fff; }
+    h2 { font-size:20px; margin:0 0 10px; color:#fff; }
+    h3 { font-size:15px; margin:0; color:#fff; }
+    .lead { color:var(--muted); font-size:16px; max-width:820px; margin:0 0 20px; overflow-wrap:anywhere; }
+    .privacy-pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; padding:4px 10px; border-radius:999px; background:#06281e; border:1px solid rgba(52,211,153,0.35); color:var(--emerald); margin-bottom:18px; max-width:100%; }
+    .tool-layout { display:grid; grid-template-columns:minmax(min(300px, 100%),390px) minmax(0,1fr); gap:20px; align-items:start; margin-top:10px; }
+    .tool-layout > *, .score-banner > div, .out-card > * { min-width:0; }
+    .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:16px; padding:20px; min-width:0; }
+    .panel-sticky { position:sticky; top:18px; }
+    .field { margin-bottom:14px; }
+    .field label { display:block; font-size:13px; font-weight:700; color:#e2e8f0; margin-bottom:6px; }
+    .field-hint { font-size:12px; color:var(--muted); margin-top:5px; line-height:1.42; overflow-wrap:anywhere; }
+    textarea { width:100%; padding:11px 12px; border-radius:10px; border:1px solid var(--border); background:#030a18; color:#e2e8f0; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; line-height:1.46; outline:none; resize:vertical; transition:border-color 0.15s ease, box-shadow 0.15s ease; }
+    textarea:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(56,189,248,0.16); }
+    #tex-input { min-height:255px; }
+    #manifest-input { min-height:112px; }
+    .presets { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+    .preset-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:999px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; transition:border-color 0.15s ease, background 0.15s ease, color 0.15s ease; }
+    .preset-btn:hover { border-color:var(--cyan); color:#fff; }
+    .preset-btn.active { background:#1c1740; border-color:var(--violet); color:#fff; }
+    .input-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; }
+    .score-banner { display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:center; background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:14px; padding:18px; min-width:0; }
+    .score-banner.is-pass { border-top:3px solid var(--emerald); }
+    .score-banner.is-fail { border-top:3px solid var(--rose); }
+    .score-ring { width:84px; height:84px; border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; border:2px solid var(--emerald); background:#06281e; }
+    .score-ring.fail { border-color:var(--rose); background:#2e0f1c; }
+    .score-num { font-size:28px; font-weight:800; line-height:1; color:#fff; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .score-denom { font-size:11px; color:var(--muted); font-family:ui-monospace,SFMono-Regular,monospace; margin-top:2px; }
+    .verdict-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:8px; }
+    .verdict-badge { font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; font-weight:800; padding:3px 10px; border-radius:999px; letter-spacing:0.06em; }
+    .verdict-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.45); }
+    .verdict-fail { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.5); }
+    .sev-grid { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+    .sev-pill { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 9px; border-radius:8px; border:1px solid var(--border); background:#030a18; color:#cbd5e1; }
+    .sev-pill strong { color:#fff; }
+    .sev-high { border-color:rgba(251,113,133,0.45); color:#fecdd3; }
+    .sev-med { border-color:rgba(245,158,11,0.45); color:#fde68a; }
+    .sev-low { border-color:rgba(56,189,248,0.4); color:#bae6fd; }
+    .outputs { display:grid; gap:16px; min-width:0; }
+    .out-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; min-width:0; }
+    .out-card-accent { border-top:3px solid var(--violet); }
+    .out-card-emerald { border-top:3px solid var(--emerald); }
+    .out-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
+    .out-meta { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; color:var(--muted); overflow-wrap:anywhere; }
+    .table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:10px; background:#030a18; max-width:100%; }
+    table { width:100%; border-collapse:collapse; font-size:12.5px; min-width:620px; table-layout:fixed; }
+    th, td { text-align:left; padding:10px 10px; border-bottom:1px solid rgba(30,51,87,0.75); vertical-align:top; overflow-wrap:anywhere; word-break:break-word; }
+    th { font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); background:#081225; }
+    tr:last-child td { border-bottom:0; }
+    .check-id { font-family:ui-monospace,SFMono-Regular,monospace; font-size:10px; color:#c4b5fd; font-weight:700; display:block; line-height:1.35; overflow-wrap:anywhere; }
+    .check-name { font-weight:700; color:#f1f5f9; display:block; margin-top:2px; }
+    .check-detail { color:#cbd5e1; line-height:1.45; }
+    .check-fix { color:#94a3b8; line-height:1.45; }
+    .check-badge { display:inline-block; font-family:ui-monospace,SFMono-Regular,monospace; font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:6px; text-align:center; white-space:nowrap; }
+    .badge-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.35); }
+    .badge-high { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.45); }
+    .badge-medium { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.45); }
+    .badge-low { background:#0d223f; color:var(--cyan); border:1px solid rgba(56,189,248,0.4); }
+    .code-box { margin:0; background:#030a18; border:1px solid var(--border); border-radius:10px; padding:14px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; line-height:1.48; color:#bae6fd; white-space:pre-wrap; word-break:break-word; max-height:330px; overflow-y:auto; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 13px; border-radius:9px; font-weight:700; font-size:12.5px; border:1px solid var(--border); color:#fff; background:var(--panel-alt); cursor:pointer; font-family:inherit; text-decoration:none; transition:border-color 0.15s ease, background 0.15s ease; }
+    .btn:hover:not(:disabled) { text-decoration:none; border-color:var(--cyan); }
+    .btn:disabled { opacity:0.45; cursor:not-allowed; }
+    .btn-lg { padding:11px 18px; font-size:14px; border-radius:10px; }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-primary:hover:not(:disabled) { background:#7dd3fc; border-color:#7dd3fc; }
+    .btn-emerald { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-emerald:hover:not(:disabled) { background:#6ee7b7; border-color:#6ee7b7; }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-amber:hover:not(:disabled) { background:#fbbf24; border-color:#fbbf24; }
+    .btn-violet { background:var(--violet); color:#050814; border-color:var(--violet); }
+    .btn-violet:hover:not(:disabled) { background:#c4b5fd; border-color:#c4b5fd; }
+    .btn-copied { background:#06281e; border-color:var(--emerald); color:var(--emerald); }
+    .notice-bar { margin-top:10px; padding:9px 12px; border-radius:9px; font-size:12.5px; background:#06281e; border:1px solid rgba(52,211,153,0.4); color:#a7f3d0; display:none; overflow-wrap:anywhere; }
+    .notice-bar.visible { display:block; }
+    .notice-bar.is-warn { background:#2a1d06; border-color:rgba(245,158,11,0.45); color:#fde68a; }
+    .changes-list { list-style:none; margin:0 0 12px; padding:0; display:grid; gap:6px; font-size:12.5px; color:#cbd5e1; }
+    .changes-list li { padding:6px 10px; background:#030a18; border:1px solid var(--border); border-radius:8px; overflow-wrap:anywhere; min-width:0; }
+    .changes-list li.is-clean { border-color:rgba(52,211,153,0.35); color:#a7f3d0; background:#06281e; }
+    .changes-list li.is-manual { border-color:rgba(245,158,11,0.4); color:#fde68a; background:#2a1d06; }
+    .booth-note { margin-top:24px; background:#081a30; border:1px solid rgba(56,189,248,0.38); border-left:4px solid var(--cyan); border-radius:12px; padding:14px 16px; font-size:13.5px; color:#e0f2fe; overflow-wrap:anywhere; }
+    .cta-band { margin-top:28px; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px, 100%),1fr)); gap:16px; }
+    .cta-card { background:linear-gradient(160deg,#12203f 0%,#0b152a 100%); border:1px solid var(--border); border-radius:16px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; min-width:0; }
+    .cta-card-featured { border-color:rgba(245,158,11,0.65); }
+    .cta-card p { color:var(--muted); font-size:14px; margin:6px 0 14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-violet { background:#1c1740; color:var(--violet); }
+    .price { font-weight:800; color:#fff; font-size:22px; margin:2px 0 4px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .cta-btns { display:flex; flex-wrap:wrap; gap:10px; }
+    .lab-banner { margin-top:16px; background:linear-gradient(135deg,#12203f 0%,#19143a 100%); border:1px solid rgba(167,139,250,0.45); border-radius:16px; padding:20px 22px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; }
+    .lab-banner p { margin:4px 0 0; color:var(--muted); font-size:14px; max-width:700px; }
+    .faq-section { margin-top:34px; background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:24px; }
+    .faq-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:14px; }
+    .faq-item { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:14px 16px; min-width:0; }
+    .faq-item h3 { font-size:14px; color:#f8fafc; margin:0 0 6px; }
+    .faq-item p { font-size:13px; color:var(--muted); margin:0; line-height:1.5; overflow-wrap:anywhere; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:960px) {
+      .tool-layout { grid-template-columns:1fr; }
+      .panel-sticky { position:static; }
+    }
+    @media (max-width:680px) {
+      .wrap { padding:24px 14px 56px; }
+      .panel, .out-card, .cta-card, .score-banner, .faq-section, .lab-banner { padding:14px; }
+      .score-banner { grid-template-columns:1fr; gap:12px; }
+      .score-ring { width:100%; height:64px; flex-direction:row; gap:8px; }
+      .code-box { font-size:11.5px; padding:10px; }
+      .btn-lg { width:100%; }
+      .faq-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
+      <nav aria-label="主要ナビゲーション">
+        <a href="/jp/">JPハブ</a>
+        <a href="/jp/tools/">日本語ツール14種</a>
+        <a href="/jp/tools/si-units-latex-checker/">SI単位検査</a>
+        <a href="/jp/tools/bibtex-citation-auditor/">BibTeX監査</a>
+        <a href="/lab/">物理実験室</a>
+        <a href="/tools/arxiv-preflight-checker/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / <a href="/jp/tools/">無料ツール</a> / arXiv投稿前チェッカー</div>
+
+    <section>
+      <div class="kicker">arXiv投稿監査 · 決定論10項目 · 安全パッチプレビュー</div>
+      <h1>arXiv LaTeX投稿前プレフライトチェッカー</h1>
+      <p class="lead">
+        メインの<code>.tex</code>原稿と提出ファイル一覧を貼り付けるだけで、arXivコンパイル落ちの原因（<code>\pdfoutput=1</code>漏れ、<code>minted</code>/<code>svg</code>等の禁止パッケージ、絶対パス・<code>../</code>図参照、<code>.bbl</code>漏れ、<code>\ref</code>/<code>\cite</code>切れ、重複ラベル、非ASCII混入、数式<code>$</code>・<code>%</code>罠、容量超過）をアップロード前に一括検出できます。
+      </p>
+      <div class="privacy-pill">100%ブラウザ内実行 · バックエンド保存ゼロ · 未公開原稿は外部送信ゼロ</div>
+    </section>
+
+    <main class="tool-layout">
+      <section class="panel panel-sticky" aria-label="原稿とマニフェスト入力">
+        <h2>原稿（.tex）と提出ファイル一覧</h2>
+
+        <div class="presets" role="group" aria-label="サンプルプリセット">
+          <button type="button" class="preset-btn active" data-preset="clean-aps">正常 APS/PRB論文</button>
+          <button type="button" class="preset-btn" data-preset="rejected-minted">minted＆絶対パス違反</button>
+          <button type="button" class="preset-btn" data-preset="broken-refs">参照切れ＆.bbl漏れ</button>
+        </div>
+
+        <div class="field">
+          <label for="tex-input">メイン <code>.tex</code> ソース</label>
+          <textarea id="tex-input" spellcheck="false" autocomplete="off" aria-label="LaTeX原稿ソース"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="manifest-input">提出ファイル一覧（1行1ファイル＋任意サイズ）</label>
+          <textarea id="manifest-input" spellcheck="false" autocomplete="off" aria-label="提出ファイルマニフェスト"></textarea>
+          <div class="field-hint">例: <code>figures/band_structure.pdf 420KB</code> や <code>main.bbl 8KB</code>。単体10MB超・合計50MB超を警告します。</div>
+          <div id="status-notice" class="notice-bar" role="status"></div>
+        </div>
+
+        <div class="input-actions">
+          <button type="button" id="btn-audit" class="btn btn-violet">10項目チェック実行</button>
+          <button type="button" id="btn-apply-patch" class="btn btn-emerald">安全パッチを適用</button>
+          <button type="button" id="btn-undo" class="btn" disabled="disabled">元に戻す</button>
+          <button type="button" id="btn-clear" class="btn">クリア</button>
+        </div>
+      </section>
+
+      <section class="outputs" aria-label="プレフライト結果">
+        <div id="score-banner" class="score-banner is-pass" aria-live="polite">
+          <div id="score-ring" class="score-ring">
+            <span id="score-num" class="score-num">100</span>
+            <span class="score-denom">/100</span>
+          </div>
+          <div>
+            <div class="verdict-row">
+              <span id="verdict-badge" class="verdict-badge verdict-pass">PASS</span>
+              <span id="verdict-summary" style="font-size:14px;font-weight:700;color:#fff;">10/10項目 合格</span>
+            </div>
+            <div id="scan-stats" class="out-meta">提出一覧: 3ファイル (0.44 MB) · 2ラベル · 2参照/引用</div>
+            <div class="sev-grid">
+              <span class="sev-pill sev-high">High: <strong id="count-high">0</strong></span>
+              <span class="sev-pill sev-med">Medium: <strong id="count-medium">0</strong></span>
+              <span class="sev-pill sev-low">Low: <strong id="count-low">0</strong></span>
+              <span class="sev-pill">合格: <strong id="count-pass">10</strong>/10</span>
+            </div>
+          </div>
+        </div>
+
+        <article class="out-card out-card-accent">
+          <div class="out-head">
+            <div>
+              <h3>1. 10項目診断テーブル</h3>
+              <div class="out-meta"><code>arxiv-latex-preflight</code> v1.0.0 CLI互換 · PASS条件: スコア85以上かつHigh 0件</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:35%;">チェックID</th>
+                  <th style="width:12%;">判定</th>
+                  <th style="width:30%;">検出内容</th>
+                  <th style="width:23%;">修正方法</th>
+                </tr>
+              </thead>
+              <tbody id="checks-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="out-card out-card-emerald">
+          <div class="out-head">
+            <div>
+              <h3>2. 1クリック安全パッチ＆監査出力</h3>
+              <div class="out-meta" id="patch-meta">パッチ不要 — 提出準備完了</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="btn-copy-patch" class="btn">修正後.texをコピー</button>
+              <button type="button" id="btn-copy-report" class="btn">監査JSONをコピー</button>
+              <button type="button" id="btn-download-report" class="btn btn-emerald">.json保存</button>
+            </div>
+          </div>
+          <ul id="patch-changes" class="changes-list"></ul>
+          <pre id="patched-output" class="code-box"></pre>
+        </article>
+      </section>
+    </main>
+
+    <div class="booth-note">
+      <strong>日本円目安・BOOTH案内（国内チーム向け）：</strong>
+      GumroadはUSD即時決済に対応しています —
+      <a href="https://yibai4.gumroad.com/l/lekie">Pack 02</a>（<code>$24</code>）、
+      <a href="https://yibai4.gumroad.com/l/evgdqu">Pack 04</a>（<code>$14 w/ CALC14</code>・通常<code>$19</code>）、
+      <a href="https://yibai4.gumroad.com/l/hrtmnw">All-Accessバンドル</a>（<code>$45 w/ BUNDLE45</code>・通常<code>$59</code>）、
+      <a href="https://yibai4.gumroad.com/l/wzhtph">Pack 06</a>（<code>$19 w/ MCP19</code>・通常<code>$29</code>）、
+      <a href="https://yibai4.gumroad.com/l/tzjabr">48h移行スプリント</a>（<code>$149</code>）、
+      <a href="https://yibai4.gumroad.com/l/adsbb">無料スターター</a>（<code>$0+</code>）。
+      BOOTH円建て展開（<strong>¥2,980〜¥59,800</strong>）の請求書・見積相談は <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> までお気軽にご連絡ください。
+    </div>
+
+    <section class="cta-band" aria-label="arXiv CLIとSTEMパック">
+      <div class="cta-card">
+        <div>
+          <span class="tag tag-emerald">OSS CLI · MIT</span>
+          <h2>CIで <code>arxiv-latex-preflight</code> を実行</h2>
+          <div class="price">¥0 <span>GitHub · 純Python</span></div>
+          <p>
+            依存ゼロのPython標準ライブラリCLI＆composite GitHub Actionで、複数ファイル構成の論文ディレクトリ・実<code>.bib</code>/<code>.bbl</code>・実容量を自動検査。
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-emerald" href="https://github.com/yibai2175-ai/arxiv-latex-preflight">GitHubで見る →</a>
+        </div>
+      </div>
+
+      <div class="cta-card">
+        <div>
+          <span class="tag tag-violet">PACK 02 · SYMPY + 査読</span>
+          <h2>AI Physics Referee SymPyスイート</h2>
+          <div class="price">$24 <span>SymPy検証 · 9項目LaTeX査読</span></div>
+          <p>
+            符号ミス・係数漏れ・単位不一致・式変形エラーをSymPy検証スクリプト＋オフライン9項目LaTeX審判で事前検出。APS/arXiv投稿前の最終確認に。
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-violet" href="https://yibai4.gumroad.com/l/lekie">Pack 02を入手 →</a>
+        </div>
+      </div>
+
+      <div class="cta-card">
+        <div>
+          <span class="tag">PACK 04 · ワークブック</span>
+          <h2>物理LaTeX + Python演習教材</h2>
+          <div class="price">$14 <span>コード CALC14（通常 $19）</span></div>
+          <p>
+            arXiv互換の編集可能<code>.tex</code>ワークブック＋Python検証スクリプト＋採点ルーブリック。授業・ゼミ・独習用テンプレートにそのまま活用できます。
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-primary" href="https://yibai4.gumroad.com/l/evgdqu">Pack 04を入手 →</a>
+        </div>
+      </div>
+
+      <div class="cta-card cta-card-featured">
+        <div>
+          <span class="tag tag-amber">ALL-ACCESS BUNDLE</span>
+          <h2>All-Access STEM バンドル</h2>
+          <div class="price">$45 <span>コード BUNDLE45（通常 $59）</span></div>
+          <p>
+            Manim/Matplotlib物理アニメ、SymPy物理検証、アルゴリズム可視化、LaTeXワークブック、スライド教材をまとめて一括収録。
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">バンドルを入手 →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="lab-banner" aria-label="インタラクティブ物理シミュレーション">
+      <div>
+        <span class="tag tag-violet">無料インタラクティブ · 24モデル</span>
+        <h2 style="margin:2px 0;">論文の図を作る前に <code>/lab</code> で方程式を視覚検証</h2>
+        <p>
+          Maxwell 1D FDTD、量子調和振動子、2D Lamb-Oseen渦双極子、1Dユニタリシュレーディンガートンネリング等のリアルタイム60fpsシミュレーションをブラウザで体験できます。
+        </p>
+      </div>
+      <a class="btn btn-lg btn-violet" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab">物理ラボを開く →</a>
+    </section>
+
+    <section class="faq-section" aria-label="よくある質問">
+      <h2>よくある質問（FAQ）</h2>
+      <div class="faq-grid">
+        <div class="faq-item">
+          <h3>なぜ<code>minted</code>・<code>svg</code>・<code>gnuplottex</code>はエラーになりますか？</h3>
+          <p>arXivはセキュリティ上<code>--shell-escape</code>を無効化しています。<code>listings</code>/<code>verbatim</code>または事前レンダリングしたPDF図へ切り替えてください。</p>
+        </div>
+        <div class="faq-item">
+          <h3><code>.bib</code>があるのに<code>.bbl</code>が必要な理由は？</h3>
+          <p>arXivはビルド時にBibTeXを実行しません。ローカルで一度コンパイルし<code>main.bbl</code>を同梱するか、<code>\begin{thebibliography}</code>を埋め込んでください。</p>
+        </div>
+        <div class="faq-item">
+          <h3>非ASCII混入（CJK・絵文字・スマートクォート）の検出方式は？</h3>
+          <p>全文字のUnicodeコードポイント（<code>0x4E00..0x9FFF</code>・<code>0x3000..0x30FF</code>・<code>0x1F000..0x1FAFF</code>・スマートクォート・NBSP・ゼロ幅文字）を厳密検査します。</p>
+        </div>
+        <div class="faq-item">
+          <h3>1クリック安全パッチは何を自動修正しますか？</h3>
+          <p><code>\pdfoutput=1</code>付与、禁止パッケージのコメントアウト、絶対/<code>../</code>図パスの<code>figures/&lt;name&gt;</code>化、スマート引用符ASCII化、本文<code>%</code>エスケープを実行します。<code>.bbl</code>不足・参照切れ・容量超過は手動対応として明示します。</p>
+        </div>
+      </div>
+    </section>
+
+    <div id="copy-live" class="sr-only" aria-live="polite"></div>
+
+    <footer>
+      <span>&copy; 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>お問い合わせ: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/jp/tools/">日本語ツール14種</a> · <a href="/jp/tools/bibtex-citation-auditor/">BibTeX監査</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const CHAR_LQUOTE = String.fromCharCode(0x201C);
+      const CHAR_RQUOTE = String.fromCharCode(0x201D);
+      const CHAR_NBSP = String.fromCharCode(0x00A0);
+      const CHAR_ZWSP = String.fromCharCode(0x200B);
+      const CHAR_WARN = String.fromCharCode(0x26A0);
+
+      const PRESETS = {
+        "clean-aps": {
+          tex: [
+            "\\pdfoutput=1",
+            "\\documentclass[aps,prb,reprint,amsmath,amssymb]{revtex4-2}",
+            "\\usepackage{graphicx}",
+            "\\usepackage[colorlinks=true,linkcolor=blue]{hyperref}",
+            "",
+            "\\begin{document}",
+            "\\title{Dispersion Relations in Layered Dielectric Cavities}",
+            "\\author{Yibai Studio Research Team}",
+            "\\maketitle",
+            "",
+            "\\section{Model}",
+            "The effective cavity Hamiltonian is written in Eq.~\\eqref{eq:cavity_ham}:",
+            "\\begin{equation}",
+            "  H = \\hbar \\omega_0 \\left( a^\\dagger a + \\frac{1}{2} \\right) + g \\sigma_x (a + a^\\dagger).",
+            "  \\label{eq:cavity_ham}",
+            "\\end{equation}",
+            "Numerical Fresnel spectra match Fig.~\\ref{fig:band_structure} with 99.8\\% conservation across the band edge \\cite{kittel2005}.",
+            "",
+            "\\begin{figure}[ht]",
+            "  \\centering",
+            "  \\includegraphics[width=0.95\\linewidth]{figures/band_structure.pdf}",
+            "  \\caption{Computed transmission spectrum of the dielectric slab.}",
+            "  \\label{fig:band_structure}",
+            "\\end{figure}",
+            "",
+            "\\bibliography{refs}",
+            "\\end{document}"
+          ].join("\n"),
+          manifest: [
+            "main.tex 12KB",
+            "main.bbl 8KB",
+            "figures/band_structure.pdf 420KB"
+          ].join("\n")
+        },
+        "rejected-minted": {
+          tex: [
+            "\\documentclass[11pt]{article}",
+            "\\usepackage{graphicx}",
+            "\\usepackage{minted}",
+            "\\usepackage{svg}",
+            "\\usepackage{epstopdf}",
+            "\\usepackage{hyperref}",
+            "% compile with pdflatex --shell-escape main.tex",
+            "",
+            "\\begin{document}",
+            "\\section{Code Listing and Figure Setup}",
+            "We benchmark a " + CHAR_LQUOTE + "zero-copy" + CHAR_RQUOTE + CHAR_NBSP + "solver" + CHAR_ZWSP + " " + CHAR_WARN + " achieving 95% efficiency in production.",
+            "",
+            "\\begin{figure}[h]",
+            "  \\includegraphics[width=0.8\\textwidth]{/Users/author/Desktop/figs/raw_scan.png}",
+            "  \\includegraphics[width=0.8\\textwidth]{C:\\Research\\figs\\dispersion.pdf}",
+            "  \\includegraphics[width=0.8\\textwidth]{../shared/diagram.eps}",
+            "  \\caption{Uploaded figures using unsafe local paths.}",
+            "  \\label{fig:unsafe}",
+            "\\end{figure}",
+            "",
+            "See Fig.~\\ref{fig:unsafe} for details.",
+            "\\end{document}"
+          ].join("\n"),
+          manifest: [
+            "main.tex 18KB",
+            "figures/raw_scan.png 14.2MB",
+            "figures/dispersion.pdf 1.8MB",
+            "figures/diagram.eps 640KB"
+          ].join("\n")
+        },
+        "broken-refs": {
+          tex: [
+            "\\pdfoutput=1",
+            "\\documentclass[aps,prd,reprint]{revtex4-2}",
+            "\\usepackage{amsmath}",
+            "\\usepackage{graphicx}",
+            "\\usepackage{hyperref}",
+            "",
+            "\\begin{document}",
+            "\\section{Derivations}",
+            "\\begin{equation}",
+            "  E_n = \\hbar \\omega (n + 1/2).",
+            "  \\label{eq:energy}",
+            "\\end{equation}",
+            "Repeating the label causes collisions:",
+            "\\begin{equation}",
+            "  E_0 = \\frac{1}{2}\\hbar\\omega",
+            "  \\label{eq:energy}",
+            "\\end{equation}",
+            "Here is an unmatched math delimiter $x^2 + y^2 = r^2 and 82% accuracy.",
+            "Refer to Eq.~\\eqref{eq:missing_eq}, Fig.~\\ref{fig:absent}, and \\cite{unknown2026}.",
+            "",
+            "\\bibliography{references}",
+            "\\end{document}"
+          ].join("\n"),
+          manifest: [
+            "main.tex 11KB",
+            "references.bib 9KB",
+            "figures/plot.pdf 310KB"
+          ].join("\n")
+        }
+      };
+
+      const FORBIDDEN_PKGS = ["minted", "svg", "gnuplottex", "epstopdf"];
+
+      const elTexInput = document.getElementById("tex-input");
+      const elManifestInput = document.getElementById("manifest-input");
+      const elStatusNotice = document.getElementById("status-notice");
+      const elScoreBanner = document.getElementById("score-banner");
+      const elScoreRing = document.getElementById("score-ring");
+      const elScoreNum = document.getElementById("score-num");
+      const elVerdictBadge = document.getElementById("verdict-badge");
+      const elVerdictSummary = document.getElementById("verdict-summary");
+      const elScanStats = document.getElementById("scan-stats");
+      const elCountHigh = document.getElementById("count-high");
+      const elCountMedium = document.getElementById("count-medium");
+      const elCountLow = document.getElementById("count-low");
+      const elCountPass = document.getElementById("count-pass");
+      const elTbody = document.getElementById("checks-tbody");
+      const elPatchMeta = document.getElementById("patch-meta");
+      const elPatchChanges = document.getElementById("patch-changes");
+      const elPatchedOutput = document.getElementById("patched-output");
+      const elCopyLive = document.getElementById("copy-live");
+
+      const btnAudit = document.getElementById("btn-audit");
+      const btnApplyPatch = document.getElementById("btn-apply-patch");
+      const btnUndo = document.getElementById("btn-undo");
+      const btnClear = document.getElementById("btn-clear");
+      const btnCopyPatch = document.getElementById("btn-copy-patch");
+      const btnCopyReport = document.getElementById("btn-copy-report");
+      const btnDownloadReport = document.getElementById("btn-download-report");
+
+      let lastReport = null;
+      let lastPatchedTex = "";
+      let undoSnapshot = null;
+
+      function setNotice(msg, isWarn) {
+        if (!msg) {
+          elStatusNotice.textContent = "";
+          elStatusNotice.className = "notice-bar";
+          return;
+        }
+        elStatusNotice.textContent = msg;
+        elStatusNotice.className = "notice-bar visible" + (isWarn ? " is-warn" : "");
+      }
+
+      function stripTexComment(line) {
+        let out = "";
+        for (let i = 0; i < line.length; i += 1) {
+          if (line[i] === "%" && (i === 0 || line[i - 1] !== "\\")) break;
+          if (line[i] === "\\" && line[i + 1] === "%") {
+            out += "\\%";
+            i += 1;
+            continue;
+          }
+          out += line[i];
+        }
+        return out;
+      }
+
+      function parseManifest(rawManifest) {
+        const lines = String(rawManifest || "").split(/\r?\n/);
+        const files = [];
+        for (let i = 0; i < lines.length; i += 1) {
+          const line = lines[i].trim();
+          if (!line || line.startsWith("#")) continue;
+          const sizeMatch = line.match(/\s+([0-9]+(?:\.[0-9]+)?)\s*(B|KB|MB|GB)\b/i);
+          let bytes = 0;
+          let path = line;
+          if (sizeMatch) {
+            const val = parseFloat(sizeMatch[1]);
+            const unit = sizeMatch[2].toUpperCase();
+            const mult = unit === "GB" ? 1024 * 1024 * 1024 : unit === "MB" ? 1024 * 1024 : unit === "KB" ? 1024 : 1;
+            bytes = val * mult;
+            path = line.slice(0, sizeMatch.index).trim();
+          }
+          if (path) files.push({ path: path, bytes: bytes, mb: bytes / (1024 * 1024) });
+        }
+        return files;
+      }
+
+      function findNonAsciiIssues(text) {
+        const hits = [];
+        const seenCodes = new Set();
+        for (let i = 0; i < text.length; i += 1) {
+          const cp = text.codePointAt(i);
+          if (cp > 0xFFFF) i += 1;
+          if (cp <= 0x7F) continue;
+          let cat = "非ASCII";
+          if ((cp >= 0x4E00 && cp <= 0x9FFF) || (cp >= 0x3400 && cp <= 0x4DBF) || (cp >= 0x3000 && cp <= 0x30FF) || (cp >= 0xAC00 && cp <= 0xD7AF)) {
+            cat = "CJK";
+          } else if ((cp >= 0x1F000 && cp <= 0x1FAFF) || (cp >= 0x2600 && cp <= 0x27BF)) {
+            cat = "記号/絵文字";
+          } else if (cp === 0x200B || cp === 0x200C || cp === 0x200D || cp === 0xFEFF) {
+            cat = "ゼロ幅文字";
+          } else if (cp >= 0x2018 && cp <= 0x201D) {
+            cat = "スマート引用符";
+          } else if (cp === 0x00A0) {
+            cat = "NBSP";
+          }
+          if (!seenCodes.has(cp)) {
+            seenCodes.add(cp);
+            hits.push("U+" + cp.toString(16).toUpperCase().padStart(4, "0") + " (" + cat + ")");
+          }
+        }
+        return hits;
+      }
+
+      function runPreflightAudit(texRaw, manifestRaw) {
+        const lines = String(texRaw || "").split(/\r?\n/);
+        const activeLines = lines.map(stripTexComment);
+        const activeText = activeLines.join("\n");
+        const manifest = parseManifest(manifestRaw);
+
+        const checks = [];
+
+        // A01
+        const hasDocClass = /\\documentclass(?:\[[^\]]*\])?\{[^}]+\}/.test(activeText);
+        checks.push({
+          id: "A01 · MISSING_DOCUMENTCLASS",
+          name: "\\documentclass の有無",
+          severity: "high",
+          penalty: 20,
+          pass: hasDocClass,
+          finding: hasDocClass ? "有効な \\documentclass 宣言を確認しました。" : "メイン.texに \\documentclass{...} が見つかりません。",
+          fix: "ファイル先頭に revtex4-2 または article 等の \\documentclass を追加してください。"
+        });
+
+        // A02
+        const firstActive = activeLines.filter(function (l) { return l.trim().length > 0; }).slice(0, 6).join("\n");
+        const usesPdfStack = /\\usepackage(?:\[[^\]]*\])?\{[^}]*\b(?:hyperref|graphicx|pdflscape)\b[^}]*\}/.test(activeText);
+        const hasPdfOutput = /\\pdfoutput\s*=\s*1\b/.test(firstActive);
+        checks.push({
+          id: "A02 · MISSING_PDFOUTPUT",
+          name: "\\pdfoutput=1 先頭宣言",
+          severity: "medium",
+          penalty: 10,
+          pass: hasPdfOutput || !usesPdfStack,
+          finding: hasPdfOutput
+            ? "プリアンブル先頭で \\pdfoutput=1 を正しく宣言しています。"
+            : usesPdfStack
+              ? "hyperref/graphicx を使用していますが先頭5行以内に \\pdfoutput=1 がありません。"
+              : "PDFドライバ依存パッケージは検出されませんでした。",
+          fix: "安全パッチが1行目に \\pdfoutput=1 を自動挿入します。"
+        });
+
+        // A03
+        const forbiddenHits = [];
+        const pkgRe = /\\usepackage(?:\[[^\]]*\])?\{([^}]+)\}/g;
+        let pm;
+        while ((pm = pkgRe.exec(activeText)) !== null) {
+          const list = pm[1].split(",").map(function (s) { return s.trim(); });
+          for (let i = 0; i < list.length; i += 1) {
+            if (FORBIDDEN_PKGS.includes(list[i])) forbiddenHits.push("\\usepackage{" + list[i] + "}");
+          }
+        }
+        if (/--?shell-escape\b/i.test(texRaw)) forbiddenHits.push("--shell-escape 指定あり");
+        checks.push({
+          id: "A03 · FORBIDDEN_SHELL_ESCAPE_PKG",
+          name: "禁止shell-escapeパッケージ",
+          severity: "high",
+          penalty: 20,
+          pass: forbiddenHits.length === 0,
+          finding: forbiddenHits.length === 0 ? "minted / svg / gnuplottex / epstopdf / --shell-escape は検出されませんでした。" : forbiddenHits.slice(0, 4).join(" / "),
+          fix: "安全パッチが禁止パッケージをコメントアウトします。listingsや事前変換PDFに置換してください。"
+        });
+
+        // A04
+        const unsafePaths = [];
+        const figRe = /\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}/g;
+        let fm;
+        while ((fm = figRe.exec(activeText)) !== null) {
+          const p = fm[1].trim();
+          if (p.startsWith("/") || /^[A-Za-z]:[\\/]/.test(p) || p.includes("../") || p.includes("..\\")) unsafePaths.push(p);
+        }
+        checks.push({
+          id: "A04 · UNSAFE_INCLUDEGRAPHICS_PATH",
+          name: "図パスの相対パス限定",
+          severity: "high",
+          penalty: 15,
+          pass: unsafePaths.length === 0,
+          finding: unsafePaths.length === 0 ? "すべての \\includegraphics が安全な相対パスです。" : unsafePaths.slice(0, 4).join(" / "),
+          fix: "安全パッチが絶対パスや ../ パスを figures/<ファイル名> へ正規化します。"
+        });
+
+        // A05
+        const hasBibCmd = /\\bibliography\{[^}]+\}|\\addbibresource\{[^}]+\}/.test(activeText);
+        const hasInlineBib = /\\begin\{thebibliography\}/.test(activeText);
+        const bblFiles = manifest.filter(function (f) { return /\.bbl$/i.test(f.path); });
+        const hasBbl = bblFiles.length > 0;
+        const bibOk = !hasBibCmd || hasInlineBib || hasBbl;
+        checks.push({
+          id: "A05 · MISSING_BBL_FILE",
+          name: "生成済み .bbl ファイル同梱",
+          severity: "high",
+          penalty: 15,
+          pass: bibOk,
+          finding: !hasBibCmd
+            ? "外部 \\bibliography コマンドは検出されませんでした。"
+            : hasInlineBib
+              ? "インライン \\begin{thebibliography} 環境を確認。"
+              : hasBbl
+                ? "一覧に " + bblFiles.map(function (f) { return f.path; }).join(", ") + " を確認。"
+                : "\\bibliography{...} がありますが、一覧に .bbl ファイルがありません。",
+          fix: "ローカルで bibtex を実行し、main.bbl を提出アーカイブへ追加してください。"
+        });
+
+        const labelCounts = Object.create(null);
+        const labelRe = /\\label\{([^}]+)\}/g;
+        let lm;
+        while ((lm = labelRe.exec(activeText)) !== null) {
+          const key = lm[1].trim();
+          labelCounts[key] = (labelCounts[key] || 0) + 1;
+        }
+        const labelKeys = Object.keys(labelCounts);
+        const dupLabels = labelKeys.filter(function (k) { return labelCounts[k] > 1; });
+
+        const refKeys = [];
+        const refRe = /\\(?:eq|page|auto|C|c)?ref\{([^}]+)\}/g;
+        let rm;
+        while ((rm = refRe.exec(activeText)) !== null) {
+          rm[1].split(",").forEach(function (k) {
+            const clean = k.trim();
+            if (clean) refKeys.push(clean);
+          });
+        }
+        const missingRefs = Array.from(new Set(refKeys.filter(function (k) { return !labelCounts[k]; })));
+
+        const bibItemSet = new Set();
+        const biRe = /\\bibitem(?:\[[^\]]*\])?\{([^}]+)\}/g;
+        let bim;
+        while ((bim = biRe.exec(activeText)) !== null) bibItemSet.add(bim[1].trim());
+
+        const citeKeys = [];
+        const citeRe = /\\cite(?:p|t|alp|alt|author|year)?(?:\[[^\]]*\])?\{([^}]+)\}/g;
+        let cm;
+        while ((cm = citeRe.exec(activeText)) !== null) {
+          cm[1].split(",").forEach(function (k) {
+            const clean = k.trim();
+            if (clean) citeKeys.push(clean);
+          });
+        }
+        const canVerifyCitesLocally = bibItemSet.size > 0 || (!hasBbl && hasBibCmd);
+        const missingCites = canVerifyCitesLocally
+          ? Array.from(new Set(citeKeys.filter(function (k) { return !bibItemSet.has(k); })))
+          : [];
+
+        // A06
+        const brokenList = [];
+        missingRefs.forEach(function (k) { brokenList.push("ref{" + k + "}"); });
+        missingCites.forEach(function (k) { brokenList.push("cite{" + k + "}"); });
+        checks.push({
+          id: "A06 · BROKEN_REF_OR_CITE",
+          name: "\\ref / \\eqref / \\cite 整合",
+          severity: "medium",
+          penalty: 10,
+          pass: brokenList.length === 0,
+          finding: brokenList.length === 0
+            ? (hasBbl && bibItemSet.size === 0 && citeKeys.length > 0
+              ? refKeys.length + "件のref正常 / " + citeKeys.length + "件のciteは " + bblFiles[0].path + " で解決予定"
+              : "全 " + refKeys.length + " 件のrefと " + citeKeys.length + " 件のciteが解決済み。")
+            : "未解決: " + brokenList.slice(0, 4).join(", "),
+          fix: "対応する \\label{...} を追加し、.bbl/.bib の引用キーを確認してください。"
+        });
+
+        // A07
+        checks.push({
+          id: "A07 · DUPLICATE_LABEL",
+          name: "\\label キーの一意性",
+          severity: "medium",
+          penalty: 8,
+          pass: dupLabels.length === 0,
+          finding: dupLabels.length === 0 ? "全 " + labelKeys.length + " 件の \\label キーが一意です。" : "重複ラベル: " + dupLabels.map(function (k) { return k + " (×" + labelCounts[k] + ")"; }).join(", "),
+          fix: "重複した \\label{...} を一意な eq:/fig:/sec: IDへリネームしてください。"
+        });
+
+        // A08
+        const nonAsciiHits = findNonAsciiIssues(texRaw);
+        checks.push({
+          id: "A08 · RAW_NON_ASCII_LEAK",
+          name: "純ASCII / 非ASCII混入ゼロ",
+          severity: "medium",
+          penalty: 8,
+          pass: nonAsciiHits.length === 0,
+          finding: nonAsciiHits.length === 0 ? "7-bit ASCIIのみ（CJK・絵文字・NBSP・スマート引用符ゼロ）。" : nonAsciiHits.slice(0, 5).join(", "),
+          fix: "安全パッチがスマート引用符・NBSP・ゼロ幅文字・非ASCII記号を除去・ASCII化します。"
+        });
+
+        // A09
+        const pitfallHits = [];
+        for (let i = 0; i < lines.length; i += 1) {
+          const rawLine = lines[i];
+          if (rawLine.trim().startsWith("%")) continue;
+          const prosePct = rawLine.match(/\b\d+(?:\.\d+)?%(?!\s*$)\s*[A-Za-z]/);
+          if (prosePct) pitfallHits.push("L" + (i + 1) + " 未エスケープ% (" + prosePct[0].trim() + ")");
+          const stripped = stripTexComment(rawLine);
+          const withoutDisplay = stripped.replace(/\$\$/g, "");
+          const singleDollars = (withoutDisplay.match(/(?<!\\)\$/g) || []).length;
+          if (singleDollars % 2 !== 0) pitfallHits.push("L" + (i + 1) + " $ デリミタ不一致");
+        }
+        checks.push({
+          id: "A09 · MATH_DELIMITER_OR_COMMENT_PITFALL",
+          name: "数式 $ と本文 % の安全性",
+          severity: "medium",
+          penalty: 8,
+          pass: pitfallHits.length === 0,
+          finding: pitfallHits.length === 0 ? "$ の対応および本文 % エスケープは正常です。" : pitfallHits.slice(0, 4).join(" / "),
+          fix: "安全パッチが数値直後の % を自動エスケープします。$ の不一致は手動で修正してください。"
+        });
+
+        // A10
+        const oversizedFiles = manifest.filter(function (f) { return f.mb > 10; });
+        const totalMb = manifest.reduce(function (sum, f) { return sum + f.mb; }, 0);
+        const totalOver = totalMb > 50;
+        checks.push({
+          id: "A10 · OVERSIZED_ASSET_BUNDLE",
+          name: "容量制限 (単体10MB/計50MB)",
+          severity: "medium",
+          penalty: 10,
+          pass: oversizedFiles.length === 0 && !totalOver,
+          finding: oversizedFiles.length === 0 && !totalOver
+            ? manifest.length + "ファイル 合計 " + totalMb.toFixed(2) + " MB（制限内）。"
+            : (oversizedFiles.length > 0 ? "10MB超: " + oversizedFiles.map(function (f) { return f.path + " (" + f.mb.toFixed(1) + " MB)"; }).join(", ") : "") +
+              (totalOver ? (oversizedFiles.length > 0 ? " / " : "") + "合計 " + totalMb.toFixed(1) + " MB > 50 MB" : ""),
+          fix: "ラスター画像を圧縮し、グラフはベクターPDFで書き出し、不要ファイルを削除してください。"
+        });
+
+        let score = 100;
+        let high = 0;
+        let medium = 0;
+        let low = 0;
+        let passed = 0;
+        for (let i = 0; i < checks.length; i += 1) {
+          if (checks[i].pass) {
+            passed += 1;
+          } else {
+            score -= checks[i].penalty;
+            if (checks[i].severity === "high") high += 1;
+            else if (checks[i].severity === "medium") medium += 1;
+            else low += 1;
+          }
+        }
+        score = Math.max(0, Math.min(100, score));
+        const verdict = score >= 85 && high === 0 ? "PASS" : "FAIL";
+
+        return {
+          score: score,
+          verdict: verdict,
+          high: high,
+          medium: medium,
+          low: low,
+          passed: passed,
+          manifestCount: manifest.length,
+          totalMb: totalMb,
+          labelCount: labelKeys.length,
+          refCiteCount: refKeys.length + citeKeys.length,
+          checks: checks,
+          manualNotes: {
+            missingBbl: !bibOk,
+            brokenRefs: brokenList,
+            dupLabels: dupLabels,
+            oversized: oversizedFiles.map(function (f) { return f.path; })
+          }
+        };
+      }
+
+      function buildSafePatch(texRaw) {
+        const changes = [];
+        let lines = String(texRaw || "").split(/\r?\n/);
+
+        const activeJoined = lines.map(stripTexComment).join("\n");
+        const usesPdfStack = /\\usepackage(?:\[[^\]]*\])?\{[^}]*\b(?:hyperref|graphicx|pdflscape)\b[^}]*\}/.test(activeJoined);
+        const firstActive = lines.map(stripTexComment).filter(function (l) { return l.trim().length > 0; }).slice(0, 6).join("\n");
+        if (usesPdfStack && !/\\pdfoutput\s*=\s*1\b/.test(firstActive)) {
+          lines.unshift("\\pdfoutput=1");
+          changes.push("pdflatex自動選択のため1行目に \\pdfoutput=1 を挿入しました。");
+        }
+
+        lines = lines.map(function (line) {
+          let next = line;
+
+          if (!next.trim().startsWith("%")) {
+            const pkgMatch = next.match(/^(\s*)\\usepackage(?:\[[^\]]*\])?\{([^}]+)\}(.*)$/);
+            if (pkgMatch) {
+              const list = pkgMatch[2].split(",").map(function (s) { return s.trim(); });
+              if (list.some(function (p) { return FORBIDDEN_PKGS.includes(p); })) {
+                changes.push("禁止shell-escapeパッケージをコメントアウトしました: " + list.join(", "));
+                return pkgMatch[1] + "% [ARXIV-PREFLIGHT REMOVED] " + next.trim() + " % replace with listings or pre-rendered PDF";
+              }
+            }
+          }
+
+          if (/--?shell-escape\b/i.test(next) && next.trim().startsWith("%")) {
+            next = next.replace(/--?shell-escape/gi, "[shell-escape-removed]");
+            changes.push("コメント内の --shell-escape 指定を除去しました。");
+          }
+
+          next = next.replace(/(\\includegraphics(?:\[[^\]]*\])?\{)([^}]+)(\})/g, function (_m, pre, rawPath, post) {
+            const p = rawPath.trim();
+            if (p.startsWith("/") || /^[A-Za-z]:[\\/]/.test(p) || p.includes("../") || p.includes("..\\")) {
+              const base = p.split(/[\\/]/).filter(Boolean).pop() || "figure.pdf";
+              changes.push("危険な図パス " + p + " → figures/" + base + " へ置換しました。");
+              return pre + "figures/" + base + post;
+            }
+            return _m;
+          });
+
+          if (!next.trim().startsWith("%")) {
+            next = next.replace(/(\b\d+(?:\.\d+)?)%(\s*[A-Za-z])/g, function (_m, num, tail) {
+              changes.push("本文中の % をエスケープしました: " + num + "% → " + num + "\\%");
+              return num + "\\%" + tail;
+            });
+          }
+
+          let cleaned = "";
+          let asciiFixed = false;
+          for (let i = 0; i < next.length; i += 1) {
+            const cp = next.codePointAt(i);
+            if (cp > 0xFFFF) i += 1;
+            if (cp <= 0x7F) {
+              cleaned += next[i];
+            } else if (cp === 0x201C || cp === 0x201D) {
+              cleaned += '"';
+              asciiFixed = true;
+            } else if (cp === 0x2018 || cp === 0x2019) {
+              cleaned += "'";
+              asciiFixed = true;
+            } else if (cp === 0x00A0) {
+              cleaned += " ";
+              asciiFixed = true;
+            } else if (cp === 0x200B || cp === 0x200C || cp === 0x200D || cp === 0xFEFF) {
+              asciiFixed = true;
+            } else {
+              cleaned += "";
+              asciiFixed = true;
+            }
+          }
+          if (asciiFixed) {
+            changes.push("非ASCII文字・スマート引用符・ゼロ幅文字を純ASCIIへ正規化しました。");
+            next = cleaned;
+          }
+
+          return next;
+        });
+
+        return { text: lines.join("\n"), changes: Array.from(new Set(changes)) };
+      }
+
+      function clearElement(el) {
+        while (el.firstChild) el.removeChild(el.firstChild);
+      }
+
+      function renderChecks(checks) {
+        clearElement(elTbody);
+        for (let i = 0; i < checks.length; i += 1) {
+          const c = checks[i];
+          const tr = document.createElement("tr");
+
+          const tdCheck = document.createElement("td");
+          const idSpan = document.createElement("span");
+          idSpan.className = "check-id";
+          idSpan.textContent = c.id;
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "check-name";
+          nameSpan.textContent = c.name;
+          tdCheck.appendChild(idSpan);
+          tdCheck.appendChild(nameSpan);
+
+          const tdStatus = document.createElement("td");
+          const badge = document.createElement("span");
+          badge.className = "check-badge " + (c.pass ? "badge-pass" : "badge-" + c.severity);
+          badge.textContent = c.pass ? "PASS" : c.severity.toUpperCase();
+          tdStatus.appendChild(badge);
+
+          const tdFind = document.createElement("td");
+          const findDiv = document.createElement("div");
+          findDiv.className = "check-detail";
+          findDiv.textContent = c.finding;
+          tdFind.appendChild(findDiv);
+
+          const tdFix = document.createElement("td");
+          const fixDiv = document.createElement("div");
+          fixDiv.className = "check-fix";
+          fixDiv.textContent = c.pass ? "対応不要です。" : c.fix;
+          tdFix.appendChild(fixDiv);
+
+          tr.appendChild(tdCheck);
+          tr.appendChild(tdStatus);
+          tr.appendChild(tdFind);
+          tr.appendChild(tdFix);
+          elTbody.appendChild(tr);
+        }
+      }
+
+      function buildReportJson(report) {
+        return JSON.stringify({
+          tool: "arxiv-preflight-checker",
+          cli_mirror: "https://github.com/yibai2175-ai/arxiv-latex-preflight",
+          score: report.score,
+          verdict: report.verdict,
+          summary: {
+            high: report.high,
+            medium: report.medium,
+            low: report.low,
+            passed: report.passed,
+            total_checks: 10,
+            manifest_files: report.manifestCount,
+            manifest_total_mb: Number(report.totalMb.toFixed(3)),
+            labels: report.labelCount,
+            refs_and_cites: report.refCiteCount
+          },
+          checks: report.checks.map(function (c) {
+            return {
+              id: c.id,
+              name: c.name,
+              status: c.pass ? "PASS" : c.severity.toUpperCase(),
+              finding: c.finding,
+              remediation: c.fix
+            };
+          })
+        }, null, 2);
+      }
+
+      function runAndRender() {
+        const tex = elTexInput.value;
+        const manifest = elManifestInput.value;
+
+        if (!tex.trim()) {
+          elScoreBanner.className = "score-banner is-fail";
+          elScoreRing.className = "score-ring fail";
+          elScoreNum.textContent = "0";
+          elVerdictBadge.className = "verdict-badge verdict-fail";
+          elVerdictBadge.textContent = "EMPTY";
+          elVerdictSummary.textContent = ".texソースを入力またはプリセット選択";
+          elScanStats.textContent = "0ファイル · 0ラベル";
+          elCountHigh.textContent = "0";
+          elCountMedium.textContent = "0";
+          elCountLow.textContent = "0";
+          elCountPass.textContent = "0";
+          clearElement(elTbody);
+          clearElement(elPatchChanges);
+          elPatchMeta.textContent = "LaTeX入力を待機中";
+          elPatchedOutput.textContent = "";
+          lastReport = null;
+          lastPatchedTex = "";
+          return;
+        }
+
+        const report = runPreflightAudit(tex, manifest);
+        lastReport = report;
+
+        const isPass = report.verdict === "PASS";
+        elScoreBanner.className = "score-banner " + (isPass ? "is-pass" : "is-fail");
+        elScoreRing.className = "score-ring" + (isPass ? "" : " fail");
+        elScoreNum.textContent = String(report.score);
+        elVerdictBadge.className = "verdict-badge " + (isPass ? "verdict-pass" : "verdict-fail");
+        elVerdictBadge.textContent = report.verdict;
+        elVerdictSummary.textContent = report.passed + "/10項目 合格";
+        elScanStats.textContent = "提出一覧: " + report.manifestCount + "ファイル (" + report.totalMb.toFixed(2) + " MB) · " +
+          report.labelCount + "ラベル · " + report.refCiteCount + "参照/引用";
+        elCountHigh.textContent = String(report.high);
+        elCountMedium.textContent = String(report.medium);
+        elCountLow.textContent = String(report.low);
+        elCountPass.textContent = String(report.passed);
+
+        renderChecks(report.checks);
+
+        const patch = buildSafePatch(tex);
+        lastPatchedTex = patch.text;
+        const postReport = runPreflightAudit(patch.text, manifest);
+        clearElement(elPatchChanges);
+
+        const manualItems = [];
+        if (report.manualNotes.missingBbl) manualItems.push("手動対応: ローカルで bibtex を実行し main.bbl を同梱してください。");
+        if (report.manualNotes.brokenRefs.length > 0) manualItems.push("手動対応: 未解決参照を修正 — " + report.manualNotes.brokenRefs.join(", "));
+        if (report.manualNotes.dupLabels.length > 0) manualItems.push("手動対応: 重複ラベルをリネーム — " + report.manualNotes.dupLabels.join(", "));
+        if (report.manualNotes.oversized.length > 0) manualItems.push("手動対応: 容量超過ファイルを圧縮 — " + report.manualNotes.oversized.join(", "));
+
+        if (patch.changes.length === 0 && manualItems.length === 0) {
+          elPatchMeta.textContent = "パッチ不要 — 判定スコア " + postReport.score + "/100 " + postReport.verdict;
+          const li = document.createElement("li");
+          li.className = "is-clean";
+          li.textContent = "arXiv投稿準備OK — プリアンブル・相対図パス・参照整合・ASCII安全性すべて正常です。";
+          elPatchChanges.appendChild(li);
+        } else {
+          elPatchMeta.textContent = patch.changes.length + "件の安全パッチをプレビュー → 適用後スコア: " + postReport.score + "/100 " + postReport.verdict;
+          patch.changes.slice(0, 6).forEach(function (ch) {
+            const li = document.createElement("li");
+            li.textContent = ch;
+            elPatchChanges.appendChild(li);
+          });
+          manualItems.forEach(function (m) {
+            const li = document.createElement("li");
+            li.className = "is-manual";
+            li.textContent = m;
+            elPatchChanges.appendChild(li);
+          });
+        }
+        elPatchedOutput.textContent = patch.text;
+      }
+
+      async function copyText(text, btn, msg) {
+        if (!text) return;
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch (_err) {
+            copied = false;
+          }
+        }
+        if (!copied) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "readonly");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            copied = document.execCommand("copy");
+          } catch (_err) {
+            copied = false;
+          }
+          document.body.removeChild(ta);
+        }
+        const orig = btn.dataset.origLabel || btn.textContent;
+        btn.dataset.origLabel = orig;
+        btn.textContent = copied ? "コピーしました" : "コピー失敗";
+        if (copied) {
+          btn.classList.add("btn-copied");
+          elCopyLive.textContent = msg || "クリップボードへコピーしました。";
+        }
+        window.setTimeout(function () {
+          btn.textContent = orig;
+          btn.classList.remove("btn-copied");
+        }, 1400);
+      }
+
+      function loadPreset(key) {
+        const preset = PRESETS[key];
+        if (!preset) return;
+        undoSnapshot = null;
+        btnUndo.disabled = true;
+        setNotice("", false);
+        elTexInput.value = preset.tex;
+        elManifestInput.value = preset.manifest;
+        document.querySelectorAll(".preset-btn").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-preset") === key);
+        });
+        runAndRender();
+      }
+
+      document.querySelectorAll(".preset-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          loadPreset(btn.getAttribute("data-preset"));
+        });
+      });
+
+      elTexInput.addEventListener("input", runAndRender);
+      elManifestInput.addEventListener("input", runAndRender);
+      btnAudit.addEventListener("click", runAndRender);
+
+      btnApplyPatch.addEventListener("click", function () {
+        const patch = buildSafePatch(elTexInput.value);
+        if (patch.changes.length === 0) {
+          setNotice("自動適用可能なパッチはありません。警告が残る場合は手動対応項目をご確認ください。", true);
+          return;
+        }
+        undoSnapshot = elTexInput.value;
+        btnUndo.disabled = false;
+        elTexInput.value = patch.text;
+        runAndRender();
+        setNotice(patch.changes.length + "件の安全パッチを.texソースへ適用しました。", false);
+      });
+
+      btnUndo.addEventListener("click", function () {
+        if (undoSnapshot === null) return;
+        elTexInput.value = undoSnapshot;
+        undoSnapshot = null;
+        btnUndo.disabled = true;
+        runAndRender();
+        setNotice("パッチ適用前の.texソースへ復元しました。", true);
+      });
+
+      btnClear.addEventListener("click", function () {
+        elTexInput.value = "";
+        elManifestInput.value = "";
+        undoSnapshot = null;
+        btnUndo.disabled = true;
+        setNotice("", false);
+        document.querySelectorAll(".preset-btn").forEach(function (b) {
+          b.classList.remove("active");
+        });
+        runAndRender();
+      });
+
+      btnCopyPatch.addEventListener("click", function () {
+        copyText(lastPatchedTex, btnCopyPatch, "パッチ適用後.texをコピーしました。");
+      });
+
+      btnCopyReport.addEventListener("click", function () {
+        if (!lastReport) return;
+        copyText(buildReportJson(lastReport), btnCopyReport, "arXivプレフライト監査JSONをコピーしました。");
+      });
+
+      btnDownloadReport.addEventListener("click", function () {
+        if (!lastReport) return;
+        const json = buildReportJson(lastReport);
+        const blob = new Blob([json], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "arxiv-preflight-report.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+
+      loadPreset("clean-aps");
+    })();
+  </script>
+</body>
+</html>

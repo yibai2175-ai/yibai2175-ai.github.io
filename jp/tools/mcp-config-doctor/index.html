@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MCP設定ドクター＆1クリック自動修復（9項目診断） | ActionBridge Labs</title>
+  <meta name="description" content="完全ローカル実行・外部送信ゼロの9項目MCPクライアント設定ドクター。Claude Desktop・Cursor・Claude Code・Windsurfの.mcp.jsonを検証し、末尾カンマ削除・旧SSEからStreamable HTTP移行・静的秘密鍵の${ENV_VAR}マスク置換・Windows/WSLパス罠修復を1クリックで実行。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/tools/mcp-config-doctor/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/tools/mcp-config-doctor/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/tools/mcp-config-doctor/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/tools/mcp-config-doctor/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="MCP設定ドクター＆1クリック自動修復（9項目診断・日本語UI）" />
+  <meta property="og:description" content="Claude Desktop・Cursor・Claude Code・WindsurfのMCP設定を完全ローカルで9項目診断＆自動修復。秘密鍵マスク・SSE→HTTP移行対応。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/tools/mcp-config-doctor/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MCP設定ドクター（9項目診断＋1クリック自動修復）" />
+  <meta name="twitter:description" content=".mcp.jsonの末尾カンマ・旧SSE URL・直書きキー・未固定npx・WSLパス罠をブラウザ内で即修復。" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "MCP設定ドクター＆1クリック自動修復ツール",
+  "url": "https://yibai2175-ai.github.io/jp/tools/mcp-config-doctor/",
+  "inLanguage": "ja",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (client-side web browser)",
+  "browserRequirements": "Requires JavaScript",
+  "isAccessibleForFree": true,
+  "description": "Claude Desktop・Claude Code・Cursor・Windsurf向けのMCP設定ファイル（.mcp.json等）をブラウザ内だけで9項目診断・1クリック自動修復する無料ツール。末尾カンマ除去、旧SSEからStreamable HTTPへの移行、直書きシークレットの${ENV_VAR}マスク置換、Windows/WSLパス正規化、JSONレポート出力に対応。",
+  "author": {
+    "@type": "Organization",
+    "name": "ActionBridge Labs",
+    "url": "https://yibai2175-ai.github.io/",
+    "email": "yibai2175@gmail.com"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Yibai Studio x ActionBridge Labs",
+    "url": "https://yibai2175-ai.github.io/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "featureList": [
+    "OSS CLI mcp-client-config-doctor と完全互換の決定論9項目チェック",
+    "Claude Desktop / Claude Code / Cursor / Windsurf の設定パスガイド切替",
+    "3種類の即時プリセット（正常なマルチクライアント / 壊れたClaude・Cursor設定 / 旧SSE＆直書きキー）",
+    "1クリック自動修復（${ENV_VAR}置換・末尾カンマ除去・SSE→Streamable HTTP移行・npxバージョン固定）",
+    "修復済みJSONのコピー・クライアント別ファイル保存・診断レポートJSON出力"
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "入力したAPIキーや.mcp.jsonはサーバーへ送信されますか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "いいえ。9項目診断、シークレット置換、SSE移行、JSONエクスポートはすべてブラウザ内のメモリで完結し、外部サーバーへの通信や保存は一切行いません。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "各クライアントのMCP設定ファイルはどこにありますか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Claude Desktopはclaude_desktop_config.json、Claude Codeはプロジェクト直下の.mcp.json、Cursorは.cursor/mcp.json、Windsurfは~/.codeium/windsurf/mcp_config.jsonを読み込みます。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "なぜ旧SSEエンドポイント（/sse）をStreamable HTTP（/mcp）へ移行すべきですか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "旧HTTP+SSEトランスポートは非推奨となっており、単一エンドポイントで動作するStreamable HTTP（type: \"http\"・/mcp）へ移行することでリバースプロキシ・サーバーレス・OAuth 2.1 RFC 9728と安定連携できます。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "GitHub ActionsやローカルCIで同じ9項目チェックを自動実行できますか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "はい。MITライセンスの依存関係ゼロCLI yibai2175-ai/mcp-client-config-doctor（Node.js 22 ESM＋composite GitHub Action）を--client / --fix / --strict / --format json|mdオプション付きで利用できます。"
+      }
+    }
+  ]
+}
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    html, body { max-width:100%; overflow-x:clip; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.6; min-height:100vh; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code { font-family:ui-monospace,SFMono-Regular,monospace; font-size:0.92em; color:#bae6fd; overflow-wrap:anywhere; }
+    .wrap { max-width:1180px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:28px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; overflow-wrap:anywhere; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.1em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(25px,4.2vw,40px); line-height:1.2; margin:8px 0 12px; max-width:900px; color:#fff; }
+    h2 { font-size:20px; margin:0 0 10px; color:#fff; }
+    h3 { font-size:15px; margin:0; color:#fff; }
+    .lead { color:var(--muted); font-size:16px; max-width:820px; margin:0 0 20px; overflow-wrap:anywhere; }
+    .privacy-pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; padding:4px 10px; border-radius:999px; background:#06281e; border:1px solid rgba(52,211,153,0.35); color:var(--emerald); margin-bottom:18px; max-width:100%; }
+    .tool-layout { display:grid; grid-template-columns:minmax(min(300px, 100%),390px) minmax(0,1fr); gap:20px; align-items:start; margin-top:10px; }
+    .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:16px; padding:20px; min-width:0; }
+    .panel-sticky { position:sticky; top:18px; }
+    .field { margin-bottom:14px; }
+    .field label { display:block; font-size:13px; font-weight:700; color:#e2e8f0; margin-bottom:6px; }
+    .field-hint { font-size:12px; color:var(--muted); margin-top:5px; line-height:1.45; overflow-wrap:anywhere; }
+    select, textarea { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:#030a18; color:#e2e8f0; font-family:inherit; font-size:13px; outline:none; transition:border-color 0.15s ease, box-shadow 0.15s ease; }
+    select:focus, textarea:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(56,189,248,0.16); }
+    textarea { min-height:330px; padding:12px; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; line-height:1.48; resize:vertical; }
+    .client-path-box { margin-top:8px; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:#081225; font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; color:#93c5fd; overflow-wrap:anywhere; }
+    .presets { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+    .preset-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:999px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; transition:border-color 0.15s ease, background 0.15s ease, color 0.15s ease; }
+    .preset-btn:hover { border-color:var(--cyan); color:#fff; }
+    .preset-btn.active { background:#102546; border-color:var(--cyan); color:#fff; }
+    .input-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; }
+    .score-banner { display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:center; background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:14px; padding:18px; min-width:0; }
+    .score-banner.is-pass { border-top:3px solid var(--emerald); }
+    .score-banner.is-fail { border-top:3px solid var(--rose); }
+    .score-ring { width:84px; height:84px; border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; border:2px solid var(--emerald); background:#06281e; }
+    .score-ring.fail { border-color:var(--rose); background:#2e0f1c; }
+    .score-num { font-size:28px; font-weight:800; line-height:1; color:#fff; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .score-denom { font-size:11px; color:var(--muted); font-family:ui-monospace,SFMono-Regular,monospace; margin-top:2px; }
+    .verdict-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:8px; }
+    .verdict-badge { font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; font-weight:800; padding:3px 10px; border-radius:999px; letter-spacing:0.06em; }
+    .verdict-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.45); }
+    .verdict-fail { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.5); }
+    .client-pill { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; padding:2px 9px; border-radius:999px; background:#102546; border:1px solid rgba(56,189,248,0.35); color:#bae6fd; }
+    .sev-grid { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+    .sev-pill { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 9px; border-radius:8px; border:1px solid var(--border); background:#030a18; color:#cbd5e1; }
+    .sev-pill strong { color:#fff; }
+    .sev-high { border-color:rgba(251,113,133,0.45); color:#fecdd3; }
+    .sev-med { border-color:rgba(245,158,11,0.45); color:#fde68a; }
+    .sev-low { border-color:rgba(56,189,248,0.4); color:#bae6fd; }
+    .outputs { display:grid; gap:16px; min-width:0; }
+    .out-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; min-width:0; }
+    .out-card-accent { border-top:3px solid var(--cyan); }
+    .out-card-emerald { border-top:3px solid var(--emerald); }
+    .out-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
+    .out-meta { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; color:var(--muted); overflow-wrap:anywhere; }
+    .table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:10px; background:#030a18; max-width:100%; }
+    table { width:100%; border-collapse:collapse; font-size:12.5px; min-width:620px; table-layout:fixed; }
+    th, td { text-align:left; padding:10px 10px; border-bottom:1px solid rgba(30,51,87,0.75); vertical-align:top; overflow-wrap:anywhere; word-break:break-word; }
+    th { font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); background:#081225; }
+    tr:last-child td { border-bottom:0; }
+    .check-id { font-family:ui-monospace,SFMono-Regular,monospace; font-size:10px; color:#93c5fd; font-weight:700; display:block; line-height:1.35; overflow-wrap:anywhere; }
+    .check-name { font-weight:700; color:#f1f5f9; display:block; margin-top:2px; }
+    .check-detail { color:#cbd5e1; line-height:1.45; }
+    .check-fix { color:#94a3b8; line-height:1.45; }
+    .check-badge { display:inline-block; font-family:ui-monospace,SFMono-Regular,monospace; font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:6px; text-align:center; white-space:nowrap; }
+    .badge-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.35); }
+    .badge-high { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.45); }
+    .badge-medium { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.45); }
+    .badge-low { background:#0d223f; color:var(--cyan); border:1px solid rgba(56,189,248,0.4); }
+    .code-box { margin:0; background:#030a18; border:1px solid var(--border); border-radius:10px; padding:14px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; line-height:1.48; color:#bae6fd; white-space:pre-wrap; word-break:break-word; max-height:360px; overflow-y:auto; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 13px; border-radius:9px; font-weight:700; font-size:12.5px; border:1px solid var(--border); color:#fff; background:var(--panel-alt); cursor:pointer; font-family:inherit; text-decoration:none; transition:border-color 0.15s ease, background 0.15s ease; }
+    .btn:hover:not(:disabled) { text-decoration:none; border-color:var(--cyan); }
+    .btn:disabled { opacity:0.45; cursor:not-allowed; }
+    .btn-lg { padding:11px 18px; font-size:14px; border-radius:10px; }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-primary:hover:not(:disabled) { background:#7dd3fc; border-color:#7dd3fc; }
+    .btn-emerald { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-emerald:hover:not(:disabled) { background:#6ee7b7; border-color:#6ee7b7; }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-amber:hover:not(:disabled) { background:#fbbf24; border-color:#fbbf24; }
+    .btn-copied { background:#06281e; border-color:var(--emerald); color:var(--emerald); }
+    .notice-bar { margin-top:10px; padding:9px 12px; border-radius:9px; font-size:12.5px; background:#2e0f1c; border:1px solid rgba(251,113,133,0.45); color:#fecdd3; display:none; overflow-wrap:anywhere; }
+    .notice-bar.visible { display:block; }
+    .notice-bar.is-ok { background:#06281e; border-color:rgba(52,211,153,0.4); color:#a7f3d0; }
+    .changes-list { list-style:none; margin:0 0 12px; padding:0; display:grid; gap:6px; font-size:12.5px; color:#cbd5e1; }
+    .changes-list li { padding:6px 10px; background:#030a18; border:1px solid var(--border); border-radius:8px; overflow-wrap:anywhere; min-width:0; }
+    .changes-list li.is-clean { border-color:rgba(52,211,153,0.35); color:#a7f3d0; background:#06281e; }
+    .tool-layout > *, .score-banner > div, .out-card > * { min-width:0; }
+    .booth-note { margin-top:24px; background:#081a30; border:1px solid rgba(56,189,248,0.38); border-left:4px solid var(--cyan); border-radius:12px; padding:14px 16px; font-size:13.5px; color:#e0f2fe; overflow-wrap:anywhere; }
+    .cta-band { margin-top:28px; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px, 100%),1fr)); gap:16px; }
+    .cta-card { background:linear-gradient(160deg,#12203f 0%,#0b152a 100%); border:1px solid var(--border); border-radius:16px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; min-width:0; }
+    .cta-card-featured { border-color:rgba(245,158,11,0.65); }
+    .cta-card p { color:var(--muted); font-size:14px; margin:6px 0 14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .price { font-weight:800; color:#fff; font-size:22px; margin:2px 0 4px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .cta-btns { display:flex; flex-wrap:wrap; gap:10px; }
+    .faq-section { margin-top:34px; background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:24px; }
+    .faq-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:14px; }
+    .faq-item { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:14px 16px; min-width:0; }
+    .faq-item h3 { font-size:14px; color:#f8fafc; margin:0 0 6px; }
+    .faq-item p { font-size:13px; color:var(--muted); margin:0; line-height:1.5; overflow-wrap:anywhere; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:960px) {
+      .tool-layout { grid-template-columns:1fr; }
+      .panel-sticky { position:static; }
+    }
+    @media (max-width:640px) {
+      .wrap { padding:24px 14px 56px; }
+      .panel, .out-card, .cta-card, .score-banner, .faq-section { padding:14px; }
+      .score-banner { grid-template-columns:1fr; gap:12px; }
+      .score-ring { width:100%; height:64px; flex-direction:row; gap:8px; }
+      .code-box { font-size:11.5px; padding:10px; }
+      .btn-lg { width:100%; }
+      .faq-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
+      <nav aria-label="主要ナビゲーション">
+        <a href="/jp/">JPハブ</a>
+        <a href="/jp/tools/">日本語ツール14種</a>
+        <a href="/jp/tools/mcp-security-scanner/">セキュリティ検査</a>
+        <a href="/jp/tools/rfc9728-generator/">RFC 9728</a>
+        <a href="/jp/tools/claude-cursor-mcp-config-builder/">設定ビルダー</a>
+        <a href="/tools/mcp-config-doctor/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / <a href="/jp/tools/">無料ツール</a> / MCP設定ドクター</div>
+
+    <section>
+      <div class="kicker">9項目診断 · 秘密鍵マスク置換 · 旧SSE → Streamable HTTP移行</div>
+      <h1>MCP設定ドクター＆1クリック自動修復</h1>
+      <p class="lead">
+        Claude Desktop（<code>claude_desktop_config.json</code>）・Claude Code（<code>.mcp.json</code>）・Cursor（<code>.cursor/mcp.json</code>）・Windsurfの設定ファイルを診断・修復します。末尾カンマ、<code>mcpServers</code>ルート漏れ、旧<code>/sse</code> URL、直書きAPIキー、未固定<code>npx</code>、Windows/WSLパス罠、サーバー数過多を検出し、1クリックで安全な設定へ自動整形します。
+      </p>
+      <div class="privacy-pill">100%ブラウザ内実行 · バックエンド保存ゼロ · 秘密情報は外部送信ゼロ</div>
+    </section>
+
+    <main class="tool-layout">
+      <section class="panel panel-sticky" aria-label="設定ドクター入力">
+        <h2>対象クライアントと設定JSON</h2>
+
+        <div class="field">
+          <label for="client-select">対象MCPクライアント</label>
+          <select id="client-select" aria-label="対象MCPクライアント">
+            <option value="claude-desktop">Claude Desktop (claude_desktop_config.json)</option>
+            <option value="claude-code" selected="selected">Claude Code (.mcp.json)</option>
+            <option value="cursor">Cursor (.cursor/mcp.json)</option>
+            <option value="windsurf">Windsurf (mcp_config.json)</option>
+          </select>
+          <div id="client-path-box" class="client-path-box"></div>
+        </div>
+
+        <div class="presets" role="group" aria-label="サンプルプリセット">
+          <button type="button" class="preset-btn active" data-preset="clean-multi-client">正常なマルチクライアント</button>
+          <button type="button" class="preset-btn" data-preset="broken-claude-cursor">壊れたClaude/Cursor設定</button>
+          <button type="button" class="preset-btn" data-preset="legacy-sse-secrets">旧SSE＆直書きキー</button>
+        </div>
+
+        <div class="field">
+          <label for="json-input">MCPクライアント設定JSONを貼り付け</label>
+          <textarea id="json-input" spellcheck="false" autocomplete="off" aria-label="MCPクライアント設定JSON入力"></textarea>
+          <div class="field-hint">診断時は末尾カンマや不正バックスラッシュも許容して全9項目を検査します。秘密値はブラウザタブ外へ送信されません。</div>
+          <div id="status-notice" class="notice-bar" role="alert"></div>
+        </div>
+
+        <div class="input-actions">
+          <button type="button" id="btn-scan" class="btn btn-primary">9項目診断を実行</button>
+          <button type="button" id="btn-autofix" class="btn btn-emerald">1クリック自動修復</button>
+          <button type="button" id="btn-undo" class="btn" disabled="disabled">修復を元に戻す</button>
+          <button type="button" id="btn-format" class="btn">整形</button>
+          <button type="button" id="btn-clear" class="btn">クリア</button>
+        </div>
+      </section>
+
+      <section class="outputs" aria-label="設定ドクター診断結果">
+        <div id="score-banner" class="score-banner is-pass" aria-live="polite">
+          <div id="score-ring" class="score-ring">
+            <span id="score-num" class="score-num">100</span>
+            <span class="score-denom">/100</span>
+          </div>
+          <div>
+            <div class="verdict-row">
+              <span id="verdict-badge" class="verdict-badge verdict-pass">PASS</span>
+              <span id="verdict-summary" style="font-size:14px;font-weight:700;color:#fff;">9/9項目 合格</span>
+              <span id="client-pill" class="client-pill">Claude Code</span>
+            </div>
+            <div id="scan-stats" class="out-meta">3サーバー検査済み · 末尾カンマ0件 · 直書きキー0件</div>
+            <div class="sev-grid">
+              <span class="sev-pill sev-high">High: <strong id="count-high">0</strong></span>
+              <span class="sev-pill sev-med">Medium: <strong id="count-medium">0</strong></span>
+              <span class="sev-pill sev-low">Low: <strong id="count-low">0</strong></span>
+              <span class="sev-pill">合格: <strong id="count-pass">9</strong>/9</span>
+            </div>
+          </div>
+        </div>
+
+        <article class="out-card out-card-accent">
+          <div class="out-head">
+            <div>
+              <h3>1. 9項目診断テーブル</h3>
+              <div class="out-meta"><code>mcp-client-config-doctor</code> v1.0.0 CLI互換 · PASS条件: スコア85以上かつHigh 0件</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:34%;">チェックID</th>
+                  <th style="width:12%;">判定</th>
+                  <th style="width:30%;">検出内容</th>
+                  <th style="width:24%;">自動修復 / 対策</th>
+                </tr>
+              </thead>
+              <tbody id="checks-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="out-card out-card-emerald">
+          <div class="out-head">
+            <div>
+              <h3>2. 修復済みJSON出力</h3>
+              <div class="out-meta" id="fix-meta">修復不要 — マルチクライアント利用にそのまま使用可能</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="btn-copy-fixed" class="btn">修復JSONをコピー</button>
+              <button type="button" id="btn-download-fixed" class="btn btn-emerald">.json保存</button>
+              <button type="button" id="btn-download-report" class="btn">診断レポート保存</button>
+            </div>
+          </div>
+          <ul id="fix-changes" class="changes-list"></ul>
+          <pre id="fixed-output" class="code-box"></pre>
+        </article>
+      </section>
+    </main>
+
+    <div class="booth-note">
+      <strong>日本円目安・BOOTH案内（国内チーム向け）：</strong>
+      GumroadはUSD即時決済に対応しています —
+      <a href="https://yibai4.gumroad.com/l/wzhtph">Pack 06</a>（<code>$19 w/ MCP19</code>・通常<code>$29</code>）、
+      <a href="https://yibai4.gumroad.com/l/tzjabr">48h移行スプリント</a>（<code>$149</code>）、
+      <a href="https://yibai4.gumroad.com/l/hrtmnw">All-Accessバンドル</a>（<code>$45 w/ BUNDLE45</code>・通常<code>$59</code>）、
+      <a href="https://yibai4.gumroad.com/l/lekie">Pack 02</a>（<code>$24</code>）、
+      <a href="https://yibai4.gumroad.com/l/evgdqu">Pack 04</a>（<code>$14 w/ CALC14</code>・通常<code>$19</code>）、
+      <a href="https://yibai4.gumroad.com/l/adsbb">無料スターター</a>（<code>$0+</code>）。
+      BOOTH円建て展開（<strong>¥2,980〜¥59,800</strong>）の請求書・見積相談は <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> までお気軽にご連絡ください。
+    </div>
+
+    <section class="cta-band" aria-label="設定ドクターCLIと本番MCPテンプレート">
+      <div class="cta-card">
+        <div>
+          <span class="tag tag-emerald">OSS CLI · MIT</span>
+          <h2>CIで <code>mcp-client-config-doctor</code> を実行</h2>
+          <div class="price">¥0 <span>GitHub · Node.js 22</span></div>
+          <p>
+            本ツールと同じ9項目チェックを依存関係ゼロのNode 22 ESM CLI＆composite GitHub Actionで自動化。<code>--client</code>・<code>--fix</code>・<code>--strict</code>・<code>--format json|md</code>対応。
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-emerald" href="https://github.com/yibai2175-ai/mcp-client-config-doctor">GitHubで見る →</a>
+        </div>
+      </div>
+
+      <div class="cta-card cta-card-featured">
+        <div>
+          <span class="tag tag-amber">PACK 06 · 監査済みテンプレート集</span>
+          <h2>本番OAuth 2.1 MCPテンプレート</h2>
+          <div class="price">$19 <span>コード MCP19（通常 $29 / BOOTH目安 ¥2,980）</span></div>
+          <p>
+            Node.js 22＋Cloudflare Worker対応のMCPサーバーテンプレート集。Streamable HTTP・RFC 9728・PKCE <code>S256</code>・クリーンな<code>.mcp.json</code>プリセット付き。
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06を入手 →</a>
+        </div>
+      </div>
+
+      <div class="cta-card">
+        <div>
+          <span class="tag">移行代行 · 48時間納品</span>
+          <h2>48h MCP移行スプリント</h2>
+          <div class="price">$149 <span>固定価格 · 監査レポート付</span></div>
+          <p>
+            旧Custom GPT Actions・OpenAPI 3.x仕様・不安定なSSEサーバーを、OAuth 2.1＋セキュリティ監査済みのStreamable HTTP MCPへ48時間以内に移行納品します。
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-primary" href="https://yibai4.gumroad.com/l/tzjabr">48hスプリントを予約 →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq-section" aria-label="よくある質問">
+      <h2>よくある質問（FAQ）</h2>
+      <div class="faq-grid">
+        <div class="faq-item">
+          <h3>APIキーやJSONファイルは外部送信されますか？</h3>
+          <p>いいえ。すべての検査・秘密鍵マスク・SSE移行・JSON保存はブラウザ内だけで完結し、外部スクリプトやバックエンド通信は一切ありません。</p>
+        </div>
+        <div class="faq-item">
+          <h3>どのクライアント設定パスに対応していますか？</h3>
+          <p>Claude Desktop（<code>claude_desktop_config.json</code>）、Claude Code（<code>.mcp.json</code>）、Cursor（<code>.cursor/mcp.json</code>）、Windsurf（<code>mcp_config.json</code>）のOS別パス表示と保存ファイル名切替に対応しています。</p>
+        </div>
+        <div class="faq-item">
+          <h3>なぜ旧<code>/sse</code>をStreamable HTTP <code>/mcp</code>に移行するのですか？</h3>
+          <p>旧HTTP+SSEは非推奨であり、単一エンドポイントのStreamable HTTP（<code>type: "http"</code> on <code>/mcp</code>）ならプロキシのタイムアウトやOAuth 2.1 + RFC 9728の配線がシンプルになります。</p>
+        </div>
+        <div class="faq-item">
+          <h3>1クリック自動修復で直書きキーはどうなりますか？</h3>
+          <p><code>headers</code>・<code>env</code>・直下フィールドに埋め込まれたトークン文字列を自動的に<code>${ENV_VAR}</code>参照へマスク置換し、Gitへ安全にコミットできる形にします。</p>
+        </div>
+      </div>
+    </section>
+
+    <div id="copy-live" class="sr-only" aria-live="polite"></div>
+
+    <footer>
+      <span>&copy; 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>お問い合わせ: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/jp/tools/">日本語ツール14種</a> · <a href="/jp/reports/mcp-2026-compliance-benchmark/">52社ベンチマーク</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const CLIENT_META = {
+        "claude-desktop": {
+          label: "Claude Desktop",
+          filename: "claude_desktop_config.fixed.json",
+          pathHint: "macOS: ~/Library/Application Support/Claude/claude_desktop_config.json | Windows: %APPDATA%\\Claude\\claude_desktop_config.json"
+        },
+        "claude-code": {
+          label: "Claude Code",
+          filename: "mcp.fixed.json",
+          pathHint: "プロジェクト: ./.mcp.json | ユーザー全体: ~/.claude.json"
+        },
+        "cursor": {
+          label: "Cursor",
+          filename: "cursor-mcp.fixed.json",
+          pathHint: "プロジェクト: ./.cursor/mcp.json | グローバル: ~/.cursor/mcp.json"
+        },
+        "windsurf": {
+          label: "Windsurf",
+          filename: "windsurf-mcp_config.fixed.json",
+          pathHint: "macOS/Linux: ~/.codeium/windsurf/mcp_config.json | Windows: %USERPROFILE%\\.codeium\\windsurf\\mcp_config.json"
+        }
+      };
+
+      const SYNTH_KEY_A = ["sk", "PLACEHOLDER", "REDACTED"].join("-");
+      const SYNTH_KEY_B = ["DEMO", "STATIC", "INLINE", "TOKEN", "2026"].join("_");
+      const SYNTH_KEY_C = ["ghp", "PLACEHOLDER", "0000DEMO9999"].join("_");
+
+      const PRESETS = {
+        "clean-multi-client": {
+          raw: JSON.stringify({
+            mcpServers: {
+              "actionbridge-gateway": {
+                type: "http",
+                url: "https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp",
+                headers: {
+                  Authorization: "Bearer ${ACTIONBRIDGE_TOKEN}"
+                }
+              },
+              "stripe-readonly": {
+                type: "http",
+                url: "https://stripe-mcp.example.com/mcp",
+                oauth: {
+                  code_challenge_method: "S256",
+                  scopes: ["mcp:read", "billing:invoices"]
+                }
+              },
+              "local-fs-pinned": {
+                command: "npx",
+                args: ["-y", "@modelcontextprotocol/server-filesystem@2025.3.28", "/workspace/docs"],
+                env: {
+                  LOG_LEVEL: "info"
+                }
+              }
+            }
+          }, null, 2),
+          client: "claude-code"
+        },
+        "broken-claude-cursor": {
+          raw: [
+            "{",
+            '  "filesystem-local": {',
+            '    "command": "npx",',
+            '    "args": ["@modelcontextprotocol/server-filesystem", "C:\\Users\\dev\\workspace"],',
+            "  },",
+            '  "wsl-bridge": {',
+            '    "command": "node",',
+            '    "args": ["/mnt/c/Users/dev/mcp-server.js", "\\\\wsl$\\Ubuntu\\home\\dev\\data"],',
+            "  },",
+            '  "empty-draft-server": {',
+            '    "description": "commandとurlが未設定の下書きサーバー",',
+            "  },",
+            "}"
+          ].join("\n"),
+          client: "cursor"
+        },
+        "legacy-sse-secrets": {
+          raw: JSON.stringify({
+            mcpServers: {
+              "legacy-stripe-sse": {
+                type: "sse",
+                url: "https://stripe-legacy.example.invalid/sse",
+                headers: {
+                  Authorization: "Bearer " + SYNTH_KEY_B,
+                  "X-API-Key": SYNTH_KEY_A
+                }
+              },
+              "insecure-crm-sse": {
+                url: "http://crm-internal.example.invalid/v1/sse",
+                env: {
+                  GITHUB_TOKEN: SYNTH_KEY_C,
+                  NODE_ENV: "production"
+                }
+              },
+              "unpinned-notion": {
+                command: "npx",
+                args: ["@notionhq/notion-mcp-server"],
+                env: {
+                  NOTION_API_KEY: SYNTH_KEY_A
+                }
+              },
+              "local-dev-http": {
+                type: "http",
+                url: "http://localhost:3001/mcp"
+              }
+            }
+          }, null, 2),
+          client: "claude-desktop"
+        }
+      };
+
+      const PINNED_PACKAGE_MAP = {
+        "@modelcontextprotocol/server-filesystem": "@modelcontextprotocol/server-filesystem@2025.3.28",
+        "@modelcontextprotocol/server-github": "@modelcontextprotocol/server-github@2025.4.8",
+        "@notionhq/notion-mcp-server": "@notionhq/notion-mcp-server@1.8.0"
+      };
+
+      const SECRET_KEY_RE = /^(authorization|api[_-]?key|x-api-key|client_secret|access_token|auth_token|password|private_key|secret|token)$/i;
+      const SECRET_ENV_RE = /(API_KEY|ACCESS_TOKEN|AUTH_TOKEN|CLIENT_SECRET|PRIVATE_KEY|PASSWORD|SECRET|_TOKEN|^TOKEN$)/i;
+      const TOKEN_VALUE_RE = /(?:^Bearer\s+[A-Za-z0-9._\-]{12,}|(?:^|[^A-Za-z0-9])(?:sk|pk)[-_][A-Za-z0-9_\-]{12,}|(?:ghp|gho|xoxb|xoxp|AKIA|AIza)[_-]?[A-Za-z0-9_\-]{10,})/i;
+      const KNOWN_SERVER_ROOTS = ["mcpServers", "servers"];
+
+      const elClientSelect = document.getElementById("client-select");
+      const elClientPathBox = document.getElementById("client-path-box");
+      const elInput = document.getElementById("json-input");
+      const elStatusNotice = document.getElementById("status-notice");
+      const elScoreBanner = document.getElementById("score-banner");
+      const elScoreRing = document.getElementById("score-ring");
+      const elScoreNum = document.getElementById("score-num");
+      const elVerdictBadge = document.getElementById("verdict-badge");
+      const elVerdictSummary = document.getElementById("verdict-summary");
+      const elClientPill = document.getElementById("client-pill");
+      const elScanStats = document.getElementById("scan-stats");
+      const elCountHigh = document.getElementById("count-high");
+      const elCountMedium = document.getElementById("count-medium");
+      const elCountLow = document.getElementById("count-low");
+      const elCountPass = document.getElementById("count-pass");
+      const elTbody = document.getElementById("checks-tbody");
+      const elFixMeta = document.getElementById("fix-meta");
+      const elFixChanges = document.getElementById("fix-changes");
+      const elFixedOutput = document.getElementById("fixed-output");
+      const elCopyLive = document.getElementById("copy-live");
+
+      const btnScan = document.getElementById("btn-scan");
+      const btnAutofix = document.getElementById("btn-autofix");
+      const btnUndo = document.getElementById("btn-undo");
+      const btnFormat = document.getElementById("btn-format");
+      const btnClear = document.getElementById("btn-clear");
+      const btnCopyFixed = document.getElementById("btn-copy-fixed");
+      const btnDownloadFixed = document.getElementById("btn-download-fixed");
+      const btnDownloadReport = document.getElementById("btn-download-report");
+
+      let lastReport = null;
+      let lastFixedText = "";
+      let undoSnapshot = null;
+
+      function setNotice(msg, isOk) {
+        if (!msg) {
+          elStatusNotice.textContent = "";
+          elStatusNotice.className = "notice-bar";
+          return;
+        }
+        elStatusNotice.textContent = msg;
+        elStatusNotice.className = "notice-bar visible" + (isOk ? " is-ok" : "");
+      }
+
+      function updateClientUI() {
+        const key = elClientSelect.value;
+        const meta = CLIENT_META[key] || CLIENT_META["claude-code"];
+        elClientPathBox.textContent = meta.pathHint;
+        elClientPill.textContent = meta.label;
+      }
+
+      function stripBomAndTrailingCommas(raw) {
+        let hadBom = false;
+        let text = raw;
+        if (text.charCodeAt(0) === 0xFEFF) {
+          text = text.slice(1);
+          hadBom = true;
+        }
+        let trailingCount = 0;
+        const cleaned = text.replace(/,(\s*[}\]])/g, function (_m, close) {
+          trailingCount += 1;
+          return close;
+        });
+        return { text: cleaned, trailingCount: trailingCount, hadBom: hadBom };
+      }
+
+      function findUnescapedBackslashes(raw) {
+        const hits = [];
+        const strRe = /"((?:\\.|[^"\\])*)"/g;
+        let match;
+        while ((match = strRe.exec(raw)) !== null) {
+          const inner = match[1];
+          let bad = false;
+          for (let i = 0; i < inner.length; i += 1) {
+            if (inner[i] === "\\") {
+              const nxt = inner[i + 1];
+              if (!nxt) {
+                bad = true;
+                break;
+              }
+              if (nxt === "u" && /^[0-9a-fA-F]{4}$/.test(inner.slice(i + 2, i + 6))) {
+                i += 5;
+                continue;
+              }
+              if (/^["\\/bfnrt]$/.test(nxt)) {
+                i += 1;
+                continue;
+              }
+              bad = true;
+              break;
+            }
+          }
+          if (bad) {
+            hits.push(match[0].slice(0, 48));
+          }
+        }
+        return hits;
+      }
+
+      function sanitizeUnescapedBackslashes(raw) {
+        return raw.replace(/"((?:\\.|[^"\\])*)"/g, function (_full, inner) {
+          let out = "";
+          for (let i = 0; i < inner.length; i += 1) {
+            if (inner[i] === "\\") {
+              const nxt = inner[i + 1];
+              if (!nxt) {
+                out += "\\\\";
+                continue;
+              }
+              if (nxt === "u" && /^[0-9a-fA-F]{4}$/.test(inner.slice(i + 2, i + 6))) {
+                out += inner.slice(i, i + 6);
+                i += 5;
+                continue;
+              }
+              if (/^["\\/bfnrt]$/.test(nxt)) {
+                out += "\\" + nxt;
+                i += 1;
+                continue;
+              }
+              out += "\\\\" + nxt;
+              i += 1;
+            } else {
+              out += inner[i];
+            }
+          }
+          return '"' + out + '"';
+        });
+      }
+
+      function parseTolerant(raw) {
+        const stripped = stripBomAndTrailingCommas(raw);
+        let strictOk = false;
+        let strictError = "";
+        try {
+          JSON.parse(raw);
+          strictOk = true;
+        } catch (err) {
+          strictError = err && err.message ? err.message : "構文エラー";
+        }
+
+        const unescapedHits = findUnescapedBackslashes(raw);
+        if (strictOk) {
+          return {
+            ok: true,
+            doc: JSON.parse(raw),
+            strictOk: true,
+            strictError: "",
+            trailingCommas: stripped.trailingCount,
+            hadBom: stripped.hadBom,
+            unescapedHits: unescapedHits,
+            repairedRawSyntax: false
+          };
+        }
+
+        let attempt = stripped.text;
+        let repaired = stripped.trailingCount > 0 || stripped.hadBom;
+        if (unescapedHits.length > 0) {
+          attempt = sanitizeUnescapedBackslashes(attempt);
+          repaired = true;
+        }
+        try {
+          return {
+            ok: true,
+            doc: JSON.parse(attempt),
+            strictOk: false,
+            strictError: strictError,
+            trailingCommas: stripped.trailingCount,
+            hadBom: stripped.hadBom,
+            unescapedHits: unescapedHits,
+            repairedRawSyntax: repaired
+          };
+        } catch (err2) {
+          return {
+            ok: false,
+            doc: null,
+            strictOk: false,
+            strictError: strictError || (err2 && err2.message ? err2.message : "JSONの解析に失敗しました"),
+            trailingCommas: stripped.trailingCount,
+            hadBom: stripped.hadBom,
+            unescapedHits: unescapedHits,
+            repairedRawSyntax: false
+          };
+        }
+      }
+
+      function isPlaceholderSecret(val) {
+        const v = String(val || "").trim();
+        return (
+          v.length === 0 ||
+          /^(?:Bearer\s+)?\$\{[A-Z0-9_.\-]+\}$/i.test(v) ||
+          /^(?:Bearer\s+)?\$[A-Z0-9_]+$/i.test(v) ||
+          /^(?:Bearer\s+)?<[A-Z0-9_\-\s]+>$/i.test(v) ||
+          /^YOUR_[A-Z0-9_]+$/i.test(v) ||
+          /^(?:true|false|info|debug|warn|error|production|development|staging)$/i.test(v)
+        );
+      }
+
+      function extractServersInfo(doc) {
+        if (!doc || typeof doc !== "object" || Array.isArray(doc)) {
+          return { hasRoot: false, rootKey: null, entries: [] };
+        }
+        for (let i = 0; i < KNOWN_SERVER_ROOTS.length; i += 1) {
+          const rk = KNOWN_SERVER_ROOTS[i];
+          if (doc[rk] && typeof doc[rk] === "object" && !Array.isArray(doc[rk])) {
+            return {
+              hasRoot: true,
+              rootKey: rk,
+              entries: Object.entries(doc[rk]).map(function (pair) {
+                return { name: pair[0], cfg: pair[1] && typeof pair[1] === "object" ? pair[1] : {} };
+              })
+            };
+          }
+        }
+        const keys = Object.keys(doc);
+        const looksLikeMap = keys.length > 0 && keys.every(function (k) {
+          return doc[k] && typeof doc[k] === "object" && !Array.isArray(doc[k]);
+        });
+        return {
+          hasRoot: false,
+          rootKey: null,
+          entries: looksLikeMap ? keys.map(function (k) { return { name: k, cfg: doc[k] }; }) : []
+        };
+      }
+
+      function envVarFromKey(rawKey) {
+        const clean = String(rawKey || "MCP_SECRET").toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+        return clean || "MCP_SECRET";
+      }
+
+      function analyzeSecrets(entries) {
+        const hits = [];
+        for (let i = 0; i < entries.length; i += 1) {
+          const srv = entries[i];
+          const cfg = srv.cfg;
+          if (cfg.headers && typeof cfg.headers === "object") {
+            Object.entries(cfg.headers).forEach(function (pair) {
+              const hk = pair[0];
+              const hv = pair[1];
+              if (typeof hv === "string" && !isPlaceholderSecret(hv)) {
+                if (SECRET_KEY_RE.test(hk) || TOKEN_VALUE_RE.test(hv)) {
+                  hits.push({ server: srv.name, loc: "headers." + hk, key: hk, value: hv });
+                }
+              }
+            });
+          }
+          if (cfg.env && typeof cfg.env === "object") {
+            Object.entries(cfg.env).forEach(function (pair) {
+              const ek = pair[0];
+              const ev = pair[1];
+              if (typeof ev === "string" && !isPlaceholderSecret(ev)) {
+                if (SECRET_ENV_RE.test(ek) || TOKEN_VALUE_RE.test(ev)) {
+                  hits.push({ server: srv.name, loc: "env." + ek, key: ek, value: ev });
+                }
+              }
+            });
+          }
+          Object.entries(cfg).forEach(function (pair) {
+            const k = pair[0];
+            const v = pair[1];
+            if (k === "headers" || k === "env" || typeof v !== "string") return;
+            if (!isPlaceholderSecret(v) && (SECRET_KEY_RE.test(k) || TOKEN_VALUE_RE.test(v))) {
+              hits.push({ server: srv.name, loc: k, key: k, value: v });
+            }
+          });
+        }
+        return hits;
+      }
+
+      function runDiagnosis(rawText, clientKey) {
+        const parsed = parseTolerant(rawText);
+        const checks = [];
+
+        if (!parsed.ok) {
+          checks.push({
+            id: "C01 · JSON_SYNTAX_OR_TRAILING_COMMA",
+            name: "JSON構文 / 末尾カンマ",
+            severity: "high",
+            penalty: 20,
+            pass: false,
+            finding: "復旧不能なJSON構文エラー: " + parsed.strictError,
+            fix: "括弧・引用符を修正してから「整形」または再診断を実行してください。"
+          });
+          return {
+            ok: false,
+            score: 0,
+            verdict: "FAIL",
+            high: 1,
+            medium: 0,
+            low: 0,
+            passed: 0,
+            serverCount: 0,
+            trailingCommas: parsed.trailingCommas,
+            secretCount: 0,
+            client: clientKey,
+            checks: checks,
+            parsed: parsed
+          };
+        }
+
+        const doc = parsed.doc;
+        const info = extractServersInfo(doc);
+        const entries = info.entries;
+
+        // C01
+        const c1Issues = [];
+        if (parsed.hadBom) c1Issues.push("UTF-8 BOMを検出");
+        if (parsed.trailingCommas > 0) c1Issues.push("末尾カンマ " + parsed.trailingCommas + "件");
+        if (!parsed.strictOk && c1Issues.length === 0) c1Issues.push(parsed.strictError);
+        checks.push({
+          id: "C01 · JSON_SYNTAX_OR_TRAILING_COMMA",
+          name: "JSON構文 / 末尾カンマ",
+          severity: "high",
+          penalty: 20,
+          pass: parsed.strictOk && !parsed.hadBom && parsed.trailingCommas === 0,
+          finding: c1Issues.length === 0 ? "BOM・末尾カンマなしの厳密なRFC 8259 JSONです。" : c1Issues.join(" / "),
+          fix: "自動修復で末尾カンマとUTF-8 BOMを除去します。"
+        });
+
+        // C02
+        checks.push({
+          id: "C02 · MISSING_MCPSERVERS_ROOT",
+          name: "mcpServers ルートオブジェクト",
+          severity: "high",
+          penalty: 15,
+          pass: info.hasRoot,
+          finding: info.hasRoot
+            ? "トップレベル \"" + info.rootKey + "\" ラッパーを確認（" + entries.length + "サーバー）。"
+            : "トップレベルの \"mcpServers\" ラッパーが不足しています。",
+          fix: "自動修復で { \"mcpServers\": { ... } } でラップします。"
+        });
+
+        // C03
+        const sseHits = [];
+        for (let i = 0; i < entries.length; i += 1) {
+          const s = entries[i];
+          const t = String(s.cfg.type || s.cfg.transport || "").toLowerCase();
+          const u = String(s.cfg.url || s.cfg.serverUrl || "");
+          if (t === "sse" || /\/sse(?:[?#]|$)/i.test(u)) {
+            sseHits.push(s.name + " (" + (t === "sse" ? "type=\"sse\"" : u) + ")");
+          }
+        }
+        checks.push({
+          id: "C03 · LEGACY_SSE_TRANSPORT",
+          name: "旧SSEトランスポート",
+          severity: "high",
+          penalty: 15,
+          pass: sseHits.length === 0,
+          finding: sseHits.length === 0 ? "非推奨のSSEトランスポートや/sse URLは検出されませんでした。" : sseHits.slice(0, 4).join(" / "),
+          fix: "自動修復で type \"sse\" → \"http\"、/sse → /mcp へ移行します。"
+        });
+
+        // C04
+        const httpRemoteHits = [];
+        const httpLocalHits = [];
+        for (let i = 0; i < entries.length; i += 1) {
+          const s = entries[i];
+          const u = String(s.cfg.url || s.cfg.serverUrl || "");
+          if (/^http:\/\//i.test(u)) {
+            if (/^http:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?:[:\/?#]|$)/i.test(u)) {
+              httpLocalHits.push(s.name + " (" + u + ")");
+            } else {
+              httpRemoteHits.push(s.name + " (" + u + ")");
+            }
+          }
+        }
+        const c4Pass = httpRemoteHits.length === 0;
+        const c4HasLocal = httpLocalHits.length > 0;
+        checks.push({
+          id: "C04 · NON_HTTPS_REMOTE_URL",
+          name: "リモートHTTPS強制",
+          severity: c4Pass ? "low" : "high",
+          penalty: c4Pass ? 0 : 15,
+          pass: c4Pass && !c4HasLocal,
+          isDevNote: c4Pass && c4HasLocal,
+          finding: !c4Pass
+            ? "平文HTTPのリモートURL: " + httpRemoteHits.slice(0, 3).join(" / ")
+            : c4HasLocal
+              ? "開発メモ: ローカルHTTPを許容中 — " + httpLocalHits.join(" / ")
+              : "すべてのリモートMCP URLがHTTPSを使用しています。",
+          fix: !c4Pass
+            ? "自動修復でリモート http:// を https:// へ昇格（localhostは維持）。"
+            : c4HasLocal
+              ? "チーム共有前にHTTPSへ切り替えてください。"
+              : "対応不要です。"
+        });
+
+        // C05
+        const secretHits = analyzeSecrets(entries);
+        checks.push({
+          id: "C05 · HARDCODED_STATIC_SECRET",
+          name: "直書きシークレット検出",
+          severity: "high",
+          penalty: 20,
+          pass: secretHits.length === 0,
+          finding: secretHits.length === 0
+            ? "直書きAPIキー・Bearerトークン・静的シークレットは検出されませんでした。"
+            : secretHits.slice(0, 4).map(function (h) { return h.server + "." + h.loc; }).join(" / "),
+          fix: "自動修復で直書き値を ${ENV_VAR} 参照へ置換します。"
+        });
+
+        // C06
+        const npxHits = [];
+        for (let i = 0; i < entries.length; i += 1) {
+          const s = entries[i];
+          const cmd = String(s.cfg.command || "").trim();
+          const args = Array.isArray(s.cfg.args) ? s.cfg.args.map(String) : [];
+          if (/^npx$/i.test(cmd) || /\bnpx\.cmd$/i.test(cmd)) {
+            const pkgArg = args.find(function (a) { return !a.startsWith("-"); }) || "";
+            const hasYes = args.includes("-y") || args.includes("--yes");
+            const isPinned = pkgArg && (/@\d+\.\d+/.test(pkgArg) || /@[0-9]{4}\.[0-9]+\.[0-9]+/.test(pkgArg));
+            if (!isPinned || !hasYes) {
+              const reason = [];
+              if (!hasYes) reason.push("-y漏れ");
+              if (!isPinned) reason.push("バージョン未固定 " + (pkgArg || "package"));
+              npxHits.push(s.name + " (" + reason.join(", ") + ")");
+            }
+          }
+        }
+        checks.push({
+          id: "C06 · UNPINNED_NPX_STDIO",
+          name: "npx stdio バージョン固定",
+          severity: "medium",
+          penalty: 10,
+          pass: npxHits.length === 0,
+          finding: npxHits.length === 0 ? "すべてのnpxコマンドが -y と明示バージョン固定を備えています。" : npxHits.slice(0, 3).join(" / "),
+          fix: "自動修復で -y 追加とパッケージバージョン固定を行います（実バージョンは要確認）。"
+        });
+
+        // C07
+        const missingHits = [];
+        for (let i = 0; i < entries.length; i += 1) {
+          const s = entries[i];
+          const hasCmd = typeof s.cfg.command === "string" && s.cfg.command.trim().length > 0;
+          const hasUrl = typeof s.cfg.url === "string" && s.cfg.url.trim().length > 0;
+          const hasSrvUrl = typeof s.cfg.serverUrl === "string" && s.cfg.serverUrl.trim().length > 0;
+          if (!hasCmd && !hasUrl && !hasSrvUrl) {
+            missingHits.push(s.name + " (command/url未設定)");
+          }
+        }
+        checks.push({
+          id: "C07 · MISSING_COMMAND_OR_URL",
+          name: "command または url 必須",
+          severity: "high",
+          penalty: 15,
+          pass: missingHits.length === 0,
+          finding: missingHits.length === 0 ? "全サーバーに有効な command または url が指定されています。" : missingHits.slice(0, 3).join(" / "),
+          fix: "自動修復でプレースホルダーHTTPS URLを追加するか、不要エントリを削除してください。"
+        });
+
+        // C08
+        const winHits = [];
+        if (parsed.unescapedHits.length > 0) {
+          winHits.push("生JSON内に不正バックスラッシュ: " + parsed.unescapedHits[0]);
+        }
+        for (let i = 0; i < entries.length; i += 1) {
+          const s = entries[i];
+          const strings = [];
+          if (typeof s.cfg.command === "string") strings.push(s.cfg.command);
+          if (Array.isArray(s.cfg.args)) {
+            s.cfg.args.forEach(function (a) { if (typeof a === "string") strings.push(a); });
+          }
+          const hasWinDrive = strings.some(function (st) { return /^[A-Za-z]:\\/.test(st); });
+          const hasMntC = strings.some(function (st) { return /^\/mnt\/[a-z]\//i.test(st); });
+          const hasWslUnc = strings.some(function (st) { return /^\\\\wsl(?:\$|\\.localhost)\\/i.test(st); });
+          if (hasMntC && hasWslUnc) {
+            winHits.push(s.name + " (/mnt/c と \\\\wsl$ の混在)");
+          } else if (hasWinDrive || hasWslUnc) {
+            winHits.push(s.name + " (Windows/UNCパスはmacOS・Linux・WSL間で失敗リスク)");
+          }
+        }
+        checks.push({
+          id: "C08 · WINDOWS_PATH_OR_WSL_TRAP",
+          name: "Windows / WSL パス罠",
+          severity: "medium",
+          penalty: 10,
+          pass: winHits.length === 0,
+          finding: winHits.length === 0 ? "不正エスケープやWindows/WSLパス混在は検出されませんでした。" : winHits.slice(0, 3).join(" / "),
+          fix: "自動修復でバックスラッシュをエスケープしスラッシュ区切りへ正規化します。"
+        });
+
+        // C09
+        const overload = entries.length > 10;
+        checks.push({
+          id: "C09 · SERVER_OVERLOAD",
+          name: "サーバー数上限 (10以下)",
+          severity: "medium",
+          penalty: 8,
+          pass: !overload,
+          finding: overload
+            ? entries.length + "サーバー有効（推奨上限10超過。トークン予算肥大化の恐れ）。"
+            : entries.length + "サーバー設定済み（推奨10以下の範囲内）。",
+          fix: "低頻度サーバーはワークスペース別 .mcp.json へ分割してください。"
+        });
+
+        let score = 100;
+        let high = 0;
+        let medium = 0;
+        let low = 0;
+        let passed = 0;
+        for (let i = 0; i < checks.length; i += 1) {
+          const c = checks[i];
+          if (c.pass) {
+            passed += 1;
+          } else if (c.isDevNote) {
+            passed += 1;
+            low += 1;
+          } else {
+            score -= c.penalty;
+            if (c.severity === "high") high += 1;
+            else if (c.severity === "medium") medium += 1;
+            else low += 1;
+          }
+        }
+        score = Math.max(0, Math.min(100, score));
+        const verdict = score >= 85 && high === 0 ? "PASS" : "FAIL";
+
+        return {
+          ok: true,
+          score: score,
+          verdict: verdict,
+          high: high,
+          medium: medium,
+          low: low,
+          passed: passed,
+          serverCount: entries.length,
+          trailingCommas: parsed.trailingCommas,
+          secretCount: secretHits.length,
+          client: clientKey,
+          checks: checks,
+          parsed: parsed
+        };
+      }
+
+      function normalizeWindowsPath(val) {
+        if (/^\\{1,2}wsl(?:\$|\.localhost)\\[^\\]+\\(.+)$/i.test(val)) {
+          return "/" + val.replace(/^\\{1,2}wsl(?:\$|\.localhost)\\[^\\]+\\/i, "").replace(/\\/g, "/");
+        }
+        if (/^[A-Za-z]:\\/.test(val)) {
+          return val.replace(/\\/g, "/");
+        }
+        return val;
+      }
+
+      function buildAutoFix(rawText, clientKey) {
+        const parsed = parseTolerant(rawText);
+        if (!parsed.ok) {
+          return { ok: false, text: "", changes: ["復旧不能なJSON構文エラーのため自動修復できません: " + parsed.strictError] };
+        }
+        const changes = [];
+        if (parsed.hadBom) changes.push("先頭のUTF-8 BOMを削除しました。");
+        if (parsed.trailingCommas > 0) changes.push("末尾カンマ " + parsed.trailingCommas + "件を削除しました。");
+        if (parsed.unescapedHits.length > 0) changes.push("生JSON文字列内の不正バックスラッシュをエスケープしました。");
+
+        let cloned = JSON.parse(JSON.stringify(parsed.doc));
+        const info = extractServersInfo(cloned);
+        let rootKey = info.rootKey;
+        if (!info.hasRoot) {
+          if (cloned && typeof cloned === "object" && !Array.isArray(cloned)) {
+            cloned = { mcpServers: cloned };
+            rootKey = "mcpServers";
+            changes.push("トップレベルに \"mcpServers\" ラッパーを追加しました。");
+          } else {
+            cloned = { mcpServers: {} };
+            rootKey = "mcpServers";
+            changes.push("空の \"mcpServers\" オブジェクトを生成しました。");
+          }
+        }
+
+        const serversObj = cloned[rootKey] || {};
+        const names = Object.keys(serversObj);
+        for (let i = 0; i < names.length; i += 1) {
+          const name = names[i];
+          const cfg = serversObj[name];
+          if (!cfg || typeof cfg !== "object") continue;
+
+          const t = String(cfg.type || cfg.transport || "").toLowerCase();
+          if (t === "sse") {
+            if (cfg.type) cfg.type = "http";
+            else cfg.transport = "http";
+            changes.push(name + " のトランスポートを \"sse\" から \"http\"（Streamable HTTP）へ移行しました。");
+          }
+          const urlField = typeof cfg.url === "string" ? "url" : (typeof cfg.serverUrl === "string" ? "serverUrl" : null);
+          if (urlField) {
+            let nextUrl = cfg[urlField];
+            if (/\/sse(?:[?#]|$)/i.test(nextUrl)) {
+              nextUrl = nextUrl.replace(/\/sse([?#]|$)/i, "/mcp$1");
+              changes.push(name + "." + urlField + " を /sse から /mcp へ更新しました。");
+            }
+            if (/^http:\/\/(?!localhost|127\.0\.0\.1|\[::1\])/i.test(nextUrl)) {
+              nextUrl = nextUrl.replace(/^http:\/\//i, "https://");
+              changes.push(name + "." + urlField + " を http:// から https:// へ昇格しました。");
+            }
+            cfg[urlField] = nextUrl;
+          }
+
+          if (cfg.headers && typeof cfg.headers === "object") {
+            Object.keys(cfg.headers).forEach(function (hk) {
+              const hv = cfg.headers[hk];
+              if (typeof hv === "string" && !isPlaceholderSecret(hv) && (SECRET_KEY_RE.test(hk) || TOKEN_VALUE_RE.test(hv))) {
+                const envName = envVarFromKey(name + "_" + hk);
+                cfg.headers[hk] = /^Bearer\s+/i.test(hv) ? "Bearer ${" + envName + "}" : "${" + envName + "}";
+                changes.push(name + ".headers." + hk + " の直書きキーを ${" + envName + "} へ置換しました。");
+              }
+            });
+          }
+          if (cfg.env && typeof cfg.env === "object") {
+            Object.keys(cfg.env).forEach(function (ek) {
+              const ev = cfg.env[ek];
+              if (typeof ev === "string" && !isPlaceholderSecret(ev) && (SECRET_ENV_RE.test(ek) || TOKEN_VALUE_RE.test(ev))) {
+                cfg.env[ek] = "${" + ek + "}";
+                changes.push(name + ".env." + ek + " の直書きキーを ${" + ek + "} へ置換しました。");
+              }
+            });
+          }
+          Object.keys(cfg).forEach(function (k) {
+            if (k === "headers" || k === "env") return;
+            const v = cfg[k];
+            if (typeof v === "string" && !isPlaceholderSecret(v) && (SECRET_KEY_RE.test(k) || TOKEN_VALUE_RE.test(v))) {
+              const envName = envVarFromKey(name + "_" + k);
+              cfg[k] = /^Bearer\s+/i.test(v) ? "Bearer ${" + envName + "}" : "${" + envName + "}";
+              changes.push(name + "." + k + " の直書きキーを ${" + envName + "} へ置換しました。");
+            }
+          });
+
+          const hasCmd = typeof cfg.command === "string" && cfg.command.trim().length > 0;
+          const hasUrl = (typeof cfg.url === "string" && cfg.url.trim().length > 0) || (typeof cfg.serverUrl === "string" && cfg.serverUrl.trim().length > 0);
+          if (!hasCmd && !hasUrl) {
+            cfg.type = "http";
+            cfg.url = "https://mcp.example.com/" + name.replace(/[^a-z0-9\-]/gi, "").toLowerCase() + "/mcp";
+            changes.push(name + " にプレースホルダーHTTPS URLを追加しました（実際のホストへ置換してください）。");
+          }
+
+          if (typeof cfg.command === "string" && /^npx(\.cmd)?$/i.test(cfg.command.trim())) {
+            const args = Array.isArray(cfg.args) ? cfg.args.map(String) : [];
+            if (!args.includes("-y") && !args.includes("--yes")) {
+              args.unshift("-y");
+              changes.push(name + " のnpx引数に -y フラグを追加しました。");
+            }
+            const pkgIdx = args.findIndex(function (a) { return !a.startsWith("-"); });
+            if (pkgIdx >= 0) {
+              const pkg = args[pkgIdx];
+              const isPinned = /@\d+\.\d+/.test(pkg) || /@[0-9]{4}\.[0-9]+\.[0-9]+/.test(pkg);
+              if (!isPinned) {
+                const basePkg = pkg.replace(/@(latest|next|canary)$/i, "");
+                const pinned = PINNED_PACKAGE_MAP[basePkg] || (basePkg + "@1.0.0");
+                args[pkgIdx] = pinned;
+                changes.push(name + " のnpxパッケージを " + pinned + " へ固定しました（実バージョンを確認してください）。");
+              }
+            }
+            cfg.args = args;
+          }
+
+          if (typeof cfg.command === "string") {
+            const normCmd = normalizeWindowsPath(cfg.command);
+            if (normCmd !== cfg.command) {
+              cfg.command = normCmd;
+              changes.push(name + ".command のパス区切りを正規化しました。");
+            }
+          }
+          if (Array.isArray(cfg.args)) {
+            cfg.args = cfg.args.map(function (a) {
+              if (typeof a !== "string") return a;
+              const normArg = normalizeWindowsPath(a);
+              if (normArg !== a) {
+                changes.push(name + ".args のパスを正規化しました (" + normArg + ")。");
+              }
+              return normArg;
+            });
+          }
+
+          if (clientKey !== "claude-desktop" && (cfg.url || cfg.serverUrl) && !cfg.type && !cfg.transport && !cfg.command) {
+            cfg.type = "http";
+            changes.push((CLIENT_META[clientKey] ? CLIENT_META[clientKey].label : clientKey) + " 向けに " + name + " へ type: \"http\" を明示しました。");
+          }
+        }
+
+        const uniqueChanges = Array.from(new Set(changes));
+        return {
+          ok: true,
+          text: JSON.stringify(cloned, null, 2),
+          changes: uniqueChanges
+        };
+      }
+
+      function clearElement(el) {
+        while (el.firstChild) el.removeChild(el.firstChild);
+      }
+
+      function renderChecks(checks) {
+        clearElement(elTbody);
+        for (let i = 0; i < checks.length; i += 1) {
+          const c = checks[i];
+          const tr = document.createElement("tr");
+
+          const tdCheck = document.createElement("td");
+          const idSpan = document.createElement("span");
+          idSpan.className = "check-id";
+          idSpan.textContent = c.id;
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "check-name";
+          nameSpan.textContent = c.name;
+          tdCheck.appendChild(idSpan);
+          tdCheck.appendChild(nameSpan);
+
+          const tdStatus = document.createElement("td");
+          const badge = document.createElement("span");
+          if (c.isDevNote) {
+            badge.className = "check-badge badge-low";
+            badge.textContent = "LOW NOTE";
+          } else {
+            badge.className = "check-badge " + (c.pass ? "badge-pass" : "badge-" + c.severity);
+            badge.textContent = c.pass ? "PASS" : c.severity.toUpperCase();
+          }
+          tdStatus.appendChild(badge);
+
+          const tdFind = document.createElement("td");
+          const findDiv = document.createElement("div");
+          findDiv.className = "check-detail";
+          findDiv.textContent = c.finding;
+          tdFind.appendChild(findDiv);
+
+          const tdFix = document.createElement("td");
+          const fixDiv = document.createElement("div");
+          fixDiv.className = "check-fix";
+          fixDiv.textContent = c.pass && !c.isDevNote ? "対応不要です。" : c.fix;
+          tdFix.appendChild(fixDiv);
+
+          tr.appendChild(tdCheck);
+          tr.appendChild(tdStatus);
+          tr.appendChild(tdFind);
+          tr.appendChild(tdFix);
+          elTbody.appendChild(tr);
+        }
+      }
+
+      function runAndRender() {
+        updateClientUI();
+        const raw = elInput.value;
+        const clientKey = elClientSelect.value;
+
+        if (!raw.trim()) {
+          setNotice("MCPクライアント設定JSONを貼り付けるか、プリセットを選択してください。", false);
+          elScoreBanner.className = "score-banner is-fail";
+          elScoreRing.className = "score-ring fail";
+          elScoreNum.textContent = "0";
+          elVerdictBadge.className = "verdict-badge verdict-fail";
+          elVerdictBadge.textContent = "EMPTY";
+          elVerdictSummary.textContent = "JSON入力待機中";
+          elScanStats.textContent = "0サーバー検査済み";
+          elCountHigh.textContent = "0";
+          elCountMedium.textContent = "0";
+          elCountLow.textContent = "0";
+          elCountPass.textContent = "0";
+          clearElement(elTbody);
+          clearElement(elFixChanges);
+          elFixMeta.textContent = "有効なJSON入力を待機中";
+          elFixedOutput.textContent = "";
+          lastReport = null;
+          lastFixedText = "";
+          return;
+        }
+
+        const report = runDiagnosis(raw, clientKey);
+        lastReport = report;
+
+        const isPass = report.verdict === "PASS";
+        elScoreBanner.className = "score-banner " + (isPass ? "is-pass" : "is-fail");
+        elScoreRing.className = "score-ring" + (isPass ? "" : " fail");
+        elScoreNum.textContent = String(report.score);
+        elVerdictBadge.className = "verdict-badge " + (isPass ? "verdict-pass" : "verdict-fail");
+        elVerdictBadge.textContent = report.verdict;
+        elVerdictSummary.textContent = report.passed + "/9項目 合格";
+        elScanStats.textContent = report.serverCount + "サーバー検査済み · 末尾カンマ" + report.trailingCommas + "件 · 直書きキー" + report.secretCount + "件";
+        elCountHigh.textContent = String(report.high);
+        elCountMedium.textContent = String(report.medium);
+        elCountLow.textContent = String(report.low);
+        elCountPass.textContent = String(report.passed);
+
+        if (!report.ok) {
+          setNotice("JSON構文エラー: " + report.parsed.strictError, false);
+        } else if (!report.parsed.strictOk) {
+          setNotice("厳密なJSONエラーを寛容パースで回避して全9項目を検査しました。「1クリック自動修復」で整形できます。", false);
+        } else {
+          setNotice("", true);
+        }
+
+        renderChecks(report.checks);
+
+        const fix = buildAutoFix(raw, clientKey);
+        clearElement(elFixChanges);
+        if (!fix.ok) {
+          elFixMeta.textContent = "構文エラー解消後に修復JSONを生成します";
+          elFixedOutput.textContent = "";
+          lastFixedText = "";
+          return;
+        }
+
+        lastFixedText = fix.text;
+        const postReport = runDiagnosis(fix.text, clientKey);
+        if (fix.changes.length === 0) {
+          elFixMeta.textContent = "修復不要 — 診断結果 " + postReport.score + "/100 " + postReport.verdict;
+          const li = document.createElement("li");
+          li.className = "is-clean";
+          li.textContent = "クリーンな設定です — 末尾カンマ・旧SSE・直書きキー・パス罠は検出されませんでした。";
+          elFixChanges.appendChild(li);
+        } else {
+          elFixMeta.textContent = fix.changes.length + "件の修復案を準備済み → 修復後スコア: " + postReport.score + "/100 " + postReport.verdict;
+          const shown = fix.changes.slice(0, 8);
+          for (let i = 0; i < shown.length; i += 1) {
+            const li = document.createElement("li");
+            li.textContent = shown[i];
+            elFixChanges.appendChild(li);
+          }
+          if (fix.changes.length > shown.length) {
+            const li = document.createElement("li");
+            li.textContent = "+ 他 " + (fix.changes.length - shown.length) + " 件の修復";
+            elFixChanges.appendChild(li);
+          }
+        }
+        elFixedOutput.textContent = fix.text;
+      }
+
+      async function copyText(text, btn, labelMsg) {
+        if (!text) return;
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch (_err) {
+            copied = false;
+          }
+        }
+        if (!copied) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "readonly");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            copied = document.execCommand("copy");
+          } catch (_err) {
+            copied = false;
+          }
+          document.body.removeChild(ta);
+        }
+        const orig = btn.dataset.origLabel || btn.textContent;
+        btn.dataset.origLabel = orig;
+        btn.textContent = copied ? "コピーしました" : "コピー失敗";
+        if (copied) {
+          btn.classList.add("btn-copied");
+          elCopyLive.textContent = labelMsg || "クリップボードへコピーしました。";
+        }
+        window.setTimeout(function () {
+          btn.textContent = orig;
+          btn.classList.remove("btn-copied");
+        }, 1400);
+      }
+
+      function downloadJson(content, filename) {
+        if (!content) return;
+        const blob = new Blob([content], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      function loadPreset(key) {
+        const preset = PRESETS[key];
+        if (!preset) return;
+        undoSnapshot = null;
+        btnUndo.disabled = true;
+        elClientSelect.value = preset.client;
+        elInput.value = preset.raw;
+        document.querySelectorAll(".preset-btn").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-preset") === key);
+        });
+        runAndRender();
+      }
+
+      document.querySelectorAll(".preset-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          loadPreset(btn.getAttribute("data-preset"));
+        });
+      });
+
+      elClientSelect.addEventListener("change", runAndRender);
+      elInput.addEventListener("input", runAndRender);
+      btnScan.addEventListener("click", runAndRender);
+
+      btnAutofix.addEventListener("click", function () {
+        const fix = buildAutoFix(elInput.value, elClientSelect.value);
+        if (!fix.ok) {
+          setNotice(fix.changes[0], false);
+          return;
+        }
+        if (fix.changes.length === 0) {
+          setNotice("すでにクリーンな状態です — 自動修復は不要でした。", true);
+          return;
+        }
+        undoSnapshot = elInput.value;
+        btnUndo.disabled = false;
+        elInput.value = fix.text;
+        runAndRender();
+        setNotice(fix.changes.length + "件の自動修復を適用しました。本番利用前に固定バージョンとホスト名を確認してください。", true);
+      });
+
+      btnUndo.addEventListener("click", function () {
+        if (undoSnapshot === null) return;
+        elInput.value = undoSnapshot;
+        undoSnapshot = null;
+        btnUndo.disabled = true;
+        runAndRender();
+        setNotice("自動修復前の設定を復元しました。", true);
+      });
+
+      btnFormat.addEventListener("click", function () {
+        const parsed = parseTolerant(elInput.value);
+        if (!parsed.ok) {
+          setNotice("不正なJSONのため整形できません: " + parsed.strictError, false);
+          return;
+        }
+        elInput.value = JSON.stringify(parsed.doc, null, 2);
+        runAndRender();
+      });
+
+      btnClear.addEventListener("click", function () {
+        elInput.value = "";
+        undoSnapshot = null;
+        btnUndo.disabled = true;
+        document.querySelectorAll(".preset-btn").forEach(function (b) {
+          b.classList.remove("active");
+        });
+        runAndRender();
+      });
+
+      btnCopyFixed.addEventListener("click", function () {
+        copyText(lastFixedText, btnCopyFixed, "修復済みMCP JSONをコピーしました。");
+      });
+
+      btnDownloadFixed.addEventListener("click", function () {
+        const meta = CLIENT_META[elClientSelect.value] || CLIENT_META["claude-code"];
+        downloadJson(lastFixedText, meta.filename);
+      });
+
+      btnDownloadReport.addEventListener("click", function () {
+        if (!lastReport) return;
+        const payload = {
+          tool: "mcp-config-doctor",
+          cli_mirror: "https://github.com/yibai2175-ai/mcp-client-config-doctor",
+          client: lastReport.client,
+          score: lastReport.score,
+          verdict: lastReport.verdict,
+          summary: {
+            servers: lastReport.serverCount,
+            high: lastReport.high,
+            medium: lastReport.medium,
+            low: lastReport.low,
+            passed: lastReport.passed,
+            total_checks: 9
+          },
+          checks: lastReport.checks.map(function (c) {
+            return {
+              id: c.id,
+              name: c.name,
+              status: c.isDevNote ? "LOW_NOTE" : (c.pass ? "PASS" : c.severity.toUpperCase()),
+              finding: c.finding,
+              guidance: c.fix
+            };
+          })
+        };
+        downloadJson(JSON.stringify(payload, null, 2), "mcp-config-doctor-report.json");
+      });
+
+      loadPreset("clean-multi-client");
+    })();
+  </script>
+</body>
+</html>

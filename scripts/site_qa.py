@@ -25,6 +25,7 @@ EXPECTED_HTML_COUNT = 84
 EXPECTED_SITEMAP_COUNT = 86
 EXPECTED_RECIPROCAL_HREFLANG = 26
 EXPECTED_TOOL_PAGES = 19
+MIN_DEVTO_PNG_COUNT = 44
 
 REDIRECT_STUBS = {
     "claim/index.html",
@@ -287,6 +288,10 @@ def main() -> int:
         errors.append(f"BROKEN_ASSET_IMGS={broken_imgs}")
 
     devto_png_count = len(list((ROOT / "assets" / "devto").glob("*.png")))
+    if devto_png_count < MIN_DEVTO_PNG_COUNT:
+        errors.append(
+            f"DEVTO_PNG_COUNT={devto_png_count} (expected >={MIN_DEVTO_PNG_COUNT})"
+        )
 
     # 8. `node --check` on every inline <script> inside all 19 /tools/*/index.html pages
     tool_pages = sorted((ROOT / "tools").glob("*/index.html"))

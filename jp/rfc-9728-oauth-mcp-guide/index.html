@@ -111,8 +111,9 @@
     .btn:hover { text-decoration:none; border-color:var(--cyan); }
     .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
     .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
-    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; line-height:1.55; }
-    .table-wrap { overflow-x:auto; }
+    code { overflow-wrap:anywhere; }
+    .code-box { max-width:100%; background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 20px; overflow-x:auto; -webkit-overflow-scrolling:touch; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; line-height:1.55; }
+    .table-wrap { max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
     table { width:100%; border-collapse:collapse; margin:14px 0 24px; background:var(--panel); border:1px solid var(--border); border-radius:12px; overflow:hidden; font-size:13.5px; }
     th, td { text-align:left; padding:12px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
     th { background:var(--panel-alt); color:#fff; font-weight:700; }

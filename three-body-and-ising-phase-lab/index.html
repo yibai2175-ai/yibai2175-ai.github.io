@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Three-Body Figure-8 &amp; 2D Ising Phase Transition Lab v6.0 (22 Models) | Yibai Studio</title>
+  <meta name="description" content="Explore Models 21 and 22 in our 22-model 60fps browser lab v6.0: Symplectic Velocity-Verlet Figure-8 Three-Body Choreography (|dE/E0|&lt;1e-6) and 2D Metropolis Ising Phase Transition across T_c = 2.269. Links Pack 01 v3.0 (10 dual-theme scenes, EARLY19) and Mega-Bundle v4.0 ($45 w/ BUNDLE45)." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/three-body-and-ising-phase-lab/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/three-body-and-ising-phase-lab/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/three-body-ising-lab/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/three-body-and-ising-phase-lab/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="Three-Body Figure-8 &amp; 2D Ising Phase Transition — 22-Model Lab v6.0" />
+  <meta property="og:description" content="Real-time Velocity-Verlet Figure-8 three-body orbits and 2D Metropolis Ising spins crossing T_c = 2.269 at 60fps with free WebM export." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/three-body-and-ising-phase-lab/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="22-Model /lab v6.0: Three-Body &amp; 2D Ising Phase Lab | Yibai Studio" />
+  <meta name="twitter:description" content="Models 21 &amp; 22 in /lab v6.0, Pack 01 v3.0 (10 dual-theme scenes, EARLY19), and Mega-Bundle v4.0 ($45 w/ BUNDLE45)." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Symplectic Three-Body Figure-8 Orbits & 2D Ising Phase Transition in the 22-Model /lab v6.0",
+    "description": "Mathematical overview and interactive ?model= deep links for Models 21 (three_body) and 22 (ising_2d) in Yibai Studio's 22-model 60fps browser lab v6.0, paired with Pack 01 v3.0 (10 dual-theme scenes, EARLY19) and Mega-Bundle v4.0 (BUNDLE45).",
+    "url": "https://yibai2175-ai.github.io/three-body-and-ising-phase-lab/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/three-body-and-ising-phase-lab/",
+    "datePublished": "2026-12-22",
+    "dateModified": "2026-12-22",
+    "author": {
+      "@type": "Organization",
+      "name": "Yibai Studio",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "Three-Body Problem",
+      "Velocity-Verlet Integrator",
+      "Ising Model",
+      "Phase Transition",
+      "Monte Carlo Simulation",
+      "Computational Physics"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How does Model 21 keep the Figure-8 three-body orbit stable?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Model 21 uses a symplectic Velocity-Verlet integrator that preserves phase-space area and bounds relative total mechanical energy drift (|dE/E0| < 1e-6) over long orbital periods, with interactive perturbation sliders to explore chaotic escape."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What critical temperature does Model 22 (2D Ising) exhibit?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "For the 2D square-lattice ferromagnetic Ising model with J=1 and k_B=1, Onsager's exact critical temperature is T_c = 2 / ln(1 + sqrt(2)) = 2.269185. Sweeping temperature across T_c reveals spontaneous symmetry breaking in magnetization |M| and magnetic susceptibility peak."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is upgraded in Pack 01 v3.0?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Pack 01 v3.0 ($19 w/ promo code EARLY19, reg. $29) expands to 10 pure-Python dual-theme (Dark Cinema & Lecture Paper) physics and math scenes including 1D Yee-grid Maxwell FDTD and 1D unitary quantum tunneling, plus verified Google Colab notebooks."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 22% 0%,#082528 0%,var(--bg) 52%); color:var(--text); line-height:1.65; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--emerald); text-transform:uppercase; }
+    h1 { font-size:clamp(28px,4.4vw,42px); line-height:1.15; margin:8px 0 14px; max-width:880px; }
+    h2 { font-size:23px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:17px; max-width:810px; margin:0 0 22px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--emerald); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; line-height:1.55; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-violet { background:#1b1740; color:var(--violet); }
+    .price { font-weight:800; color:#fff; font-size:18px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .faq-item { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+    .faq-item p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/">Hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/lab/">22-Model Lab</a>
+        <a href="/free-physics-simulation-lab/">Lab Directory</a>
+        <a href="/tools/">17 Free Tools</a>
+        <a href="/jp/three-body-ising-lab/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / Three-Body &amp; 2D Ising Phase Lab v6.0</div>
+
+    <section>
+      <div class="kicker">Track B · Milestone Release · 22 Models in /lab v6.0 · Pack 01 v3.0</div>
+      <h1>Three-Body Figure-8 Choreography &amp; 2D Ising Phase Transition at 60fps</h1>
+      <p class="lead">
+        Models 21 and 22 expand our free browser physics lab to <strong>22 interactive models (<code>/lab v6.0</code>)</strong>: a symplectic Velocity-Verlet Figure-8 three-body orbit (<code>|ΔE/E₀| &lt; 1e-6</code>) and a 2D Metropolis Monte Carlo Ising ferromagnet crossing Onsager's critical temperature <code>T_c = 2.269</code>—paired with <strong>Pack 01 v3.0 (10 dual-theme scenes)</strong> and <strong>Mega-Bundle v4.0</strong>.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/lab/">Open 22-Model Lab v6.0 →</a>
+        <a class="btn btn-accent" href="/free-physics-simulation-lab/">Browse All 22 Models →</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/zndgil">Pack 01 v3.0 ($19 w/ EARLY19) →</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Mega-Bundle v4.0 ($45) →</a>
+      </div>
+    </section>
+
+    <h2>Models 21 &amp; 22 — Physics Engines &amp; Live Controls</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag">MODEL 21 · ASTROPHYSICS &amp; CHAOS</span>
+          <h3>Figure-8 Three-Body Choreography</h3>
+          <p>Equal-mass Newtonian three-body simulation integrated with a symplectic <strong>Velocity-Verlet</strong> solver preserving energy (<code>|ΔE/E₀| &lt; 1e-6</code>) and zero net momentum. Perturb initial velocities to trigger chaotic scattering and binary ejection.</p>
+          <p><strong>HUD Telemetry:</strong> relative energy drift <code>|ΔE/E₀|</code>, angular momentum <code>L_z</code>, center-of-mass stability, orbital trail length.</p>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=kepler_three_body&amp;theme=dark">Dark Cinema →</a>
+          <a class="btn" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=kepler_three_body&amp;theme=paper">Lecture Paper →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag tag-violet">MODEL 22 · STATISTICAL MECHANICS</span>
+          <h3>2D Metropolis Ising Phase Transition</h3>
+          <p>Live 2D square-lattice spin grid updated via Metropolis Monte Carlo sweeps with periodic boundary conditions. Sweep reduced temperature <code>T/T_c</code> across Onsager's exact transition <code>T_c = 2.269</code> to watch domains coarsen and spontaneous magnetization emerge.</p>
+          <p><strong>HUD Telemetry:</strong> magnetization <code>|M|/N</code>, energy per spin <code>E/N</code>, temperature <code>T</code> vs. <code>T_c = 2.269</code>, domain wall activity.</p>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-accent" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=ising_2d_phase_transition&amp;theme=dark">Dark Cinema →</a>
+          <a class="btn" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=ising_2d_phase_transition&amp;theme=paper">Lecture Paper →</a>
+        </div>
+      </div>
+    </div>
+
+    <h2>Core Equations &amp; Conservation Checks</h2>
+    <div class="code-box"># Model 21 — Symplectic Velocity-Verlet Three-Body Integrator
+a_i = -G * sum_{j != i} m_j * (r_i - r_j) / |r_i - r_j|^3
+v_half = v(t) + 0.5 * a(t) * dt
+r(t+dt) = r(t) + v_half * dt
+Check: |E(t) - E(0)| / |E(0)| &lt; 1e-6
+
+# Model 22 — 2D Ferromagnetic Ising Hamiltonian &amp; Onsager Critical Point
+H = -J * sum_&lt;i,j&gt; s_i * s_j    (s_i in {-1, +1})
+P_accept = min(1, exp(-dE / (k_B * T)))
+T_c = 2 * J / (k_B * ln(1 + sqrt(2))) = 2.269185 * J / k_B</div>
+
+    <h2>Pack 01 v3.0 (10 Dual-Theme Scenes) &amp; Mega-Bundle v4.0</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">PACK 01 · v3.0 · 10 SCENES</span>
+          <h3>STEM Visual Explainer Kit v3.0</h3>
+          <p>Expanded to <strong>10 pure-Python dual-theme physics &amp; math scenes</strong> (Dark Cinema &amp; Lecture Paper, 16:9 + 9:16)—adding FDTD Maxwell EM waves &amp; unitary quantum tunneling—plus verified Google Colab <code>.ipynb</code>.</p>
+          <div class="price">$19 <span>w/ EARLY19 (reg. $29)</span></div>
+        </div>
+        <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/zndgil">Get Pack 01 v3.0 →</a>
+      </div>
+      <div class="card card-featured">
+        <div>
+          <span class="tag tag-amber">BEST VALUE · ALL 5 PACKS</span>
+          <h3>All-Access STEM Mega-Bundle v4.0</h3>
+          <p>All 5 Yibai Studio STEM packs bundled together—including Pack 01 dual-theme scenes, Pack 02 SymPy verifiers, Pack 03 algorithms, Pack 04 LaTeX workbooks, and Pack 05 animated decks—with verified Colab notebooks.</p>
+          <div class="price">$45 <span>w/ BUNDLE45 (reg. $59)</span></div>
+        </div>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Get Mega-Bundle v4.0 →</a>
+      </div>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item">
+      <h3>Can I export 1080p stills or video loops from all 22 models?</h3>
+      <p>Yes. Every simulation in <code>/lab v6.0</code> supports Dark Cinema and Lecture Paper (<code>&amp;theme=paper</code>) palettes plus free zero-login 1080p PNG snapshots and 5-second WebM video export.</p>
+    </div>
+    <div class="faq-item">
+      <h3>How does Model 21 connect to our earlier chaos &amp; orbital demos?</h3>
+      <p>Explore the full <a href="/free-physics-simulation-lab/">22-model simulation directory</a> or compare symplectic three-body motion against <a href="/double-pendulum-and-fourier-lab/">Double Pendulum RK4 chaos</a>, <a href="/black-hole-lensing-and-normal-modes-lab/">Schwarzschild Black Hole Lensing</a>, and <a href="/quantum-tunneling-and-vortex-lab/">Models 19 &amp; 20 (Quantum Tunneling &amp; Vortex Dipole)</a>.</p>
+    </div>
+
+    <h2>Related Guides &amp; Tools</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/free-physics-simulation-lab/">All 22 Models Directory →</a>
+      <a class="pill-link" href="/quantum-tunneling-and-vortex-lab/">Models 19 &amp; 20 Guide →</a>
+      <a class="pill-link" href="/latex-si-units-style-guide/">SI Units Style Guide →</a>
+      <a class="pill-link" href="/arxiv-latex-preflight-checklist/">arXiv Preflight Checklist →</a>
+      <a class="pill-link" href="/jp/three-body-ising-lab/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;&#29256; /jp/three-body-ising-lab/ →</a>
+    </div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/tools/">17 Free Tools</a> · <a href="/guides/">Guides Hub</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

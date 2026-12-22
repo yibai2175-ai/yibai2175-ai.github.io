@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MCP Server Benchmark Guide: p50/p95/p99 Latency &amp; SLA Budgets | ActionBridge Labs</title>
+  <meta name="description" content="Benchmark Streamable HTTP MCP server p50/p95/p99 latency, cold starts, schema token payload, RFC 9728 overhead, CORS &amp; SLA score across Cloudflare Workers, Cloud Run &amp; Stdio. Links 15th MIT repo mcp-server-benchmark, /tools/mcp-latency-and-sla-estimator/, Pack 06 v5.0 ($19 w/ MCP19), and $149 Sprint." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/mcp-server-benchmark-guide/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/mcp-server-benchmark-guide/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/mcp-server-benchmark/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/mcp-server-benchmark-guide/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="MCP Server Benchmark Guide — p50/p95/p99 Latency &amp; SLA Budgets" />
+  <meta property="og:description" content="Measure Streamable HTTP /mcp latency, cold-start penalties, OAuth RFC 9728 round-trips, payload overhead, and SLA score (0–100) with our 15th MIT CLI &amp; free browser simulator." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/mcp-server-benchmark-guide/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MCP Server p50/p95/p99 Latency &amp; SLA Benchmark Guide | ActionBridge Labs" />
+  <meta name="twitter:description" content="15th MIT repo mcp-server-benchmark, /tools/mcp-latency-and-sla-estimator/, Pack 06 v5.0 ($19 w/ MCP19) &amp; $149 48h Sprint." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "MCP Server Benchmark Guide: p50/p95/p99 Latency, Cold Starts & SLA Budgets",
+    "description": "Engineering guide to benchmarking Streamable HTTP MCP server latency (p50/p95/p99), schema token payload, throughput, RFC 9728 overhead, CORS, and SLA score across Cloudflare Workers, Cloud Run, and Stdio using the 15th MIT repo mcp-server-benchmark and /tools/mcp-latency-and-sla-estimator/.",
+    "url": "https://yibai2175-ai.github.io/mcp-server-benchmark-guide/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/mcp-server-benchmark-guide/",
+    "datePublished": "2026-12-22",
+    "dateModified": "2026-12-22",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "Model Context Protocol",
+      "MCP Performance Benchmarking",
+      "Latency SLA",
+      "Streamable HTTP",
+      "Cloudflare Workers",
+      "Cloud Run"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What metrics does mcp-server-benchmark measure?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The 15th MIT repository yibai2175-ai/mcp-server-benchmark is a zero-dependency Node 22 CLI, ESM library, and GitHub Action measuring Streamable HTTP MCP p50/p95/p99 latency, schema token payload size, throughput, RFC 9728 OAuth discovery overhead, CORS headers, and an overall 0–100 SLA readiness score."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do Cloudflare Workers, Cloud Run, and Stdio compare for MCP latency?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Stdio delivers sub-millisecond local IPC with zero network or OAuth round-trips for single-user workflows. Cloudflare Workers minimizes cold starts and global edge RTT for remote teams. Cloud Run balances full Node 22/Python runtime flexibility with predictable warm p95/p99 latency once scaled appropriately."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I estimate monthly SLA cost and latency budgets in the browser before deploying?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Use /tools/mcp-latency-and-sla-estimator/ to simulate tool count, payload KB, RFC 9728 OAuth round-trips, session turns, and monthly requests with a live p50/p95/p99 Canvas chart and downloadable JSON SLA spec."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 20% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.65; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(28px,4.4vw,42px); line-height:1.15; margin:8px 0 14px; max-width:880px; }
+    h2 { font-size:23px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:17px; max-width:810px; margin:0 0 22px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .callout { background:#081a30; border:1px solid rgba(56,189,248,0.4); border-left:4px solid var(--cyan); border-radius:12px; padding:14px 18px; margin:16px 0 26px; font-size:14.5px; color:#e0f2fe; }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; line-height:1.55; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-violet { background:#1b1740; color:var(--violet); }
+    .table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:12px; margin:14px 0 24px; }
+    table { width:100%; border-collapse:collapse; background:var(--panel); font-size:13.5px; }
+    th, td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel-alt); color:#e2e8f0; font-weight:700; }
+    tr:last-child td { border-bottom:none; }
+    .sev-high { color:var(--rose); font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .sev-med { color:var(--amber); font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .sev-low { color:var(--emerald); font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .price { font-weight:800; color:#fff; font-size:18px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .faq-item { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+    .faq-item p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/">Hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/tools/">17 Free Tools</a>
+        <a href="/mcp/">MCP Workbench</a>
+        <a href="/lab/">22-Model Lab</a>
+        <a href="https://github.com/yibai2175-ai">GitHub</a>
+        <a href="/jp/mcp-server-benchmark/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / MCP Server Benchmark Guide</div>
+
+    <section>
+      <div class="kicker">Track A · 15th MIT Repo · Browser Tool #16 · ActionBridge v2.1.0</div>
+      <h1>MCP Server Benchmark Guide: p50/p95/p99 Latency &amp; SLA Budgets</h1>
+      <p class="lead">
+        Slow cold starts, bloated <code>tools/list</code> payloads, extra RFC 9728 OAuth round-trips, and missing CORS preflight headers quietly wreck agentic UX. Benchmark every Streamable HTTP <code>/mcp</code> deployment across <strong>p50, p95, and p99 latency</strong>, throughput, schema token overhead, and SLA score (0–100) using our 15th MIT repo <code>mcp-server-benchmark</code> and interactive latency simulator.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/tools/mcp-latency-and-sla-estimator/">Open Latency &amp; SLA Estimator →</a>
+        <a class="btn" href="https://github.com/yibai2175-ai/mcp-server-benchmark">MIT Repo: mcp-server-benchmark →</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v5.0 ($19 w/ MCP19) →</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/tzjabr">$149 48h Sprint →</a>
+      </div>
+      <div class="callout">
+        <strong>ActionBridge MCP v2.1.0 milestone:</strong> Our zero-key remote endpoint now exposes <strong>10 live read-only tools</strong>—backed by <strong>16 MIT repos</strong>, <strong>17 free browser tools</strong>, a <strong>22-model <code>/lab v6.0</code></strong>, and <strong>74 indexed routes</strong>.
+      </div>
+    </section>
+
+    <h2>Runtime Comparison: Cloudflare Workers vs. Cloud Run vs. Stdio</h2>
+    <p>Choose the transport and runtime that matches your team's SLA, cold-start tolerance, and security boundary. Model exact latency bars and monthly token/cost budgets in <a href="/tools/mcp-latency-and-sla-estimator/"><code>/tools/mcp-latency-and-sla-estimator/</code></a>.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th>Cloudflare Workers</th>
+            <th>Cloud Run (Node 22 / Python)</th>
+            <th>Local Stdio IPC</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Cold-Start Profile</strong></td>
+            <td><span class="sev-low">Minimal</span> (isolate boot at global edge)</td>
+            <td><span class="sev-med">Moderate</span> (container boot unless min-instances ≥ 1)</td>
+            <td><span class="sev-low">Instant</span> (local child process)</td>
+          </tr>
+          <tr>
+            <td><strong>Tail Latency (p95 / p99)</strong></td>
+            <td>Predictable edge RTT; watch external API hops</td>
+            <td>Strong warm throughput; size CPU/concurrency to cap p99</td>
+            <td>Sub-ms IPC; bounded by local CPU and API calls</td>
+          </tr>
+          <tr>
+            <td><strong>Auth &amp; RFC 9728 Overhead</strong></td>
+            <td>OAuth 2.1 + PKCE <code>S256</code> + <code>/.well-known</code> edge cache</td>
+            <td>OAuth 2.1 + PKCE <code>S256</code> + <code>401 WWW-Authenticate</code></td>
+            <td>Local env vars only (no network discovery)</td>
+          </tr>
+          <tr>
+            <td><strong>Runtime Ecosystem</strong></td>
+            <td>Web-standard JS/TS; zero native binaries</td>
+            <td>Full Node 22 / Python (SymPy, NumPy, headless tools)</td>
+            <td>Full local OS access (harder to share safely)</td>
+          </tr>
+          <tr>
+            <td><strong>Best Fit</strong></td>
+            <td>Global SaaS MCP connectors &amp; lean API wrappers</td>
+            <td>Heavy compute, scientific verification &amp; team hubs</td>
+            <td>Single-developer desktop tooling</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Core Metrics Tracked by <code>mcp-server-benchmark</code></h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Target Guidance</th>
+            <th>Why It Matters</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><code>p50</code> / <code>p95</code> / <code>p99</code> RTT</strong></td>
+            <td>Keep warm <code>p95</code> tight &amp; monitor tail drift</td>
+            <td>Multi-turn agent loops multiply tail latency by every sequential tool call.</td>
+          </tr>
+          <tr>
+            <td><strong><code>tools/list</code> Payload &amp; Tokens</strong></td>
+            <td>Trim schemas under context-window budgets</td>
+            <td>Oversized JSON schemas inflate TTFT and per-session token cost on every turn.</td>
+          </tr>
+          <tr>
+            <td><strong>RFC 9728 Discovery Overhead</strong></td>
+            <td>Cache metadata; avoid redirect loops</td>
+            <td>Repeated <code>401</code> → metadata fetches add extra RTT before the first tool invocation.</td>
+          </tr>
+          <tr>
+            <td><strong>CORS &amp; <code>Mcp-Session-Id</code></strong></td>
+            <td>Clean <code>OPTIONS /mcp</code> preflight headers</td>
+            <td>Broken preflight rules block browser-based JSON-RPC testers and web portals.</td>
+          </tr>
+          <tr>
+            <td><strong>SLA Readiness Score (0–100)</strong></td>
+            <td>Export baseline JSON &amp; gate regressions in CI</td>
+            <td>Track objective regression thresholds across releases with GitHub Actions.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Two Ways to Benchmark &amp; Budget Your MCP Server</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag">OPTION 1 · BROWSER TOOL #16</span>
+          <h3>MCP Latency &amp; SLA Estimator</h3>
+          <p>Simulate Cloudflare Workers vs. Cloud Run vs. Stdio with interactive sliders for tool count, payload KB, OAuth RFC 9728 round-trips, session turns, and monthly requests. Features a HiDPI Canvas <code>p50</code>/<code>p95</code>/<code>p99</code> bar chart, monthly token/cost summary, SLA score badge (0–100), and JSON SLA spec export.</p>
+        </div>
+        <a class="btn btn-primary" href="/tools/mcp-latency-and-sla-estimator/">Launch Estimator →</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag tag-violet">OPTION 2 · 15TH MIT REPO</span>
+          <h3>CLI &amp; GitHub Action</h3>
+          <p>Zero-dependency Node 22 ESM CLI (<code>bin/mcp-server-benchmark.mjs</code>), library (<code>src/index.mjs</code>), and composite GitHub Action (<code>action.yml</code>) to benchmark any Streamable HTTP MCP endpoint for latency, throughput, schema payload, RFC 9728 overhead, CORS &amp; SLA score.</p>
+        </div>
+        <a class="btn" href="https://github.com/yibai2175-ai/mcp-server-benchmark">View on GitHub →</a>
+      </div>
+    </div>
+
+    <div class="code-box"># 1. Clone and test the 15th MIT repository (Node 22, zero dependencies)
+git clone https://github.com/yibai2175-ai/mcp-server-benchmark.git
+cd mcp-server-benchmark
+npm test
+npm run self-test
+
+# 2. Pair with our live zero-key Remote MCP endpoint (v2.1.0, 10 tools)
+claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp</div>
+
+    <h2>Production Templates &amp; Done-For-You Performance Sprint</h2>
+    <div class="grid">
+      <div class="card card-featured">
+        <div>
+          <span class="tag tag-amber">PACK 06 v5.0 · 20 TEMPLATES / 60 TOOLS</span>
+          <h3>Production MCP OAuth 2.1 Server Kit</h3>
+          <p>20 lean Node 22 + Cloudflare Worker servers—incl. AWS S3, Cloudflare Workers/KV, BigQuery read-only &amp; Gmail read-only triage—pre-wired for Streamable HTTP <code>/mcp</code>, RFC 9728, PKCE <code>S256</code> &amp; compact schemas.</p>
+          <div class="price">$19 <span>w/ MCP19 (reg. $29)</span></div>
+        </div>
+        <a class="btn btn-amber" href="/pack06-20-mcp-oauth-templates/">Explore Pack 06 v5.0 →</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag">DONE-FOR-YOU · 48H SLA</span>
+          <h3>48h MCP Migration &amp; SLA Sprint</h3>
+          <p>Fixed-scope migration of your Custom GPT, Gemini Gem, or OpenAPI 3.x spec into an RFC 9728-verified, security-audited, token-budgeted, and latency-benchmarked Remote MCP server.</p>
+          <div class="price">$149 <span>Fixed scope</span></div>
+        </div>
+        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/tzjabr">Book $149 Sprint →</a>
+      </div>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item">
+      <h3>What metrics does <code>mcp-server-benchmark</code> measure?</h3>
+      <p>It measures Streamable HTTP <code>p50</code>/<code>p95</code>/<code>p99</code> latency, schema token payload overhead, throughput, RFC 9728 discovery overhead, CORS compliance, and produces a 0–100 SLA readiness score in Node 22 with zero external dependencies.</p>
+    </div>
+    <div class="faq-item">
+      <h3>How does benchmarking pair with token-budget and security checks?</h3>
+      <p>Run <a href="/mcp-server-benchmark-guide/"><code>mcp-server-benchmark</code></a> for latency &amp; SLA budgets, <a href="/mcp-token-budget-optimization/"><code>mcp-token-budget-guard</code></a> (8 checks) to shrink bloated schemas, <a href="/mcp-security-audit-guide/"><code>mcp-security-audit</code></a> (10 checks) for tool poisoning &amp; SSRF, and <a href="/mcp-client-config-troubleshooting/"><code>mcp-client-config-doctor</code></a> (9 checks) for client JSON hygiene.</p>
+    </div>
+
+    <h2>Related Guides &amp; Tools</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/tools/mcp-latency-and-sla-estimator/">Latency &amp; SLA Estimator →</a>
+      <a class="pill-link" href="/tools/mcp-token-budget-calculator/">Token Budget Calculator →</a>
+      <a class="pill-link" href="/mcp-token-budget-optimization/">Token Budget Guide →</a>
+      <a class="pill-link" href="/mcp-client-config-troubleshooting/">Config Doctor Guide →</a>
+      <a class="pill-link" href="/mcp-security-audit-guide/">Security Audit Guide →</a>
+      <a class="pill-link" href="/pack06-20-mcp-oauth-templates/">Pack 06 v5.0 (20 Templates) →</a>
+      <a class="pill-link" href="/jp/mcp-server-benchmark/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;&#29256; /jp/mcp-server-benchmark/ →</a>
+    </div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/tools/">17 Free Tools</a> · <a href="/guides/">Guides Hub</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

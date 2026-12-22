@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LaTeX SI Units Style Guide: 8 Hygiene Checks &amp; siunitx \qty{} | Yibai Studio</title>
+  <meta name="description" content="Audit and deterministically auto-fix SI unit hygiene and siunitx \qty{} formatting in physics &amp; engineering LaTeX manuscripts across 8 checks. Links 16th MIT repo latex-si-units-auditor, 10th live /mcp tool audit_si_units_latex, /tools/si-units-latex-checker/, Pack 02 v3.0, Pack 04 v2.0 (CALC14), and Mega-Bundle v4.0 ($45 w/ BUNDLE45)." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/latex-si-units-style-guide/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/latex-si-units-style-guide/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/latex-si-units-guide/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/latex-si-units-style-guide/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="LaTeX SI Units Style Guide — 8 Checks &amp; siunitx \qty{} Auto-Fixer" />
+  <meta property="og:description" content="Fix italic bare units, missing thin spaces, SI prefix case errors, raw mu/um, mixed \SI/\qty macros, and chained slashes with our 16th MIT repo &amp; 10th live /mcp tool." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/latex-si-units-style-guide/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="8-Check LaTeX SI Units Style Guide &amp; siunitx Auditor | Yibai Studio" />
+  <meta name="twitter:description" content="16th MIT repo latex-si-units-auditor, 10th /mcp tool audit_si_units_latex (v2.1.0), /tools/si-units-latex-checker/, Pack 02 v3.0 &amp; Bundle v4.0." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "LaTeX SI Units Style Guide: 8 Automated Hygiene Checks & siunitx \\qty{} Migration",
+    "description": "Technical style guide and automated CI workflow covering 8 deterministic SI unit checks and --fix repairs in physics and engineering LaTeX manuscripts via the 16th MIT repo latex-si-units-auditor, 10th live /mcp tool audit_si_units_latex, browser tool /tools/si-units-latex-checker/, Pack 02 v3.0, Pack 04 v2.0 (CALC14), and Mega-Bundle v4.0 (BUNDLE45).",
+    "url": "https://yibai2175-ai.github.io/latex-si-units-style-guide/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/latex-si-units-style-guide/",
+    "datePublished": "2026-12-22",
+    "dateModified": "2026-12-22",
+    "author": {
+      "@type": "Organization",
+      "name": "Yibai Studio",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "LaTeX",
+      "SI Units",
+      "siunitx",
+      "Physics Publishing",
+      "Academic Writing",
+      "MCP"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Why should physics papers use siunitx \\qty{} or upright \\mathrm{} instead of bare italic units?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "SI and APS/IEEE style guides require upright Roman font for unit symbols separated from numerical values by a thin non-breaking space (\\,). Writing $9.8 m/s^2$ italicizes m and s as variables, whereas $9.8\\,\\mathrm{m/s^2}$ or \\qty{9.8}{m/s^2} keeps typeset equations unambiguous."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What are the 3 ways to run the 8-check SI unit auditor?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Use the free client-side auto-fixer at /tools/si-units-latex-checker/, call the 10th live read-only /mcp tool audit_si_units_latex on ActionBridge MCP v2.1.0, or clone our 16th MIT repo yibai2175-ai/latex-si-units-auditor (pure Python stdlib with --fix and composite GitHub Action)."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is included in Pack 02 v3.0?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Pack 02 v3.0 ($24) bundles 8 SymPy symbolic physics verifiers, our offline 9-check LaTeX referee CLI, arXiv preflight validation, and SI unit hygiene workflows—and is also included in All-Access Mega-Bundle v4.0 ($45 w/ BUNDLE45)."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 22% 0%,#082528 0%,var(--bg) 52%); color:var(--text); line-height:1.65; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--emerald); text-transform:uppercase; }
+    h1 { font-size:clamp(28px,4.4vw,42px); line-height:1.15; margin:8px 0 14px; max-width:880px; }
+    h2 { font-size:23px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:17px; max-width:810px; margin:0 0 22px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--emerald); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .callout { background:#072024; border:1px solid rgba(52,211,153,0.4); border-left:4px solid var(--emerald); border-radius:12px; padding:14px 18px; margin:16px 0 26px; font-size:14.5px; color:#d1fae5; }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; line-height:1.55; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-violet { background:#1b1740; color:var(--violet); }
+    .table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:12px; margin:14px 0 24px; }
+    table { width:100%; border-collapse:collapse; background:var(--panel); font-size:13.5px; }
+    th, td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel-alt); color:#e2e8f0; font-weight:700; }
+    tr:last-child td { border-bottom:none; }
+    .sev-high { color:var(--rose); font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .sev-med { color:var(--amber); font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .price { font-weight:800; color:#fff; font-size:18px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .faq-item { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+    .faq-item p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/">Hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/tools/">17 Free Tools</a>
+        <a href="/lab/">22-Model Lab</a>
+        <a href="/arxiv-latex-preflight-checklist/">arXiv Preflight</a>
+        <a href="https://github.com/yibai2175-ai">GitHub</a>
+        <a href="/jp/latex-si-units-guide/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / LaTeX SI Units Style Guide</div>
+
+    <section>
+      <div class="kicker">Track B · 16th MIT Repo · 10th Live /mcp Tool (v2.1.0) · Browser Tool #17</div>
+      <h1>LaTeX SI Units Style Guide: 8 Hygiene Checks &amp; <code>siunitx</code> <code>\qty{}</code></h1>
+      <p class="lead">
+        Copy-editing reviewers immediately flag italicized bare units (<code>$9.8 m/s^2$</code>), wrong SI prefix casing (<code>Kg</code>, <code>Mhz</code>), informal abbreviations (<code>sec</code>, <code>micron</code>), and mixed legacy <code>\SI{}</code>/<code>\qty{}</code> macros. Audit and auto-fix every manuscript with our 16th MIT repo <code>latex-si-units-auditor</code>, browser auto-fixer, and 10th live <code>/mcp</code> tool <code>audit_si_units_latex</code>.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-accent" href="/tools/si-units-latex-checker/">Open SI Units Auto-Fixer →</a>
+        <a class="btn" href="https://github.com/yibai2175-ai/latex-si-units-auditor">MIT Repo: latex-si-units-auditor →</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Mega-Bundle v4.0 ($45) →</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/lekie">Pack 02 v3.0 ($24) →</a>
+      </div>
+      <div class="callout">
+        <strong>10th live <code>/mcp</code> tool now active (<code>v2.1.0</code>):</strong> Call <code>audit_si_units_latex</code> directly from Claude Code, Cursor, or our <a href="/tools/mcp-jsonrpc-tester/">JSON-RPC 2.0 Tester</a> with zero API key—alongside <code>audit_physics_latex</code> and <code>autofix_physics_latex</code>.
+      </div>
+    </section>
+
+    <h2>The 8 Deterministic SI Unit Hygiene Checks</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Check ID</th>
+            <th>Severity</th>
+            <th>What It Detects</th>
+            <th>Auto-Fix / Standard Form</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td><code>ITALIC_BARE_UNIT</code></td><td><span class="sev-high">HIGH</span></td><td>Bare italic units like <code>$9.8 m/s^2$</code>.</td><td><code>$9.8\,\mathrm{m/s^2}$</code> or <code>\qty{9.8}{m/s^2}</code>.</td></tr>
+          <tr><td>2</td><td><code>MISSING_THIN_SPACE</code></td><td><span class="sev-med">MEDIUM</span></td><td>Missing <code>\,</code> thin space between value and <code>\mathrm{...}</code>.</td><td>Insert <code>\,</code> between number and upright unit.</td></tr>
+          <tr><td>3</td><td><code>DEPRECATED_INFORMAL_UNIT</code></td><td><span class="sev-med">MEDIUM</span></td><td>Informal tokens: <code>sec</code>, <code>secs</code>, <code>deg</code>, <code>amps</code>, <code>volts</code>, <code>ohms</code>, <code>cc</code>, <code>micron</code>.</td><td>Use standard SI symbols: <code>s</code>, <code>^\circ</code>, <code>A</code>, <code>V</code>, <code>\Omega</code>, <code>cm^3</code>, <code>\mu m</code>.</td></tr>
+          <tr><td>4</td><td><code>SI_CASE_ERROR</code></td><td><span class="sev-high">HIGH</span></td><td>Wrong prefix/unit case: <code>Kg</code>, <code>Khz</code>, <code>Mhz</code>, <code>Ghz</code>, <code>Ms</code> (for ms).</td><td>Correct to <code>kg</code>, <code>kHz</code>, <code>MHz</code>, <code>GHz</code>, <code>ms</code>.</td></tr>
+          <tr><td>5</td><td><code>RAW_MU_UNIT</code></td><td><span class="sev-med">MEDIUM</span></td><td>Raw ASCII <code>mu</code> or <code>um</code> in unit expressions.</td><td>Convert to <code>\mu</code> / <code>\micro</code> in <code>siunitx</code>.</td></tr>
+          <tr><td>6</td><td><code>MIXED_SIUNITX_MACRO</code></td><td><span class="sev-med">MEDIUM</span></td><td>Legacy <code>\SI{}{}</code> mixed with modern <code>\qty{}{}</code> in one file.</td><td>Standardize on modern <code>siunitx</code> v3 <code>\qty{}{}</code>.</td></tr>
+          <tr><td>7</td><td><code>CHAINED_SLASH_UNIT</code></td><td><span class="sev-high">HIGH</span></td><td>Ambiguous chained slashes such as <code>m/s/s</code>.</td><td>Rewrite cleanly as <code>m/s^2</code> or <code>m\,s^{-2}</code>.</td></tr>
+          <tr><td>8</td><td><code>MISSING_SIUNITX_PACKAGE</code></td><td><span class="sev-high">HIGH</span></td><td>Uses <code>\qty{}</code> or <code>\SI{}</code> without loading <code>\usepackage{siunitx}</code>.</td><td>Add <code>\usepackage{siunitx}</code> to the preamble.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Three Ways to Run the 8-Check SI Units Auditor</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">OPTION 1 · BROWSER TOOL #17</span>
+          <h3>SI Units LaTeX Auto-Fixer</h3>
+          <p>Toggle between <code>\mathrm{}</code> and <code>siunitx</code> <code>\qty{}</code> output styles, test 3 presets (<code>Clean APS/SI Paper</code>, <code>Sloppy Lab Report</code>, <code>Mixed Legacy \SI/Units</code>), 1-click Auto-Fix + Undo, and export JSON reports.</p>
+        </div>
+        <a class="btn btn-accent" href="/tools/si-units-latex-checker/">Launch Auto-Fixer →</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag">OPTION 2 · LIVE /mcp TOOL #10</span>
+          <h3><code>audit_si_units_latex</code></h3>
+          <p>Invoke the 10th zero-key read-only tool on ActionBridge MCP <code>v2.1.0</code> from Claude Code, Cursor, or the <a href="/tools/mcp-jsonrpc-tester/">JSON-RPC 2.0 Tester</a>.</p>
+        </div>
+        <a class="btn" href="/tools/mcp-jsonrpc-tester/">Test via JSON-RPC →</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag tag-violet">OPTION 3 · 16TH MIT REPO</span>
+          <h3>Pure-Python CLI &amp; Action</h3>
+          <p>Zero-dependency Python stdlib package (<code>si_auditor</code>) with deterministic <code>--fix</code>, <code>examples/clean_si.tex</code> (100 PASS), <code>examples/sloppy_si.tex</code>, and composite GitHub Action.</p>
+        </div>
+        <a class="btn" href="https://github.com/yibai2175-ai/latex-si-units-auditor">View on GitHub →</a>
+      </div>
+    </div>
+
+    <div class="code-box"># Clone the 16th MIT repository (pure Python stdlib, zero TeXLive)
+git clone https://github.com/yibai2175-ai/latex-si-units-auditor.git
+cd latex-si-units-auditor
+python3 -m si_auditor examples/clean_si.tex
+python3 -m si_auditor examples/sloppy_si.tex --fix --format json
+
+# Or connect ActionBridge MCP v2.1.0 (10 live tools incl. audit_si_units_latex)
+claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp</div>
+
+    <h2>Upgrade Paths: Pack 02 v3.0, Pack 04 v2.0 &amp; Mega-Bundle v4.0</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">PACK 02 · v3.0 · 8 SYMPY VERIFIERS</span>
+          <h3>AI Physics Referee SymPy Suite</h3>
+          <p>Upgraded to <strong>8 SymPy symbolic physics verifiers</strong>, offline 9-check LaTeX referee CLI, arXiv preflight validator, and SI unit hygiene tooling + Colab notebook.</p>
+          <div class="price">$24 <span>One-time</span></div>
+        </div>
+        <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/lekie">Get Pack 02 v3.0 →</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag">PACK 04 · v2.0 · 6 WORKBOOKS</span>
+          <h3>AP/IB/Olympiad LaTeX + Python</h3>
+          <p>6 editable <code>.tex</code> workbooks, rendered PDFs, 60-point rubric, Python plotting scripts, and verified Colab notebook ready for Spring 2027.</p>
+          <div class="price">$14 <span>w/ CALC14 (reg. $19)</span></div>
+        </div>
+        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/evgdqu">Get Pack 04 v2.0 →</a>
+      </div>
+      <div class="card card-featured">
+        <div>
+          <span class="tag tag-amber">BEST VALUE · ALL 5 PACKS</span>
+          <h3>All-Access STEM Mega-Bundle v4.0</h3>
+          <p>All 5 STEM packs bundled together—including Pack 01, Pack 02 SymPy, and Pack 04 editable LaTeX workbooks—plus verified Colab notebooks.</p>
+          <div class="price">$45 <span>w/ BUNDLE45 (reg. $59)</span></div>
+        </div>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Get Mega-Bundle v4.0 →</a>
+      </div>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item">
+      <h3>How do I run all three physics LaTeX checkers together?</h3>
+      <p>Use <a href="/physics-latex-checker/"><code>physics-latex-referee</code></a> for equation formatting &amp; numeric identities (9 checks), <a href="/latex-si-units-style-guide/"><code>latex-si-units-auditor</code></a> for SI unit &amp; <code>siunitx</code> hygiene (8 checks), and <a href="/arxiv-latex-preflight-checklist/"><code>arxiv-latex-preflight</code></a> for AutoTeX submission packaging (10 checks).</p>
+    </div>
+    <div class="faq-item">
+      <h3>Does <code>/tools/si-units-latex-checker/</code> send my manuscript to any server?</h3>
+      <p>No. Everything executes 100% locally in browser memory with zero network uploads, instant Auto-Fix + Undo, and downloadable JSON audit reports.</p>
+    </div>
+
+    <h2>Related Guides &amp; Tools</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/tools/si-units-latex-checker/">SI Units Auto-Fixer →</a>
+      <a class="pill-link" href="/tools/arxiv-preflight-checker/">arXiv Preflight Checker →</a>
+      <a class="pill-link" href="/arxiv-latex-preflight-checklist/">arXiv Preflight Checklist →</a>
+      <a class="pill-link" href="/physics-latex-checker/">9-Check LaTeX Referee →</a>
+      <a class="pill-link" href="/sympy-quantum-physics-verification/">SymPy Verification Guide →</a>
+      <a class="pill-link" href="/three-body-and-ising-phase-lab/">22-Model Lab v6.0 →</a>
+      <a class="pill-link" href="/jp/latex-si-units-guide/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;&#29256; /jp/latex-si-units-guide/ →</a>
+    </div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/tools/">17 Free Tools</a> · <a href="/guides/">Guides Hub</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

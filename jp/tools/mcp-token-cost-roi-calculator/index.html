@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>無料 MCP トークンコスト＆移行ROI計算ツール（tools/list試算・稟議書Markdown） | ActionBridge Labs</title>
+  <meta name="description" content="MCPのtools/listトークン消費量・月間/年間無駄コスト（USD＆JPY換算）・スキーマ削減効果（-23.7% / -49.7% / -65.3%）・Pack 06（$19 w/ MCP19）および48h移行スプリント（$149）の投資回収日数をブラウザ完結で試算。稟議書サマリーMarkdownを1クリックでコピー。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/tools/mcp-token-cost-roi-calculator/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/tools/mcp-token-cost-roi-calculator/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/tools/mcp-token-cost-roi-calculator/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/tools/mcp-token-cost-roi-calculator/" />
+  <meta property="og:site_name" content="Yibai Studio x ActionBridge Labs" />
+  <meta property="og:title" content="MCP トークンコスト＆移行ROI計算ツール（無料ブラウザツール）" />
+  <meta property="og:description" content="Claude Sonnet 4・GPT-4.1・Gemini 2.5 Pro別にtools/list無駄コストをUSD/JPYで即時試算。回収日数と稟議書サマリーMarkdownをワンクリック生成。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/tools/mcp-token-cost-roi-calculator/" />
+  <meta property="og:image" content="https://yibai2175-ai.github.io/assets/og/og-tools-jp.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MCP トークンコスト＆移行ROI計算ツール | ActionBridge Labs" />
+  <meta name="twitter:description" content="52社ベンチマーク基準（575 tok/tool）でMCPスキーマ肥大化コスト・削減額・回収日数を試算し、稟議書サマリーを生成。" />
+  <meta name="twitter:image" content="https://yibai2175-ai.github.io/assets/og/og-tools-jp.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "MCP トークンコスト＆移行ROI計算ツール",
+    "url": "https://yibai2175-ai.github.io/jp/tools/mcp-token-cost-roi-calculator/",
+    "inLanguage": "ja",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web Browser",
+    "browserRequirements": "Requires JavaScript",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "MCP tools/list の月間・年間トークン消費量、USD/JPY無駄コスト、スキーマ削減効果（-23.7% / -49.7% / -65.3%）、Pack 06（$19 w/ MCP19）と48h移行スプリント（$149）の回収日数、URL共有状態、稟議書サマリーMarkdown生成をブラウザ上で完結させる無料ツール。",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio x ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "featureList": [
+      "ツール数（10〜200）・平均トークン/ツール（150〜1500）・1日あたりエージェントターン数（100〜50,000）のスライダー試算",
+      "Claude Sonnet 4（$3/1M）・GPT-4.1（$2/1M）・Gemini 2.5 Pro（$1.25/1M）のモデル単価切替",
+      "52社実測準拠の削減シナリオ（-23.7%保守 / -49.7%標準 / -65.3%積極）",
+      "USD / JPY（¥155/$換算）表示切替とPack 06・48h移行スプリントの回収日数計算",
+      "URLクエリパラメータ共有および稟議書サマリーMarkdownの1クリックコピー"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "平均トークン/ツールの初期値が 575 なのはなぜですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "2026年52社ライブMCPベンチマークの公開サーバー10社サブセット（97ツール）で実測した総トークン数が 55,767 トークンだったため、1ツールあたり平均 574.9 トークン（四捨五入575）を初期値にしています。保守的削減（-23.7%）は mcp-token-budget-guard が検出した削減可能トークン（13,206 tok）に基づいています。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "月間・年間トークンコストはどのように計算されていますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "tools/list の各ツール定義はエージェントの毎ターンで入力トークンとして再送信されます。月間は「ツール数 × 平均トークン × 1日ターン数 × 30日」、年間は「× 365日」で算出し、Claude Sonnet 4（$3/1M）・GPT-4.1（$2/1M）・Gemini 2.5 Pro（$1.25/1M）の標準入力単価で換算します。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Pack 06（$19 w/ MCP19）と48h移行スプリント（$149）の回収日数は？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "各導入費用（Pack 06 v6.0 はコード MCP19 適用で $19、48h移行代行スプリントは固定 $149）を、選択した削減シナリオによる1日あたりの削減金額で割って算出しています。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "入力した数値や条件は外部サーバーへ送信されますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "いいえ。すべての計算・URLパラメータ復元・USD/JPY換算（¥155/$参考レート）・稟議書サマリーMarkdown生成はブラウザメモリ内だけで完結し、ログインやサーバー保存は一切ありません。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    html, body { max-width:100%; overflow-x:clip; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 20% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.6; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code, pre { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; overflow-wrap:anywhere; }
+    code { font-size:0.9em; color:#bae6fd; }
+    .wrap { max-width:1140px; margin:0 auto; padding:32px 20px 68px; min-width:0; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:26px; border-bottom:1px solid var(--border); padding-bottom:14px; }
+    .brand { font-weight:800; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12.5px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--emerald); text-transform:uppercase; }
+    h1 { font-size:clamp(24px,3.8vw,36px); line-height:1.22; margin:8px 0 12px; max-width:920px; color:#fff; }
+    h2 { font-size:21px; margin:34px 0 12px; color:#fff; border-bottom:1px solid var(--border); padding-bottom:7px; }
+    h3 { font-size:16px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:15.5px; max-width:860px; margin:0 0 18px; }
+    .badge-row { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 22px; }
+    .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-size:11.5px; font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .b-emerald { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.35); }
+    .b-amber { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.4); }
+    .b-cyan { background:#0e2545; color:var(--cyan); border:1px solid rgba(56,189,248,0.35); }
+    .toolbar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:18px; }
+    .preset-row { display:flex; flex-wrap:wrap; gap:8px; }
+    .curr-toggle { display:inline-flex; background:#030a18; border:1px solid var(--border); border-radius:10px; padding:3px; gap:3px; }
+    .seg-btn { background:transparent; border:0; color:#cbd5e1; border-radius:7px; padding:6px 12px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; white-space:nowrap; }
+    .seg-btn.active { background:var(--cyan); color:#050814; }
+    .calc-layout { display:grid; grid-template-columns:minmax(min(220px, 100%), 380px) minmax(0, 1fr); gap:20px; align-items:start; }
+    @media (max-width:860px) { .calc-layout { grid-template-columns:minmax(0, 1fr); } }
+    .panel { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px; min-width:0; max-width:100%; }
+    .field { margin-bottom:18px; min-width:0; }
+    .field:last-child { margin-bottom:0; }
+    .field-top { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap; }
+    .field label { font-size:13px; font-weight:700; color:#e2e8f0; }
+    .field-val { font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; font-weight:700; color:var(--cyan); }
+    .range-row { display:flex; align-items:center; gap:10px; min-width:0; }
+    .range-row input[type="range"] { flex:1; min-width:0; accent-color:var(--cyan); cursor:pointer; }
+    .range-row input[type="number"] { width:86px; flex-shrink:0; background:#030a18; color:#f1f5f9; border:1px solid var(--border); border-radius:8px; padding:7px 9px; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; text-align:right; }
+    .field select { width:100%; max-width:100%; min-width:0; background:#030a18; color:#f1f5f9; border:1px solid var(--border); border-radius:9px; padding:10px 12px; font-size:13.5px; cursor:pointer; }
+    .field input:focus, .field select:focus { outline:2px solid rgba(56,189,248,0.45); border-color:var(--cyan); }
+    .hint { font-size:11.5px; color:var(--muted); margin-top:5px; line-height:1.45; }
+    .trim-grid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
+    @media (max-width:420px) { .trim-grid { grid-template-columns:minmax(0, 1fr); } }
+    .trim-btn { background:#030a18; border:1px solid var(--border); color:#cbd5e1; border-radius:9px; padding:9px 8px; font-size:12px; font-weight:700; cursor:pointer; text-align:center; line-height:1.3; }
+    .trim-btn span { display:block; font-size:11px; font-weight:500; color:var(--muted); margin-top:2px; }
+    .trim-btn.active { border-color:var(--emerald); background:#06281e; color:#fff; }
+    .trim-btn.active span { color:#a7f3d0; }
+    .results-col { display:grid; gap:16px; min-width:0; }
+    .hero-savings { background:linear-gradient(135deg,#06281e 0%,#0b1a34 65%); border:1px solid rgba(52,211,153,0.45); border-radius:14px; padding:20px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; }
+    .hero-label { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.06em; color:var(--emerald); }
+    .hero-big { font-size:clamp(28px,4.5vw,42px); font-weight:900; color:#fff; line-height:1.08; margin:4px 0; overflow-wrap:anywhere; }
+    .hero-sub { font-size:13.5px; color:#cbd5e1; overflow-wrap:anywhere; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap:12px; }
+    .kpi-card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:15px; min-width:0; overflow-wrap:anywhere; }
+    .kpi-title { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; color:var(--muted); }
+    .kpi-val { font-size:22px; font-weight:800; color:#fff; margin:4px 0 2px; line-height:1.15; }
+    .kpi-sub { font-size:12px; color:var(--muted); }
+    .kpi-emerald { color:var(--emerald); }
+    .kpi-rose { color:var(--rose); }
+    .kpi-amber { color:var(--amber); }
+    .bar-wrap { margin-top:10px; }
+    .bar-track { height:18px; width:100%; background:#030a18; border:1px solid var(--border); border-radius:999px; overflow:hidden; display:flex; }
+    .bar-kept { background:linear-gradient(90deg,#0ea5e9,#38bdf8); height:100%; transition:width 0.2s ease; }
+    .bar-saved { background:linear-gradient(90deg,#10b981,#34d399); height:100%; transition:width 0.2s ease; }
+    .bar-legend { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-top:8px; font-size:12px; color:#cbd5e1; }
+    .dot { display:inline-block; width:9px; height:9px; border-radius:999px; margin-right:5px; vertical-align:middle; }
+    .payback-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap:12px; }
+    .payback-card { background:var(--panel-alt); border:1px solid var(--border); border-radius:12px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; gap:10px; min-width:0; overflow-wrap:anywhere; }
+    .payback-card.pack { border-color:rgba(245,158,11,0.55); }
+    .payback-card.sprint { border-color:rgba(56,189,248,0.55); }
+    .payback-days { font-size:26px; font-weight:900; color:#fff; line-height:1.1; }
+    .payback-meta { font-size:12.5px; color:var(--muted); margin:4px 0 0; }
+    .code-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
+    .btn-group { display:flex; flex-wrap:wrap; gap:8px; }
+    .btn { display:inline-block; max-width:100%; padding:9px 14px; border-radius:9px; font-weight:700; font-size:13px; border:1px solid var(--border); color:#fff; background:var(--panel-alt); cursor:pointer; text-align:center; }
+    .btn:hover { border-color:var(--cyan); text-decoration:none; }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-sm { padding:6px 11px; font-size:12px; border-radius:8px; }
+    .code-box { max-width:100%; background:#030a18; border:1px solid var(--border); border-radius:12px; padding:14px 15px; margin:0; overflow-x:auto; font-size:12px; color:#bae6fd; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.5; }
+    .cta-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap:14px; margin-top:14px; }
+    .cta-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; gap:10px; min-width:0; overflow-wrap:anywhere; }
+    .cta-card p { margin:4px 0 0; font-size:13.5px; color:var(--muted); }
+    .note-box { background:#081630; border:1px solid var(--border); border-left:4px solid var(--cyan); border-radius:10px; padding:12px 14px; font-size:13px; color:#cbd5e1; margin-top:14px; }
+    details.faq { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin-bottom:10px; }
+    details.faq summary { font-weight:700; color:#fff; cursor:pointer; font-size:14.5px; }
+    details.faq p { margin:8px 0 0; color:var(--muted); font-size:13.5px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:9px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 13px; font-size:12.5px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:46px; padding-top:18px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) {
+      .wrap { padding:20px 14px 48px; }
+      .panel { padding:14px; }
+      .hero-savings { padding:16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio x ActionBridge Labs</a>
+      <nav>
+        <a href="/jp/">ホーム</a>
+        <a href="/jp/tools/">無料ツール21種</a>
+        <a href="/jp/reports/mcp-2026-compliance-benchmark/">52社ベンチマーク</a>
+        <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=optimizer">実機オプティマイザ</a>
+        <a href="/tools/mcp-token-cost-roi-calculator/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">ホーム</a> / <a href="/jp/tools/">無料ツール</a> / MCP トークンコスト＆移行ROI計算ツール</div>
+
+    <div class="kicker">ツール #21 · 完全日本語UI · ログイン不要 · 外部送信ゼロ</div>
+    <h1>MCP <code>tools/list</code> トークンコスト＆移行ROI計算ツール</h1>
+    <p class="lead">
+      MCPのツール定義はエージェントの毎ターンで入力トークンとして再送信されます。<strong>Claude Sonnet 4</strong>・<strong>GPT-4.1</strong>・<strong>Gemini 2.5 Pro</strong>別の月間/年間無駄コストをUSD＆JPY換算し、<a href="/jp/reports/mcp-2026-compliance-benchmark/"><strong>52社実測ベンチマーク</strong></a>（<code>55,767</code> tok / <code>97</code> ツール = 平均 <code>575</code> tok/tool）基準で削減効果と<strong>回収日数</strong>を即試算できます。
+    </p>
+    <div class="badge-row">
+      <span class="badge b-emerald">EN/JP 21/21 パリティ達成</span>
+      <span class="badge b-amber">52社基準: 575 tok/tool</span>
+      <span class="badge b-cyan">URL共有＆稟議書サマリー出力</span>
+    </div>
+
+    <div class="toolbar">
+      <div class="preset-row" aria-label="プリセット">
+        <button type="button" class="btn btn-sm" id="preset-default">標準（40ツール / 2,000ターン）</button>
+        <button type="button" class="btn btn-sm" id="preset-bench">52社実測サブセット（97ツール / 1,000ターン）</button>
+        <button type="button" class="btn btn-sm" id="preset-ent">大規模（120ツール / 10,000ターン）</button>
+      </div>
+      <div class="curr-toggle" role="group" aria-label="表示通貨">
+        <button type="button" class="seg-btn active" id="btn-curr-usd" data-curr="usd">USD ($)</button>
+        <button type="button" class="seg-btn" id="btn-curr-jpy" data-curr="jpy">JPY (¥155/$)</button>
+      </div>
+    </div>
+
+    <div class="calc-layout">
+      <div class="panel">
+        <h3>前提条件を設定</h3>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="rng-tools">有効MCPツール数</label>
+            <span class="field-val" id="lbl-tools">40 ツール</span>
+          </div>
+          <div class="range-row">
+            <input id="rng-tools" type="range" min="10" max="200" step="1" value="40" />
+            <input id="num-tools" type="number" min="10" max="200" step="1" value="40" aria-label="有効MCPツール数入力" />
+          </div>
+          <div class="hint">接続中MCPサーバー全体の合計ツール数（10〜200）。</div>
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="rng-tok">平均トークン / ツール定義</label>
+            <span class="field-val" id="lbl-tok">575 tok</span>
+          </div>
+          <div class="range-row">
+            <input id="rng-tok" type="range" min="150" max="1500" step="5" value="575" />
+            <input id="num-tok" type="number" min="150" max="1500" step="5" value="575" aria-label="平均トークン入力" />
+          </div>
+          <div class="hint">初期値 <code>575</code> は52社実測データ（<code>55,767 / 97 = 574.9</code>）に準拠。</div>
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="rng-calls">1日あたりエージェントターン数</label>
+            <span class="field-val" id="lbl-calls">2,000 /日</span>
+          </div>
+          <div class="range-row">
+            <input id="rng-calls" type="range" min="100" max="50000" step="100" value="2000" />
+            <input id="num-calls" type="number" min="100" max="50000" step="100" value="2000" aria-label="1日ターン数入力" />
+          </div>
+          <div class="hint"><code>tools/list</code> を伴う1日あたりの合計推論回数（100〜50,000）。</div>
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="sel-model">利用モデル（入力トークン単価）</label>
+          </div>
+          <select id="sel-model">
+            <option value="claude" selected>Claude Sonnet 4（$3.00 / 1M tokens）</option>
+            <option value="gpt">GPT-4.1（$2.00 / 1M tokens）</option>
+            <option value="gemini">Gemini 2.5 Pro（$1.25 / 1M tokens）</option>
+          </select>
+          <div class="hint">標準の非キャッシュ入力単価で試算（プロンプトキャッシュ利用時は軽減）。</div>
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label>スキーマ削減シナリオ</label>
+            <span class="field-val" id="lbl-trim">-49.7%</span>
+          </div>
+          <div class="trim-grid" role="group" aria-label="スキーマ削減シナリオ">
+            <button type="button" class="trim-btn" data-trim="23.7">-23.7%<span>保守的</span></button>
+            <button type="button" class="trim-btn active" data-trim="49.7">-49.7%<span>標準</span></button>
+            <button type="button" class="trim-btn" data-trim="65.3">-65.3%<span>積極的</span></button>
+          </div>
+          <div class="hint"><code>-23.7%</code> は公開10社実測で検出された削減可能肥大率（<code>13,206 / 55,767</code>）。</div>
+        </div>
+
+        <div class="note-box">
+          <strong>為替目安：</strong>円換算は社内予算試算用の参考レート <code>¥155 / $1</code> です。Gumroad決済はUSD建てとなります。
+        </div>
+      </div>
+
+      <div class="results-col">
+        <div class="hero-savings">
+          <div>
+            <div class="hero-label">推定年間コスト削減額（回避できる無駄コスト）</div>
+            <div class="hero-big" id="out-annual-savings-primary">$25,034</div>
+            <div class="hero-sub" id="out-annual-savings-secondary">¥3,880,253 / 年 · 月間削減: $2,058（¥318,925）</div>
+          </div>
+          <div class="badge b-emerald" id="out-trim-badge">-49.7% スキーマ削減</div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-title">月間トークンオーバーヘッド</div>
+            <div class="kpi-val" id="out-monthly-tok">1.38B tok</div>
+            <div class="kpi-sub" id="out-turn-tok">23,000 tok/ターン（200k比 11.5%）</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">年間トークンオーバーヘッド</div>
+            <div class="kpi-val" id="out-annual-tok">16.79B tok</div>
+            <div class="kpi-sub" id="out-saved-tok">年間 8.34B tok 削減</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">月間無駄コスト（削減可能額）</div>
+            <div class="kpi-val kpi-rose" id="out-monthly-waste">$2,058</div>
+            <div class="kpi-sub" id="out-monthly-waste-sub">¥318,925 · 削減前総額: $4,140/月</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">年間無駄コスト（削減可能額）</div>
+            <div class="kpi-val kpi-rose" id="out-annual-waste">$25,034</div>
+            <div class="kpi-sub" id="out-annual-waste-sub">¥3,880,253 · 削減前総額: $50,370/年</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>1ターンあたりのスキーマ容量（削減前 vs. 削減後）</h3>
+          <div class="bar-wrap">
+            <div class="bar-track" aria-hidden="true">
+              <div class="bar-kept" id="bar-kept" style="width:50.3%;"></div>
+              <div class="bar-saved" id="bar-saved" style="width:49.7%;"></div>
+            </div>
+            <div class="bar-legend">
+              <span><span class="dot" style="background:#38bdf8;"></span>削減後（維持）: <strong id="lbl-kept-tok">11,569 tok/ターン</strong></span>
+              <span><span class="dot" style="background:#34d399;"></span>削減された冗長分: <strong id="lbl-saved-tok">11,431 tok/ターン</strong></span>
+            </div>
+          </div>
+          <div class="hint" id="lbl-after-cost" style="margin-top:8px;">最適化後の年間スキーマ課金は $50,370（¥7,807,350）から $25,336（¥3,927,097）へ低下します。</div>
+        </div>
+
+        <div class="payback-grid">
+          <div class="payback-card pack">
+            <div>
+              <span class="badge b-amber">PACK 06 v6.0 · $19 w/ MCP19</span>
+              <h3 style="margin-top:8px;">投資回収期間（DIYキット）</h3>
+              <div class="payback-days kpi-amber" id="out-payback-pack">0.3 日</div>
+              <p class="payback-meta" id="out-roi-pack">本番MCPテンプレート22種 / 66ツール · 初年度ROI: 131,657%</p>
+            </div>
+            <a class="btn btn-amber btn-sm" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06を入手（$19 w/ MCP19）→</a>
+          </div>
+          <div class="payback-card sprint">
+            <div>
+              <span class="badge b-cyan">48h移行スプリント · $149</span>
+              <h3 style="margin-top:8px;">投資回収期間（移行代行）</h3>
+              <div class="payback-days" style="color:var(--cyan);" id="out-payback-sprint">2.2 日</div>
+              <p class="payback-meta" id="out-roi-sprint">固定料金でOAuth 2.1化＋スキーマ圧縮 · 初年度ROI: 16,701%</p>
+            </div>
+            <a class="btn btn-primary btn-sm" href="https://yibai4.gumroad.com/l/tzjabr">48h移行スプリント（$149）→</a>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="code-head">
+            <h3 style="margin:0;">稟議書サマリー Markdown（Slack・PR貼付用）</h3>
+            <div class="btn-group">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-copy-md">稟議書サマリーをコピー</button>
+              <button type="button" class="btn btn-sm" id="btn-copy-url">共有URLをコピー</button>
+            </div>
+          </div>
+          <pre class="code-box" id="out-markdown"></pre>
+        </div>
+      </div>
+    </div>
+
+    <h2>次のステップ：実スキーマ圧縮 ＆ ヘッダー診断</h2>
+    <div class="cta-grid">
+      <div class="cta-card">
+        <div>
+          <span class="badge b-emerald">実機Playground · TAB 2</span>
+          <h3 style="margin-top:8px;">Instant Token Optimizer</h3>
+          <p>実際の <code>tools/list</code> JSON を貼り付けて、元ファイルを変更せずに冗長箇所と削減トークン量を即確認できます。</p>
+        </div>
+        <a class="btn btn-accent" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=optimizer">?tab=optimizer を開く →</a>
+      </div>
+      <div class="cta-card">
+        <div>
+          <span class="badge b-cyan">実機Playground · TAB 4</span>
+          <h3 style="margin-top:8px;">オフライン curl ヘッダー監査</h3>
+          <p><code>curl -i</code> の出力を貼るだけで、RFC 9728・<code>Mcp-Session-Id</code>・<code>OPTIONS 204</code>・HTTP <code>308</code> の7項目をローカル検証。</p>
+        </div>
+        <a class="btn btn-primary" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=headers">?tab=headers を開く →</a>
+      </div>
+      <div class="cta-card">
+        <div>
+          <span class="badge b-amber">PACK 06 v6.0 · MCP19</span>
+          <h3 style="margin-top:8px;">軽量MCPテンプレート22種（$19）</h3>
+          <p>Node 22＋Cloudflare Worker 向けのOAuth 2.1サーバー群。簡潔なスキーマ・<code>additionalProperties: false</code>・RFC 9728完備。</p>
+        </div>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06（MCP19）→</a>
+      </div>
+      <div class="cta-card">
+        <div>
+          <span class="badge b-cyan">代行サービス · 固定料金</span>
+          <h3 style="margin-top:8px;">48h MCP移行スプリント（$149）</h3>
+          <p>スキーマ最適化＋OAuth 2.1化を実施し、<code>mcp-rfc9728-probe</code>（<code>7/7 PASS</code>）とトークン予算監査を通して48時間で納品。</p>
+        </div>
+        <a class="btn" href="https://yibai4.gumroad.com/l/tzjabr">48hスプリントを予約 →</a>
+      </div>
+    </div>
+
+    <h2>よくある質問（FAQ）</h2>
+    <details class="faq" open>
+      <summary>平均トークン/ツールの初期値が 575 なのはなぜですか？</summary>
+      <p><a href="/jp/reports/mcp-2026-compliance-benchmark/">52社ライブMCPベンチマーク</a>の公開10社サブセット（<code>97</code>ツール）で実測した合計 <code>55,767</code> トークンの平均が <code>574.9</code>（四捨五入<code>575</code>）だからです。保守的削減（<code>-23.7%</code>）は <code>mcp-token-budget-guard</code> が検出した削減可能量（<code>13,206</code> tok）に対応しています。</p>
+    </details>
+    <details class="faq">
+      <summary>月間・年間トークンコストはどのように計算されていますか？</summary>
+      <p>月間は <code>ツール数 × 平均トークン × 1日ターン数 × 30日</code>、年間は <code>× 365日</code> です。Claude Sonnet 4（<code>$3/1M</code>）、GPT-4.1（<code>$2/1M</code>）、Gemini 2.5 Pro（<code>$1.25/1M</code>）の標準入力単価で算出し、キャッシュ適用時は単価が下がる点にも配慮した保守的目安になります。</p>
+    </details>
+    <details class="faq">
+      <summary>Pack 06（$19）と48hスプリント（$149）の回収日数はどう出していますか？</summary>
+      <p>導入費用（Pack 06は<code>MCP19</code>適用で<code>$19</code>、48h移行代行は<code>$149</code>）を、選択シナリオで得られる1日あたりのトークン削減金額で割った日数です。</p>
+    </details>
+    <details class="faq">
+      <summary>入力した前提条件はサーバーに保存されますか？</summary>
+      <p>いいえ。URLパラメータ復元・為替換算（<code>¥155/$</code>）・稟議書サマリーMarkdown生成まで、すべてブラウザのメモリ内だけで動作します。</p>
+    </details>
+
+    <h2>関連ツール・ベンチマーク</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/jp/tools/mcp-token-budget-calculator/">JSON貼付トークン予算監査 →</a>
+      <a class="pill-link" href="/jp/tools/migration-roi-calculator/">GPT→MCP移行工数ROI計算 →</a>
+      <a class="pill-link" href="/jp/tools/mcp-cors-308-middleware-generator/">CORS / 308ミドルウェア生成 →</a>
+      <a class="pill-link" href="/jp/reports/mcp-2026-compliance-benchmark/">52社ベンチマーク詳細 →</a>
+      <a class="pill-link" href="/jp/guides/fix-mcp-session-id-cors-308/">CORS・HTTP 308修正ガイド →</a>
+      <a class="pill-link" href="/jp/tools/">無料ツール全21種一覧 →</a>
+      <a class="pill-link" href="/tools/mcp-token-cost-roi-calculator/" hreflang="en" lang="en">English Version →</a>
+    </div>
+
+    <footer>
+      <span>&copy; 2026 Yibai Studio x ActionBridge Labs</span>
+      <span>お問い合わせ: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/jp/tools/">無料ツール21種</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a></span>
+    </footer>
+  </div>
+
+  <script>
+  (() => {
+    const FX_JPY = 155;
+    const PACK06_USD = 19;
+    const SPRINT_USD = 149;
+    const MODELS = {
+      claude: { name: "Claude Sonnet 4", price: 3.0 },
+      gpt: { name: "GPT-4.1", price: 2.0 },
+      gemini: { name: "Gemini 2.5 Pro", price: 1.25 }
+    };
+    const TRIM_LABELS = {
+      "23.7": "保守的（-23.7%・52社実測の削減可能肥大率）",
+      "49.7": "標準（-49.7%）",
+      "65.3": "積極的（-65.3%）"
+    };
+
+    const state = {
+      tools: 40,
+      tok: 575,
+      calls: 2000,
+      model: "claude",
+      trim: 49.7,
+      curr: "usd"
+    };
+
+    const el = (id) => document.getElementById(id);
+    const rngTools = el("rng-tools");
+    const numTools = el("num-tools");
+    const rngTok = el("rng-tok");
+    const numTok = el("num-tok");
+    const rngCalls = el("rng-calls");
+    const numCalls = el("num-calls");
+    const selModel = el("sel-model");
+    const trimBtns = Array.from(document.querySelectorAll(".trim-btn"));
+    const btnUsd = el("btn-curr-usd");
+    const btnJpy = el("btn-curr-jpy");
+
+    function clamp(val, min, max, fallback) {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return fallback;
+      return Math.min(max, Math.max(min, n));
+    }
+
+    function fmtUsd(v) {
+      if (v >= 100) return "$" + Math.round(v).toLocaleString("en-US");
+      return "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtJpy(usd) {
+      return "¥" + Math.round(usd * FX_JPY).toLocaleString("ja-JP");
+    }
+
+    function fmtPrimary(usd) {
+      return state.curr === "jpy" ? fmtJpy(usd) : fmtUsd(usd);
+    }
+
+    function fmtAlt(usd) {
+      return state.curr === "jpy" ? fmtUsd(usd) : fmtJpy(usd);
+    }
+
+    function fmtTokens(n) {
+      if (n >= 1e9) return (n / 1e9).toFixed(2) + "B tok";
+      if (n >= 1e6) return (n / 1e6).toFixed(2) + "M tok";
+      if (n >= 1e3) return Math.round(n / 1e3).toLocaleString("en-US") + "k tok";
+      return Math.round(n).toLocaleString("en-US") + " tok";
+    }
+
+    function fmtPayback(days) {
+      if (!Number.isFinite(days) || days <= 0) return "N/A";
+      if (days < 0.05) return "0.1 日未満（1時間以内）";
+      if (days < 1) return days.toFixed(1) + " 日（約" + Math.max(1, Math.round(days * 24)) + "時間）";
+      if (days >= 365) return (days / 365).toFixed(1) + " 年";
+      return days.toFixed(1) + " 日";
+    }
+
+    function shareUrl() {
+      const u = new URL(window.location.href);
+      u.search = "";
+      u.searchParams.set("tools", String(state.tools));
+      u.searchParams.set("tok", String(state.tok));
+      u.searchParams.set("calls", String(state.calls));
+      u.searchParams.set("model", state.model);
+      u.searchParams.set("trim", String(state.trim));
+      if (state.curr === "jpy") u.searchParams.set("cur", "jpy");
+      return u.toString();
+    }
+
+    function syncUrl() {
+      try {
+        window.history.replaceState(null, "", shareUrl());
+      } catch (_err) {
+        // Ignore on restricted history contexts
+      }
+    }
+
+    function hydrateFromUrl() {
+      const p = new URLSearchParams(window.location.search);
+      if (p.has("tools")) state.tools = Math.round(clamp(p.get("tools"), 10, 200, 40));
+      if (p.has("tok")) state.tok = Math.round(clamp(p.get("tok"), 150, 1500, 575));
+      if (p.has("calls")) state.calls = Math.round(clamp(p.get("calls"), 100, 50000, 2000));
+      const m = (p.get("model") || "").toLowerCase();
+      if (MODELS[m]) state.model = m;
+      if (p.has("trim")) {
+        state.trim = Number(clamp(p.get("trim"), 1, 90, 49.7).toFixed(1));
+      }
+      const c = (p.get("cur") || p.get("curr") || "").toLowerCase();
+      if (c === "jpy" || c === "usd") state.curr = c;
+    }
+
+    function syncControls() {
+      rngTools.value = String(state.tools);
+      numTools.value = String(state.tools);
+      rngTok.value = String(state.tok);
+      numTok.value = String(state.tok);
+      rngCalls.value = String(state.calls);
+      numCalls.value = String(state.calls);
+      selModel.value = state.model;
+      el("lbl-tools").textContent = state.tools.toLocaleString("en-US") + " ツール";
+      el("lbl-tok").textContent = state.tok.toLocaleString("en-US") + " tok";
+      el("lbl-calls").textContent = state.calls.toLocaleString("en-US") + " /日";
+      el("lbl-trim").textContent = "-" + state.trim.toFixed(1) + "%";
+      trimBtns.forEach((b) => {
+        b.classList.toggle("active", Math.abs(Number(b.dataset.trim) - state.trim) < 0.05);
+      });
+      btnUsd.classList.toggle("active", state.curr === "usd");
+      btnJpy.classList.toggle("active", state.curr === "jpy");
+    }
+
+    function render() {
+      syncControls();
+      const mdl = MODELS[state.model];
+      const tokPerTurn = state.tools * state.tok;
+      const dailyTok = tokPerTurn * state.calls;
+      const monthlyTok = dailyTok * 30;
+      const annualTok = dailyTok * 365;
+
+      const trimFrac = state.trim / 100;
+      const keptFrac = 1 - trimFrac;
+      const dailyGross = (dailyTok / 1e6) * mdl.price;
+      const monthlyGross = (monthlyTok / 1e6) * mdl.price;
+      const annualGross = (annualTok / 1e6) * mdl.price;
+
+      const dailySave = dailyGross * trimFrac;
+      const monthlySave = monthlyGross * trimFrac;
+      const annualSave = annualGross * trimFrac;
+      const annualAfter = annualGross * keptFrac;
+
+      const keptPerTurn = Math.round(tokPerTurn * keptFrac);
+      const savedPerTurn = tokPerTurn - keptPerTurn;
+      const ctxPct = (tokPerTurn / 200000) * 100;
+
+      const packDays = dailySave > 0 ? PACK06_USD / dailySave : Infinity;
+      const sprintDays = dailySave > 0 ? SPRINT_USD / dailySave : Infinity;
+      const packRoi = Math.round(((annualSave - PACK06_USD) / PACK06_USD) * 100);
+      const sprintRoi = Math.round(((annualSave - SPRINT_USD) / SPRINT_USD) * 100);
+
+      el("out-annual-savings-primary").textContent = fmtPrimary(annualSave);
+      el("out-annual-savings-secondary").textContent =
+        fmtAlt(annualSave) + " / 年 · 月間削減: " + fmtPrimary(monthlySave) + "（" + fmtAlt(monthlySave) + "）";
+      el("out-trim-badge").textContent = "-" + state.trim.toFixed(1) + "% スキーマ削減";
+
+      el("out-monthly-tok").textContent = fmtTokens(monthlyTok);
+      el("out-turn-tok").textContent = tokPerTurn.toLocaleString("en-US") + " tok/ターン（200k比 " + ctxPct.toFixed(1) + "%）";
+      el("out-annual-tok").textContent = fmtTokens(annualTok);
+      el("out-saved-tok").textContent = "年間 " + fmtTokens(annualTok * trimFrac) + " 削減";
+
+      el("out-monthly-waste").textContent = fmtPrimary(monthlySave);
+      el("out-monthly-waste-sub").textContent = fmtAlt(monthlySave) + " · 削減前総額: " + fmtPrimary(monthlyGross) + "/月";
+      el("out-annual-waste").textContent = fmtPrimary(annualSave);
+      el("out-annual-waste-sub").textContent = fmtAlt(annualSave) + " · 削減前総額: " + fmtPrimary(annualGross) + "/年";
+
+      el("bar-kept").style.width = (keptFrac * 100).toFixed(1) + "%";
+      el("bar-saved").style.width = (trimFrac * 100).toFixed(1) + "%";
+      el("lbl-kept-tok").textContent = keptPerTurn.toLocaleString("en-US") + " tok/ターン";
+      el("lbl-saved-tok").textContent = savedPerTurn.toLocaleString("en-US") + " tok/ターン";
+      el("lbl-after-cost").textContent =
+        "最適化後の年間スキーマ課金は " +
+        fmtPrimary(annualGross) + "（" + fmtAlt(annualGross) + "）から " +
+        fmtPrimary(annualAfter) + "（" + fmtAlt(annualAfter) + "）へ低下します。";
+
+      el("out-payback-pack").textContent = fmtPayback(packDays);
+      el("out-roi-pack").textContent =
+        "本番MCPテンプレート22種 / 66ツール · 初年度ROI: " + packRoi.toLocaleString("en-US") + "%";
+      el("out-payback-sprint").textContent = fmtPayback(sprintDays);
+      el("out-roi-sprint").textContent =
+        "固定料金でOAuth 2.1化＋スキーマ圧縮 · 初年度ROI: " + sprintRoi.toLocaleString("en-US") + "%";
+
+      const trimDesc = TRIM_LABELS[state.trim.toFixed(1)] || ("カスタム（-" + state.trim.toFixed(1) + "%）");
+      const url = shareUrl();
+      const md = [
+        "### 稟議書サマリー：MCP `tools/list` トークン削減＆移行ROI",
+        "- **前提規模:** " + state.tools + "ツール × " + state.tok + " tok/tool（" + tokPerTurn.toLocaleString("en-US") + " tok/ターン・200k比 " + ctxPct.toFixed(1) + "%）× " + state.calls.toLocaleString("en-US") + " ターン/日",
+        "- **対象モデル:** " + mdl.name + "（$" + mdl.price.toFixed(2) + "/1M入力）｜**参考為替:** ¥155/$",
+        "- **削減シナリオ:** " + trimDesc,
+        "- **トークン総量:** " + fmtTokens(monthlyTok) + "/月（" + fmtTokens(annualTok) + "/年）",
+        "- **削減可能コスト:** " + fmtJpy(monthlySave) + "/月（" + fmtUsd(monthlySave) + "）｜**" + fmtJpy(annualSave) + "/年（" + fmtUsd(annualSave) + "）**",
+        "- **投資回収日数:** Pack 06 v6.0（`$19 w/ MCP19`）: **" + fmtPayback(packDays) + "**｜48h移行スプリント（`$149`）: **" + fmtPayback(sprintDays) + "**",
+        "- **基準データ:** 52社実測ベンチマーク（`55,767` tok / `97` ツール = 平均 `575` tok/tool・削減可能肥大 `23.7%`）",
+        "- **関連リンク:** [オプティマイザ](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=optimizer)｜[ヘッダー監査](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=headers)｜[Pack 06 (`MCP19`)](https://yibai4.gumroad.com/l/wzhtph)｜[$149 48h移行](https://yibai4.gumroad.com/l/tzjabr)｜[試算URL](" + url + ")"
+      ].join("\n");
+      el("out-markdown").textContent = md;
+      syncUrl();
+    }
+
+    function bindPair(rangeEl, numEl, key, min, max) {
+      rangeEl.addEventListener("input", () => {
+        state[key] = Math.round(clamp(rangeEl.value, min, max, state[key]));
+        render();
+      });
+      numEl.addEventListener("input", () => {
+        if (numEl.value === "") return;
+        state[key] = Math.round(clamp(numEl.value, min, max, state[key]));
+        render();
+      });
+      numEl.addEventListener("change", () => {
+        state[key] = Math.round(clamp(numEl.value, min, max, state[key]));
+        render();
+      });
+    }
+
+    bindPair(rngTools, numTools, "tools", 10, 200);
+    bindPair(rngTok, numTok, "tok", 150, 1500);
+    bindPair(rngCalls, numCalls, "calls", 100, 50000);
+
+    selModel.addEventListener("change", () => {
+      if (MODELS[selModel.value]) state.model = selModel.value;
+      render();
+    });
+
+    trimBtns.forEach((b) => {
+      b.addEventListener("click", () => {
+        state.trim = Number(b.dataset.trim);
+        render();
+      });
+    });
+
+    btnUsd.addEventListener("click", () => {
+      state.curr = "usd";
+      render();
+    });
+    btnJpy.addEventListener("click", () => {
+      state.curr = "jpy";
+      render();
+    });
+
+    el("preset-default").addEventListener("click", () => {
+      Object.assign(state, { tools: 40, tok: 575, calls: 2000, model: "claude", trim: 49.7 });
+      render();
+    });
+    el("preset-bench").addEventListener("click", () => {
+      Object.assign(state, { tools: 97, tok: 575, calls: 1000, model: "claude", trim: 23.7 });
+      render();
+    });
+    el("preset-ent").addEventListener("click", () => {
+      Object.assign(state, { tools: 120, tok: 750, calls: 10000, model: "gpt", trim: 65.3 });
+      render();
+    });
+
+    function copyText(text, btn, okLabel) {
+      const orig = btn.textContent;
+      const done = () => {
+        btn.textContent = okLabel;
+        setTimeout(() => { btn.textContent = orig; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          done();
+        });
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        done();
+      }
+    }
+
+    el("btn-copy-md").addEventListener("click", (e) => {
+      copyText(el("out-markdown").textContent, e.currentTarget, "コピー完了！");
+    });
+    el("btn-copy-url").addEventListener("click", (e) => {
+      copyText(shareUrl(), e.currentTarget, "URLコピー完了！");
+    });
+
+    hydrateFromUrl();
+    render();
+  })();
+  </script>
+</body>
+</html>

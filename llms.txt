@@ -1,13 +1,13 @@
 # Yibai Studio x ActionBridge Labs
 
-> Two focused engineering toolkits indexed across **113 sitemap routes** (`111` HTML pages + `llms.txt` + `llms-full.txt`), **`20/20` EN & JP interactive zero-backend browser tools**, **`49/49` reciprocal EN/JP `hreflang` pairs**, **`18` MIT-licensed GitHub repositories**, **`12` live zero-key `/mcp` tools (`v2.2.0`)**, and **`24` real-time 60fps browser physics simulations (`/lab v6.5`)**:
+> Two focused engineering toolkits indexed across **115 sitemap routes** (`113` HTML pages + `llms.txt` + `llms-full.txt`), **`21/21` EN & JP interactive zero-backend browser tools**, **`50/50` reciprocal EN/JP `hreflang` pairs**, **`18` MIT-licensed GitHub repositories**, **`12` live zero-key `/mcp` tools (`v2.2.0`)**, and **`24` real-time 60fps browser physics simulations (`/lab v6.5`)**:
 > - **ActionBridge Labs**: OAuth 2.1 Remote MCP `v2.2.0` (`12` live read-only tools), the **52-Server 2026 Live MCP Compliance Benchmark** (`228/379 PASS 60.2%`, `3/52` full `7/7`, `84.6%` missing `Mcp-Session-Id`), 4-tab `/playground` (Runner, `?tab=optimizer`, `?tab=config`, `?tab=headers` offline `curl -i` header & PRM auditor), RFC 9728 discovery, CORS/308 & Custom GPT migration guides, and **Pack 06 `v6.0`** (`22` production MCP templates / `66` tools; `$19 w/ MCP19`).
 > - **Yibai Studio**: Zero-TeXLive pure-Python STEM physics animations (**Pack 01 `v3.0`** `10` dual-theme scenes, **Pack 02 `v3.0`** `8` SymPy verifiers + arXiv Preflight, **Free Starter `v4.0`** `8`-scene Colab, **Mega-Bundle `v5.0`** `$45 w/ BUNDLE45`), **`24`-model 60fps `/lab v6.5`** with governing LaTeX equation copy & 5s WebM export, and deterministic LaTeX/SI/BibTeX/arXiv auditing CLIs.
 
 - Canonical hub (EN): https://yibai2175-ai.github.io/
 - Japanese hub (JA): https://yibai2175-ai.github.io/jp/
-- Guides hub (all 113 sitemap routes): https://yibai2175-ai.github.io/guides/
-- Free browser tools hub (20/20 EN / JA): https://yibai2175-ai.github.io/tools/ | https://yibai2175-ai.github.io/jp/tools/
+- Guides hub (all 115 sitemap routes): https://yibai2175-ai.github.io/guides/
+- Free browser tools hub (21/21 EN / JA): https://yibai2175-ai.github.io/tools/ | https://yibai2175-ai.github.io/jp/tools/
 - 52-Server 2026 MCP Compliance Benchmark (EN / JA): https://yibai2175-ai.github.io/reports/mcp-2026-compliance-benchmark/ | https://yibai2175-ai.github.io/jp/reports/mcp-2026-compliance-benchmark/
 - Fix `Mcp-Session-Id` CORS, `OPTIONS 204` & HTTP `308` Guide (EN / JA): https://yibai2175-ai.github.io/guides/fix-mcp-session-id-cors-308/ | https://yibai2175-ai.github.io/jp/guides/fix-mcp-session-id-cors-308/
 - Custom GPT Actions & Gemini Gems to OAuth 2.1 MCP Migration Guide (EN / JA): https://yibai2175-ai.github.io/guides/custom-gpt-actions-to-oauth21-mcp/ | https://yibai2175-ai.github.io/jp/guides/custom-gpt-actions-to-oauth21-mcp/
@@ -15,7 +15,7 @@
 - Zero-key Remote MCP endpoint (`v2.2.0`, 12 live read-only tools, `7/7` applicable `mcp-rfc9728-probe --public-mcp` PASS, protocol `2025-03-26`): `https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp`
 - Official MCP Registry namespace: `io.github.yibai2175-ai/actionbridge-mcp`
 - Full technical reference: https://yibai2175-ai.github.io/llms-full.txt
-- XML Sitemap (`113` routes, `111` HTML pages): https://yibai2175-ai.github.io/sitemap.xml
+- XML Sitemap (`115` routes, `113` HTML pages): https://yibai2175-ai.github.io/sitemap.xml
 - Contact: yibai2175@gmail.com
 - Storefront: https://yibai4.gumroad.com
 
@@ -53,11 +53,11 @@ Measured strictly read-only on `2026-12-22T02:26:19Z` to `04:25:34Z UTC` across 
 - [`/showcase` — Interactive Product Catalog & Storefront Mirror](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/showcase) (redirected from https://yibai2175-ai.github.io/store/): Browse all 12 verified Gumroad SKUs, promos, and live demos.
 - [`/claim` — Order Claim & Intake Vault](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/claim) (redirected from https://yibai2175-ai.github.io/claim/): Instant self-serve pack directory (**`8` downloadable ZIPs + `2` done-for-you 48h services**), Gumroad license verification, download tokens, and 48h sprint brief intake.
 
-## All 20/20 Free Browser Tools — English (`/tools/`)
+## All 21/21 Free Browser Tools — English (`/tools/`)
 
-Zero login, zero API keys, zero backend storage (`19` execute 100% locally in browser memory; only JSON-RPC 2.0 Tester sends a request when you click Run).
+Zero login, zero API keys, zero backend storage (`20` execute 100% locally in browser memory; only JSON-RPC 2.0 Tester sends a request when you click Run).
 
-- [Free Browser Tools Hub (EN)](https://yibai2175-ai.github.io/tools/): Complete index of all 20 English browser utilities.
+- [Free Browser Tools Hub (EN)](https://yibai2175-ai.github.io/tools/): Complete index of all 21 English browser utilities.
 1. [RFC 9728 & PKCE S256 Generator](https://yibai2175-ai.github.io/tools/rfc9728-generator/): `/.well-known/oauth-protected-resource` JSON, `401 WWW-Authenticate`, WebCrypto SHA-256 PKCE `S256`, `claude mcp add`, and Cursor `.mcp.json`.
 2. [MCP Migration ROI Calculator](https://yibai2175-ai.github.io/tools/migration-roi-calculator/): Compare DIY migration hours vs. Pack 06 `v6.0` (`$19 w/ MCP19`) vs. `$149` 48h Sprint with Copy Executive Markdown Brief.
 3. [Custom GPT & Gemini Gem to SKILL.md Converter](https://yibai2175-ai.github.io/tools/skill-md-converter/): Converts retired prompts into portable YAML `SKILL.md` + `.mcp.json` with vendor-lock diff report.
@@ -78,12 +78,13 @@ Zero login, zero API keys, zero backend storage (`19` execute 100% locally in br
 18. [MCP Schema Diff & Prompt-Injection Guard](https://yibai2175-ai.github.io/tools/mcp-schema-diff/): Side-by-side Before/After `tools/list` diff catching breaking changes, narrowed schemas, and prompt-injection drift with SemVer badge & Markdown PR report.
 19. [BibTeX Citation & Hallucinated-DOI Auditor](https://yibai2175-ai.github.io/tools/bibtex-citation-auditor/): Detects fake DOIs (`10.1234/`, `10.0000/`, `10.9999/`), duplicate keys, future years, unescaped chars, and broken `\cite{}` refs with 1-click Auto-Fix.
 20. [MCP CORS, HTTP 308 & RFC 9728 Middleware Generator](https://yibai2175-ai.github.io/tools/mcp-cors-308-middleware-generator/): Generates Express (Node 22), Cloudflare Worker TS & FastAPI Python fixes for the top 52-server failures (`Mcp-Session-Id` 84.6% fail, `/mcp/` trailing slash 57.7% fail, `OPTIONS` preflight 53.8% fail, PRM/`WWW-Authenticate` 25.0% fail) + verification `curl`.
+21. [MCP Token Cost & Migration ROI Calculator](https://yibai2175-ai.github.io/tools/mcp-token-cost-roi-calculator/): Models monthly/annual `tools/list` token overhead, USD/JPY waste cost across Claude Sonnet 4 (`$3/1M`), GPT-4.1 (`$2/1M`) & Gemini 2.5 Pro (`$1.25/1M`), schema-trim scenarios (`-23.7%` / `-49.7%` / `-65.3%`), Pack 06 (`$19 w/ MCP19`) & `$149` 48h Sprint payback days, shareable URL state, and Copy Executive Summary Markdown.
 
-## All 20/20 Free Browser Tools — Japanese (`/jp/tools/`)
+## All 21/21 Free Browser Tools — Japanese (`/jp/tools/`)
 
-100% localized Japanese UI parity with all 20 English tools (`20/20` reciprocal EN/JA `hreflang` pairs; `13` MCP/OAuth/AI + `7` Physics/SymPy/LaTeX/arXiv).
+100% localized Japanese UI parity with all 21 English tools (`21/21` reciprocal EN/JA `hreflang` pairs; `14` MCP/OAuth/AI + `7` Physics/SymPy/LaTeX/arXiv).
 
-- [Free Browser Tools Hub (JA)](https://yibai2175-ai.github.io/jp/tools/): Complete index of all 20 Japanese-UI browser utilities.
+- [Free Browser Tools Hub (JA)](https://yibai2175-ai.github.io/jp/tools/): Complete index of all 21 Japanese-UI browser utilities.
 1. [RFC 9728 & PKCE S256 Generator (JA)](https://yibai2175-ai.github.io/jp/tools/rfc9728-generator/)
 2. [MCP Migration ROI Calculator (JA)](https://yibai2175-ai.github.io/jp/tools/migration-roi-calculator/)
 3. [Custom GPT & Gemini Gem to SKILL.md Converter (JA)](https://yibai2175-ai.github.io/jp/tools/skill-md-converter/)
@@ -104,13 +105,14 @@ Zero login, zero API keys, zero backend storage (`19` execute 100% locally in br
 18. [MCP Schema Diff & Prompt-Injection Guard (JA)](https://yibai2175-ai.github.io/jp/tools/mcp-schema-diff/)
 19. [BibTeX Citation & Hallucinated-DOI Auditor (JA)](https://yibai2175-ai.github.io/jp/tools/bibtex-citation-auditor/)
 20. [MCP CORS, HTTP 308 & RFC 9728 Middleware Generator (JA)](https://yibai2175-ai.github.io/jp/tools/mcp-cors-308-middleware-generator/)
+21. [MCP Token Cost & Migration ROI Calculator (JA)](https://yibai2175-ai.github.io/jp/tools/mcp-token-cost-roi-calculator/)
 
-## Site Inventory Summary (113 Sitemap Routes / 111 HTML Pages)
+## Site Inventory Summary (115 Sitemap Routes / 113 HTML Pages)
 
 - **EN hubs (`3`)**: `/`, `/guides/`, `/tools/`
 - **JA hubs (`2`)**: `/jp/`, `/jp/tools/`
-- **EN interactive tools (`20`)**: `/tools/<slug>/` (all listed above)
-- **JA interactive tools (`20`)**: `/jp/tools/<slug>/` (all listed above)
+- **EN interactive tools (`21`)**: `/tools/<slug>/` (all listed above)
+- **JA interactive tools (`21`)**: `/jp/tools/<slug>/` (all listed above)
 - **Cloud Run redirect stubs (`4`)**: `/lab/`, `/store/`, `/mcp/`, `/claim/`
 - **EN case studies (`2`)**: `/case-studies/stripe-gpt-to-mcp-48h/`, `/case-studies/stem-physics-explainer-reel/`
 - **JA case studies (`2`)**: `/jp/case-studies/stripe-gpt-to-mcp-48h/`, `/jp/case-studies/stem-physics-explainer-reel/`
@@ -118,7 +120,7 @@ Zero login, zero API keys, zero backend storage (`19` execute 100% locally in br
 - **EN engineering guides (`32`)**: `/guides/fix-mcp-session-id-cors-308/`, `/guides/custom-gpt-actions-to-oauth21-mcp/`, `/guides/foucault-pendulum-coriolis/`, `/guides/karman-vortex-street-lbm/`, `/guides/mcp-schema-diff-bibtex-ci/`, `/mcp-server-benchmark-guide/`, `/latex-si-units-style-guide/`, `/three-body-and-ising-phase-lab/`, `/mcp-client-config-troubleshooting/`, `/arxiv-latex-preflight-checklist/`, `/quantum-tunneling-and-vortex-lab/`, `/mcp-token-budget-optimization/`, `/pack06-20-mcp-oauth-templates/`, `/maxwell-fdtd-and-quantum-oscillator-lab/`, `/mcp-security-audit-guide/`, `/sympy-quantum-physics-verification/`, `/black-hole-lensing-and-normal-modes-lab/`, `/openapi-to-mcp-typescript/`, `/claude-code-mcp-oauth-setup/`, `/lorenz-and-double-slit-lab/`, `/custom-gpt-to-skill-md/`, `/double-pendulum-and-fourier-lab/`, `/mcp-compliance-checklist/`, `/openapi-to-mcp-converter/`, `/free-physics-simulation-lab/`, `/rfc-9728-oauth-mcp-guide/`, `/claude-mcp-server-templates/`, `/spring-2027-stem-lecture-kit/`, `/migrate-custom-gpt-to-mcp/`, `/migrate-gemini-gems-to-mcp/`, `/physics-latex-checker/`, `/python-physics-animations/`
 - **JA engineering guides (`24`)**: `/jp/guides/fix-mcp-session-id-cors-308/`, `/jp/guides/custom-gpt-actions-to-oauth21-mcp/`, `/jp/guides/foucault-pendulum-coriolis/`, `/jp/guides/karman-vortex-street-lbm/`, `/jp/guides/mcp-schema-diff-bibtex-ci/`, `/jp/mcp-server-benchmark/`, `/jp/latex-si-units-guide/`, `/jp/three-body-ising-lab/`, `/jp/mcp-config-doctor/`, `/jp/arxiv-latex-preflight/`, `/jp/quantum-tunneling-lab/`, `/jp/mcp-token-budget/`, `/jp/pack06-20-mcp-templates/`, `/jp/maxwell-quantum-lab/`, `/jp/mcp-security-audit/`, `/jp/sympy-physics-verification/`, `/jp/free-physics-lab/`, `/jp/pack06-mcp-templates/`, `/jp/custom-gpt-to-skill-md/`, `/jp/spring-2027-stem-lecture-kit/`, `/jp/custom-gpt-mcp-migration/`, `/jp/python-physics-lab/`, `/jp/rfc-9728-oauth-mcp-guide/`, `/jp/physics-latex-checker/`
 - **Plain-text LLM indexes (`2`)**: `/llms.txt`, `/llms-full.txt`
-- **Reciprocal EN/JP `hreflang` pairs**: **`49/49`**
+- **Reciprocal EN/JP `hreflang` pairs**: **`50/50`**
 
 ## Open-Source GitHub Repositories (18 MIT)
 
@@ -163,4 +165,4 @@ Primary promo codes: **`MCP19`** (Pack 06 `$19`, reg. `$29`), **`BUNDLE45`** (Al
 ## Optional
 
 - [Complete Technical Reference (`llms-full.txt`)](https://yibai2175-ai.github.io/llms-full.txt)
-- [XML Sitemap (`113` routes / `111` HTML pages)](https://yibai2175-ai.github.io/sitemap.xml)
+- [XML Sitemap (`115` routes / `113` HTML pages)](https://yibai2175-ai.github.io/sitemap.xml)

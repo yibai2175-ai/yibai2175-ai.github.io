@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Streamable HTTP MCP JSON-RPC 2.0 テスター＆curlビルダー | ActionBridge Labs</title>
+  <meta name="description" content="Streamable HTTP POST /mcp 用のJSON-RPC 2.0リクエスト構築・POSIX curl生成・CORSライブ実行をブラウザ完結で行える無料ツール。initialize、tools/list、OpenAPI移行診断、物理LaTeX検査に対応。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/tools/mcp-jsonrpc-tester/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/tools/mcp-jsonrpc-tester/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/tools/mcp-jsonrpc-tester/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/tools/mcp-jsonrpc-tester/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="Streamable HTTP MCP JSON-RPC 2.0 テスター＆curlビルダー（日本語UI）" />
+  <meta property="og:description" content="POST /mcp リクエスト作成・curlコピー・CORSライブ実行・SSE応答解析・Mcp-Session-Idヘッダ確認までブラウザだけで完結。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/tools/mcp-jsonrpc-tester/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MCP Streamable HTTP JSON-RPC 2.0 テスター" />
+  <meta name="twitter:description" content="JSON-RPC 2.0 POST /mcp ビルダー。レイテンシ・Content-Type・SSE解析・curl生成に対応。" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Streamable HTTP MCP JSON-RPC 2.0 テスター＆curlビルダー",
+    "url": "https://yibai2175-ai.github.io/jp/tools/mcp-jsonrpc-tester/",
+    "inLanguage": "ja",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Any (client-side web browser)",
+    "browserRequirements": "Requires JavaScript and Fetch API",
+    "isAccessibleForFree": true,
+    "description": "Streamable HTTP POST /mcp JSON-RPC 2.0エンドポイント用の無料ブラウザテスター。initialize・tools/list・diagnose_openapi_mcp_migration・generate_mcp_migration_plan・audit_physics_latex・autofix_physics_latexのcurl生成とCORS直接実行に対応。",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "featureList": [
+      "initialize・tools/list・4種の公開MCPツール用JSON-RPC 2.0プリセット",
+      "Accept: application/json, text/event-stream 付きPOSIX curl自動生成",
+      "JSONおよびSSE（text/event-stream）応答対応のブラウザ直接実行ボタン",
+      "レイテンシ・HTTPステータス・Content-Type・Mcp-Session-Idヘッダ検査",
+      "result.content[0].text のデコード済み出力プレビュー"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "入力したBearerトークンやペイロードはサーバーに保存されますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "いいえ。本ページにはバックエンドやプロキシが存在しません。「ライブ実行」ボタンを押したときだけ、指定したMCPエンドポイントURLへブラウザから直接POSTされます。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "CORSエラーが出る場合はどこを確認すればよいですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "OPTIONSプリフライトに204を返し、Access-Control-Allow-Origin・Allow-Headers（Content-Type, Accept, Authorization, Mcp-Session-Id）・Expose-Headers（Mcp-Session-Id）を設定してください。自動生成ツール /jp/tools/mcp-cors-308-middleware-generator/ も活用できます。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    html, body { max-width:100%; overflow-x:clip; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.62; min-height:100vh; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code { font-family:ui-monospace,SFMono-Regular,monospace; font-size:0.92em; color:#bae6fd; overflow-wrap:anywhere; }
+    .wrap { max-width:1100px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:28px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; overflow-wrap:anywhere; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.1em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(25px,4vw,38px); line-height:1.22; margin:8px 0 12px; max-width:860px; color:#fff; }
+    h2 { font-size:19px; margin:0 0 10px; color:#fff; }
+    h3 { font-size:15px; margin:0; color:#fff; }
+    .lead { color:var(--muted); font-size:15.5px; max-width:790px; margin:0 0 18px; overflow-wrap:anywhere; }
+    .privacy-pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; padding:4px 10px; border-radius:999px; background:#06281e; border:1px solid rgba(52,211,153,0.35); color:var(--emerald); margin-bottom:18px; max-width:100%; overflow-wrap:anywhere; }
+    .method-bar { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px; }
+    .method-btn { background:var(--panel); border:1px solid var(--border); color:#cbd5e1; border-radius:999px; padding:7px 13px; font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; font-weight:600; cursor:pointer; max-width:100%; overflow-wrap:anywhere; }
+    .method-btn:hover { border-color:var(--cyan); color:#fff; }
+    .method-btn.active { background:#0c2044; border-color:var(--cyan); color:#fff; }
+    .tool-layout { display:grid; grid-template-columns:minmax(min(300px, 100%),410px) minmax(0,1fr); gap:20px; align-items:start; }
+    .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:16px; padding:20px; min-width:0; }
+    .panel-sticky { position:sticky; top:18px; }
+    .field { margin-bottom:14px; }
+    .field label { display:block; font-size:13px; font-weight:700; color:#e2e8f0; margin-bottom:6px; }
+    .field-hint { font-size:12px; color:var(--muted); margin-top:4px; line-height:1.45; overflow-wrap:anywhere; }
+    input[type="text"], input[type="url"], input[type="number"], input[type="password"], select, textarea { width:100%; padding:9px 11px; border-radius:10px; border:1px solid var(--border); background:#030a18; color:#f8fafc; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12.5px; outline:none; transition:border-color 0.15s ease, box-shadow 0.15s ease; }
+    select { font-family:inherit; font-size:13px; cursor:pointer; }
+    textarea { min-height:130px; resize:vertical; line-height:1.48; }
+    textarea.json-editor { min-height:210px; }
+    input:focus, select:focus, textarea:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(56,189,248,0.16); }
+    .row-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .dynamic-fields { display:grid; gap:10px; padding-top:10px; border-top:1px solid var(--border); margin-top:10px; }
+    .outputs { display:grid; gap:16px; min-width:0; }
+    .out-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; min-width:0; }
+    .out-card-accent { border-top:3px solid var(--cyan); }
+    .out-card-emerald { border-top:3px solid var(--emerald); }
+    .out-card-amber { border-top:3px solid var(--amber); }
+    .out-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
+    .out-meta { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; color:var(--muted); overflow-wrap:anywhere; }
+    .btn-group { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .code-box { margin:0; background:#030a18; border:1px solid var(--border); border-radius:10px; padding:14px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; line-height:1.5; color:#bae6fd; white-space:pre-wrap; word-break:break-word; max-height:420px; overflow-y:auto; }
+    .code-box.nowrap { white-space:pre; word-break:normal; }
+    .status-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px; }
+    .check-badge { flex-shrink:0; font-family:ui-monospace,SFMono-Regular,monospace; font-size:11px; font-weight:700; padding:3px 8px; border-radius:6px; text-align:center; }
+    .badge-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.35); }
+    .badge-warn { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.4); }
+    .badge-fail { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.4); }
+    .badge-cyan { background:#102546; color:var(--cyan); border:1px solid rgba(56,189,248,0.4); }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 13px; border-radius:9px; font-weight:700; font-size:12.5px; border:1px solid var(--border); color:#fff; background:var(--panel-alt); cursor:pointer; font-family:inherit; text-decoration:none; transition:border-color 0.15s ease, background 0.15s ease; max-width:100%; }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn:disabled { opacity:0.6; cursor:not-allowed; }
+    .btn-lg { padding:11px 18px; font-size:14px; border-radius:10px; }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-primary:hover { background:#7dd3fc; border-color:#7dd3fc; }
+    .btn-emerald { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-emerald:hover { background:#6ee7b7; border-color:#6ee7b7; }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-amber:hover { background:#fbbf24; border-color:#fbbf24; }
+    .btn-copied { background:#06281e; border-color:var(--emerald); color:var(--emerald); }
+    .booth-note { margin-top:24px; background:#081a30; border:1px solid rgba(56,189,248,0.38); border-left:4px solid var(--cyan); border-radius:12px; padding:14px 16px; font-size:13.5px; color:#e0f2fe; overflow-wrap:anywhere; }
+    .cta-band { margin-top:24px; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px, 100%),1fr)); gap:16px; }
+    .cta-card { background:linear-gradient(160deg,#12203f 0%,#0b152a 100%); border:1px solid var(--border); border-radius:16px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; min-width:0; overflow-wrap:anywhere; }
+    .cta-card-featured { border-color:rgba(245,158,11,0.65); }
+    .cta-card p { color:var(--muted); font-size:14px; margin:6px 0 14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .price { font-weight:800; color:#fff; font-size:21px; margin:2px 0 4px; }
+    .price span { color:var(--amber); font-size:12.5px; font-weight:600; display:block; margin-top:2px; }
+    .cta-btns { display:flex; flex-wrap:wrap; gap:10px; }
+    .hidden { display:none; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:860px) {
+      .tool-layout { grid-template-columns:1fr; }
+      .panel-sticky { position:static; }
+      .row-2 { grid-template-columns:1fr; }
+    }
+    @media (max-width:600px) {
+      .wrap { padding:24px 14px 56px; }
+      .panel, .out-card, .cta-card { padding:14px; }
+      .btn-lg { width:100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
+      <nav aria-label="メインナビゲーション">
+        <a href="/jp/">JPハブ</a>
+        <a href="/jp/tools/">日本語ツール20種</a>
+        <a href="/jp/tools/rfc9728-generator/">RFC 9728</a>
+        <a href="/jp/tools/mcp-cors-308-middleware-generator/">CORS/308修正</a>
+        <a href="/jp/tools/mcp-config-doctor/">設定ドクター</a>
+        <a href="/tools/mcp-jsonrpc-tester/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / <a href="/jp/tools/">日本語ツール20種</a> / Streamable HTTP MCP JSON-RPC 2.0 テスター</div>
+
+    <section>
+      <div class="kicker">プロトコル検証ワークベンチ · Streamable HTTP · JSON-RPC 2.0 · CORSライブ実行</div>
+      <h1>Streamable HTTP <code>POST /mcp</code> JSON-RPC 2.0 テスター</h1>
+      <p class="lead">
+        仕様準拠のMCPリクエストを即座に構築し、POSIX <code>curl</code> コマンドをコピー。またはブラウザから直接 <code>actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp</code> 等のCORS対応エンドポイントへライブ送信できます。
+      </p>
+      <div class="privacy-pill">クライアント側ビルダー · プロキシ不要の直接Fetch · JSON＆SSE応答対応</div>
+    </section>
+
+    <div class="method-bar" role="tablist" aria-label="MCP JSON-RPCメソッド選択">
+      <button type="button" class="method-btn active" data-method="initialize">initialize</button>
+      <button type="button" class="method-btn" data-method="tools/list">tools/list</button>
+      <button type="button" class="method-btn" data-method="diagnose_openapi_mcp_migration">diagnose_openapi_mcp_migration</button>
+      <button type="button" class="method-btn" data-method="generate_mcp_migration_plan">generate_mcp_migration_plan</button>
+      <button type="button" class="method-btn" data-method="audit_physics_latex">audit_physics_latex</button>
+      <button type="button" class="method-btn" data-method="autofix_physics_latex">autofix_physics_latex</button>
+    </div>
+
+    <main class="tool-layout">
+      <section class="panel panel-sticky" aria-label="リクエストパラメータ">
+        <h2>リクエスト設定</h2>
+        <div class="field">
+          <label for="endpoint-url">MCPエンドポイントURL（<code>POST /mcp</code>）</label>
+          <input id="endpoint-url" type="url" value="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp" autocomplete="off" spellcheck="false" />
+          <div class="field-hint">公開ActionBridge＆SymRefereeサーバーはCORS有効（<code>Access-Control-Allow-Origin: *</code>）です。</div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="req-id">JSON-RPC ID</label>
+            <input id="req-id" type="number" min="1" step="1" value="1" />
+          </div>
+          <div class="field">
+            <label for="bearer-token">Bearerトークン（任意）</label>
+            <input id="bearer-token" type="password" placeholder="公開MCPは空欄のまま" autocomplete="off" />
+          </div>
+        </div>
+
+        <div id="dynamic-fields" class="dynamic-fields"></div>
+
+        <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" id="btn-run-live" class="btn btn-emerald">ライブ実行する</button>
+          <button type="button" id="btn-reset-endpoint" class="btn">デモURLへ戻す</button>
+          <button type="button" id="btn-load-sample" class="btn">サンプル読込</button>
+        </div>
+        <div class="field-hint" style="margin-top:8px;">入力したトークンはメモリ内のみに保持され、「ライブ実行する」押下時にブラウザから対象URLへ直接送信されます。</div>
+      </section>
+
+      <section class="outputs" aria-label="ペイロード・curlコマンド・レスポンス">
+        <article class="out-card out-card-accent">
+          <div class="out-head">
+            <div>
+              <h3>1. JSON-RPC 2.0 リクエストペイロード</h3>
+              <div class="out-meta" id="payload-meta">有効なJSON · パラメータと自動同期</div>
+            </div>
+            <div class="btn-group">
+              <span id="json-valid-badge" class="check-badge badge-pass">JSON OK</span>
+              <button type="button" class="btn copy-btn" data-copy-target="out-payload">JSONをコピー</button>
+            </div>
+          </div>
+          <textarea id="out-payload" class="json-editor" spellcheck="false" aria-label="JSON-RPCリクエストペイロード"></textarea>
+        </article>
+
+        <article class="out-card">
+          <div class="out-head">
+            <div>
+              <h3>2. コピー用 <code>curl</code> コマンド</h3>
+              <div class="out-meta"><code>Accept: application/json, text/event-stream</code> 付き</div>
+            </div>
+            <button type="button" class="btn copy-btn" data-copy-target="out-curl">curlをコピー</button>
+          </div>
+          <pre id="out-curl" class="code-box"></pre>
+        </article>
+
+        <article class="out-card out-card-emerald">
+          <div class="out-head">
+            <div>
+              <h3>3. ライブレスポンス検査</h3>
+              <div class="out-meta" id="resp-meta">「ライブ実行する」を押すとブラウザから直接エンドポイントを呼び出します。</div>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn copy-btn" data-copy-target="out-response">応答をコピー</button>
+            </div>
+          </div>
+
+          <div class="status-row">
+            <span id="resp-status-badge" class="check-badge badge-cyan">IDLE</span>
+            <span id="resp-latency" class="out-meta">遅延: —</span>
+            <span id="resp-ctype" class="out-meta">Content-Type: —</span>
+            <span id="resp-session" class="out-meta">Mcp-Session-Id: —</span>
+          </div>
+
+          <pre id="out-response" class="code-box nowrap">まだライブ送信していません。上部のメソッドを選んで「ライブ実行する」を押してください。</pre>
+        </article>
+
+        <article id="extracted-card" class="out-card out-card-amber hidden">
+          <div class="out-head">
+            <div>
+              <h3>4. 抽出ツール出力（<code>result.content[0].text</code>）</h3>
+              <div class="out-meta">可読デコード済みツール応答</div>
+            </div>
+            <button type="button" class="btn copy-btn" data-copy-target="out-extracted">出力をコピー</button>
+          </div>
+          <pre id="out-extracted" class="code-box"></pre>
+        </article>
+      </section>
+    </main>
+
+    <div class="booth-note">
+      <strong>日本円目安・BOOTH案内（国内チーム向け）：</strong>
+      GumroadはUSD即時決済に対応しています —
+      <a href="https://yibai4.gumroad.com/l/wzhtph">Pack 06</a>（<code>$19 w/ MCP19</code>・通常<code>$29</code>）、
+      <a href="https://yibai4.gumroad.com/l/tzjabr">48h移行スプリント</a>（<code>$149</code>）、
+      <a href="https://yibai4.gumroad.com/l/hrtmnw">All-Accessバンドル</a>（<code>$45 w/ BUNDLE45</code>・通常<code>$59</code>）、
+      <a href="https://yibai4.gumroad.com/l/lekie">Pack 02</a>（<code>$24</code>）、
+      <a href="https://yibai4.gumroad.com/l/evgdqu">Pack 04</a>（<code>$14 w/ CALC14</code>・通常<code>$19</code>）、
+      <a href="https://yibai4.gumroad.com/l/adsbb">無料スターター</a>（<code>$0+</code>）。
+      BOOTH円建て展開（<strong>¥2,980〜¥59,800</strong>）の請求書・見積相談は <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> までお気軽にご連絡ください。
+    </div>
+
+    <section class="cta-band" aria-label="本番テンプレートと移行代行">
+      <div class="cta-card cta-card-featured">
+        <div>
+          <span class="tag tag-amber">PACK 06 · 監査済みテンプレート集</span>
+          <h2>自前の OAuth 2.1 Remote MCP を本番公開</h2>
+          <div class="price">$19 <span>コード MCP19（通常 $29 / BOOTH目安 ¥2,980）</span></div>
+          <p>
+            ゼロ依存 Node.js 22 + Cloudflare Worker の Streamable HTTP <code>POST /mcp</code> サーバー集。RFC 9728探索・PKCE <code>S256</code>・モックハンドラ・<code>SKILL.md</code> 同梱。
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06を入手 →</a>
+          <a class="btn btn-lg" href="/jp/tools/rfc9728-generator/">RFC 9728生成</a>
+        </div>
+      </div>
+
+      <div class="cta-card">
+        <div>
+          <span class="tag">移行代行 · 48時間納品</span>
+          <h2>48h MCP移行代行スプリント</h2>
+          <div class="price">$149 <span>固定価格・動作検証済み納品（BOOTH相談可）</span></div>
+          <p>
+            Custom GPT・Gemini Gem・OpenAPI 3.x仕様を、監査済み OAuth 2.1 Remote MCP サーバーへ移行します。構築・テスト・ドキュメント一式を48時間以内に納品。
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-primary" href="https://yibai4.gumroad.com/l/tzjabr">48hスプリントを予約（$149）→</a>
+          <a class="btn btn-lg" href="/mcp/">MCPワークベンチ</a>
+        </div>
+      </div>
+    </section>
+
+    <div id="copy-live" class="sr-only" aria-live="polite"></div>
+
+    <footer>
+      <span>&copy; 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>お問い合わせ: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/jp/tools/">日本語ツール20種</a> · <a href="/jp/tools/skill-md-converter/">SKILL.md変換</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const DEFAULT_ENDPOINT = "https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp";
+
+      const elEndpoint = document.getElementById("endpoint-url");
+      const elReqId = document.getElementById("req-id");
+      const elBearer = document.getElementById("bearer-token");
+      const elDynamic = document.getElementById("dynamic-fields");
+      const elPayload = document.getElementById("out-payload");
+      const elPayloadMeta = document.getElementById("payload-meta");
+      const elJsonBadge = document.getElementById("json-valid-badge");
+      const elCurl = document.getElementById("out-curl");
+      const elBtnRun = document.getElementById("btn-run-live");
+      const elBtnReset = document.getElementById("btn-reset-endpoint");
+      const elBtnSample = document.getElementById("btn-load-sample");
+
+      const elRespStatus = document.getElementById("resp-status-badge");
+      const elRespLatency = document.getElementById("resp-latency");
+      const elRespCtype = document.getElementById("resp-ctype");
+      const elRespSession = document.getElementById("resp-session");
+      const elRespMeta = document.getElementById("resp-meta");
+      const elOutResp = document.getElementById("out-response");
+      const elExtractedCard = document.getElementById("extracted-card");
+      const elOutExtracted = document.getElementById("out-extracted");
+      const elCopyLive = document.getElementById("copy-live");
+
+      let activeMethod = "initialize";
+      const formState = {
+        protocolVersion: "2025-06-18",
+        clientName: "actionbridge-browser-tester",
+        clientVersion: "1.0.0",
+        diagTitle: "Billing Ops GPT",
+        diagSourceType: "custom_gpt",
+        diagLegacyLink: "https://chatgpt.com/g/g-billingops-demo",
+        diagPrompt: "Look up invoice status before replying. Use code_interpreter for churn checks.",
+        diagSpec: JSON.stringify({
+          openapi: "3.1.0",
+          info: { title: "Billing Ops API", version: "1.0.0" },
+          servers: [{ url: "https://api.example.com" }],
+          paths: {
+            "/v1/invoices": {
+              get: {
+                operationId: "listInvoices",
+                summary: "List customer invoices",
+                responses: { "200": { description: "OK" } }
+              }
+            }
+          }
+        }, null, 2),
+        planName: "Billing Ops GPT",
+        planSourceType: "custom_gpt",
+        planAuthMode: "static_api_key",
+        planToolCount: 6,
+        planRuntime: "both",
+        latexTitle: "Quantum Harmonic Oscillator Draft",
+        latexText: "\\begin{equation}\n\\vec{p} = -i\\hbar \\frac{d\\psi}{dx} + \\mathbf{A}\\psi\n\\end{equation}"
+      };
+
+      function createField(labelText, controlEl, hintText) {
+        const wrap = document.createElement("div");
+        wrap.className = "field";
+        const label = document.createElement("label");
+        label.textContent = labelText;
+        wrap.appendChild(label);
+        wrap.appendChild(controlEl);
+        if (hintText) {
+          const hint = document.createElement("div");
+          hint.className = "field-hint";
+          hint.textContent = hintText;
+          wrap.appendChild(hint);
+        }
+        return wrap;
+      }
+
+      function makeInput(type, key, attrs) {
+        const input = document.createElement("input");
+        input.type = type;
+        input.value = String(formState[key]);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) { input.setAttribute(k, String(attrs[k])); });
+        }
+        input.addEventListener("input", function () {
+          formState[key] = type === "number" ? Number(input.value || 1) : input.value;
+          rebuildPayloadFromState();
+        });
+        return input;
+      }
+
+      function makeSelect(key, options) {
+        const sel = document.createElement("select");
+        options.forEach(function (opt) {
+          const o = document.createElement("option");
+          o.value = opt.value;
+          o.textContent = opt.label;
+          if (formState[key] === opt.value) o.selected = true;
+          sel.appendChild(o);
+        });
+        sel.addEventListener("change", function () {
+          formState[key] = sel.value;
+          rebuildPayloadFromState();
+        });
+        return sel;
+      }
+
+      function makeTextarea(key) {
+        const ta = document.createElement("textarea");
+        ta.value = String(formState[key]);
+        ta.spellcheck = false;
+        ta.addEventListener("input", function () {
+          formState[key] = ta.value;
+          rebuildPayloadFromState();
+        });
+        return ta;
+      }
+
+      function renderDynamicFields() {
+        while (elDynamic.firstChild) {
+          elDynamic.removeChild(elDynamic.firstChild);
+        }
+
+        if (activeMethod === "initialize") {
+          elDynamic.appendChild(createField("protocolVersion", makeInput("text", "protocolVersion")));
+          elDynamic.appendChild(createField("clientInfo.name", makeInput("text", "clientName")));
+          elDynamic.appendChild(createField("clientInfo.version", makeInput("text", "clientVersion")));
+        } else if (activeMethod === "tools/list") {
+          const note = document.createElement("div");
+          note.className = "field-hint";
+          note.textContent = "tools/list は空パラメータ ({}) を受け取り、ツール名・inputSchema・安全アノテーション一覧を返します。";
+          elDynamic.appendChild(note);
+        } else if (activeMethod === "diagnose_openapi_mcp_migration") {
+          elDynamic.appendChild(createField("title", makeInput("text", "diagTitle")));
+          elDynamic.appendChild(createField("sourceType", makeSelect("diagSourceType", [
+            { value: "custom_gpt", label: "custom_gpt" },
+            { value: "gemini_gem", label: "gemini_gem" },
+            { value: "openapi_spec", label: "openapi_spec" }
+          ])));
+          elDynamic.appendChild(createField("legacyLink（任意）", makeInput("url", "diagLegacyLink")));
+          elDynamic.appendChild(createField("systemPrompt（任意）", makeTextarea("diagPrompt")));
+          elDynamic.appendChild(createField("openapiSpec（JSON / YAML）", makeTextarea("diagSpec")));
+        } else if (activeMethod === "generate_mcp_migration_plan") {
+          elDynamic.appendChild(createField("assistantName", makeInput("text", "planName")));
+          elDynamic.appendChild(createField("sourceType", makeSelect("planSourceType", [
+            { value: "custom_gpt", label: "custom_gpt" },
+            { value: "gemini_gem", label: "gemini_gem" },
+            { value: "openapi_spec", label: "openapi_spec" }
+          ])));
+          elDynamic.appendChild(createField("authMode", makeSelect("planAuthMode", [
+            { value: "static_api_key", label: "static_api_key" },
+            { value: "bearer_token", label: "bearer_token" },
+            { value: "oauth2", label: "oauth2" },
+            { value: "none", label: "none" }
+          ])));
+          elDynamic.appendChild(createField("toolCount（1〜50）", makeInput("number", "planToolCount", { min: 1, max: 50, step: 1 })));
+          elDynamic.appendChild(createField("targetRuntime", makeSelect("planRuntime", [
+            { value: "both", label: "both（Cloudflare Worker + Node 22）" },
+            { value: "cloudflare_worker", label: "cloudflare_worker" },
+            { value: "node22", label: "node22" }
+          ])));
+        } else if (activeMethod === "audit_physics_latex" || activeMethod === "autofix_physics_latex") {
+          elDynamic.appendChild(createField("title（任意）", makeInput("text", "latexTitle")));
+          elDynamic.appendChild(createField("latexText", makeTextarea("latexText"), "決定論的物理LaTeXチェッカーへ直接送信されます。"));
+        }
+      }
+
+      function buildPayloadObject() {
+        const id = Math.max(1, parseInt(elReqId.value || "1", 10) || 1);
+        if (activeMethod === "initialize") {
+          return {
+            jsonrpc: "2.0",
+            id: id,
+            method: "initialize",
+            params: {
+              protocolVersion: formState.protocolVersion,
+              capabilities: {},
+              clientInfo: { name: formState.clientName, version: formState.clientVersion }
+            }
+          };
+        }
+        if (activeMethod === "tools/list") {
+          return { jsonrpc: "2.0", id: id, method: "tools/list", params: {} };
+        }
+        if (activeMethod === "diagnose_openapi_mcp_migration") {
+          const args = {
+            title: formState.diagTitle,
+            sourceType: formState.diagSourceType,
+            openapiSpec: formState.diagSpec
+          };
+          if (formState.diagLegacyLink.trim()) args.legacyLink = formState.diagLegacyLink.trim();
+          if (formState.diagPrompt.trim()) args.systemPrompt = formState.diagPrompt;
+          return {
+            jsonrpc: "2.0",
+            id: id,
+            method: "tools/call",
+            params: { name: "diagnose_openapi_mcp_migration", arguments: args }
+          };
+        }
+        if (activeMethod === "generate_mcp_migration_plan") {
+          return {
+            jsonrpc: "2.0",
+            id: id,
+            method: "tools/call",
+            params: {
+              name: "generate_mcp_migration_plan",
+              arguments: {
+                assistantName: formState.planName,
+                sourceType: formState.planSourceType,
+                authMode: formState.planAuthMode,
+                toolCount: Math.max(1, Math.min(50, parseInt(String(formState.planToolCount), 10) || 1)),
+                targetRuntime: formState.planRuntime
+              }
+            }
+          };
+        }
+        return {
+          jsonrpc: "2.0",
+          id: id,
+          method: "tools/call",
+          params: {
+            name: activeMethod,
+            arguments: {
+              title: formState.latexTitle,
+              latexText: formState.latexText
+            }
+          }
+        };
+      }
+
+      function shellQuote(str) {
+        return "'" + String(str).replace(/'/g, "'\\''") + "'";
+      }
+
+      function updateCurl() {
+        const url = elEndpoint.value.trim() || DEFAULT_ENDPOINT;
+        const token = elBearer.value.trim();
+        const bodyRaw = elPayload.value.trim();
+        let compactBody = bodyRaw;
+        try {
+          compactBody = JSON.stringify(JSON.parse(bodyRaw));
+          elJsonBadge.className = "check-badge badge-pass";
+          elJsonBadge.textContent = "JSON OK";
+          elPayloadMeta.textContent = "有効なJSON-RPC 2.0ペイロード · " + compactBody.length + " bytes";
+        } catch (err) {
+          elJsonBadge.className = "check-badge badge-fail";
+          elJsonBadge.textContent = "INVALID JSON";
+          elPayloadMeta.textContent = "構文エラー: " + (err && err.message ? err.message : "JSONを確認してください");
+        }
+
+        const lines = [
+          "curl -sS -X POST " + shellQuote(url) + " \\",
+          '  -H "Content-Type: application/json" \\',
+          '  -H "Accept: application/json, text/event-stream" \\'
+        ];
+        if (token) {
+          lines.push("  -H " + shellQuote("Authorization: Bearer " + token) + " \\");
+        }
+        lines.push("  -d " + shellQuote(compactBody));
+        elCurl.textContent = lines.join("\n");
+      }
+
+      function rebuildPayloadFromState() {
+        elPayload.value = JSON.stringify(buildPayloadObject(), null, 2);
+        updateCurl();
+      }
+
+      function parseSseOrJson(rawText) {
+        const trimmed = (rawText || "").trim();
+        if (!trimmed) return null;
+        if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+          return JSON.parse(trimmed);
+        }
+        const dataLines = trimmed
+          .split(/\r?\n/)
+          .filter(function (line) { return line.startsWith("data:"); })
+          .map(function (line) { return line.slice(5).trim(); })
+          .filter(Boolean);
+        if (dataLines.length > 0) {
+          return JSON.parse(dataLines[dataLines.length - 1]);
+        }
+        return null;
+      }
+
+      async function runLiveRequest() {
+        const url = elEndpoint.value.trim();
+        if (!url) {
+          elRespStatus.className = "check-badge badge-fail";
+          elRespStatus.textContent = "NO URL";
+          elOutResp.textContent = "有効な Streamable HTTP MCP URL を入力してください。";
+          return;
+        }
+
+        let bodyToSend = elPayload.value.trim();
+        try {
+          bodyToSend = JSON.stringify(JSON.parse(bodyToSend));
+        } catch (_err) {
+          elRespStatus.className = "check-badge badge-fail";
+          elRespStatus.textContent = "BAD JSON";
+          elOutResp.textContent = "送信前にJSON構文エラーを修正してください。";
+          return;
+        }
+
+        const headers = {
+          "Content-Type": "application/json",
+          "Accept": "application/json, text/event-stream"
+        };
+        const token = elBearer.value.trim();
+        if (token) {
+          headers["Authorization"] = "Bearer " + token;
+        }
+
+        elBtnRun.disabled = true;
+        elBtnRun.textContent = "送信中...";
+        elRespStatus.className = "check-badge badge-warn";
+        elRespStatus.textContent = "SENDING";
+        elRespMeta.textContent = "POST " + url;
+        elExtractedCard.classList.add("hidden");
+
+        const t0 = performance.now();
+        try {
+          const res = await fetch(url, { method: "POST", headers: headers, body: bodyToSend });
+          const elapsed = Math.round(performance.now() - t0);
+          const rawText = await res.text();
+          const ctype = res.headers.get("content-type") || "unknown";
+          const sessionId = res.headers.get("mcp-session-id") || "—";
+
+          elRespLatency.textContent = "遅延: " + elapsed + " ms";
+          elRespCtype.textContent = "Content-Type: " + ctype;
+          elRespSession.textContent = "Mcp-Session-Id: " + sessionId;
+          elRespMeta.textContent = "HTTP " + res.status + " · " + rawText.length.toLocaleString() + " bytes 受信";
+
+          elRespStatus.className = "check-badge " + (res.ok ? "badge-pass" : "badge-fail");
+          elRespStatus.textContent = res.status + " " + (res.statusText || (res.ok ? "OK" : "ERR"));
+
+          let parsed = null;
+          try {
+            parsed = parseSseOrJson(rawText);
+          } catch (_e) {
+            parsed = null;
+          }
+
+          if (parsed) {
+            elOutResp.textContent = JSON.stringify(parsed, null, 2);
+            const contentArr = parsed && parsed.result && Array.isArray(parsed.result.content) ? parsed.result.content : null;
+            if (contentArr && contentArr[0] && typeof contentArr[0].text === "string") {
+              elOutExtracted.textContent = contentArr[0].text;
+              elExtractedCard.classList.remove("hidden");
+            }
+          } else {
+            elOutResp.textContent = rawText || "(空のボディ)";
+          }
+        } catch (err) {
+          const elapsed = Math.round(performance.now() - t0);
+          elRespStatus.className = "check-badge badge-fail";
+          elRespStatus.textContent = "NETWORK / CORS";
+          elRespLatency.textContent = "遅延: " + elapsed + " ms";
+          elRespCtype.textContent = "Content-Type: —";
+          elRespSession.textContent = "Mcp-Session-Id: —";
+          elRespMeta.textContent = "ブラウザfetchに失敗しました";
+          elOutResp.textContent = "リクエスト失敗: " + (err && err.message ? err.message : String(err)) + "\n\nヒント: 対象サーバーがOPTIONSプリフライトに Access-Control-Allow-Origin を返し、Content-Type, Accept, Authorization, Mcp-Session-Id を許可しているか確認してください。";
+        } finally {
+          elBtnRun.disabled = false;
+          elBtnRun.textContent = "ライブ実行する";
+        }
+      }
+
+      async function copyText(text, btn) {
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch (_err) {
+            copied = false;
+          }
+        }
+        if (!copied) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "readonly");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            copied = document.execCommand("copy");
+          } catch (_err) {
+            copied = false;
+          }
+          document.body.removeChild(ta);
+        }
+        const orig = btn.dataset.origLabel || btn.textContent;
+        btn.dataset.origLabel = orig;
+        btn.textContent = copied ? "コピーしました" : "コピー失敗";
+        if (copied) {
+          btn.classList.add("btn-copied");
+          elCopyLive.textContent = "クリップボードにコピーしました。";
+        }
+        window.setTimeout(function () {
+          btn.textContent = orig;
+          btn.classList.remove("btn-copied");
+        }, 1400);
+      }
+
+      function selectMethod(method) {
+        activeMethod = method;
+        document.querySelectorAll(".method-btn").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-method") === method);
+        });
+        renderDynamicFields();
+        rebuildPayloadFromState();
+      }
+
+      document.querySelectorAll(".method-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          selectMethod(btn.getAttribute("data-method") || "initialize");
+        });
+      });
+
+      document.querySelectorAll(".copy-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const target = document.getElementById(btn.getAttribute("data-copy-target"));
+          if (!target) return;
+          const val = target.tagName === "TEXTAREA" ? target.value : (target.textContent || "");
+          copyText(val, btn);
+        });
+      });
+
+      elEndpoint.addEventListener("input", updateCurl);
+      elBearer.addEventListener("input", updateCurl);
+      elReqId.addEventListener("input", rebuildPayloadFromState);
+      elPayload.addEventListener("input", updateCurl);
+      elBtnRun.addEventListener("click", runLiveRequest);
+      elBtnReset.addEventListener("click", function () {
+        elEndpoint.value = DEFAULT_ENDPOINT;
+        updateCurl();
+      });
+      elBtnSample.addEventListener("click", function () {
+        selectMethod("diagnose_openapi_mcp_migration");
+      });
+
+      renderDynamicFields();
+      rebuildPayloadFromState();
+    })();
+  </script>
+</body>
+</html>

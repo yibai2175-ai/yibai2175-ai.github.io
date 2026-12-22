@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MCPサーバー レイテンシ・コールドスタート＆SLA予算シミュレーター | ActionBridge Labs</title>
+  <meta name="description" content="完全ローカル実行のMCPレイテンシ＆SLA予算計算機。Cloudflare Workers vs Cloud Run vs Stdioのp50/p95/p99遅延内訳・OAuth RFC 9728往復・月額トークンコストを比較し、CI用JSON仕様書を即出力。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/tools/mcp-latency-and-sla-estimator/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/tools/mcp-latency-and-sla-estimator/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/tools/mcp-latency-and-sla-estimator/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/tools/mcp-latency-and-sla-estimator/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="MCPサーバー レイテンシ・コールドスタート＆SLA予算シミュレーター（日本語UI）" />
+  <meta property="og:description" content="Cloudflare Workers・Cloud Run・Stdioをp50/p95/p99 HiDPIグラフ・月額インフラ＆トークン費・SLAスコアで即時比較。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/tools/mcp-latency-and-sla-estimator/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MCPサーバー レイテンシ＆SLA予算シミュレーター" />
+  <meta name="twitter:description" content="p50/p95/p99積み上げCanvasグラフ・月額コスト内訳・mcp-server-benchmark用JSON出力に対応。" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "MCPサーバー レイテンシ・コールドスタート＆SLA予算シミュレーター",
+    "url": "https://yibai2175-ai.github.io/jp/tools/mcp-latency-and-sla-estimator/",
+    "inLanguage": "ja",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Any (client-side web browser)",
+    "browserRequirements": "Requires JavaScript",
+    "isAccessibleForFree": true,
+    "description": "Cloudflare Workers・Google Cloud Run・ローカルStdioのMCPサーバー遅延（p50/p95/p99）、コールドスタート影響、OAuth 2.1 RFC 9728往復、月間LLMトークン費・インフラ費を試算する無料ブラウザシミュレーター。",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "featureList": [
+      "Cloudflare Workers vs Google Cloud Run vs ローカルStdioの並列レイテンシモデル",
+      "ツール数・ペイロードKB・OAuth RFC 9728往復・セッションターン・月間リクエスト数のスライダー",
+      "p50/p95/p99内訳とSLA目標線を可視化するHiDPI Canvas積み上げ棒グラフ＋ホバーツールチップ",
+      "月額インフラ・トークン費用内訳と0〜100 SLA準備スコア",
+      "mcp-server-benchmark CI互換のmcp-sla-spec.jsonコピー＆ダウンロード"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Remote MCPサーバーでは Cloudflare Workers と Cloud Run のどちらが適していますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "ステートレスなStreamable HTTP MCPサーバーでは、V8アイソレートでコールドスタートが小さくエッジから低遅延応答できるCloudflare Workersが有利です。ネイティブバイナリやVPC接続、長時間タイムアウトが必要な場合はCloud Run（必要に応じmin-instances=1）が適しています。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "なぜOAuth RFC 9728の往復遅延は主に p95/p99 に現れるのですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "トークン取得後の通常リクエストはローカルJWT/KV検証だけで高速に完了します。一方、初回セッションやトークン期限切れ時のみ401 WWW-Authenticate・メタデータ探索・トークン交換が発生し、裾の遅延（p95/p99）を押し上げます。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "出力したJSON仕様書を使って実サーバーをベンチマークできますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "はい。mcp-sla-spec.jsonを保存し、MIT公開CLI yibai2175-ai/mcp-server-benchmark をローカルやGitHub Actionsで実行すれば、実測のコールド/ウォーム初期化遅延・tools/listサイズ・CORS/RFC 9728準拠を検証できます。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    html, body { max-width:100%; overflow-x:clip; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.62; min-height:100vh; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code { font-family:ui-monospace,SFMono-Regular,monospace; font-size:0.92em; color:#bae6fd; overflow-wrap:anywhere; }
+    .wrap { max-width:1180px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:28px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; overflow-wrap:anywhere; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.1em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(25px,4vw,38px); line-height:1.22; margin:8px 0 12px; max-width:880px; color:#fff; }
+    h2 { font-size:19px; margin:0 0 10px; color:#fff; }
+    h3 { font-size:15px; margin:0; color:#fff; }
+    .lead { color:var(--muted); font-size:15.5px; max-width:800px; margin:0 0 20px; overflow-wrap:anywhere; }
+    .privacy-pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; padding:4px 10px; border-radius:999px; background:#06281e; border:1px solid rgba(52,211,153,0.35); color:var(--emerald); margin-bottom:18px; max-width:100%; overflow-wrap:anywhere; }
+    .tool-layout { display:grid; grid-template-columns:minmax(min(290px, 100%),360px) minmax(0,1fr); gap:20px; align-items:start; margin-top:10px; }
+    .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:16px; padding:20px; min-width:0; }
+    .panel-sticky { position:sticky; top:18px; }
+    .presets { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+    .preset-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:999px; padding:6px 11px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; transition:border-color 0.15s ease, background 0.15s ease, color 0.15s ease; }
+    .preset-btn:hover { border-color:var(--cyan); color:#fff; }
+    .preset-btn.active { background:#102546; border-color:var(--cyan); color:#fff; }
+    .field { margin-bottom:15px; }
+    .slider-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap; }
+    .slider-head label { font-size:12.5px; font-weight:700; color:#e2e8f0; }
+    .slider-val { font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; font-weight:700; color:var(--cyan); background:#030a18; border:1px solid var(--border); padding:2px 8px; border-radius:6px; white-space:nowrap; }
+    input[type="range"] { width:100%; height:6px; border-radius:999px; background:#162848; outline:none; accent-color:var(--cyan); cursor:pointer; }
+    .field-hint { font-size:11.5px; color:var(--muted); margin-top:4px; line-height:1.42; overflow-wrap:anywhere; }
+    .control-row { display:grid; grid-template-columns:1fr; gap:10px; margin-bottom:14px; }
+    select { width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:#030a18; color:#f1f5f9; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; outline:none; }
+    select:focus { border-color:var(--cyan); }
+    .seg-group { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:4px; }
+    .seg-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:8px; padding:7px 4px; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; font-weight:700; cursor:pointer; transition:border-color 0.15s ease, background 0.15s ease; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .seg-btn:hover { border-color:var(--cyan); color:#fff; }
+    .seg-btn.active { background:#102546; border-color:var(--cyan); color:#fff; }
+    .toggle-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 11px; border-radius:10px; background:#030a18; border:1px solid var(--border); margin-top:6px; font-size:12px; color:#cbd5e1; cursor:pointer; }
+    .toggle-row input { width:16px; height:16px; accent-color:var(--emerald); cursor:pointer; flex-shrink:0; }
+    .outputs { display:grid; gap:16px; min-width:0; }
+    .score-banner { display:grid; grid-template-columns:auto minmax(0,1fr); gap:18px; align-items:center; background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:14px; padding:18px; min-width:0; }
+    .score-banner.is-pass { border-top:3px solid var(--emerald); }
+    .score-banner.is-warn { border-top:3px solid var(--amber); }
+    .score-banner.is-fail { border-top:3px solid var(--rose); }
+    .score-ring { width:86px; height:86px; border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; border:2px solid var(--emerald); background:#06281e; flex-shrink:0; }
+    .score-ring.warn { border-color:var(--amber); background:#2a1d06; }
+    .score-ring.fail { border-color:var(--rose); background:#2e0f1c; }
+    .score-num { font-size:28px; font-weight:800; line-height:1; color:#fff; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .score-denom { font-size:11px; color:var(--muted); font-family:ui-monospace,SFMono-Regular,monospace; margin-top:2px; }
+    .verdict-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:6px; }
+    .verdict-badge { font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; font-weight:800; padding:3px 10px; border-radius:999px; letter-spacing:0.06em; }
+    .verdict-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.45); }
+    .verdict-warn { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.45); }
+    .verdict-fail { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.5); }
+    .sev-grid { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+    .sev-pill { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 9px; border-radius:8px; border:1px solid var(--border); background:#030a18; color:#cbd5e1; }
+    .sev-pill strong { color:#fff; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+    .kpi-card { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:12px 13px; min-width:0; }
+    .kpi-label { font-size:10.5px; font-family:ui-monospace,SFMono-Regular,monospace; color:var(--muted); letter-spacing:0.04em; }
+    .kpi-val { font-size:18.5px; font-weight:800; font-family:ui-monospace,SFMono-Regular,monospace; color:#fff; margin-top:3px; line-height:1.15; overflow-wrap:anywhere; }
+    .kpi-val.cyan { color:var(--cyan); }
+    .kpi-val.emerald { color:var(--emerald); }
+    .kpi-val.amber { color:var(--amber); }
+    .kpi-val.violet { color:var(--violet); }
+    .kpi-sub { font-size:11px; color:var(--muted); margin-top:3px; overflow-wrap:anywhere; }
+    .out-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; min-width:0; }
+    .out-card-accent { border-top:3px solid var(--cyan); }
+    .out-card-emerald { border-top:3px solid var(--emerald); }
+    .out-card-amber { border-top:3px solid var(--amber); }
+    .out-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+    .out-meta { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; color:var(--muted); overflow-wrap:anywhere; }
+    .chart-stage { position:relative; width:100%; max-width:100%; background:#030a18; border:1px solid var(--border); border-radius:12px; padding:8px; overflow:hidden; }
+    canvas#latency-canvas { display:block; width:100%; max-width:100%; height:330px; cursor:crosshair; }
+    .chart-tooltip { position:absolute; pointer-events:none; display:none; z-index:10; min-width:170px; max-width:calc(100% - 16px); background:#0b162c; border:1px solid rgba(56,189,248,0.55); border-radius:10px; padding:9px 11px; font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; color:#e2e8f0; box-shadow:0 12px 30px rgba(0,0,0,0.55); line-height:1.45; }
+    .chart-legend { display:flex; flex-wrap:wrap; gap:12px; margin-top:10px; font-size:11.5px; color:var(--muted); font-family:ui-monospace,SFMono-Regular,monospace; }
+    .dot { display:inline-block; width:9px; height:9px; border-radius:3px; margin-right:5px; vertical-align:middle; }
+    .gauge-track { width:100%; height:14px; border-radius:999px; background:#030a18; border:1px solid var(--border); overflow:hidden; display:flex; margin-top:8px; }
+    .gauge-seg { height:100%; transition:width 0.25s ease; }
+    .cost-rows { display:grid; gap:7px; margin-top:12px; }
+    .cost-row { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding:8px 11px; background:#030a18; border:1px solid var(--border); border-radius:9px; font-size:12.5px; color:#cbd5e1; overflow-wrap:anywhere; }
+    .cost-row strong { font-family:ui-monospace,SFMono-Regular,monospace; color:#fff; }
+    .table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:10px; background:#030a18; max-width:100%; }
+    table { width:100%; border-collapse:collapse; font-size:12.5px; min-width:650px; }
+    th, td { text-align:left; padding:10px 10px; border-bottom:1px solid rgba(30,51,87,0.75); vertical-align:middle; }
+    th { font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.04em; color:var(--muted); background:#081225; white-space:nowrap; }
+    tr:last-child td { border-bottom:0; }
+    tr.active-row { background:rgba(56,189,248,0.08); }
+    .mono { font-family:ui-monospace,SFMono-Regular,monospace; white-space:nowrap; }
+    .check-badge { display:inline-block; font-family:ui-monospace,SFMono-Regular,monospace; font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:6px; white-space:nowrap; }
+    .badge-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.35); }
+    .badge-warn { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.45); }
+    .badge-fail { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.45); }
+    .code-box { margin:0; background:#030a18; border:1px solid var(--border); border-radius:10px; padding:14px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; line-height:1.48; color:#bae6fd; white-space:pre-wrap; word-break:break-word; max-height:310px; overflow-y:auto; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 13px; border-radius:9px; font-weight:700; font-size:12.5px; border:1px solid var(--border); color:#fff; background:var(--panel-alt); cursor:pointer; font-family:inherit; text-decoration:none; transition:border-color 0.15s ease, background 0.15s ease; max-width:100%; }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-lg { padding:11px 18px; font-size:14px; border-radius:10px; }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-primary:hover { background:#7dd3fc; border-color:#7dd3fc; }
+    .btn-emerald { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-emerald:hover { background:#6ee7b7; border-color:#6ee7b7; }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-amber:hover { background:#fbbf24; border-color:#fbbf24; }
+    .btn-copied { background:#06281e; border-color:var(--emerald); color:var(--emerald); }
+    .tool-layout > *, .score-banner > div, .out-card > * { min-width:0; }
+    .booth-note { margin-top:24px; background:#081a30; border:1px solid rgba(56,189,248,0.38); border-left:4px solid var(--cyan); border-radius:12px; padding:14px 16px; font-size:13.5px; color:#e0f2fe; overflow-wrap:anywhere; }
+    .cta-band { margin-top:24px; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(270px, 100%),1fr)); gap:16px; }
+    .cta-card { background:linear-gradient(160deg,#12203f 0%,#0b152a 100%); border:1px solid var(--border); border-radius:16px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; min-width:0; overflow-wrap:anywhere; }
+    .cta-card-featured { border-color:rgba(245,158,11,0.65); }
+    .cta-card p { color:var(--muted); font-size:14px; margin:6px 0 14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .price { font-weight:800; color:#fff; font-size:21px; margin:2px 0 4px; }
+    .price span { color:var(--amber); font-size:12.5px; font-weight:600; display:block; margin-top:2px; }
+    .cta-btns { display:flex; flex-wrap:wrap; gap:10px; }
+    .faq-section { margin-top:34px; background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:22px; }
+    .faq-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:14px; }
+    .faq-item { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:14px 16px; min-width:0; overflow-wrap:anywhere; }
+    .faq-item h3 { font-size:14px; color:#f8fafc; margin:0 0 6px; }
+    .faq-item p { font-size:13px; color:var(--muted); margin:0; line-height:1.55; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:980px) {
+      .tool-layout { grid-template-columns:1fr; }
+      .panel-sticky { position:static; }
+      .kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @media (max-width:600px) {
+      .wrap { padding:24px 14px 56px; }
+      .panel, .out-card, .cta-card, .score-banner, .faq-section { padding:14px; }
+      .score-banner { grid-template-columns:1fr; gap:12px; }
+      .score-ring { width:100%; height:64px; flex-direction:row; gap:8px; }
+      .faq-grid { grid-template-columns:1fr; }
+      canvas#latency-canvas { height:310px; }
+      .btn-lg { width:100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
+      <nav aria-label="メインナビゲーション">
+        <a href="/jp/">JPハブ</a>
+        <a href="/jp/tools/">日本語ツール20種</a>
+        <a href="/jp/tools/mcp-security-scanner/">セキュリティ検査</a>
+        <a href="/jp/tools/mcp-token-budget-calculator/">トークン予算</a>
+        <a href="/jp/tools/mcp-config-doctor/">設定ドクター</a>
+        <a href="/tools/mcp-latency-and-sla-estimator/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / <a href="/jp/tools/">日本語ツール20種</a> / MCPレイテンシ＆SLA予算計算機</div>
+
+    <section>
+      <div class="kicker">パフォーマンス試算 · p50 / p95 / p99 · Cloudflare Workers vs Cloud Run vs Stdio</div>
+      <h1>MCPサーバー レイテンシ・コールドスタート＆SLA予算シミュレーター</h1>
+      <p class="lead">
+        本番デプロイ前にStreamable HTTPとローカルStdioの遅延特性をモデル化。ツール数・ペイロードKB・OAuth RFC 9728往復・セッションターン数・月間リクエスト数を調整し、<code>p50</code>/<code>p95</code>/<code>p99</code> 遅延・LLMトークン費・クラウド料金を比較してCI対応 <code>.json</code> SLA仕様書を出力できます。
+      </p>
+      <div class="privacy-pill">100%ブラウザ完結 · 外部送信ゼロ · 入力値は端末外に出ません</div>
+    </section>
+
+    <main class="tool-layout">
+      <section class="panel panel-sticky" aria-label="シミュレーター設定">
+        <h2>ワークロード設定</h2>
+        <div class="presets" role="group" aria-label="シナリオプリセット">
+          <button type="button" class="preset-btn active" data-preset="workers-edge">エッジAPI (Workers)</button>
+          <button type="button" class="preset-btn" data-preset="cloudrun-ent">エンタープライズ (Cloud Run)</button>
+          <button type="button" class="preset-btn" data-preset="local-stdio">ローカル開発 (Stdio)</button>
+        </div>
+
+        <div class="field">
+          <label style="display:block;font-size:12.5px;font-weight:700;color:#e2e8f0;margin-bottom:4px;">評価対象ランタイム（SLAスコア基準）</label>
+          <div class="seg-group" role="group" aria-label="ランタイム選択">
+            <button type="button" class="seg-btn active" data-runtime="workers">Workers</button>
+            <button type="button" class="seg-btn" data-runtime="cloudrun">Cloud Run</button>
+            <button type="button" class="seg-btn" data-runtime="stdio">Stdio</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="slider-head">
+            <label for="s-tools">登録MCPツール数（<code>tools/list</code>）</label>
+            <span id="v-tools" class="slider-val">10 tools</span>
+          </div>
+          <input id="s-tools" type="range" min="2" max="40" step="1" value="10" />
+          <div class="field-hint">スキーマ直列化遅延とターンごとのプロンプトトークン消費に影響します。</div>
+        </div>
+
+        <div class="field">
+          <div class="slider-head">
+            <label for="s-payload">平均ペイロードサイズ（KB / call）</label>
+            <span id="v-payload" class="slider-val">8 KB</span>
+          </div>
+          <input id="s-payload" type="range" min="1" max="64" step="1" value="8" />
+          <div class="field-hint">MCPクライアントへ返されるJSON-RPCツール応答の平均サイズ。</div>
+        </div>
+
+        <div class="field">
+          <div class="slider-head">
+            <label for="s-oauth">OAuth RFC 9728 往復回数（コールド時）</label>
+            <span id="v-oauth" class="slider-val">1 RT</span>
+          </div>
+          <input id="s-oauth" type="range" min="0" max="4" step="1" value="1" />
+          <div class="field-hint"><code>401 WWW-Authenticate</code>＋メタデータ探索＋トークン交換は主に <code>p95</code>/<code>p99</code> に効きます。</div>
+        </div>
+
+        <div class="field">
+          <div class="slider-head">
+            <label for="s-turns">エージェント1セッションのターン数</label>
+            <span id="v-turns" class="slider-val">8 turns</span>
+          </div>
+          <input id="s-turns" type="range" min="1" max="25" step="1" value="8" />
+          <div class="field-hint">マルチターンループで <code>tools/list</code> スキーマが再注入される回数。</div>
+        </div>
+
+        <div class="field">
+          <div class="slider-head">
+            <label for="s-requests">月間MCPリクエスト数</label>
+            <span id="v-requests" class="slider-val">250k / mo</span>
+          </div>
+          <input id="s-requests" type="range" min="10" max="2000" step="10" value="250" />
+          <div class="field-hint">月間の <code>tools/call</code>＋<code>initialize</code> 合計リクエスト数（1万〜200万）。</div>
+        </div>
+
+        <div class="control-row">
+          <div>
+            <label for="sel-sla" style="display:block;font-size:12px;font-weight:700;color:#e2e8f0;margin-bottom:4px;">SLA p95 目標上限</label>
+            <select id="sel-sla">
+              <option value="150">150 ms（厳格）</option>
+              <option value="250" selected>250 ms（標準）</option>
+              <option value="400">400 ms（緩和）</option>
+              <option value="800">800 ms（バッチ）</option>
+            </select>
+          </div>
+          <div>
+            <label for="sel-token-price" style="display:block;font-size:12px;font-weight:700;color:#e2e8f0;margin-bottom:4px;">LLM入力トークン単価</label>
+            <select id="sel-token-price">
+              <option value="0.8">$0.80 / 1M（高速軽量）</option>
+              <option value="3" selected>$3.00 / 1M（バランス）</option>
+              <option value="15">$15.00 / 1M（フラッグシップ）</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="toggle-row" for="chk-warm">
+          <span>Cloud Runを常時ウォーム維持（<code>min-instances=1</code>）</span>
+          <input id="chk-warm" type="checkbox" />
+        </label>
+      </section>
+
+      <section class="outputs" aria-label="シミュレーション結果">
+        <div id="score-banner" class="score-banner is-pass" aria-live="polite">
+          <div id="score-ring" class="score-ring">
+            <span id="score-num" class="score-num">92</span>
+            <span class="score-denom">/100</span>
+          </div>
+          <div>
+            <div class="verdict-row">
+              <span id="verdict-badge" class="verdict-badge verdict-pass">PASS</span>
+              <span id="verdict-title" style="font-size:14px;font-weight:700;color:#fff;">Cloudflare Workers は 250 ms p95 SLA を満たしています</span>
+            </div>
+            <div id="verdict-meta" class="out-meta">可用性目標: 99.95% · コールドスタート影響: 小</div>
+            <div class="sev-grid">
+              <span class="sev-pill">p50: <strong id="hdr-p50">0 ms</strong></span>
+              <span class="sev-pill">p95: <strong id="hdr-p95">0 ms</strong></span>
+              <span class="sev-pill">p99: <strong id="hdr-p99">0 ms</strong></span>
+              <span class="sev-pill">目標: <strong id="hdr-target">250 ms</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">インフラ費 / 月</div>
+            <div id="kpi-infra" class="kpi-val emerald">$5.00</div>
+            <div id="kpi-infra-sub" class="kpi-sub">Workers Paid基準</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">LLMトークン費 / 月</div>
+            <div id="kpi-token-cost" class="kpi-val amber">$0</div>
+            <div id="kpi-token-sub" class="kpi-sub">$3.00 / 1M入力時</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">総トークン数 / 月</div>
+            <div id="kpi-tokens-mo" class="kpi-val cyan">0M</div>
+            <div id="kpi-sessions-mo" class="kpi-sub">0 sessions / mo</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">スキーマ / ターン</div>
+            <div id="kpi-schema-tok" class="kpi-val violet">0 tok</div>
+            <div id="kpi-schema-sub" class="kpi-sub">tools/list負荷</div>
+          </div>
+        </div>
+
+        <article class="out-card out-card-accent">
+          <div class="out-head">
+            <div>
+              <h3>1. p50 / p95 / p99 レイテンシ内訳（HiDPI Canvas）</h3>
+              <div class="out-meta">ランタイム別の積み上げms · 棒グラフにホバーすると内訳を表示</div>
+            </div>
+            <div class="out-meta" id="chart-max-meta">Scale: auto ms</div>
+          </div>
+          <div class="chart-stage" id="chart-stage">
+            <canvas id="latency-canvas" width="760" height="330" aria-label="Cloudflare Workers・Cloud Run・Stdioのp50/p95/p99レイテンシ比較グラフ"></canvas>
+            <div id="chart-tooltip" class="chart-tooltip" role="status"></div>
+          </div>
+          <div class="chart-legend">
+            <span><i class="dot" style="background:#38bdf8;"></i>通信 / IPC基盤</span>
+            <span><i class="dot" style="background:#a78bfa;"></i>スキーマ＆JSON応答</span>
+            <span><i class="dot" style="background:#f59e0b;"></i>OAuth RFC 9728往復</span>
+            <span><i class="dot" style="background:#fb7185;"></i>コールドスタート遅延</span>
+            <span><i class="dot" style="background:#34d399;height:2px;border-radius:0;"></i>p95 SLA目標線</span>
+          </div>
+        </article>
+
+        <article class="out-card">
+          <div class="out-head">
+            <div>
+              <h3>2. デプロイ構成比較マトリクス</h3>
+              <div class="out-meta">Streamable HTTP + JSON-RPC 2.0 MCPプロファイルに基づく決定論モデル</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ランタイム</th>
+                  <th>p50</th>
+                  <th>p95</th>
+                  <th>p99</th>
+                  <th>コールド遅延</th>
+                  <th>インフラ/月</th>
+                  <th>SLAスコア</th>
+                  <th>最適用途</th>
+                </tr>
+              </thead>
+              <tbody id="matrix-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="out-card out-card-amber">
+          <div class="out-head">
+            <div>
+              <h3>3. 月額トークン＆インフラ費用サマリー</h3>
+              <div class="out-meta" id="cost-summary-meta">コンピュート料金＋LLMスキーマ/応答トークン消費</div>
+            </div>
+            <div class="mono" style="font-size:15px;font-weight:800;color:#fff;" id="cost-total-pill">$0 / mo</div>
+          </div>
+          <div class="gauge-track" aria-label="月額コスト構成バー">
+            <div id="seg-infra" class="gauge-seg" style="width:10%;background:#34d399;"></div>
+            <div id="seg-schema" class="gauge-seg" style="width:45%;background:#a78bfa;"></div>
+            <div id="seg-payload" class="gauge-seg" style="width:45%;background:#38bdf8;"></div>
+          </div>
+          <div class="chart-legend" style="margin-bottom:8px;">
+            <span><i class="dot" style="background:#34d399;"></i>インフラ計算費</span>
+            <span><i class="dot" style="background:#a78bfa;"></i>スキーマ再注入トークン</span>
+            <span><i class="dot" style="background:#38bdf8;"></i>ツール応答ペイロード</span>
+          </div>
+          <div class="cost-rows" id="cost-rows"></div>
+        </article>
+
+        <article class="out-card out-card-emerald">
+          <div class="out-head">
+            <div>
+              <h3>4. エクスポート用 SLA予算仕様書（<code>.json</code>）</h3>
+              <div class="out-meta"><code>mcp-server-benchmark</code>・GitHub Actionsゲート対応</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="btn-copy-json" class="btn">SLA JSONをコピー</button>
+              <button type="button" id="btn-download-json" class="btn btn-emerald">.jsonダウンロード</button>
+            </div>
+          </div>
+          <pre id="sla-json-output" class="code-box"></pre>
+        </article>
+      </section>
+    </main>
+
+    <div class="booth-note">
+      <strong>日本円目安・BOOTH案内（国内チーム向け）：</strong>
+      GumroadはUSD即時決済に対応しています —
+      <a href="https://yibai4.gumroad.com/l/wzhtph">Pack 06</a>（<code>$19 w/ MCP19</code>・通常<code>$29</code>）、
+      <a href="https://yibai4.gumroad.com/l/tzjabr">48h移行スプリント</a>（<code>$149</code>）、
+      <a href="https://yibai4.gumroad.com/l/hrtmnw">All-Accessバンドル</a>（<code>$45 w/ BUNDLE45</code>・通常<code>$59</code>）、
+      <a href="https://yibai4.gumroad.com/l/lekie">Pack 02</a>（<code>$24</code>）、
+      <a href="https://yibai4.gumroad.com/l/evgdqu">Pack 04</a>（<code>$14 w/ CALC14</code>・通常<code>$19</code>）、
+      <a href="https://yibai4.gumroad.com/l/adsbb">無料スターター</a>（<code>$0+</code>）。
+      BOOTH円建て展開（<strong>¥2,980〜¥59,800</strong>）の請求書・見積相談は <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> までお気軽にご連絡ください。
+    </div>
+
+    <section class="cta-band" aria-label="ベンチマークCLIと本番MCPテンプレート">
+      <div class="cta-card">
+        <div>
+          <span class="tag tag-emerald">OSS CLI · MIT</span>
+          <h2>CIで <code>mcp-server-benchmark</code> を実行</h2>
+          <div class="price">¥0 <span>GitHub · Node.js 22</span></div>
+          <p>
+            実環境のコールド/ウォーム<code>initialize</code>遅延（<code>p50</code>/<code>p95</code>/<code>p99</code>）・<code>tools/list</code>サイズ・CORS・RFC 9728 <code>401</code>ヘッダをSLA JSON基準で自動測定。
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-emerald" href="https://github.com/yibai2175-ai/mcp-server-benchmark">GitHubで見る →</a>
+        </div>
+      </div>
+
+      <div class="cta-card cta-card-featured">
+        <div>
+          <span class="tag tag-amber">PACK 06 · 監査済みテンプレート集</span>
+          <h2>本番OAuth 2.1 MCPテンプレート</h2>
+          <div class="price">$19 <span>コード MCP19（通常 $29 / BOOTH目安 ¥2,980）</span></div>
+          <p>
+            コンパクトスキーマ・SSRF防御・RFC 9728探索・PKCE <code>S256</code>・<code>dry_run: true</code>標準搭載のNode.js 22 + Cloudflare Workerサーバー集。
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06を入手 →</a>
+        </div>
+      </div>
+
+      <div class="cta-card">
+        <div>
+          <span class="tag">移行代行 · 48時間納品</span>
+          <h2>48h MCP移行代行スプリント</h2>
+          <div class="price">$149 <span>固定価格・ベンチマーク検証済み</span></div>
+          <p>
+            Cloudflare WorkersまたはCloud Run向けに、OAuth 2.1対応・SLA計測レポート・セキュリティ監査済みのRemote MCPサーバーを48時間以内に構築納品。
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-primary" href="https://yibai4.gumroad.com/l/tzjabr">48hスプリントを予約 →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq-section" aria-label="よくある質問">
+      <h2>よくある質問（FAQ）</h2>
+      <div class="faq-grid">
+        <div class="faq-item">
+          <h3>Cloudflare Workers と Cloud Run はどう使い分けますか？</h3>
+          <p>ステートレスなStreamable HTTP MCPサーバーでは、コールドスタートが極めて小さく低コストなCloudflare Workersが有利です。ネイティブバイナリ・VPC・長時間処理が必要な場合はCloud Run（必要に応じ<code>min-instances=1</code>）が向いています。</p>
+        </div>
+        <div class="faq-item">
+          <h3>OAuth RFC 9728往復が主にp95/p99に出る理由は？</h3>
+          <p>初回認証後はローカルJWT/KV検証だけで高速応答しますが、初回セッションやトークン更新時のみ401プローブ・メタデータ取得・トークン交換が走るため、裾遅延（p95/p99）に現れます。</p>
+        </div>
+        <div class="faq-item">
+          <h3>Stdioが最速なのに100/100にならない理由は？</h3>
+          <p>ローカルIPCは極めて低遅延ですが、チーム共有・クラウドエージェント・中央監査ログ・OAuth 2.1スコープ管理に対応できないため、本番運用性と可用性を加味した減点が入ります。</p>
+        </div>
+        <div class="faq-item">
+          <h3>実サーバーをこのSLA仕様書で計測する方法は？</h3>
+          <p><code>mcp-sla-spec.json</code>を保存し、MIT公開CLI <a href="https://github.com/yibai2175-ai/mcp-server-benchmark">mcp-server-benchmark</a> をローカルまたはGitHub Actionsで実行してください。</p>
+        </div>
+      </div>
+    </section>
+
+    <div id="copy-live" class="sr-only" aria-live="polite"></div>
+
+    <footer>
+      <span>&copy; 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>お問い合わせ: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/jp/tools/">日本語ツール20種</a> · <a href="/jp/reports/mcp-2026-compliance-benchmark/">52社ベンチマーク</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const elTools = document.getElementById("s-tools");
+      const elPayload = document.getElementById("s-payload");
+      const elOauth = document.getElementById("s-oauth");
+      const elTurns = document.getElementById("s-turns");
+      const elRequests = document.getElementById("s-requests");
+      const elSla = document.getElementById("sel-sla");
+      const elTokenPrice = document.getElementById("sel-token-price");
+      const elWarm = document.getElementById("chk-warm");
+
+      const elVTools = document.getElementById("v-tools");
+      const elVPayload = document.getElementById("v-payload");
+      const elVOauth = document.getElementById("v-oauth");
+      const elVTurns = document.getElementById("v-turns");
+      const elVRequests = document.getElementById("v-requests");
+
+      const elScoreBanner = document.getElementById("score-banner");
+      const elScoreRing = document.getElementById("score-ring");
+      const elScoreNum = document.getElementById("score-num");
+      const elVerdictBadge = document.getElementById("verdict-badge");
+      const elVerdictTitle = document.getElementById("verdict-title");
+      const elVerdictMeta = document.getElementById("verdict-meta");
+      const elHdrP50 = document.getElementById("hdr-p50");
+      const elHdrP95 = document.getElementById("hdr-p95");
+      const elHdrP99 = document.getElementById("hdr-p99");
+      const elHdrTarget = document.getElementById("hdr-target");
+
+      const elKpiInfra = document.getElementById("kpi-infra");
+      const elKpiInfraSub = document.getElementById("kpi-infra-sub");
+      const elKpiTokenCost = document.getElementById("kpi-token-cost");
+      const elKpiTokenSub = document.getElementById("kpi-token-sub");
+      const elKpiTokensMo = document.getElementById("kpi-tokens-mo");
+      const elKpiSessionsMo = document.getElementById("kpi-sessions-mo");
+      const elKpiSchemaTok = document.getElementById("kpi-schema-tok");
+      const elKpiSchemaSub = document.getElementById("kpi-schema-sub");
+
+      const elCanvas = document.getElementById("latency-canvas");
+      const elTooltip = document.getElementById("chart-tooltip");
+      const elChartMaxMeta = document.getElementById("chart-max-meta");
+      const elMatrixTbody = document.getElementById("matrix-tbody");
+      const elCostTotalPill = document.getElementById("cost-total-pill");
+      const elCostSummaryMeta = document.getElementById("cost-summary-meta");
+      const elSegInfra = document.getElementById("seg-infra");
+      const elSegSchema = document.getElementById("seg-schema");
+      const elSegPayload = document.getElementById("seg-payload");
+      const elCostRows = document.getElementById("cost-rows");
+      const elSlaJson = document.getElementById("sla-json-output");
+      const elCopyLive = document.getElementById("copy-live");
+      const btnCopyJson = document.getElementById("btn-copy-json");
+      const btnDownloadJson = document.getElementById("btn-download-json");
+
+      const PRESETS = {
+        "workers-edge": {
+          runtime: "workers",
+          tools: 8,
+          payload: 6,
+          oauth: 1,
+          turns: 6,
+          requestsK: 250,
+          slaMs: 250,
+          tokenPrice: 3.0,
+          keepWarm: false
+        },
+        "cloudrun-ent": {
+          runtime: "cloudrun",
+          tools: 18,
+          payload: 16,
+          oauth: 2,
+          turns: 10,
+          requestsK: 750,
+          slaMs: 400,
+          tokenPrice: 3.0,
+          keepWarm: true
+        },
+        "local-stdio": {
+          runtime: "stdio",
+          tools: 10,
+          payload: 8,
+          oauth: 0,
+          turns: 8,
+          requestsK: 40,
+          slaMs: 150,
+          tokenPrice: 3.0,
+          keepWarm: false
+        }
+      };
+
+      const RUNTIME_META = {
+        workers: { label: "Cloudflare Workers", short: "Workers", bestFit: "エッジ分散・ステートレスOAuth 2.1", availability: "99.95%" },
+        cloudrun: { label: "Cloud Run", short: "Cloud Run", bestFit: "コンテナ・VPC・重量級SDK", availability: "99.9%" },
+        stdio: { label: "Stdio（ローカル）", short: "Stdio", bestFit: "ローカルIDE/CLI・個人開発", availability: "ローカル限定" }
+      };
+
+      let activeRuntime = "workers";
+      let hitBoxes = [];
+      let lastSpecJson = "";
+
+      function round1(n) {
+        return Math.round(n * 10) / 10;
+      }
+
+      function fmtMs(ms) {
+        if (ms >= 1000) return (ms / 1000).toFixed(2) + " s";
+        if (ms >= 100) return Math.round(ms) + " ms";
+        return ms.toFixed(1) + " ms";
+      }
+
+      function fmtMoney(v) {
+        if (v >= 1000) return "$" + Math.round(v).toLocaleString("en-US");
+        if (v >= 100) return "$" + v.toFixed(0);
+        return "$" + v.toFixed(2);
+      }
+
+      function fmtReqK(k) {
+        if (k >= 1000) return (k / 1000).toFixed(k % 1000 === 0 ? 0 : 2) + "M / mo";
+        return k + "k / mo";
+      }
+
+      function computeModel(params) {
+        const tools = params.tools;
+        const payloadKB = params.payload;
+        const oauthRT = params.oauth;
+        const turns = params.turns;
+        const reqs = params.requestsK * 1000;
+        const slaTarget = params.slaMs;
+        const tokenRatePerM = params.tokenPrice;
+        const keepWarm = params.keepWarm;
+
+        const schemaTokensPerTurn = Math.round(tools * 145 + 110);
+        const payloadTokensPerCall = Math.round(payloadKB * 256);
+        const sessionsPerMonth = Math.max(1, Math.round(reqs / turns));
+
+        const monthlySchemaTokens = reqs * schemaTokensPerTurn;
+        const monthlyPayloadTokens = reqs * payloadTokensPerCall;
+        const monthlyTotalTokens = monthlySchemaTokens + monthlyPayloadTokens;
+        const monthlySchemaCost = (monthlySchemaTokens / 1e6) * tokenRatePerM;
+        const monthlyPayloadCost = (monthlyPayloadTokens / 1e6) * tokenRatePerM;
+        const monthlyTokenCost = monthlySchemaCost + monthlyPayloadCost;
+
+        const wNet50 = 18;
+        const wPay50 = tools * 0.42 + payloadKB * 1.05;
+        const wAuth50 = oauthRT > 0 ? 2.5 : 0;
+        const wCold50 = 0;
+
+        const wNet95 = 34;
+        const wPay95 = tools * 0.72 + payloadKB * 1.85;
+        const wAuth95 = oauthRT * 28;
+        const wCold95 = 12 + tools * 0.25;
+
+        const wNet99 = 52;
+        const wPay99 = tools * 1.05 + payloadKB * 2.85;
+        const wAuth99 = oauthRT * 48;
+        const wCold99 = 38 + tools * 0.65;
+
+        const wInfra = 5.0 + Math.max(0, reqs - 10_000_000) * 0.0000003 + (reqs * 0.00000018);
+        const wColdNote = round1(wCold99) + " ms";
+
+        const cNet50 = 32;
+        const cPay50 = tools * 0.55 + payloadKB * 1.3;
+        const cAuth50 = oauthRT > 0 ? 3.5 : 0;
+        const cCold50 = 0;
+
+        const cNet95 = 58;
+        const cPay95 = tools * 0.92 + payloadKB * 2.25;
+        const cAuth95 = oauthRT * 44;
+        const cCold95 = keepWarm ? 26 + tools * 0.8 : 280 + tools * 5.2;
+
+        const cNet99 = 88;
+        const cPay99 = tools * 1.35 + payloadKB * 3.4;
+        const cAuth99 = oauthRT * 76;
+        const cCold99 = keepWarm ? 115 + tools * 2.1 : 640 + tools * 9.5;
+
+        const cEgressGB = (reqs * payloadKB) / (1024 * 1024);
+        const cCompute = (reqs / 1_000_000) * (11.5 + tools * 0.18 + payloadKB * 0.12);
+        const cStandby = keepWarm ? 19.5 : 0;
+        const cEgress = Math.max(0, cEgressGB - 1) * 0.12;
+        const cInfra = cStandby + cCompute + cEgress;
+        const cColdNote = round1(cCold99) + " ms";
+
+        const sNet50 = 1.6;
+        const sPay50 = tools * 0.28 + payloadKB * 0.62;
+        const sAuth50 = 0;
+        const sCold50 = 0;
+
+        const sNet95 = 3.2;
+        const sPay95 = tools * 0.5 + payloadKB * 1.15;
+        const sAuth95 = 0;
+        const sCold95 = 18 + tools * 0.8;
+
+        const sNet99 = 5.4;
+        const sPay99 = tools * 0.78 + payloadKB * 1.7;
+        const sAuth99 = 0;
+        const sCold99 = 165 + tools * 2.8;
+
+        const sInfra = 0;
+        const sColdNote = round1(sCold99) + " ms";
+
+        function pack(key, p50, p95, p99, infra, coldLabel) {
+          const sum = function (b) { return round1(b.net + b.pay + b.auth + b.cold); };
+          const t50 = sum(p50);
+          const t95 = sum(p95);
+          const t99 = sum(p99);
+
+          let score = 100;
+          if (t95 > slaTarget) {
+            const ratio = (t95 - slaTarget) / slaTarget;
+            score -= Math.min(48, Math.round(ratio * 42 + 8));
+          } else {
+            const headroom = (slaTarget - t95) / slaTarget;
+            if (headroom < 0.15) score -= 5;
+          }
+          if (t99 > slaTarget * 2.2) {
+            score -= Math.min(18, Math.round(((t99 - slaTarget * 2.2) / slaTarget) * 10 + 4));
+          }
+          if (tools > 20) score -= Math.min(10, Math.round((tools - 20) * 0.5));
+          if (payloadKB > 24) score -= Math.min(10, Math.round((payloadKB - 24) * 0.25));
+          if (key === "stdio") {
+            score -= 18;
+          } else if (oauthRT === 0) {
+            score -= 12;
+          } else if (oauthRT >= 3) {
+            score -= 5;
+          }
+          if (key === "cloudrun" && !keepWarm && t95 > slaTarget) {
+            score -= 4;
+          }
+          score = Math.max(0, Math.min(100, score));
+          const verdict = score >= 82 && t95 <= slaTarget ? "PASS" : score >= 62 ? "WARN" : "FAIL";
+
+          return {
+            key: key,
+            label: RUNTIME_META[key].label,
+            short: RUNTIME_META[key].short,
+            bestFit: RUNTIME_META[key].bestFit,
+            availability: RUNTIME_META[key].availability,
+            p50: { net: round1(p50.net), pay: round1(p50.pay), auth: round1(p50.auth), cold: round1(p50.cold), total: t50 },
+            p95: { net: round1(p95.net), pay: round1(p95.pay), auth: round1(p95.auth), cold: round1(p95.cold), total: t95 },
+            p99: { net: round1(p99.net), pay: round1(p99.pay), auth: round1(p99.auth), cold: round1(p99.cold), total: t99 },
+            infraMonthlyUsd: round1(infra * 10) / 10,
+            coldPenalty: coldLabel,
+            score: score,
+            verdict: verdict
+          };
+        }
+
+        const runtimes = {
+          workers: pack("workers",
+            { net: wNet50, pay: wPay50, auth: wAuth50, cold: wCold50 },
+            { net: wNet95, pay: wPay95, auth: wAuth95, cold: wCold95 },
+            { net: wNet99, pay: wPay99, auth: wAuth99, cold: wCold99 },
+            wInfra, wColdNote
+          ),
+          cloudrun: pack("cloudrun",
+            { net: cNet50, pay: cPay50, auth: cAuth50, cold: cCold50 },
+            { net: cNet95, pay: cPay95, auth: cAuth95, cold: cCold95 },
+            { net: cNet99, pay: cPay99, auth: cAuth99, cold: cCold99 },
+            cInfra, cColdNote
+          ),
+          stdio: pack("stdio",
+            { net: sNet50, pay: sPay50, auth: sAuth50, cold: sCold50 },
+            { net: sNet95, pay: sPay95, auth: sAuth95, cold: sCold95 },
+            { net: sNet99, pay: sPay99, auth: sAuth99, cold: sCold99 },
+            sInfra, sColdNote
+          )
+        };
+
+        return {
+          params: params,
+          tokens: {
+            schemaTokensPerTurn: schemaTokensPerTurn,
+            payloadTokensPerCall: payloadTokensPerCall,
+            sessionsPerMonth: sessionsPerMonth,
+            monthlySchemaTokens: monthlySchemaTokens,
+            monthlyPayloadTokens: monthlyPayloadTokens,
+            monthlyTotalTokens: monthlyTotalTokens,
+            monthlySchemaCost: monthlySchemaCost,
+            monthlyPayloadCost: monthlyPayloadCost,
+            monthlyTokenCost: monthlyTokenCost
+          },
+          runtimes: runtimes
+        };
+      }
+
+      function drawLatencyChart(model) {
+        const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 3));
+        const rect = elCanvas.parentElement ? elCanvas.parentElement.getBoundingClientRect() : elCanvas.getBoundingClientRect();
+        const width = Math.max(220, Math.floor((rect.width - 18) || 720));
+        const height = width < 460 ? 310 : 330;
+
+        elCanvas.width = width * dpr;
+        elCanvas.height = height * dpr;
+        elCanvas.style.width = "100%";
+        elCanvas.style.height = height + "px";
+
+        const ctx = elCanvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+
+        const padLeft = width < 420 ? 36 : 58;
+        const padRight = 10;
+        const padTop = 26;
+        const padBottom = width < 420 ? 64 : 58;
+        const plotW = Math.max(120, width - padLeft - padRight);
+        const plotH = height - padTop - padBottom;
+
+        const order = ["workers", "cloudrun", "stdio"];
+        const pcts = ["p50", "p95", "p99"];
+
+        let maxVal = model.params.slaMs * 1.15;
+        for (let i = 0; i < order.length; i += 1) {
+          const r = model.runtimes[order[i]];
+          for (let j = 0; j < pcts.length; j += 1) {
+            if (r[pcts[j]].total > maxVal) maxVal = r[pcts[j]].total;
+          }
+        }
+        const mag = Math.pow(10, Math.floor(Math.log10(Math.max(50, maxVal))));
+        const stepUnit = maxVal / mag <= 2 ? mag * 0.5 : maxVal / mag <= 5 ? mag : mag * 2;
+        const yMax = Math.ceil((maxVal * 1.12) / stepUnit) * stepUnit;
+        elChartMaxMeta.textContent = "Y軸: 0 – " + Math.round(yMax) + " ms (DPR " + dpr.toFixed(1) + "×)";
+
+        const ticks = 5;
+        ctx.font = (width < 420 ? "9.5px" : "11px") + " ui-monospace, SFMono-Regular, monospace";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        for (let t = 0; t <= ticks; t += 1) {
+          const val = (yMax / ticks) * t;
+          const y = padTop + plotH - (val / yMax) * plotH;
+          ctx.strokeStyle = t === 0 ? "#2c4673" : "rgba(30, 51, 87, 0.72)";
+          ctx.lineWidth = t === 0 ? 1.5 : 1;
+          ctx.beginPath();
+          ctx.moveTo(padLeft, y);
+          ctx.lineTo(width - padRight, y);
+          ctx.stroke();
+
+          ctx.fillStyle = "#94a3b8";
+          ctx.fillText(Math.round(val) + (width < 420 ? "" : " ms"), padLeft - 6, y);
+        }
+
+        const groupCount = order.length;
+        const groupW = plotW / groupCount;
+        const innerPad = Math.max(4, groupW * 0.12);
+        const usableW = Math.max(24, groupW - innerPad * 2);
+        const barGap = Math.max(2, Math.min(10, usableW * 0.08));
+        const barW = Math.max(8, (usableW - barGap * 2) / 3);
+
+        const segColors = [
+          { key: "net", color: "#38bdf8", name: "通信/IPC" },
+          { key: "pay", color: "#a78bfa", name: "スキーマ＆JSON" },
+          { key: "auth", color: "#f59e0b", name: "OAuth RFC 9728" },
+          { key: "cold", color: "#fb7185", name: "コールド遅延" }
+        ];
+
+        hitBoxes = [];
+
+        for (let i = 0; i < groupCount; i += 1) {
+          const rKey = order[i];
+          const rt = model.runtimes[rKey];
+          const gx = padLeft + i * groupW;
+          const totalGroupBarsW = barW * 3 + barGap * 2;
+          const startX = gx + (groupW - totalGroupBarsW) / 2;
+
+          if (rKey === activeRuntime) {
+            ctx.fillStyle = "rgba(56, 189, 248, 0.06)";
+            ctx.fillRect(gx + 2, padTop, groupW - 4, plotH);
+          }
+
+          for (let j = 0; j < pcts.length; j += 1) {
+            const pKey = pcts[j];
+            const bucket = rt[pKey];
+            const bx = startX + j * (barW + barGap);
+            let curY = padTop + plotH;
+
+            for (let s = 0; s < segColors.length; s += 1) {
+              const seg = segColors[s];
+              const v = bucket[seg.key];
+              if (v <= 0) continue;
+              const h = (v / yMax) * plotH;
+              ctx.fillStyle = seg.color;
+              ctx.fillRect(bx, curY - h, barW, h);
+              curY -= h;
+            }
+
+            const totalH = (bucket.total / yMax) * plotH;
+            const topY = padTop + plotH - totalH;
+            ctx.strokeStyle = "rgba(255,255,255,0.28)";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(bx, topY, barW, Math.max(1, totalH));
+
+            ctx.fillStyle = "#f1f5f9";
+            ctx.font = (width < 420 ? "8.5px" : "10.5px") + " ui-monospace, SFMono-Regular, monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "bottom";
+            const labelTxt = bucket.total >= 1000 ? (bucket.total / 1000).toFixed(1) + "s" : Math.round(bucket.total) + "";
+            ctx.fillText(labelTxt, bx + barW / 2, Math.max(12, topY - 3));
+
+            ctx.fillStyle = pKey === "p95" ? "#38bdf8" : "#94a3b8";
+            ctx.font = (width < 420 ? "8.5px" : "10.5px") + " ui-monospace, SFMono-Regular, monospace";
+            ctx.textBaseline = "top";
+            ctx.fillText(pKey, bx + barW / 2, padTop + plotH + 6);
+
+            hitBoxes.push({
+              x: bx,
+              y: padTop,
+              w: barW,
+              h: plotH,
+              runtimeLabel: rt.label,
+              percentile: pKey,
+              bucket: bucket
+            });
+          }
+
+          ctx.fillStyle = rKey === activeRuntime ? "#ffffff" : "#cbd5e1";
+          ctx.font = (width < 420 ? "bold 10px" : "bold 12px") + " Inter, system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          const gLabel = width < 420 ? rt.short : rt.label;
+          ctx.fillText(gLabel, gx + groupW / 2, padTop + plotH + 26);
+
+          ctx.fillStyle = rt.verdict === "PASS" ? "#34d399" : rt.verdict === "WARN" ? "#f59e0b" : "#fb7185";
+          ctx.font = (width < 420 ? "bold 8.5px" : "bold 9.5px") + " ui-monospace, SFMono-Regular, monospace";
+          ctx.fillText(rt.score + "/100 " + rt.verdict, gx + groupW / 2, padTop + plotH + 43);
+        }
+
+        const slaY = padTop + plotH - (model.params.slaMs / yMax) * plotH;
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = "#34d399";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, slaY);
+        ctx.lineTo(width - padRight, slaY);
+        ctx.stroke();
+        ctx.restore();
+
+        const slaTag = "p95 SLA: " + model.params.slaMs + " ms";
+        ctx.font = "bold 10px ui-monospace, SFMono-Regular, monospace";
+        const tw = ctx.measureText(slaTag).width + 12;
+        const tx = Math.max(padLeft, width - padRight - tw - 2);
+        let ty = Math.max(4, slaY - 22);
+        for (let i = 0; i < hitBoxes.length; i += 1) {
+          const hb = hitBoxes[i];
+          const barLeft = hb.x - 4;
+          const barRight = hb.x + hb.w + 4;
+          if (barRight >= tx && barLeft <= tx + tw) {
+            const barTopY = padTop + plotH - (hb.bucket.total / yMax) * plotH;
+            const labelTopY = barTopY - 20;
+            if (ty + 18 > labelTopY && ty < barTopY + 6) {
+              ty = Math.max(4, labelTopY - 20);
+            }
+          }
+        }
+        if (slaY - (ty + 16) > 8) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(52, 211, 153, 0.5)";
+          ctx.lineWidth = 1;
+          ctx.setLineDash([2, 2]);
+          ctx.beginPath();
+          ctx.moveTo(tx + tw - 10, ty + 16);
+          ctx.lineTo(tx + tw - 10, slaY);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.fillStyle = "#06281e";
+        ctx.strokeStyle = "rgba(52, 211, 153, 0.78)";
+        ctx.lineWidth = 1;
+        ctx.fillRect(tx, ty, tw, 16);
+        ctx.strokeRect(tx, ty, tw, 16);
+        ctx.fillStyle = "#34d399";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(slaTag, tx + 6, ty + 8.5);
+      }
+
+      function clearEl(el) {
+        while (el.firstChild) el.removeChild(el.firstChild);
+      }
+
+      function renderAll() {
+        const params = {
+          tools: Number(elTools.value),
+          payload: Number(elPayload.value),
+          oauth: Number(elOauth.value),
+          turns: Number(elTurns.value),
+          requestsK: Number(elRequests.value),
+          slaMs: Number(elSla.value),
+          tokenPrice: Number(elTokenPrice.value),
+          keepWarm: Boolean(elWarm.checked)
+        };
+
+        elVTools.textContent = params.tools + " tools";
+        elVPayload.textContent = params.payload + " KB";
+        elVOauth.textContent = params.oauth + " RT";
+        elVTurns.textContent = params.turns + " turn" + (params.turns === 1 ? "" : "s");
+        elVRequests.textContent = fmtReqK(params.requestsK);
+
+        const model = computeModel(params);
+        const active = model.runtimes[activeRuntime];
+
+        const cls = active.verdict === "PASS" ? "pass" : active.verdict === "WARN" ? "warn" : "fail";
+        elScoreBanner.className = "score-banner is-" + cls;
+        elScoreRing.className = "score-ring" + (cls === "pass" ? "" : " " + cls);
+        elScoreNum.textContent = String(active.score);
+        elVerdictBadge.className = "verdict-badge verdict-" + cls;
+        elVerdictBadge.textContent = active.verdict;
+        elVerdictTitle.textContent = active.label + " は " + params.slaMs + " ms p95 SLA を" + (active.p95.total <= params.slaMs ? "満たしています" : "超過しています");
+        elVerdictMeta.textContent = "可用性目標: " + active.availability + " · コールドp99遅延: " + active.coldPenalty + " · 負荷: " + fmtReqK(params.requestsK);
+        elHdrP50.textContent = fmtMs(active.p50.total);
+        elHdrP95.textContent = fmtMs(active.p95.total);
+        elHdrP99.textContent = fmtMs(active.p99.total);
+        elHdrTarget.textContent = params.slaMs + " ms";
+
+        elKpiInfra.textContent = fmtMoney(active.infraMonthlyUsd);
+        elKpiInfraSub.textContent = activeRuntime === "workers"
+          ? "Workers Paid＋リクエスト"
+          : activeRuntime === "cloudrun"
+            ? (params.keepWarm ? "min-instances=1＋従量" : "スケールゼロ＋転送量")
+            : "ローカル端末 ($0クラウド)";
+        elKpiTokenCost.textContent = fmtMoney(model.tokens.monthlyTokenCost);
+        elKpiTokenSub.textContent = "$" + params.tokenPrice.toFixed(2) + " / 1M入力時";
+        elKpiTokensMo.textContent = (model.tokens.monthlyTotalTokens / 1e6).toFixed(1) + "M";
+        elKpiSessionsMo.textContent = model.tokens.sessionsPerMonth.toLocaleString("en-US") + " sessions / mo";
+        elKpiSchemaTok.textContent = model.tokens.schemaTokensPerTurn.toLocaleString("en-US") + " tok";
+        elKpiSchemaSub.textContent = params.tools + " tools × " + params.turns + " turns";
+
+        drawLatencyChart(model);
+
+        clearEl(elMatrixTbody);
+        ["workers", "cloudrun", "stdio"].forEach(function (k) {
+          const r = model.runtimes[k];
+          const tr = document.createElement("tr");
+          if (k === activeRuntime) tr.className = "active-row";
+          const cells = [
+            { text: r.label, bold: true },
+            { text: fmtMs(r.p50.total), mono: true },
+            { text: fmtMs(r.p95.total), mono: true, color: r.p95.total <= params.slaMs ? "#34d399" : "#fb7185" },
+            { text: fmtMs(r.p99.total), mono: true },
+            { text: r.coldPenalty, mono: true },
+            { text: fmtMoney(r.infraMonthlyUsd), mono: true },
+            { badge: true, text: r.score + " " + r.verdict, cls: r.verdict === "PASS" ? "badge-pass" : r.verdict === "WARN" ? "badge-warn" : "badge-fail" },
+            { text: r.bestFit }
+          ];
+          for (let c = 0; c < cells.length; c += 1) {
+            const spec = cells[c];
+            const td = document.createElement("td");
+            if (spec.badge) {
+              const span = document.createElement("span");
+              span.className = "check-badge " + spec.cls;
+              span.textContent = spec.text;
+              td.appendChild(span);
+            } else {
+              td.textContent = spec.text;
+              if (spec.mono) td.className = "mono";
+              if (spec.bold) td.style.fontWeight = "700";
+              if (spec.color) td.style.color = spec.color;
+            }
+            tr.appendChild(td);
+          }
+          elMatrixTbody.appendChild(tr);
+        });
+
+        const totalMo = active.infraMonthlyUsd + model.tokens.monthlyTokenCost;
+        const safeDenom = Math.max(0.01, totalMo);
+        const pctInfra = (active.infraMonthlyUsd / safeDenom) * 100;
+        const pctSchema = (model.tokens.monthlySchemaCost / safeDenom) * 100;
+        const pctPayload = (model.tokens.monthlyPayloadCost / safeDenom) * 100;
+        elSegInfra.style.width = pctInfra.toFixed(1) + "%";
+        elSegSchema.style.width = pctSchema.toFixed(1) + "%";
+        elSegPayload.style.width = pctPayload.toFixed(1) + "%";
+        elCostTotalPill.textContent = fmtMoney(totalMo) + " / mo";
+        elCostSummaryMeta.textContent = active.label + " インフラ (" + pctInfra.toFixed(1) + "%) ＋ LLMトークン (" + (pctSchema + pctPayload).toFixed(1) + "%)";
+
+        clearEl(elCostRows);
+        const rows = [
+          ["インフラ計算費（" + active.label + "）", fmtMoney(active.infraMonthlyUsd) + " / 月"],
+          ["LLMスキーマ再注入（" + (model.tokens.monthlySchemaTokens / 1e6).toFixed(1) + "M tok）", fmtMoney(model.tokens.monthlySchemaCost) + " / 月"],
+          ["LLMツール応答ペイロード（" + (model.tokens.monthlyPayloadTokens / 1e6).toFixed(1) + "M tok）", fmtMoney(model.tokens.monthlyPayloadCost) + " / 月"],
+          ["1,000 MCPセッションあたりの概算費用", fmtMoney(totalMo / Math.max(0.001, model.tokens.sessionsPerMonth / 1000))]
+        ];
+        rows.forEach(function (pair) {
+          const div = document.createElement("div");
+          div.className = "cost-row";
+          const s1 = document.createElement("span");
+          s1.textContent = pair[0];
+          const s2 = document.createElement("strong");
+          s2.textContent = pair[1];
+          div.appendChild(s1);
+          div.appendChild(s2);
+          elCostRows.appendChild(div);
+        });
+
+        const slaSpec = {
+          schema: "actionbridge.mcp-sla-spec.v1",
+          generatedBy: "https://yibai2175-ai.github.io/jp/tools/mcp-latency-and-sla-estimator/",
+          compatibleCli: "mcp-server-benchmark",
+          activeRuntime: activeRuntime,
+          workload: {
+            toolCount: params.tools,
+            avgPayloadKB: params.payload,
+            oauthRfc9728RoundTrips: params.oauth,
+            sessionTurns: params.turns,
+            monthlyRequests: params.requestsK * 1000,
+            cloudRunKeepWarm: params.keepWarm,
+            llmInputUsdPerMillionTokens: params.tokenPrice
+          },
+          slaBudget: {
+            targetP95Ms: params.slaMs,
+            targetP99Ms: Math.round(params.slaMs * 2.2),
+            maxSchemaTokensPerTurn: Math.max(1500, model.tokens.schemaTokensPerTurn),
+            activeScore: active.score,
+            activeVerdict: active.verdict,
+            availabilityTarget: active.availability
+          },
+          comparison: {
+            cloudflareWorkers: {
+              p50Ms: model.runtimes.workers.p50.total,
+              p95Ms: model.runtimes.workers.p95.total,
+              p99Ms: model.runtimes.workers.p99.total,
+              infraMonthlyUsd: model.runtimes.workers.infraMonthlyUsd,
+              slaScore: model.runtimes.workers.score,
+              verdict: model.runtimes.workers.verdict
+            },
+            cloudRun: {
+              p50Ms: model.runtimes.cloudrun.p50.total,
+              p95Ms: model.runtimes.cloudrun.p95.total,
+              p99Ms: model.runtimes.cloudrun.p99.total,
+              infraMonthlyUsd: model.runtimes.cloudrun.infraMonthlyUsd,
+              slaScore: model.runtimes.cloudrun.score,
+              verdict: model.runtimes.cloudrun.verdict
+            },
+            stdioLocal: {
+              p50Ms: model.runtimes.stdio.p50.total,
+              p95Ms: model.runtimes.stdio.p95.total,
+              p99Ms: model.runtimes.stdio.p99.total,
+              infraMonthlyUsd: model.runtimes.stdio.infraMonthlyUsd,
+              slaScore: model.runtimes.stdio.score,
+              verdict: model.runtimes.stdio.verdict
+            }
+          },
+          monthlyCostSummary: {
+            activeInfraUsd: active.infraMonthlyUsd,
+            llmSchemaTokensUsd: round1(model.tokens.monthlySchemaCost * 10) / 10,
+            llmPayloadTokensUsd: round1(model.tokens.monthlyPayloadCost * 10) / 10,
+            totalMonthlyUsd: round1(totalMo * 10) / 10,
+            totalInputTokensMillions: round1(model.tokens.monthlyTotalTokens / 1e6)
+          }
+        };
+        lastSpecJson = JSON.stringify(slaSpec, null, 2);
+        elSlaJson.textContent = lastSpecJson;
+      }
+
+      elCanvas.addEventListener("mousemove", function (evt) {
+        const rect = elCanvas.getBoundingClientRect();
+        const x = evt.clientX - rect.left;
+        const y = evt.clientY - rect.top;
+        let hit = null;
+        for (let i = 0; i < hitBoxes.length; i += 1) {
+          const b = hitBoxes[i];
+          if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) {
+            hit = b;
+            break;
+          }
+        }
+        if (!hit) {
+          elTooltip.style.display = "none";
+          return;
+        }
+        const bk = hit.bucket;
+        elTooltip.innerHTML =
+          "<strong style=\"color:#fff;\">" + hit.runtimeLabel + " · " + hit.percentile.toUpperCase() + "</strong><br>" +
+          "合計: <strong style=\"color:#38bdf8;\">" + fmtMs(bk.total) + "</strong><br>" +
+          "通信/IPC: " + fmtMs(bk.net) + "<br>" +
+          "スキーマ/JSON: " + fmtMs(bk.pay) + "<br>" +
+          "OAuth RFC 9728: " + fmtMs(bk.auth) + "<br>" +
+          "コールド遅延: " + fmtMs(bk.cold);
+        elTooltip.style.display = "block";
+        const stageW = elCanvas.parentElement.clientWidth || 700;
+        const tipX = x + 16 + 210 > stageW ? Math.max(8, x - 200) : x + 16;
+        const tipY = Math.max(8, Math.min(200, y - 24));
+        elTooltip.style.left = tipX + "px";
+        elTooltip.style.top = tipY + "px";
+      });
+      elCanvas.addEventListener("mouseleave", function () {
+        elTooltip.style.display = "none";
+      });
+
+      function setRuntime(rt) {
+        activeRuntime = rt;
+        document.querySelectorAll(".seg-btn").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-runtime") === rt);
+        });
+        renderAll();
+      }
+
+      function applyPreset(key) {
+        const p = PRESETS[key];
+        if (!p) return;
+        elTools.value = String(p.tools);
+        elPayload.value = String(p.payload);
+        elOauth.value = String(p.oauth);
+        elTurns.value = String(p.turns);
+        elRequests.value = String(p.requestsK);
+        elSla.value = String(p.slaMs);
+        elTokenPrice.value = String(p.tokenPrice);
+        elWarm.checked = Boolean(p.keepWarm);
+        document.querySelectorAll(".preset-btn").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-preset") === key);
+        });
+        setRuntime(p.runtime);
+      }
+
+      document.querySelectorAll(".preset-btn").forEach(function (b) {
+        b.addEventListener("click", function () { applyPreset(b.getAttribute("data-preset")); });
+      });
+      document.querySelectorAll(".seg-btn").forEach(function (b) {
+        b.addEventListener("click", function () { setRuntime(b.getAttribute("data-runtime")); });
+      });
+
+      [elTools, elPayload, elOauth, elTurns, elRequests, elSla, elTokenPrice, elWarm].forEach(function (el) {
+        el.addEventListener("input", renderAll);
+        el.addEventListener("change", renderAll);
+      });
+
+      async function copyText(text, btn) {
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch (_e) {
+            copied = false;
+          }
+        }
+        if (!copied) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "readonly");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          try { copied = document.execCommand("copy"); } catch (_e) { copied = false; }
+          document.body.removeChild(ta);
+        }
+        const orig = btn.dataset.origLabel || btn.textContent;
+        btn.dataset.origLabel = orig;
+        btn.textContent = copied ? "コピーしました" : "コピー失敗";
+        if (copied) {
+          btn.classList.add("btn-copied");
+          elCopyLive.textContent = "SLA予算JSONをクリップボードにコピーしました。";
+        }
+        window.setTimeout(function () {
+          btn.textContent = orig;
+          btn.classList.remove("btn-copied");
+        }, 1400);
+      }
+
+      btnCopyJson.addEventListener("click", function () {
+        copyText(lastSpecJson, btnCopyJson);
+      });
+      btnDownloadJson.addEventListener("click", function () {
+        if (!lastSpecJson) return;
+        const blob = new Blob([lastSpecJson], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "mcp-sla-spec.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+
+      window.addEventListener("resize", renderAll);
+      applyPreset("workers-edge");
+    })();
+  </script>
+</body>
+</html>

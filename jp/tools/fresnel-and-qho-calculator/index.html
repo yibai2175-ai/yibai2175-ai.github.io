@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>フレネル反射＆量子調和振動子（QHO）計算機・Canvasプロッター | Yibai Studio</title>
+  <meta name="description" content="完全ローカル実行の2タブ物理計算機。光学タブ（スネル則・ブリュースター角・臨界角・フレネルRs/Rp/Ts/Tp曲線＆R+T=1保存則検証）、QHOタブ（n=0..6固有状態|ψ_n(x)|²・コヒーレント波束アニメーション・不確定性積・LaTeXコピー）。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/tools/fresnel-and-qho-calculator/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/tools/fresnel-and-qho-calculator/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/tools/fresnel-and-qho-calculator/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/tools/fresnel-and-qho-calculator/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="フレネル反射＆量子調和振動子（QHO）計算機（日本語UI）" />
+  <meta property="og:description" content="スネル則・ブリュースター角・全反射・フレネル係数と、Hermite-Gaussian固有状態・コヒーレント波束・Fock分布をブラウザだけで即描画。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/tools/fresnel-and-qho-calculator/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="フレネル光学＆量子調和振動子（QHO）計算機" />
+  <meta name="twitter:description" content="光学Rs/Rp/Ts/Tp保存則検証・QHO n=0..6 Canvasプロット・コヒーレント波束アニメ・LaTeXワンクリックコピー。" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "フレネル反射＆量子調和振動子（QHO）計算機",
+    "url": "https://yibai2175-ai.github.io/jp/tools/fresnel-and-qho-calculator/",
+    "inLanguage": "ja",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any (client-side web browser)",
+    "browserRequirements": "Requires JavaScript and HTML5 Canvas",
+    "isAccessibleForFree": true,
+    "description": "光学（スネル則・ブリュースター角・全反射臨界角・フレネルRs/Rp/Ts/Tp・光線図・エネルギー保存検証）と量子調和振動子（Hermite-Gaussian固有状態n=0..6・コヒーレント波束・Fock分布・不確定性積・LaTeX出力）を備えた無料2タブ物理計算機。",
+    "author": {
+      "@type": "Organization",
+      "name": "Yibai Studio",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "featureList": [
+      "光学タブ: スネル則・ブリュースター角・臨界角・フレネルRs/Rp/Ts/Tpプロット・光線図・R+T=1エネルギー保存則チェック",
+      "空気→ガラス・空気→水・空気→ダイヤモンド・ガラス→空気（全反射）・空気→シリコンの5プリセット",
+      "QHOタブ: Hermite-Gaussian |ψ_n(x)|² / 実波動関数 ψ_n(x)（n=0..6）描画",
+      "コヒーレント状態重ね合わせ・時間発展アニメーション・ポアソンFock分布P(k)",
+      "不確定性積（ΔxΔp/ℏ）表示と1クリックLaTeXコピー機能"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "フレネル計算機ではどのようにエネルギー保存則を検証していますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "n1, n2, θ_i, θ_t から振幅反射率・透過率（r_s, t_s, r_p, t_p）を算出し、(n2 cos θ_t)/(n1 cos θ_i) * |t|² で T_s, T_p を独立計算したうえで、|R_s + T_s - 1| と |R_p + T_p - 1| を浮動小数点精度で検証します。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "ブリュースター角と臨界角では何が起きますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "ブリュースター角 θ_B = arctan(n2/n1) ではp偏光反射率 R_p が0になり、反射光は純粋なs偏光になります。n1 > n2 で入射角が臨界角 θ_c = arcsin(n2/n1) 以上になると全反射（R_s = R_p = 1, T_s = T_p = 0）が発生します。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "固有状態とコヒーレント状態で不確定性積が異なる理由は？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "エネルギー固有状態 |n⟩ は ΔxΔp/ℏ = n + 1/2 と量子数nに応じて増大します。一方、コヒーレント状態 |α⟩ は基底状態を平行移動した状態のため、任意の振幅αで最小不確定性 ΔxΔp/ℏ = 1/2 を保ちます。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "時間発展Maxwell FDTDやQHO波束シミュレーションも試せますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "はい。無料の物理実験室 /lab の maxwell_em_wave および quantum_harmonic_oscillator モデルでリアルタイム60fpsシミュレーションを体験できます。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    html, body { max-width:100%; overflow-x:clip; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.62; min-height:100vh; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code { font-family:ui-monospace,SFMono-Regular,monospace; font-size:0.92em; color:#bae6fd; overflow-wrap:anywhere; }
+    .wrap { max-width:1100px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:28px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; overflow-wrap:anywhere; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.1em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(25px,4vw,38px); line-height:1.22; margin:8px 0 12px; max-width:860px; color:#fff; }
+    h2 { font-size:19px; margin:0 0 10px; color:#fff; }
+    h3 { font-size:15px; margin:0; color:#fff; }
+    .lead { color:var(--muted); font-size:15.5px; max-width:800px; margin:0 0 18px; overflow-wrap:anywhere; }
+    .privacy-pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; padding:4px 10px; border-radius:999px; background:#06281e; border:1px solid rgba(52,211,153,0.35); color:var(--emerald); margin-bottom:18px; max-width:100%; overflow-wrap:anywhere; }
+    .tabs { display:flex; flex-wrap:wrap; gap:10px; margin:6px 0 18px; }
+    .tab-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:12px; padding:11px 16px; font-size:13.5px; font-weight:700; cursor:pointer; font-family:inherit; transition:border-color 0.15s ease, background 0.15s ease, color 0.15s ease; display:inline-flex; align-items:center; gap:8px; max-width:100%; text-align:left; }
+    .tab-btn:hover { border-color:var(--cyan); color:#fff; }
+    .tab-btn.active { background:linear-gradient(160deg,#12305c 0%,#0b1d3a 100%); border-color:var(--cyan); color:#fff; box-shadow:0 0 0 2px rgba(56,189,248,0.16); }
+    .tab-tag { font-size:10.5px; font-family:ui-monospace,SFMono-Regular,monospace; padding:2px 6px; border-radius:999px; background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.35); white-space:nowrap; }
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+    .tool-layout { display:grid; grid-template-columns:minmax(min(290px, 100%),360px) minmax(0,1fr); gap:20px; align-items:start; }
+    .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:16px; padding:20px; min-width:0; }
+    .panel-sticky { position:sticky; top:18px; }
+    .field { margin-bottom:15px; }
+    .field-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap; }
+    .field label { font-size:13px; font-weight:700; color:#e2e8f0; }
+    .field-val { font-family:ui-monospace,SFMono-Regular,monospace; font-size:12.5px; color:var(--cyan); font-weight:700; }
+    .field-hint { font-size:11.5px; color:var(--muted); margin-top:4px; line-height:1.42; overflow-wrap:anywhere; }
+    input[type="range"] { width:100%; accent-color:var(--cyan); cursor:pointer; }
+    input[type="number"] { width:84px; padding:5px 8px; border-radius:7px; border:1px solid var(--border); background:#030a18; color:#f1f5f9; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; }
+    input[type="number"]:focus { outline:none; border-color:var(--cyan); }
+    .presets { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:14px; }
+    .preset-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:999px; padding:5px 10px; font-size:11.5px; font-weight:600; cursor:pointer; font-family:inherit; transition:border-color 0.15s ease, background 0.15s ease, color 0.15s ease; }
+    .preset-btn:hover { border-color:var(--cyan); color:#fff; }
+    .preset-btn.active { background:#102546; border-color:var(--cyan); color:#fff; }
+    .n-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; }
+    .n-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:8px; padding:7px 0; font-size:12.5px; font-family:ui-monospace,SFMono-Regular,monospace; font-weight:700; cursor:pointer; }
+    .n-btn:hover { border-color:var(--violet); color:#fff; }
+    .n-btn.active { background:#231b46; border-color:var(--violet); color:#fff; }
+    .seg-group { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .seg-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:8px; padding:7px 10px; font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; font-weight:700; cursor:pointer; }
+    .seg-btn:hover { border-color:var(--cyan); color:#fff; }
+    .seg-btn.active { background:#102546; border-color:var(--cyan); color:#fff; }
+    .toggle-row { display:flex; align-items:center; gap:9px; padding:9px 11px; border-radius:9px; background:#030a18; border:1px solid var(--border); cursor:pointer; margin-bottom:12px; }
+    .toggle-row input { accent-color:var(--amber); width:15px; height:15px; flex-shrink:0; }
+    .toggle-row span { font-size:12.5px; color:#e2e8f0; font-weight:600; overflow-wrap:anywhere; }
+    .outputs { display:grid; gap:16px; min-width:0; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+    .kpi-card { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:12px 13px; min-width:0; overflow-wrap:anywhere; }
+    .kpi-label { font-size:10.5px; font-family:ui-monospace,SFMono-Regular,monospace; color:var(--muted); letter-spacing:0.04em; }
+    .kpi-val { font-size:18px; font-weight:800; font-family:ui-monospace,SFMono-Regular,monospace; color:#fff; margin-top:3px; line-height:1.18; }
+    .kpi-val.emerald { color:var(--emerald); }
+    .kpi-val.cyan { color:var(--cyan); }
+    .kpi-val.amber { color:var(--amber); }
+    .kpi-val.violet { color:var(--violet); }
+    .kpi-val.rose { color:var(--rose); }
+    .kpi-sub { font-size:11px; color:var(--muted); margin-top:3px; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .out-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; min-width:0; }
+    .out-card-accent { border-top:3px solid var(--cyan); }
+    .out-card-violet { border-top:3px solid var(--violet); }
+    .out-card-emerald { border-top:3px solid var(--emerald); }
+    .out-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
+    .out-meta { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; color:var(--muted); overflow-wrap:anywhere; }
+    .canvas-box { position:relative; width:100%; max-width:100%; background:#030a18; border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+    canvas { display:block; width:100%; max-width:100%; height:auto; }
+    .legend-row { display:flex; flex-wrap:wrap; gap:10px 12px; margin-top:9px; font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; color:#cbd5e1; }
+    .swatch { display:inline-block; width:12px; height:3px; border-radius:2px; margin-right:5px; vertical-align:middle; }
+    .swatch-dash { display:inline-block; width:12px; height:0; border-top:2px dashed; margin-right:5px; vertical-align:middle; }
+    .sub-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; min-width:0; }
+    .status-pill { display:inline-flex; align-items:center; gap:5px; font-family:ui-monospace,SFMono-Regular,monospace; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:#06281e; border:1px solid rgba(52,211,153,0.45); color:var(--emerald); }
+    .status-pill.tir { background:#2a1d06; border-color:rgba(245,158,11,0.5); color:var(--amber); }
+    .code-box { margin:0; background:#030a18; border:1px solid var(--border); border-radius:10px; padding:13px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:11.5px; line-height:1.48; color:#bae6fd; white-space:pre-wrap; word-break:break-word; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 13px; border-radius:9px; font-weight:700; font-size:12.5px; border:1px solid var(--border); color:#fff; background:var(--panel-alt); cursor:pointer; font-family:inherit; text-decoration:none; transition:border-color 0.15s ease, background 0.15s ease; max-width:100%; }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn:disabled { opacity:0.45; cursor:not-allowed; }
+    .btn-lg { padding:11px 18px; font-size:14px; border-radius:10px; }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-primary:hover { background:#7dd3fc; border-color:#7dd3fc; }
+    .btn-emerald { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-emerald:hover { background:#6ee7b7; border-color:#6ee7b7; }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-amber:hover { background:#fbbf24; border-color:#fbbf24; }
+    .btn-violet { background:var(--violet); color:#050814; border-color:var(--violet); }
+    .btn-violet:hover { background:#c4b5fd; border-color:#c4b5fd; }
+    .btn-copied { background:#06281e; border-color:var(--emerald); color:var(--emerald); }
+    .action-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+    .booth-note { margin-top:24px; background:#081a30; border:1px solid rgba(56,189,248,0.38); border-left:4px solid var(--cyan); border-radius:12px; padding:14px 16px; font-size:13.5px; color:#e0f2fe; overflow-wrap:anywhere; }
+    .cta-band { margin-top:24px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .cta-card { background:linear-gradient(160deg,#12203f 0%,#0b152a 100%); border:1px solid var(--border); border-radius:16px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; min-width:0; overflow-wrap:anywhere; }
+    .cta-card-featured { border-color:rgba(245,158,11,0.65); }
+    .cta-card p { color:var(--muted); font-size:14px; margin:6px 0 14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-violet { background:#231b46; color:var(--violet); }
+    .price { font-weight:800; color:#fff; font-size:21px; margin:2px 0 4px; }
+    .price span { color:var(--amber); font-size:12.5px; font-weight:600; display:block; margin-top:2px; }
+    .cta-btns { display:flex; flex-wrap:wrap; gap:10px; }
+    .faq-section { margin-top:34px; background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:22px; }
+    .faq-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:14px; }
+    .faq-item { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:14px 16px; min-width:0; overflow-wrap:anywhere; }
+    .faq-item h3 { font-size:14px; color:#f8fafc; margin:0 0 6px; }
+    .faq-item p { font-size:13px; color:var(--muted); margin:0; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:960px) {
+      .tool-layout { grid-template-columns:1fr; }
+      .panel-sticky { position:static; }
+      .sub-grid { grid-template-columns:1fr; }
+      .kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @media (max-width:600px) {
+      .wrap { padding:24px 14px 56px; }
+      .panel, .out-card, .cta-card, .faq-section { padding:14px; }
+      .cta-band, .faq-grid { grid-template-columns:1fr; }
+      .btn-lg { width:100%; }
+      .kpi-grid { grid-template-columns:1fr 1fr; }
+      .kpi-val { font-size:15.5px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
+      <nav aria-label="メインナビゲーション">
+        <a href="/jp/">JPハブ</a>
+        <a href="/jp/tools/">日本語ツール20種</a>
+        <a href="/jp/tools/latex-physics-template-generator/">LaTeX生成</a>
+        <a href="/jp/tools/physics-latex-checker/">LaTeX検査</a>
+        <a href="/jp/tools/sympy-physics-verifier-cheatsheet/">SymPy辞書</a>
+        <a href="/tools/fresnel-and-qho-calculator/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / <a href="/jp/tools/">日本語ツール20種</a> / フレネル光学＆QHO計算機</div>
+
+    <section>
+      <div class="kicker">光学＆量子ワークベンチ · HTML5 Canvas · Lab v6.5 連携</div>
+      <h1>フレネル反射＆量子調和振動子（QHO）計算機</h1>
+      <p class="lead">
+        スネル則・ブリュースター角・全反射臨界角・フレネル <code>R<sub>s</sub>, R<sub>p</sub>, T<sub>s</sub>, T<sub>p</sub></code> 曲線をエネルギー保存則チェック付きで可視化。タブ切替でHermite-Gaussian固有状態 <code>|ψ<sub>n</sub>(x)|²</code>（<code>n = 0..6</code>）・コヒーレント波束 <code>⟨n⟩ = |α|²</code>・不確定性積 <code>ΔxΔp/ℏ</code> をプロットできます。
+      </p>
+      <div class="privacy-pill">100%ブラウザ完結 · 外部送信ゼロ · 倍精度チェック · 1クリックLaTeXコピー</div>
+    </section>
+
+    <div class="tabs" role="tablist" aria-label="物理計算機タブ">
+      <button type="button" id="tab-btn-optics" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-optics">
+        光学: スネル則・ブリュースター角・TIR・フレネル <span class="tab-tag">Tab 1</span>
+      </button>
+      <button type="button" id="tab-btn-qho" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-qho">
+        量子調和振動子 (n = 0..6) <span class="tab-tag">Tab 2</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: OPTICS -->
+    <div id="panel-optics" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-optics">
+      <main class="tool-layout">
+        <section class="panel panel-sticky" aria-label="光学パラメータ">
+          <h2>界面パラメータ</h2>
+          <div class="presets" role="group" aria-label="光学媒質プリセット">
+            <button type="button" class="preset-btn active" data-opt-preset="air-glass">空気 → ガラス</button>
+            <button type="button" class="preset-btn" data-opt-preset="air-water">空気 → 水</button>
+            <button type="button" class="preset-btn" data-opt-preset="air-diamond">空気 → ダイヤ</button>
+            <button type="button" class="preset-btn" data-opt-preset="glass-air">ガラス → 空気 (TIR)</button>
+            <button type="button" class="preset-btn" data-opt-preset="air-si">空気 → Si</button>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="opt-n1">入射側屈折率 <code>n₁</code></label>
+              <input type="number" id="opt-n1-num" min="1.00" max="3.60" step="0.001" value="1.000" aria-label="入射側屈折率の数値入力" />
+            </div>
+            <input type="range" id="opt-n1" min="1.00" max="3.60" step="0.001" value="1.000" />
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="opt-n2">透過側屈折率 <code>n₂</code></label>
+              <input type="number" id="opt-n2-num" min="1.00" max="3.60" step="0.001" value="1.520" aria-label="透過側屈折率の数値入力" />
+            </div>
+            <input type="range" id="opt-n2" min="1.00" max="3.60" step="0.001" value="1.520" />
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="opt-theta">入射角 <code>θᵢ</code>（度）</label>
+              <input type="number" id="opt-theta-num" min="0" max="89.9" step="0.1" value="45.0" aria-label="入射角の数値入力" />
+            </div>
+            <input type="range" id="opt-theta" min="0" max="89.9" step="0.1" value="45.0" />
+            <div class="field-hint">0°〜89.9°でドラッグするか、下のボタンでブリュースター角・臨界角へ即スナップ。</div>
+          </div>
+
+          <div class="action-row">
+            <button type="button" id="btn-snap-brewster" class="btn btn-emerald">θ<sub>B</sub>へスナップ</button>
+            <button type="button" id="btn-snap-critical" class="btn btn-amber" disabled>θ<sub>c</sub> (TIR)</button>
+            <button type="button" id="btn-snap-45" class="btn">45.0°</button>
+          </div>
+        </section>
+
+        <section class="outputs" aria-label="光学計算結果">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">屈折角 θₜ</div>
+              <div id="kpi-theta-t" class="kpi-val cyan">27.7°</div>
+              <div id="kpi-regime" class="kpi-sub">部分反射</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">ブリュースター角 θ_B</div>
+              <div id="kpi-theta-b" class="kpi-val emerald">56.7°</div>
+              <div class="kpi-sub">arctan(n₂/n₁), Rₚ = 0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">臨界角 θ_c</div>
+              <div id="kpi-theta-c" class="kpi-val amber">なし</div>
+              <div id="kpi-theta-c-sub" class="kpi-sub">n₁ &gt; n₂ が必要</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">s偏光 (Rₛ / Tₛ)</div>
+              <div id="kpi-rs-ts" class="kpi-val">9.2% / 90.8%</div>
+              <div id="kpi-rs-amp" class="kpi-sub">rₛ = -0.303</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">p偏光 (Rₚ / Tₚ)</div>
+              <div id="kpi-rp-tp" class="kpi-val violet">0.8% / 99.2%</div>
+              <div id="kpi-rp-amp" class="kpi-sub">rₚ = +0.092</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">エネルギー保存</div>
+              <div id="kpi-energy" class="kpi-val emerald">PASS</div>
+              <div id="kpi-energy-sub" class="kpi-sub">|R+T-1| = 0.0e+0</div>
+            </div>
+          </div>
+
+          <article class="out-card out-card-accent">
+            <div class="out-head">
+              <div>
+                <h3>1. フレネル電力反射率・透過率 vs 入射角</h3>
+                <div class="out-meta" id="fresnel-meta">非偏光平均 R_avg = 5.0% · T_avg = 95.0%</div>
+              </div>
+              <span id="optics-badge" class="status-pill">R + T = 1 検証OK</span>
+            </div>
+            <div class="canvas-box">
+              <canvas id="fresnel-canvas" width="760" height="360" aria-label="フレネル反射率・透過率プロット"></canvas>
+            </div>
+            <div class="legend-row">
+              <span><i class="swatch" style="background:#38bdf8;"></i>Rₛ (TE)</span>
+              <span><i class="swatch" style="background:#a78bfa;"></i>Rₚ (TM)</span>
+              <span><i class="swatch" style="background:#34d399;"></i>Tₛ</span>
+              <span><i class="swatch" style="background:#f59e0b;"></i>Tₚ</span>
+              <span><i class="swatch-dash" style="border-color:#94a3b8;"></i>R_avg</span>
+              <span><i class="swatch-dash" style="border-color:#34d399;"></i>θ_B</span>
+              <span><i class="swatch-dash" style="border-color:#fb7185;"></i>θ_c (TIR)</span>
+            </div>
+          </article>
+
+          <div class="sub-grid">
+            <article class="out-card out-card-emerald">
+              <div class="out-head">
+                <div>
+                  <h3>2. リアルタイム光線図</h3>
+                  <div class="out-meta">スネル界面断面</div>
+                </div>
+              </div>
+              <div class="canvas-box">
+                <canvas id="snell-canvas" width="380" height="270" aria-label="スネル則の光線図"></canvas>
+              </div>
+            </article>
+
+            <article class="out-card">
+              <div class="out-head">
+                <div>
+                  <h3>3. 検証済み LaTeX サマリー</h3>
+                  <div class="out-meta">RevTeX / AMS対応</div>
+                </div>
+                <button type="button" id="btn-copy-optics-latex" class="btn btn-primary">LaTeXコピー</button>
+              </div>
+              <pre id="optics-latex" class="code-box"></pre>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- TAB 2: QHO -->
+    <div id="panel-qho" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-qho">
+      <main class="tool-layout">
+        <section class="panel panel-sticky" aria-label="量子調和振動子パラメータ">
+          <h2>振動子パラメータ</h2>
+          <div class="presets" role="group" aria-label="QHOプリセット">
+            <button type="button" class="preset-btn active" data-qho-preset="ground">基底 (n=0)</button>
+            <button type="button" class="preset-btn" data-qho-preset="excited3">励起 (n=3)</button>
+            <button type="button" class="preset-btn" data-qho-preset="high6">高励起 (n=6)</button>
+            <button type="button" class="preset-btn" data-qho-preset="coherent2">コヒーレント |α=2.0⟩</button>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label>量子数 <code>n</code> (0..6)</label>
+              <span id="qho-n-val" class="field-val">n = 0</span>
+            </div>
+            <div class="n-grid" role="group" aria-label="量子数n選択">
+              <button type="button" class="n-btn active" data-n="0">0</button>
+              <button type="button" class="n-btn" data-n="1">1</button>
+              <button type="button" class="n-btn" data-n="2">2</button>
+              <button type="button" class="n-btn" data-n="3">3</button>
+              <button type="button" class="n-btn" data-n="4">4</button>
+              <button type="button" class="n-btn" data-n="5">5</button>
+              <button type="button" class="n-btn" data-n="6">6</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="qho-omega">角振動数 <code>ω</code>（自然単位 ℏ = m = 1）</label>
+              <span id="qho-omega-val" class="field-val">1.00</span>
+            </div>
+            <input type="range" id="qho-omega" min="0.5" max="3.0" step="0.05" value="1.0" />
+          </div>
+
+          <div class="field">
+            <label id="qho-view-label">表示モード</label>
+            <div class="seg-group" role="group" aria-labelledby="qho-view-label">
+              <button type="button" class="seg-btn active" data-qho-view="prob">|ψₙ(x)|²</button>
+              <button type="button" class="seg-btn" data-qho-view="wave">ψₙ(x) 実部</button>
+            </div>
+          </div>
+
+          <label class="toggle-row">
+            <input type="checkbox" id="qho-show-coherent" checked />
+            <span>コヒーレント波束 |ψ<sub>α</sub>(x,t)|² を重ね描き</span>
+          </label>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="qho-alpha">コヒーレント振幅 <code>|α|</code></label>
+              <span id="qho-alpha-val" class="field-val">1.50</span>
+            </div>
+            <input type="range" id="qho-alpha" min="0.0" max="3.0" step="0.05" value="1.5" />
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="qho-phase">位相 <code>ωt</code> (rad)</label>
+              <span id="qho-phase-val" class="field-val">0.00</span>
+            </div>
+            <input type="range" id="qho-phase" min="0" max="6.283" step="0.02" value="0.0" />
+          </div>
+
+          <div class="action-row">
+            <button type="button" id="btn-qho-play" class="btn btn-violet">アニメーション再生</button>
+            <button type="button" id="btn-qho-reset" class="btn">t = 0 リセット</button>
+          </div>
+        </section>
+
+        <section class="outputs" aria-label="QHO計算結果">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">エネルギー Eₙ</div>
+              <div id="kpi-en" class="kpi-val violet">0.50 ℏω</div>
+              <div id="kpi-en-sub" class="kpi-sub">(n + 1/2)ℏω · 節 0個</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">固有状態 ΔxΔp/ℏ</div>
+              <div id="kpi-unc-n" class="kpi-val emerald">0.500</div>
+              <div class="kpi-sub">最小下限: 0.500</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">平均占有数 ⟨n⟩</div>
+              <div id="kpi-mean-n" class="kpi-val amber">2.250</div>
+              <div id="kpi-mean-sub" class="kpi-sub">⟨n⟩ = |α|² · Δn = 1.50</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">コヒーレント ΔxΔp/ℏ</div>
+              <div id="kpi-unc-a" class="kpi-val emerald">0.500</div>
+              <div class="kpi-sub">最小不確定性を飽和</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">規格化 ∫|ψₙ|²dx</div>
+              <div id="kpi-norm" class="kpi-val cyan">1.00000</div>
+              <div class="kpi-sub">シンプソン積分検証</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">真空確率 P(0)</div>
+              <div id="kpi-p0" class="kpi-val">0.1054</div>
+              <div class="kpi-sub">exp(-|α|²)</div>
+            </div>
+          </div>
+
+          <article class="out-card out-card-violet">
+            <div class="out-head">
+              <div>
+                <h3>1. ポテンシャル井戸・エネルギー準位・Hermite-Gaussian状態</h3>
+                <div class="out-meta" id="qho-meta">選択準位 n = 0 · 古典折り返し点 x = ±1.00</div>
+              </div>
+              <span class="status-pill">NORM = 1.000 検証OK</span>
+            </div>
+            <div class="canvas-box">
+              <canvas id="qho-canvas" width="760" height="390" aria-label="量子調和振動子のポテンシャル井戸と確率密度プロット"></canvas>
+            </div>
+            <div class="legend-row">
+              <span><i class="swatch" style="background:#a78bfa;"></i>固有状態 (n)</span>
+              <span><i class="swatch" style="background:#f59e0b;"></i>コヒーレント |ψ<sub>α</sub>(x,t)|²</span>
+              <span><i class="swatch" style="background:#38bdf8;"></i>ポテンシャル V(x) = ½ω²x²</span>
+              <span><i class="swatch-dash" style="border-color:#64748b;"></i>準位 E₀..E₆</span>
+            </div>
+          </article>
+
+          <div class="sub-grid">
+            <article class="out-card out-card-accent">
+              <div class="out-head">
+                <div>
+                  <h3>2. コヒーレント状態 Fock分布 P(k)</h3>
+                  <div class="out-meta">ポアソン分布: e<sup>-|α|²</sup> |α|<sup>2k</sup> / k!</div>
+                </div>
+              </div>
+              <div class="canvas-box">
+                <canvas id="fock-canvas" width="380" height="260" aria-label="コヒーレント状態Fock数分布棒グラフ"></canvas>
+              </div>
+            </article>
+
+            <article class="out-card out-card-emerald">
+              <div class="out-head">
+                <div>
+                  <h3>3. 検証済み LaTeX サマリー</h3>
+                  <div class="out-meta">Hermite-Gaussian＆コヒーレント式</div>
+                </div>
+                <button type="button" id="btn-copy-qho-latex" class="btn btn-primary">LaTeXコピー</button>
+              </div>
+              <pre id="qho-latex" class="code-box"></pre>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="booth-note">
+      <strong>日本円目安・BOOTH案内（国内チーム向け）：</strong>
+      GumroadはUSD即時決済に対応しています —
+      <a href="https://yibai4.gumroad.com/l/lekie">Pack 02</a>（<code>$24</code>）、
+      <a href="https://yibai4.gumroad.com/l/evgdqu">Pack 04</a>（<code>$14 w/ CALC14</code>・通常<code>$19</code>）、
+      <a href="https://yibai4.gumroad.com/l/hrtmnw">All-Accessバンドル</a>（<code>$45 w/ BUNDLE45</code>・通常<code>$59</code>）、
+      <a href="https://yibai4.gumroad.com/l/wzhtph">Pack 06</a>（<code>$19 w/ MCP19</code>・通常<code>$29</code>）、
+      <a href="https://yibai4.gumroad.com/l/tzjabr">48h移行スプリント</a>（<code>$149</code>）、
+      <a href="https://yibai4.gumroad.com/l/adsbb">無料スターター</a>（<code>$0+</code>）。
+      BOOTH円建て展開（<strong>¥2,980〜¥59,800</strong>）の請求書・見積相談は <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> までお気軽にご連絡ください。
+    </div>
+
+    <section class="cta-band" aria-label="物理ラボとSTEM教材パック">
+      <div class="cta-card">
+        <div>
+          <span class="tag">LAB v6.5 · MODEL 17</span>
+          <h2>1D FDTD Maxwell 電磁波シミュレーター</h2>
+          <div class="price">¥0 <span>ライブブラウザ実行</span></div>
+          <p>
+            1D Yee格子上での誘電体スラブ入射・反射・透過パルスをエネルギー保存則チェック付きでリアルタイム可視化。
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-primary" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=maxwell_em_wave">Maxwellラボを開く →</a>
+        </div>
+      </div>
+
+      <div class="cta-card">
+        <div>
+          <span class="tag tag-violet">LAB v6.5 · MODEL 18</span>
+          <h2>QHO コヒーレント波束ラボ</h2>
+          <div class="price">¥0 <span>ライブブラウザ実行</span></div>
+          <p>
+            時間依存量子調和振動子の波束運動・確率流・位相空間軌道・エネルギー準位遷移を60fpsで対話操作できます。
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-violet" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=quantum_harmonic_oscillator">QHOラボを開く →</a>
+        </div>
+      </div>
+
+      <div class="cta-card">
+        <div>
+          <span class="tag tag-emerald">PACK 02 · SYMPY + 光学＆量子</span>
+          <h2>量子・光学検証スクリプト</h2>
+          <div class="price">$24 <span>Python + Colab ソース収録</span></div>
+          <p>
+            波動光学・フレネル境界・量子井戸・ブロッホ球・調和振動子のSymPy検証済み教材＆スクリプト。
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-emerald" href="https://yibai4.gumroad.com/l/lekie">Pack 02を入手 →</a>
+        </div>
+      </div>
+
+      <div class="cta-card cta-card-featured">
+        <div>
+          <span class="tag tag-amber">ALL-ACCESS BUNDLE · BUNDLE45</span>
+          <h2>All-Access STEM バンドル</h2>
+          <div class="price">$45 <span>コード BUNDLE45（通常 $59）</span></div>
+          <p>
+            物理・量子・アルゴリズム・微積分アニメーション、SymPy検証、LaTeXワークブックを商用ライセンス付きで一括収録。
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">バンドルを入手 →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq-section" aria-label="よくある質問">
+      <h2>よくある質問（FAQ）</h2>
+      <div class="faq-grid">
+        <div class="faq-item">
+          <h3>フレネルのエネルギー保存はどう検証していますか？</h3>
+          <p>振幅係数 <code>r</code>・<code>t</code> から <code>R</code> と <code>T</code> を独立計算し、<code>|(R_s + T_s) - 1|</code> と <code>|(R_p + T_p) - 1|</code> を浮動小数点精度でチェックしています。</p>
+        </div>
+        <div class="faq-item">
+          <h3>ブリュースター角・臨界角とは？</h3>
+          <p><code>θ_B = arctan(n₂/n₁)</code> ではp偏光反射が0（<code>R_p = 0</code>）。<code>n₁ &gt; n₂</code> で <code>θᵢ ≥ θ_c = arcsin(n₂/n₁)</code> なら全反射が発生します。</p>
+        </div>
+        <div class="faq-item">
+          <h3>固有状態とコヒーレント状態の不確定性の違いは？</h3>
+          <p>固有状態は <code>ΔxΔp/ℏ = n + 1/2</code>、コヒーレント状態 <code>|α⟩</code> は任意の <code>|α|</code> で最小不確定性 <code>ΔxΔp/ℏ = 0.500</code> を保ちます。</p>
+        </div>
+        <div class="faq-item">
+          <h3>時間発展FDTDや波束ラボも無料で使えますか？</h3>
+          <p>はい。上部のMaxwellラボ・QHOラボボタンから無料のインタラクティブ物理ラボ v6.5 を直接開けます。</p>
+        </div>
+      </div>
+    </section>
+
+    <div id="copy-live" class="sr-only" aria-live="polite"></div>
+
+    <footer>
+      <span>&copy; 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>お問い合わせ: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/jp/tools/">日本語ツール20種</a> · <a href="/jp/tools/sympy-physics-verifier-cheatsheet/">SymPy辞書</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const elCopyLive = document.getElementById("copy-live");
+      const tabBtnOptics = document.getElementById("tab-btn-optics");
+      const tabBtnQho = document.getElementById("tab-btn-qho");
+      const panelOptics = document.getElementById("panel-optics");
+      const panelQho = document.getElementById("panel-qho");
+
+      const elN1 = document.getElementById("opt-n1");
+      const elN1Num = document.getElementById("opt-n1-num");
+      const elN2 = document.getElementById("opt-n2");
+      const elN2Num = document.getElementById("opt-n2-num");
+      const elTheta = document.getElementById("opt-theta");
+      const elThetaNum = document.getElementById("opt-theta-num");
+      const btnBrewster = document.getElementById("btn-snap-brewster");
+      const btnCritical = document.getElementById("btn-snap-critical");
+      const btn45 = document.getElementById("btn-snap-45");
+      const btnCopyOptLatex = document.getElementById("btn-copy-optics-latex");
+
+      const elKpiThetaT = document.getElementById("kpi-theta-t");
+      const elKpiRegime = document.getElementById("kpi-regime");
+      const elKpiThetaB = document.getElementById("kpi-theta-b");
+      const elKpiThetaC = document.getElementById("kpi-theta-c");
+      const elKpiThetaCSub = document.getElementById("kpi-theta-c-sub");
+      const elKpiRsTs = document.getElementById("kpi-rs-ts");
+      const elKpiRsAmp = document.getElementById("kpi-rs-amp");
+      const elKpiRpTp = document.getElementById("kpi-rp-tp");
+      const elKpiRpAmp = document.getElementById("kpi-rp-amp");
+      const elKpiEnergy = document.getElementById("kpi-energy");
+      const elKpiEnergySub = document.getElementById("kpi-energy-sub");
+      const elFresnelMeta = document.getElementById("fresnel-meta");
+      const elOpticsBadge = document.getElementById("optics-badge");
+      const elOpticsLatex = document.getElementById("optics-latex");
+      const fresnelCanvas = document.getElementById("fresnel-canvas");
+      const snellCanvas = document.getElementById("snell-canvas");
+
+      const elQhoNVal = document.getElementById("qho-n-val");
+      const elQhoOmega = document.getElementById("qho-omega");
+      const elQhoOmegaVal = document.getElementById("qho-omega-val");
+      const elQhoShowCoh = document.getElementById("qho-show-coherent");
+      const elQhoAlpha = document.getElementById("qho-alpha");
+      const elQhoAlphaVal = document.getElementById("qho-alpha-val");
+      const elQhoPhase = document.getElementById("qho-phase");
+      const elQhoPhaseVal = document.getElementById("qho-phase-val");
+      const btnQhoPlay = document.getElementById("btn-qho-play");
+      const btnQhoReset = document.getElementById("btn-qho-reset");
+      const btnCopyQhoLatex = document.getElementById("btn-copy-qho-latex");
+
+      const elKpiEn = document.getElementById("kpi-en");
+      const elKpiEnSub = document.getElementById("kpi-en-sub");
+      const elKpiUncN = document.getElementById("kpi-unc-n");
+      const elKpiMeanN = document.getElementById("kpi-mean-n");
+      const elKpiMeanSub = document.getElementById("kpi-mean-sub");
+      const elKpiUncA = document.getElementById("kpi-unc-a");
+      const elKpiNorm = document.getElementById("kpi-norm");
+      const elKpiP0 = document.getElementById("kpi-p0");
+      const elQhoMeta = document.getElementById("qho-meta");
+      const elQhoLatex = document.getElementById("qho-latex");
+      const qhoCanvas = document.getElementById("qho-canvas");
+      const fockCanvas = document.getElementById("fock-canvas");
+
+      const OPT_PRESETS = {
+        "air-glass": { n1: 1.000, n2: 1.520, theta: 45.0 },
+        "air-water": { n1: 1.000, n2: 1.333, theta: 45.0 },
+        "air-diamond": { n1: 1.000, n2: 2.417, theta: 55.0 },
+        "glass-air": { n1: 1.520, n2: 1.000, theta: 46.0 },
+        "air-si": { n1: 1.000, n2: 3.480, theta: 60.0 }
+      };
+
+      const QHO_PRESETS = {
+        "ground": { n: 0, omega: 1.0, alpha: 1.5, phase: 0.0, showCoh: true },
+        "excited3": { n: 3, omega: 1.0, alpha: 1.73, phase: 0.6, showCoh: true },
+        "high6": { n: 6, omega: 1.0, alpha: 2.2, phase: 1.2, showCoh: false },
+        "coherent2": { n: 0, omega: 1.0, alpha: 2.0, phase: 0.35, showCoh: true }
+      };
+
+      let qhoN = 0;
+      let qhoView = "prob";
+      let qhoAnimId = null;
+      let qhoLastTime = 0;
+      let activeTab = "optics";
+
+      function clamp(v, lo, hi) {
+        return Math.max(lo, Math.min(hi, v));
+      }
+
+      function setupHiDPI(canvas, logicalW, logicalH) {
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.round(logicalW * dpr);
+        canvas.height = Math.round(logicalH * dpr);
+        canvas.style.width = "100%";
+        canvas.style.height = "auto";
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return ctx;
+      }
+
+      function computeFresnel(n1, n2, thetaDeg) {
+        const ti = (clamp(thetaDeg, 0, 89.999) * Math.PI) / 180;
+        const ci = Math.cos(ti);
+        const si = Math.sin(ti);
+        const sinT = (n1 / n2) * si;
+        const isTIR = sinT >= 1.0;
+
+        if (isTIR) {
+          return {
+            isTIR: true,
+            thetaT: null,
+            rs: 1, rp: 1,
+            Rs: 1, Rp: 1,
+            Ts: 0, Tp: 0,
+            Ravg: 1, Tavg: 0,
+            errS: 0, errP: 0
+          };
+        }
+
+        const tt = Math.asin(clamp(sinT, -1, 1));
+        const ct = Math.cos(tt);
+        const dS = n1 * ci + n2 * ct;
+        const dP = n2 * ci + n1 * ct;
+        const rs = (n1 * ci - n2 * ct) / dS;
+        const rp = (n2 * ci - n1 * ct) / dP;
+        const ts = (2 * n1 * ci) / dS;
+        const tp = (2 * n1 * ci) / dP;
+
+        const Rs = rs * rs;
+        const Rp = rp * rp;
+        const factor = (n2 * ct) / Math.max(1e-12, n1 * ci);
+        const Ts = factor * ts * ts;
+        const Tp = factor * tp * tp;
+
+        return {
+          isTIR: false,
+          thetaT: (tt * 180) / Math.PI,
+          rs: rs, rp: rp,
+          Rs: Rs, Rp: Rp,
+          Ts: Ts, Tp: Tp,
+          Ravg: 0.5 * (Rs + Rp),
+          Tavg: 0.5 * (Ts + Tp),
+          errS: Math.abs((Rs + Ts) - 1),
+          errP: Math.abs((Rp + Tp) - 1)
+        };
+      }
+
+      function drawFresnelPlot(n1, n2, thetaDeg, thetaB, thetaC) {
+        const W = 760, H = 360;
+        const ctx = setupHiDPI(fresnelCanvas, W, H);
+        const pad = { l: 58, r: 22, t: 24, b: 48 };
+        const pw = W - pad.l - pad.r;
+        const ph = H - pad.t - pad.b;
+
+        ctx.fillStyle = "#030a18";
+        ctx.fillRect(0, 0, W, H);
+
+        function xOf(deg) { return pad.l + (deg / 90) * pw; }
+        function yOf(val) { return pad.t + (1 - val) * ph; }
+
+        if (thetaC !== null) {
+          const xc = xOf(thetaC);
+          ctx.fillStyle = "rgba(251,113,133,0.11)";
+          ctx.fillRect(xc, pad.t, xOf(90) - xc, ph);
+          ctx.fillStyle = "#fda4af";
+          ctx.font = "bold 11px ui-monospace, monospace";
+          ctx.textAlign = "center";
+          if (xOf(90) - xc > 42) {
+            ctx.fillText("全反射 (TIR)", (xc + xOf(90)) / 2, pad.t + 16);
+          }
+        }
+
+        ctx.strokeStyle = "rgba(30,51,87,0.75)";
+        ctx.lineWidth = 1;
+        for (let g = 0; g <= 5; g += 1) {
+          const val = g * 0.2;
+          const y = yOf(val);
+          ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "11px ui-monospace, monospace";
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillText(Math.round(val * 100) + "%", pad.l - 8, y);
+        }
+        for (let d = 0; d <= 90; d += 15) {
+          const x = xOf(d);
+          ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "11px ui-monospace, monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          ctx.fillText(d + "°", x, pad.t + ph + 8);
+        }
+
+        ctx.strokeStyle = "#334e7b";
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(pad.l, pad.t, pw, ph);
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "bold 12px Inter, system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("入射角 θᵢ (度)", pad.l + pw / 2, H - 14);
+        ctx.save();
+        ctx.translate(16, pad.t + ph / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText("反射率 / 透過率", 0, 0);
+        ctx.restore();
+
+        function plotCurve(key, color, width, dash) {
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          if (dash) ctx.setLineDash(dash);
+          ctx.beginPath();
+          const steps = 270;
+          for (let i = 0; i <= steps; i += 1) {
+            const deg = (i / steps) * 89.9;
+            const res = computeFresnel(n1, n2, deg);
+            const px = xOf(deg);
+            const py = yOf(clamp(res[key], 0, 1));
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        plotCurve("Ravg", "#94a3b8", 1.5, [5, 4]);
+        plotCurve("Ts", "#34d399", 2.2, null);
+        plotCurve("Tp", "#f59e0b", 2.2, null);
+        plotCurve("Rs", "#38bdf8", 2.6, null);
+        plotCurve("Rp", "#a78bfa", 2.6, null);
+
+        const xb = xOf(thetaB);
+        ctx.save();
+        ctx.strokeStyle = "rgba(52,211,153,0.75)";
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(xb, pad.t); ctx.lineTo(xb, pad.t + ph); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = "#34d399";
+        ctx.font = "bold 11px ui-monospace, monospace";
+        const bAlignRight = (thetaC !== null && thetaB < thetaC) || xb > W - 120;
+        ctx.textAlign = bAlignRight ? "right" : "left";
+        ctx.fillText("θB=" + thetaB.toFixed(1) + "°", xb + (bAlignRight ? -6 : 6), pad.t + 14);
+
+        if (thetaC !== null) {
+          const xc = xOf(thetaC);
+          ctx.save();
+          ctx.strokeStyle = "rgba(251,113,133,0.85)";
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath(); ctx.moveTo(xc, pad.t); ctx.lineTo(xc, pad.t + ph); ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = "#fb7185";
+          ctx.font = "bold 11px ui-monospace, monospace";
+          const cAlignLeft = (thetaB <= thetaC) || xc < pad.l + 80;
+          ctx.textAlign = cAlignLeft ? "left" : "right";
+          ctx.fillText("θc=" + thetaC.toFixed(1) + "°", xc + (cAlignLeft ? 6 : -6), pad.t + 30);
+        }
+
+        const cur = computeFresnel(n1, n2, thetaDeg);
+        const xi = xOf(thetaDeg);
+        ctx.strokeStyle = "rgba(255,255,255,0.45)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(xi, pad.t); ctx.lineTo(xi, pad.t + ph); ctx.stroke();
+
+        const dots = [
+          { y: cur.Rs, c: "#38bdf8" },
+          { y: cur.Rp, c: "#a78bfa" },
+          { y: cur.Ts, c: "#34d399" },
+          { y: cur.Tp, c: "#f59e0b" }
+        ];
+        dots.forEach(function (d) {
+          ctx.beginPath();
+          ctx.arc(xi, yOf(d.y), 4.8, 0, Math.PI * 2);
+          ctx.fillStyle = d.c;
+          ctx.fill();
+          ctx.strokeStyle = "#050814";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        });
+      }
+
+      function drawSnellDiagram(n1, n2, thetaDeg, res) {
+        const W = 380, H = 270;
+        const ctx = setupHiDPI(snellCanvas, W, H);
+        const cx = W / 2, cy = H / 2;
+        const R = 104;
+
+        ctx.fillStyle = "#030a18";
+        ctx.fillRect(0, 0, W, H);
+
+        const alpha1 = clamp((n1 - 1) * 0.14, 0.02, 0.30);
+        const alpha2 = clamp((n2 - 1) * 0.14, 0.02, 0.30);
+        ctx.fillStyle = "rgba(56,189,248," + alpha1.toFixed(3) + ")";
+        ctx.fillRect(0, 0, W, cy);
+        ctx.fillStyle = "rgba(167,139,250," + alpha2.toFixed(3) + ")";
+        ctx.fillRect(0, cy, W, cy);
+
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(W, cy); ctx.stroke();
+
+        ctx.save();
+        ctx.strokeStyle = "rgba(148,163,184,0.5)";
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.moveTo(cx, 16); ctx.lineTo(cx, H - 16); ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = "#bae6fd";
+        ctx.font = "bold 12px ui-monospace, monospace";
+        ctx.textAlign = "left";
+        ctx.fillText("n1 = " + n1.toFixed(3), 12, 22);
+        ctx.fillStyle = "#ddd6fe";
+        ctx.fillText("n2 = " + n2.toFixed(3), 12, H - 14);
+
+        const ti = (thetaDeg * Math.PI) / 180;
+        const ix = cx - Math.sin(ti) * R;
+        const iy = cy - Math.cos(ti) * R;
+        const rx = cx + Math.sin(ti) * R;
+        const ry = cy - Math.cos(ti) * R;
+
+        ctx.strokeStyle = "#f8fafc";
+        ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.moveTo(ix, iy); ctx.lineTo(cx, cy); ctx.stroke();
+
+        const rOp = clamp(0.28 + res.Ravg * 0.72, 0.28, 1.0);
+        ctx.strokeStyle = "rgba(56,189,248," + rOp.toFixed(3) + ")";
+        ctx.lineWidth = 1.8 + res.Ravg * 2.0;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(rx, ry); ctx.stroke();
+
+        ctx.strokeStyle = "#f8fafc";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(cx, cy, 34, -Math.PI / 2 - ti, -Math.PI / 2); ctx.stroke();
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "11px ui-monospace, monospace";
+        ctx.textAlign = "right";
+        ctx.fillText("θi=" + thetaDeg.toFixed(1) + "°", cx - 4, cy - 48);
+
+        if (res.isTIR) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(251,113,133,0.75)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let dx = 0; dx <= 80; dx += 2) {
+            const env = Math.exp(-dx / 26);
+            const y = cy + 8 + Math.sin(dx * 0.35) * 6 * env;
+            if (dx === 0) ctx.moveTo(cx + dx, y); else ctx.lineTo(cx + dx, y);
+          }
+          ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = "#fb7185";
+          ctx.font = "bold 12px ui-monospace, monospace";
+          ctx.textAlign = "right";
+          ctx.fillText("全反射 (TIR)", W - 12, H - 14);
+        } else {
+          const tt = (res.thetaT * Math.PI) / 180;
+          const tx = cx + Math.sin(tt) * R;
+          const ty = cy + Math.cos(tt) * R;
+          const tOp = clamp(0.28 + res.Tavg * 0.72, 0.28, 1.0);
+          ctx.strokeStyle = "rgba(52,211,153," + tOp.toFixed(3) + ")";
+          ctx.lineWidth = 1.8 + res.Tavg * 2.0;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(tx, ty); ctx.stroke();
+
+          ctx.strokeStyle = "#34d399";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(cx, cy, 34, Math.PI / 2 - tt, Math.PI / 2); ctx.stroke();
+          ctx.fillStyle = "#34d399";
+          ctx.textAlign = "left";
+          ctx.fillText("θt=" + res.thetaT.toFixed(1) + "°", cx + 4, cy + 54);
+        }
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+        ctx.fillStyle = "#f59e0b";
+        ctx.fill();
+      }
+
+      function renderOptics() {
+        const n1 = clamp(parseFloat(elN1.value) || 1.0, 1.0, 3.6);
+        const n2 = clamp(parseFloat(elN2.value) || 1.52, 1.0, 3.6);
+        const thetaDeg = clamp(parseFloat(elTheta.value) || 0, 0, 89.9);
+        const thetaB = (Math.atan(n2 / n1) * 180) / Math.PI;
+        const thetaC = n1 > n2 ? (Math.asin(n2 / n1) * 180) / Math.PI : null;
+        const res = computeFresnel(n1, n2, thetaDeg);
+
+        btnCritical.disabled = thetaC === null;
+        elKpiThetaB.textContent = thetaB.toFixed(2) + "°";
+        if (thetaC !== null) {
+          elKpiThetaC.textContent = thetaC.toFixed(2) + "°";
+          elKpiThetaCSub.textContent = "arcsin(n₂/n₁) 以上で全反射";
+        } else {
+          elKpiThetaC.textContent = "なし";
+          elKpiThetaCSub.textContent = "n₁ > n₂ が必要";
+        }
+
+        if (res.isTIR) {
+          elKpiThetaT.textContent = "TIR";
+          elKpiThetaT.className = "kpi-val rose";
+          elKpiRegime.textContent = "n₂側でエバネッセント減衰";
+          elKpiRsAmp.textContent = "|rₛ| = 1.000 (位相シフト)";
+          elKpiRpAmp.textContent = "|rₚ| = 1.000 (位相シフト)";
+          elOpticsBadge.textContent = "全反射: R = 100%";
+          elOpticsBadge.className = "status-pill tir";
+        } else {
+          elKpiThetaT.textContent = res.thetaT.toFixed(2) + "°";
+          elKpiThetaT.className = "kpi-val cyan";
+          elKpiRegime.textContent = Math.abs(thetaDeg - thetaB) < 0.25 ? "ブリュースター角付近 (Rₚ ≈ 0)" : "部分反射";
+          elKpiRsAmp.textContent = "rₛ = " + (res.rs >= 0 ? "+" : "") + res.rs.toFixed(3);
+          elKpiRpAmp.textContent = "rₚ = " + (res.rp >= 0 ? "+" : "") + res.rp.toFixed(3);
+          elOpticsBadge.textContent = "R + T = 1 検証OK";
+          elOpticsBadge.className = "status-pill";
+        }
+
+        elKpiRsTs.textContent = (res.Rs * 100).toFixed(1) + "% / " + (res.Ts * 100).toFixed(1) + "%";
+        elKpiRpTp.textContent = (res.Rp * 100).toFixed(1) + "% / " + (res.Tp * 100).toFixed(1) + "%";
+        const maxErr = Math.max(res.errS, res.errP);
+        elKpiEnergy.textContent = maxErr < 1e-10 ? "PASS" : "CHECK";
+        elKpiEnergySub.textContent = "|R+T-1| = " + maxErr.toExponential(1);
+        elFresnelMeta.textContent = "非偏光 R_avg = " + (res.Ravg * 100).toFixed(2) + "% · T_avg = " + (res.Tavg * 100).toFixed(2) + "% · θᵢ = " + thetaDeg.toFixed(1) + "°";
+
+        drawFresnelPlot(n1, n2, thetaDeg, thetaB, thetaC);
+        drawSnellDiagram(n1, n2, thetaDeg, res);
+
+        const tirLine = thetaC !== null ? "\\theta_c &= " + thetaC.toFixed(2) + "^\\circ \\\\" : "\\theta_c &= \\text{none } (n_1 \\le n_2) \\\\";
+        const tex = [
+          "\\begin{align}",
+          "n_1 &= " + n1.toFixed(3) + ", \\quad n_2 = " + n2.toFixed(3) + ", \\quad \\theta_i = " + thetaDeg.toFixed(1) + "^\\circ \\\\",
+          "\\theta_t &= " + (res.isTIR ? "\\text{TIR (evanescent)}" : res.thetaT.toFixed(2) + "^\\circ") + ", \\quad \\theta_B = \\arctan(n_2/n_1) = " + thetaB.toFixed(2) + "^\\circ \\\\",
+          tirLine,
+          "R_s &= " + res.Rs.toFixed(4) + ", \\quad T_s = " + res.Ts.toFixed(4) + " \\quad (R_s+T_s=" + (res.Rs + res.Ts).toFixed(6) + ") \\\\",
+          "R_p &= " + res.Rp.toFixed(4) + ", \\quad T_p = " + res.Tp.toFixed(4) + " \\quad (R_p+T_p=" + (res.Rp + res.Tp).toFixed(6) + ")",
+          "\\end{align}"
+        ].join("\n");
+        elOpticsLatex.textContent = tex;
+      }
+
+      function factorial(k) {
+        let f = 1;
+        for (let i = 2; i <= k; i += 1) f *= i;
+        return f;
+      }
+
+      function hermite(n, xi) {
+        if (n === 0) return 1;
+        if (n === 1) return 2 * xi;
+        let h0 = 1, h1 = 2 * xi;
+        for (let k = 2; k <= n; k += 1) {
+          const h2 = 2 * xi * h1 - 2 * (k - 1) * h0;
+          h0 = h1;
+          h1 = h2;
+        }
+        return h1;
+      }
+
+      const HERMITE_STR = [
+        "1",
+        "2\\xi",
+        "4\\xi^2 - 2",
+        "8\\xi^3 - 12\\xi",
+        "16\\xi^4 - 48\\xi^2 + 12",
+        "32\\xi^5 - 160\\xi^3 + 120\\xi",
+        "64\\xi^6 - 480\\xi^4 + 720\\xi^2 - 120"
+      ];
+
+      function psiN(n, x, omega) {
+        const xi = Math.sqrt(omega) * x;
+        const norm = Math.pow(omega / Math.PI, 0.25) / Math.sqrt(Math.pow(2, n) * factorial(n));
+        return norm * hermite(n, xi) * Math.exp(-0.5 * xi * xi);
+      }
+
+      function coherentProb(x, omega, alpha, phase) {
+        const x0 = Math.sqrt(2 / omega) * alpha;
+        const xc = x0 * Math.cos(phase);
+        const dx = x - xc;
+        return Math.sqrt(omega / Math.PI) * Math.exp(-omega * dx * dx);
+      }
+
+      function integrateNorm(n, omega) {
+        const L = Math.max(5.5, Math.sqrt((2 * n + 1) / omega) + 3.5);
+        const M = 320;
+        const h = (2 * L) / M;
+        let sum = 0;
+        for (let i = 0; i <= M; i += 1) {
+          const x = -L + i * h;
+          const p = psiN(n, x, omega);
+          const y = p * p;
+          const w = (i === 0 || i === M) ? 1 : (i % 2 === 1 ? 4 : 2);
+          sum += w * y;
+        }
+        return (h / 3) * sum;
+      }
+
+      function drawQhoPlot(n, omega, alpha, phase, showCoh) {
+        const W = 760, H = 390;
+        const ctx = setupHiDPI(qhoCanvas, W, H);
+        const pad = { l: 58, r: 22, t: 24, b: 46 };
+        const pw = W - pad.l - pad.r;
+        const ph = H - pad.t - pad.b;
+
+        ctx.fillStyle = "#030a18";
+        ctx.fillRect(0, 0, W, H);
+
+        const xMax = Math.max(4.5, Math.sqrt((2 * 6 + 1) / omega) + 1.2);
+        const eMax = 7.8 * omega;
+
+        function xOf(x) { return pad.l + ((x + xMax) / (2 * xMax)) * pw; }
+        function yOf(e) { return pad.t + (1 - e / eMax) * ph; }
+
+        ctx.strokeStyle = "rgba(30,51,87,0.7)";
+        ctx.lineWidth = 1;
+        for (let k = 0; k <= 6; k += 1) {
+          const ek = (k + 0.5) * omega;
+          const y = yOf(ek);
+          ctx.save();
+          ctx.strokeStyle = k === n ? "rgba(167,139,250,0.9)" : "rgba(100,116,139,0.42)";
+          ctx.lineWidth = k === n ? 1.7 : 1;
+          ctx.setLineDash(k === n ? [] : [5, 5]);
+          ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = k === n ? "#ddd6fe" : "#64748b";
+          ctx.font = (k === n ? "bold " : "") + "11px ui-monospace, monospace";
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillText("E" + k, pad.l - 8, y);
+        }
+
+        const tickStep = xMax > 6 ? 2 : 1;
+        for (let xt = -Math.floor(xMax); xt <= Math.floor(xMax); xt += tickStep) {
+          const px = xOf(xt);
+          ctx.strokeStyle = "rgba(30,51,87,0.55)";
+          ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + ph); ctx.stroke();
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "11px ui-monospace, monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          ctx.fillText(String(xt), px, pad.t + ph + 8);
+        }
+
+        ctx.strokeStyle = "#334e7b";
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(pad.l, pad.t, pw, ph);
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "bold 12px Inter, system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("位置 x (自然単位 √(ℏ/mω))", pad.l + pw / 2, H - 14);
+        ctx.save();
+        ctx.translate(16, pad.t + ph / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText("エネルギー E / (ℏω) & 振幅", 0, 0);
+        ctx.restore();
+
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        let started = false;
+        const S = 280;
+        for (let i = 0; i <= S; i += 1) {
+          const x = -xMax + (i / S) * 2 * xMax;
+          const v = 0.5 * omega * omega * x * x;
+          if (v <= eMax) {
+            const px = xOf(x), py = yOf(v);
+            if (!started) { ctx.moveTo(px, py); started = true; } else { ctx.lineTo(px, py); }
+          }
+        }
+        ctx.stroke();
+
+        const en = (n + 0.5) * omega;
+        const ampScale = qhoView === "prob" ? 1.55 * omega : 1.05 * omega;
+
+        ctx.beginPath();
+        ctx.moveTo(xOf(-xMax), yOf(en));
+        for (let i = 0; i <= S; i += 1) {
+          const x = -xMax + (i / S) * 2 * xMax;
+          const val = psiN(n, x, omega);
+          const d = qhoView === "prob" ? val * val : val;
+          ctx.lineTo(xOf(x), yOf(en + d * ampScale));
+        }
+        ctx.lineTo(xOf(xMax), yOf(en));
+        ctx.closePath();
+        ctx.fillStyle = "rgba(167,139,250,0.28)";
+        ctx.fill();
+
+        ctx.strokeStyle = "#a78bfa";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i <= S; i += 1) {
+          const x = -xMax + (i / S) * 2 * xMax;
+          const val = psiN(n, x, omega);
+          const d = qhoView === "prob" ? val * val : val;
+          const px = xOf(x), py = yOf(en + d * ampScale);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        if (showCoh) {
+          const ec = Math.min(eMax - 1.2 * omega, (alpha * alpha + 0.5) * omega);
+          const cohScale = 1.55 * omega;
+          ctx.save();
+          ctx.strokeStyle = "rgba(245,158,11,0.55)";
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(pad.l, yOf(ec)); ctx.lineTo(pad.l + pw, yOf(ec)); ctx.stroke();
+          ctx.restore();
+
+          ctx.beginPath();
+          ctx.moveTo(xOf(-xMax), yOf(ec));
+          for (let i = 0; i <= S; i += 1) {
+            const x = -xMax + (i / S) * 2 * xMax;
+            const p = coherentProb(x, omega, alpha, phase);
+            ctx.lineTo(xOf(x), yOf(ec + p * cohScale));
+          }
+          ctx.lineTo(xOf(xMax), yOf(ec));
+          ctx.closePath();
+          ctx.fillStyle = "rgba(245,158,11,0.22)";
+          ctx.fill();
+
+          ctx.strokeStyle = "#f59e0b";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          for (let i = 0; i <= S; i += 1) {
+            const x = -xMax + (i / S) * 2 * xMax;
+            const p = coherentProb(x, omega, alpha, phase);
+            const px = xOf(x), py = yOf(ec + p * cohScale);
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          const xc = Math.sqrt(2 / omega) * alpha * Math.cos(phase);
+          ctx.beginPath();
+          ctx.arc(xOf(xc), yOf(ec), 4.8, 0, Math.PI * 2);
+          ctx.fillStyle = "#f59e0b";
+          ctx.fill();
+          ctx.fillStyle = "#fde68a";
+          ctx.font = "bold 11px ui-monospace, monospace";
+          ctx.textAlign = "left";
+          ctx.fillText("⟨x⟩=" + xc.toFixed(2), pad.l + 8, Math.max(pad.t + 14, yOf(ec) - 10));
+        }
+
+        const xTurn = Math.sqrt((2 * n + 1) / omega);
+        [-xTurn, xTurn].forEach(function (xt) {
+          ctx.beginPath();
+          ctx.arc(xOf(xt), yOf(en), 4, 0, Math.PI * 2);
+          ctx.fillStyle = "#34d399";
+          ctx.fill();
+        });
+      }
+
+      function drawFockChart(alpha, activeN) {
+        const W = 380, H = 260;
+        const ctx = setupHiDPI(fockCanvas, W, H);
+        const pad = { l: 42, r: 16, t: 22, b: 38 };
+        const pw = W - pad.l - pad.r;
+        const ph = H - pad.t - pad.b;
+
+        ctx.fillStyle = "#030a18";
+        ctx.fillRect(0, 0, W, H);
+
+        const maxK = 12;
+        const mean = alpha * alpha;
+        const probs = [];
+        let maxP = 0.2;
+        for (let k = 0; k <= maxK; k += 1) {
+          const p = Math.exp(-mean) * Math.pow(mean, k) / factorial(k);
+          probs.push(p);
+          if (p > maxP) maxP = p;
+        }
+        maxP = Math.min(1, maxP * 1.15);
+
+        ctx.strokeStyle = "rgba(30,51,87,0.7)";
+        ctx.lineWidth = 1;
+        for (let g = 0; g <= 4; g += 1) {
+          const val = (g / 4) * maxP;
+          const y = pad.t + (1 - val / maxP) * ph;
+          ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "10.5px ui-monospace, monospace";
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillText(Math.round(val * 100) + "%", pad.l - 6, y);
+        }
+
+        const slot = pw / (maxK + 1);
+        const bw = slot * 0.68;
+        for (let k = 0; k <= maxK; k += 1) {
+          const bh = (probs[k] / maxP) * ph;
+          const x = pad.l + k * slot + (slot - bw) / 2;
+          const y = pad.t + ph - bh;
+          ctx.fillStyle = k === activeN ? "#a78bfa" : "#38bdf8";
+          ctx.fillRect(x, y, bw, Math.max(1, bh));
+          ctx.fillStyle = k === activeN ? "#ddd6fe" : "#94a3b8";
+          ctx.font = "10.5px ui-monospace, monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          ctx.fillText(String(k), x + bw / 2, pad.t + ph + 7);
+        }
+
+        if (mean <= maxK) {
+          const mx = pad.l + (mean + 0.5) * slot;
+          ctx.save();
+          ctx.strokeStyle = "#f59e0b";
+          ctx.setLineDash([4, 3]);
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(mx, pad.t); ctx.lineTo(mx, pad.t + ph); ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = "#fbbf24";
+          ctx.font = "bold 10.5px ui-monospace, monospace";
+          ctx.textAlign = mean > maxK * 0.65 ? "right" : "left";
+          ctx.fillText("⟨n⟩=" + mean.toFixed(2), mx + (mean > maxK * 0.65 ? -4 : 4), pad.t + 10);
+        }
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "11px Inter, system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Fock数状態 k", pad.l + pw / 2, H - 12);
+      }
+
+      function renderQho() {
+        const omega = clamp(parseFloat(elQhoOmega.value) || 1.0, 0.5, 3.0);
+        const alpha = clamp(parseFloat(elQhoAlpha.value) || 0.0, 0.0, 3.0);
+        const phase = clamp(parseFloat(elQhoPhase.value) || 0.0, 0.0, Math.PI * 2);
+        const showCoh = elQhoShowCoh.checked;
+
+        elQhoNVal.textContent = "n = " + qhoN;
+        elQhoOmegaVal.textContent = omega.toFixed(2);
+        elQhoAlphaVal.textContent = alpha.toFixed(2);
+        elQhoPhaseVal.textContent = phase.toFixed(2);
+
+        const enRatio = qhoN + 0.5;
+        const meanN = alpha * alpha;
+        const normVal = integrateNorm(qhoN, omega);
+        const p0 = Math.exp(-meanN);
+        const xTurn = Math.sqrt((2 * qhoN + 1) / omega);
+
+        elKpiEn.textContent = enRatio.toFixed(2) + " ℏω";
+        elKpiEnSub.textContent = "(n + 1/2)ℏω · 節 " + qhoN + "個";
+        elKpiUncN.textContent = enRatio.toFixed(3);
+        elKpiMeanN.textContent = meanN.toFixed(3);
+        elKpiMeanSub.textContent = "⟨n⟩ = |α|² · Δn = " + alpha.toFixed(2);
+        elKpiUncA.textContent = "0.500";
+        elKpiNorm.textContent = normVal.toFixed(5);
+        elKpiP0.textContent = p0.toFixed(4);
+        elQhoMeta.textContent = "選択準位 n = " + qhoN + " · ω = " + omega.toFixed(2) + " · 折り返し点 x = ±" + xTurn.toFixed(2);
+
+        drawQhoPlot(qhoN, omega, alpha, phase, showCoh);
+        drawFockChart(alpha, qhoN);
+
+        const tex = [
+          "\\begin{align}",
+          "E_{" + qhoN + "} &= \\left(" + qhoN + " + \\tfrac{1}{2}\\right)\\hbar\\omega = " + enRatio.toFixed(2) + "\\,\\hbar\\omega, \\quad \\frac{\\Delta x\\,\\Delta p}{\\hbar} = " + enRatio.toFixed(3) + " \\\\",
+          "H_{" + qhoN + "}(\\xi) &= " + HERMITE_STR[qhoN] + ", \\quad \\xi = \\sqrt{\\frac{m\\omega}{\\hbar}}\\,x \\\\",
+          "\\psi_{" + qhoN + "}(x) &= \\left(\\frac{m\\omega}{\\pi\\hbar}\\right)^{1/4} \\frac{1}{\\sqrt{2^{" + qhoN + "}\\," + qhoN + "!}}\\,H_{" + qhoN + "}(\\xi)\\,e^{-\\xi^2/2} \\\\",
+          "\\langle n \\rangle_{\\alpha} &= |\\alpha|^2 = " + meanN.toFixed(3) + ", \\quad P(0) = e^{-|\\alpha|^2} = " + p0.toFixed(4) + ", \\quad \\left.\\frac{\\Delta x\\,\\Delta p}{\\hbar}\\right|_{\\alpha} = \\tfrac{1}{2}",
+          "\\end{align}"
+        ].join("\n");
+        elQhoLatex.textContent = tex;
+      }
+
+      function stopAnim() {
+        if (qhoAnimId !== null) {
+          cancelAnimationFrame(qhoAnimId);
+          qhoAnimId = null;
+        }
+        btnQhoPlay.textContent = "アニメーション再生";
+      }
+
+      function tickAnim(ts) {
+        if (!qhoLastTime) qhoLastTime = ts;
+        const dt = Math.min(0.05, (ts - qhoLastTime) / 1000);
+        qhoLastTime = ts;
+        const omega = clamp(parseFloat(elQhoOmega.value) || 1.0, 0.5, 3.0);
+        let ph = (parseFloat(elQhoPhase.value) || 0) + dt * omega * 1.4;
+        if (ph > Math.PI * 2) ph -= Math.PI * 2;
+        elQhoPhase.value = ph.toFixed(3);
+        renderQho();
+        qhoAnimId = requestAnimationFrame(tickAnim);
+      }
+
+      function switchTab(name) {
+        activeTab = name;
+        const isOpt = name === "optics";
+        tabBtnOptics.classList.toggle("active", isOpt);
+        tabBtnOptics.setAttribute("aria-selected", String(isOpt));
+        tabBtnQho.classList.toggle("active", !isOpt);
+        tabBtnQho.setAttribute("aria-selected", String(!isOpt));
+        panelOptics.classList.toggle("active", isOpt);
+        panelQho.classList.toggle("active", !isOpt);
+        if (isOpt) {
+          stopAnim();
+          renderOptics();
+        } else {
+          renderQho();
+        }
+      }
+
+      async function copyText(text, btn) {
+        if (!text) return;
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try { await navigator.clipboard.writeText(text); copied = true; } catch (_e) { copied = false; }
+        }
+        if (!copied) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "readonly");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          try { copied = document.execCommand("copy"); } catch (_e) { copied = false; }
+          document.body.removeChild(ta);
+        }
+        const orig = btn.dataset.origLabel || btn.textContent;
+        btn.dataset.origLabel = orig;
+        btn.textContent = copied ? "コピーしました" : "コピー失敗";
+        if (copied) {
+          btn.classList.add("btn-copied");
+          elCopyLive.textContent = "LaTeX数式をクリップボードにコピーしました。";
+        }
+        window.setTimeout(function () {
+          btn.textContent = orig;
+          btn.classList.remove("btn-copied");
+        }, 1400);
+      }
+
+      tabBtnOptics.addEventListener("click", function () { switchTab("optics"); });
+      tabBtnQho.addEventListener("click", function () { switchTab("qho"); });
+
+      function bindPair(rangeEl, numEl, min, max, fn) {
+        rangeEl.addEventListener("input", function () { numEl.value = rangeEl.value; fn(); });
+        numEl.addEventListener("input", function () {
+          const v = parseFloat(numEl.value);
+          if (!Number.isNaN(v)) { rangeEl.value = String(clamp(v, min, max)); fn(); }
+        });
+      }
+      bindPair(elN1, elN1Num, 1.0, 3.6, renderOptics);
+      bindPair(elN2, elN2Num, 1.0, 3.6, renderOptics);
+      bindPair(elTheta, elThetaNum, 0, 89.9, renderOptics);
+
+      document.querySelectorAll("[data-opt-preset]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const p = OPT_PRESETS[btn.getAttribute("data-opt-preset")];
+          if (!p) return;
+          document.querySelectorAll("[data-opt-preset]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+          elN1.value = elN1Num.value = p.n1.toFixed(3);
+          elN2.value = elN2Num.value = p.n2.toFixed(3);
+          elTheta.value = elThetaNum.value = p.theta.toFixed(1);
+          renderOptics();
+        });
+      });
+
+      btnBrewster.addEventListener("click", function () {
+        const n1 = parseFloat(elN1.value) || 1.0;
+        const n2 = parseFloat(elN2.value) || 1.52;
+        const tb = clamp((Math.atan(n2 / n1) * 180) / Math.PI, 0, 89.9);
+        elTheta.value = elThetaNum.value = tb.toFixed(1);
+        renderOptics();
+      });
+
+      btnCritical.addEventListener("click", function () {
+        const n1 = parseFloat(elN1.value) || 1.0;
+        const n2 = parseFloat(elN2.value) || 1.52;
+        if (n1 <= n2) return;
+        const tc = clamp((Math.asin(n2 / n1) * 180) / Math.PI, 0, 89.9);
+        elTheta.value = elThetaNum.value = tc.toFixed(1);
+        renderOptics();
+      });
+
+      btn45.addEventListener("click", function () {
+        elTheta.value = elThetaNum.value = "45.0";
+        renderOptics();
+      });
+
+      btnCopyOptLatex.addEventListener("click", function () {
+        copyText(elOpticsLatex.textContent || "", btnCopyOptLatex);
+      });
+
+      document.querySelectorAll("[data-n]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          qhoN = parseInt(btn.getAttribute("data-n"), 10) || 0;
+          document.querySelectorAll("[data-n]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+          renderQho();
+        });
+      });
+
+      document.querySelectorAll("[data-qho-view]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          qhoView = btn.getAttribute("data-qho-view") || "prob";
+          document.querySelectorAll("[data-qho-view]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+          renderQho();
+        });
+      });
+
+      document.querySelectorAll("[data-qho-preset]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const p = QHO_PRESETS[btn.getAttribute("data-qho-preset")];
+          if (!p) return;
+          document.querySelectorAll("[data-qho-preset]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+          qhoN = p.n;
+          document.querySelectorAll("[data-n]").forEach(function (b) { b.classList.toggle("active", parseInt(b.getAttribute("data-n"), 10) === qhoN); });
+          elQhoOmega.value = String(p.omega);
+          elQhoAlpha.value = String(p.alpha);
+          elQhoPhase.value = String(p.phase);
+          elQhoShowCoh.checked = p.showCoh;
+          renderQho();
+        });
+      });
+
+      elQhoOmega.addEventListener("input", renderQho);
+      elQhoAlpha.addEventListener("input", renderQho);
+      elQhoPhase.addEventListener("input", renderQho);
+      elQhoShowCoh.addEventListener("change", renderQho);
+
+      btnQhoPlay.addEventListener("click", function () {
+        if (qhoAnimId !== null) {
+          stopAnim();
+        } else {
+          elQhoShowCoh.checked = true;
+          qhoLastTime = 0;
+          btnQhoPlay.textContent = "一時停止";
+          qhoAnimId = requestAnimationFrame(tickAnim);
+        }
+      });
+
+      btnQhoReset.addEventListener("click", function () {
+        stopAnim();
+        elQhoPhase.value = "0.0";
+        renderQho();
+      });
+
+      btnCopyQhoLatex.addEventListener("click", function () {
+        copyText(elQhoLatex.textContent || "", btnCopyQhoLatex);
+      });
+
+      window.addEventListener("resize", function () {
+        if (activeTab === "optics") renderOptics();
+        else renderQho();
+      });
+
+      renderOptics();
+    })();
+  </script>
+</body>
+</html>

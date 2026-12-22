@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>物理 LaTeX クイックリンター＆決定論的自動修復ツール | Yibai Studio</title>
+  <meta name="description" content="完全ローカル実行の物理・数学LaTeXリンター＆自動修復ツール。$・中括弧・環境の不均衡、\\vecと\\mathbfの混在、斜体dx/dt、\\label{eq:...}漏れ、sin(0)=1等の明らかな矛盾を即検出。1クリック自動修復・Undo・.tex保存対応。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/tools/physics-latex-checker/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/tools/physics-latex-checker/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/tools/physics-latex-checker/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/tools/physics-latex-checker/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="物理 LaTeX クイックリンター＆決定論的自動修復ツール（日本語UI）" />
+  <meta property="og:description" content="区切り記号・中括弧・環境・ベクトル表記・立体微分・数式ラベル・矛盾をブラウザ内だけで即検出＆1クリック自動修復。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/tools/physics-latex-checker/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="物理 LaTeX クイックリンター＆自動修復" />
+  <meta name="twitter:description" content="Clean・量子欠陥・矛盾の3プリセット＋決定論的自動修復。未公開論文を外部に送信せず安全にチェック。" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "物理 LaTeX クイックリンター＆決定論的自動修復ツール",
+    "url": "https://yibai2175-ai.github.io/jp/tools/physics-latex-checker/",
+    "inLanguage": "ja",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any (client-side web browser)",
+    "browserRequirements": "Requires JavaScript",
+    "isAccessibleForFree": true,
+    "description": "外部送信ゼロ・完全ブラウザ完結の物理・数学LaTeXリンター＆自動修復ツール。数式区切り記号・中括弧・環境の不均衡、\\vecと\\mathbf混在、斜体微分、数式ラベル漏れ、明らかな数学的矛盾を検出。",
+    "author": {
+      "@type": "Organization",
+      "name": "Yibai Studio",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "featureList": [
+      "$・$$・\\[ \\]・中括弧・\\begin/\\end環境の不均衡検出",
+      "\\vec と \\mathbf ベクトル表記混在の検出と統一",
+      "斜体微分 dx/dt 検出と立体 \\mathrm{d} への自動変換",
+      "番号付き equation/align の \\label{eq:...} 漏れ検出と自動挿入",
+      "sin(0)=1・cos(0)=0・e^0=0・0=1 の明白な矛盾検出",
+      "決定論的1クリック自動修復・Before/Afterスコア・変更ログ・元に戻す機能"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "自動修復は物理的な主張や sin(0)=1 のような数式まで勝手に書き換えますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "いいえ。自動修復が行うのは表記統一（\\vec/\\mathbf・\\mathrm{d}）・欠落ラベル挿入・閉じ括弧/$/環境の補完など安全な構文修復だけです。数学的矛盾は誤りとして明示報告のみ行い、著者の主張を無断変更しません。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "未公開の論文原稿を貼り付けても安全ですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "はい。すべての検査・自動修復・.tex保存はブラウザのメモリ内だけで完結し、外部サーバーへの送信・保存は一切ありません。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    html, body { max-width:100%; overflow-x:clip; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.62; min-height:100vh; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code { font-family:ui-monospace,SFMono-Regular,monospace; font-size:0.92em; color:#bae6fd; overflow-wrap:anywhere; }
+    .wrap { max-width:1100px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:28px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; overflow-wrap:anywhere; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.1em; color:var(--violet); text-transform:uppercase; }
+    h1 { font-size:clamp(25px,4vw,38px); line-height:1.22; margin:8px 0 12px; max-width:860px; color:#fff; }
+    h2 { font-size:19px; margin:0 0 10px; color:#fff; }
+    h3 { font-size:15px; margin:0; color:#fff; }
+    .lead { color:var(--muted); font-size:15.5px; max-width:790px; margin:0 0 18px; overflow-wrap:anywhere; }
+    .privacy-pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; padding:4px 10px; border-radius:999px; background:#06281e; border:1px solid rgba(52,211,153,0.35); color:var(--emerald); margin-bottom:18px; max-width:100%; overflow-wrap:anywhere; }
+    .kpi-strip { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(150px, 100%),1fr)); gap:10px; margin:0 0 20px; }
+    .kpi-card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:12px 14px; min-width:0; }
+    .kpi-label { font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); }
+    .kpi-val { font-size:21px; font-weight:800; color:#fff; margin-top:2px; font-family:ui-monospace,SFMono-Regular,monospace; overflow-wrap:anywhere; }
+    .kpi-emerald { color:var(--emerald); }
+    .kpi-amber { color:var(--amber); }
+    .kpi-rose { color:var(--rose); }
+    .kpi-cyan { color:var(--cyan); }
+    .tool-layout { display:grid; grid-template-columns:minmax(min(300px, 100%),1.05fr) minmax(min(280px, 100%),0.95fr); gap:20px; align-items:start; }
+    .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:16px; padding:20px; min-width:0; }
+    .presets { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+    .preset-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:999px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; }
+    .preset-btn:hover { border-color:var(--cyan); color:#fff; }
+    .preset-btn.active { border-color:var(--cyan); background:#0c2044; color:#fff; }
+    textarea { width:100%; min-height:310px; padding:13px; border-radius:10px; border:1px solid var(--border); background:#030a18; color:#f8fafc; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12.5px; line-height:1.55; resize:vertical; outline:none; }
+    textarea:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(56,189,248,0.16); }
+    .toolbar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-top:12px; }
+    .btn-group { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .style-select { padding:7px 10px; border-radius:9px; border:1px solid var(--border); background:#030a18; color:#f8fafc; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; cursor:pointer; max-width:100%; }
+    .outputs { display:grid; gap:16px; min-width:0; }
+    .out-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; min-width:0; }
+    .out-card-emerald { border-top:3px solid var(--emerald); }
+    .out-card-amber { border-top:3px solid var(--amber); }
+    .out-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
+    .out-meta { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; color:var(--muted); overflow-wrap:anywhere; }
+    .finding-list { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+    .finding { background:#030a18; border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:12.5px; display:grid; gap:4px; min-width:0; }
+    .finding-top { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .finding-title { font-weight:700; color:#fff; overflow-wrap:anywhere; }
+    .finding-line { font-family:ui-monospace,SFMono-Regular,monospace; font-size:11px; color:var(--muted); }
+    .finding-msg { color:#cbd5e1; font-size:12px; line-height:1.48; overflow-wrap:anywhere; }
+    .finding-snip { font-family:ui-monospace,SFMono-Regular,monospace; font-size:11.5px; color:#bae6fd; background:#09172e; border-radius:6px; padding:4px 8px; overflow-x:auto; white-space:pre-wrap; word-break:break-word; }
+    .check-badge { flex-shrink:0; font-family:ui-monospace,SFMono-Regular,monospace; font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:6px; text-align:center; }
+    .badge-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.35); }
+    .badge-warn { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.4); }
+    .badge-fail { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.4); }
+    .changelog { list-style:none; margin:0; padding:0; display:grid; gap:6px; font-size:12.5px; color:#a7f3d0; }
+    .changelog li { background:#062119; border:1px solid rgba(52,211,153,0.28); border-radius:8px; padding:6px 10px; font-family:ui-monospace,SFMono-Regular,monospace; font-size:11.5px; overflow-wrap:anywhere; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 13px; border-radius:9px; font-weight:700; font-size:12.5px; border:1px solid var(--border); color:#fff; background:var(--panel-alt); cursor:pointer; font-family:inherit; text-decoration:none; transition:border-color 0.15s ease, background 0.15s ease; max-width:100%; }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-lg { padding:11px 18px; font-size:14px; border-radius:10px; }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-primary:hover { background:#7dd3fc; border-color:#7dd3fc; }
+    .btn-emerald { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-emerald:hover { background:#6ee7b7; border-color:#6ee7b7; }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-amber:hover { background:#fbbf24; border-color:#fbbf24; }
+    .btn-copied { background:#06281e; border-color:var(--emerald); color:var(--emerald); }
+    .notice-bar { margin-top:10px; padding:9px 12px; border-radius:9px; font-size:12.5px; background:#06281e; border:1px solid rgba(52,211,153,0.35); color:#a7f3d0; display:none; overflow-wrap:anywhere; }
+    .notice-bar.visible { display:block; }
+    .booth-note { margin-top:24px; background:#081a30; border:1px solid rgba(56,189,248,0.38); border-left:4px solid var(--cyan); border-radius:12px; padding:14px 16px; font-size:13.5px; color:#e0f2fe; overflow-wrap:anywhere; }
+    .cta-band { margin-top:24px; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px, 100%),1fr)); gap:16px; }
+    .cta-card { background:linear-gradient(160deg,#12203f 0%,#0b152a 100%); border:1px solid var(--border); border-radius:16px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; min-width:0; overflow-wrap:anywhere; }
+    .cta-card-featured { border-color:rgba(167,139,250,0.65); }
+    .cta-card p { color:var(--muted); font-size:14px; margin:6px 0 14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-violet { background:#201640; color:var(--violet); }
+    .price { font-weight:800; color:#fff; font-size:21px; margin:2px 0 4px; }
+    .price span { color:var(--amber); font-size:12.5px; font-weight:600; display:block; margin-top:2px; }
+    .cta-btns { display:flex; flex-wrap:wrap; gap:10px; }
+    .hidden { display:none; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:860px) {
+      .tool-layout { grid-template-columns:1fr; }
+    }
+    @media (max-width:600px) {
+      .wrap { padding:24px 14px 56px; }
+      .panel, .out-card, .cta-card { padding:14px; }
+      .btn-lg { width:100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
+      <nav aria-label="メインナビゲーション">
+        <a href="/jp/">JPハブ</a>
+        <a href="/jp/tools/">日本語ツール20種</a>
+        <a href="/jp/tools/latex-physics-template-generator/">LaTeX生成</a>
+        <a href="/jp/tools/si-units-latex-checker/">SI単位修復</a>
+        <a href="/jp/tools/arxiv-preflight-checker/">arXiv検査</a>
+        <a href="/tools/physics-latex-checker/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / <a href="/jp/tools/">日本語ツール20種</a> / 物理LaTeXクイックリンター</div>
+
+    <section>
+      <div class="kicker">決定論的物理QA · LLMハルシネーションゼロ · 即時自動修復</div>
+      <h1>物理 LaTeX クイックリンター＆自動修復ツール</h1>
+      <p class="lead">
+        不均衡な <code>$</code>・中括弧・環境、<code>\vec</code> と <code>\mathbf</code> の混在、斜体 <code>dx/dt</code>、<code>\label{eq:...}</code> 漏れ、さらに <code>\sin(0)=1</code> のような明白な数学的矛盾をブラウザ内だけで即座に検出します。
+      </p>
+      <div class="privacy-pill">100%ブラウザ完結 · 外部送信ゼロ · 未公開原稿は端末外へ出ません</div>
+    </section>
+
+    <section class="kpi-strip" aria-label="検査サマリー">
+      <div class="kpi-card">
+        <div class="kpi-label">品質スコア</div>
+        <div id="kpi-score" class="kpi-val kpi-amber">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">エラー</div>
+        <div id="kpi-errors" class="kpi-val kpi-rose">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">警告</div>
+        <div id="kpi-warnings" class="kpi-val kpi-amber">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">ベクトル表記</div>
+        <div id="kpi-vector" class="kpi-val kpi-cyan">—</div>
+      </div>
+    </section>
+
+    <main class="tool-layout">
+      <section class="panel" aria-label="LaTeX原稿エディタ">
+        <h2 style="margin-bottom:10px;">LaTeX 原稿スニペット</h2>
+        <div class="presets" aria-label="サンプルプリセット">
+          <button type="button" class="preset-btn" data-preset="clean">正常な原稿</button>
+          <button type="button" class="preset-btn active" data-preset="quantum">量子欠陥サンプル</button>
+          <button type="button" class="preset-btn" data-preset="contradiction">矛盾サンプル</button>
+        </div>
+
+        <label for="latex-input" class="sr-only">LaTeX原稿ソース</label>
+        <textarea id="latex-input" spellcheck="false"></textarea>
+
+        <div class="toolbar">
+          <div class="btn-group">
+            <button type="button" id="btn-lint" class="btn btn-primary">再検査する</button>
+            <button type="button" id="btn-autofix" class="btn btn-emerald">自動修復を実行</button>
+            <select id="vector-target" class="style-select" aria-label="自動修復のベクトル表記">
+              <option value="mathbf" selected>統一先 → \mathbf</option>
+              <option value="vec">統一先 → \vec</option>
+            </select>
+          </div>
+          <div class="btn-group">
+            <button type="button" id="btn-restore" class="btn hidden">修復前へ戻す</button>
+            <button type="button" class="btn copy-btn" data-copy-target="latex-input">LaTeXをコピー</button>
+            <button type="button" id="btn-download" class="btn">.tex保存</button>
+          </div>
+        </div>
+        <div id="fix-notice" class="notice-bar" role="status"></div>
+      </section>
+
+      <section class="outputs" aria-label="検査結果と変更ログ">
+        <article class="out-card out-card-amber">
+          <div class="out-head">
+            <div>
+              <h3>検出結果一覧</h3>
+              <div class="out-meta" id="findings-meta">区切り記号・表記・ラベル・矛盾を決定論的に検証</div>
+            </div>
+            <button type="button" class="btn copy-btn" data-copy-target="report-raw">レポートコピー</button>
+          </div>
+          <ul id="findings-list" class="finding-list" aria-live="polite"></ul>
+          <pre id="report-raw" class="sr-only" aria-hidden="true"></pre>
+        </article>
+
+        <article id="changelog-card" class="out-card out-card-emerald hidden">
+          <div class="out-head">
+            <div>
+              <h3>自動修復の変更ログ</h3>
+              <div class="out-meta" id="changelog-meta">適用された決定論的パッチ</div>
+            </div>
+          </div>
+          <ul id="changelog-list" class="changelog"></ul>
+        </article>
+      </section>
+    </main>
+
+    <div class="booth-note">
+      <strong>日本円目安・BOOTH案内（国内チーム向け）：</strong>
+      GumroadはUSD即時決済に対応しています —
+      <a href="https://yibai4.gumroad.com/l/lekie">Pack 02</a>（<code>$24</code>）、
+      <a href="https://yibai4.gumroad.com/l/evgdqu">Pack 04</a>（<code>$14 w/ CALC14</code>・通常<code>$19</code>）、
+      <a href="https://yibai4.gumroad.com/l/hrtmnw">All-Accessバンドル</a>（<code>$45 w/ BUNDLE45</code>・通常<code>$59</code>）、
+      <a href="https://yibai4.gumroad.com/l/wzhtph">Pack 06</a>（<code>$19 w/ MCP19</code>・通常<code>$29</code>）、
+      <a href="https://yibai4.gumroad.com/l/tzjabr">48h移行スプリント</a>（<code>$149</code>）、
+      <a href="https://yibai4.gumroad.com/l/adsbb">無料スターター</a>（<code>$0+</code>）。
+      BOOTH円建て展開（<strong>¥2,980〜¥59,800</strong>）の請求書・見積相談は <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> までお気軽にご連絡ください。
+    </div>
+
+    <section class="cta-band" aria-label="SymPy完全検証とCI連携">
+      <div class="cta-card cta-card-featured">
+        <div>
+          <span class="tag tag-violet">PACK 02 · SYMPY + ARXIV 事前検査</span>
+          <h2>記号計算レベルの完全検証へアップグレード</h2>
+          <div class="price">$24 <span>買い切り · 研究＆商用ライセンス</span></div>
+          <p>
+            構文検査を超えて、AI Physics Referee SymPyスイート（単位・境界条件・エルミート性・保存則・arXiv投稿前検証）で論文全体を自動クロス監査できます。
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-amber" href="https://yibai4.gumroad.com/l/lekie">Pack 02を入手（$24）→</a>
+          <a class="btn btn-lg" href="https://github.com/yibai2175-ai/physics-latex-referee">MIT GitHub Action</a>
+        </div>
+      </div>
+
+      <div class="cta-card">
+        <div>
+          <span class="tag">ライブWebラボ · MCP連携</span>
+          <h2>サーバー側のフル物理LaTeX検査を使う</h2>
+          <div class="price">¥0 <span>ライブWebラボ ＆ MCPツール</span></div>
+          <p>
+            記号ドリフト・交換子括弧・2段組幅オーバーフロー・物理単位チェックを <code>/lab#linter</code> で実行するか、Streamable HTTP MCPの <code>audit_physics_latex</code> から呼び出せます。
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-primary" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab#linter">/lab#linterを開く →</a>
+          <a class="btn btn-lg" href="/jp/tools/mcp-jsonrpc-tester/">MCPで試す</a>
+        </div>
+      </div>
+    </section>
+
+    <div id="copy-live" class="sr-only" aria-live="polite"></div>
+
+    <footer>
+      <span>&copy; 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>お問い合わせ: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/jp/tools/">日本語ツール20種</a> · <a href="/jp/tools/mcp-jsonrpc-tester/">MCPテスター</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const elInput = document.getElementById("latex-input");
+      const elVectorTarget = document.getElementById("vector-target");
+      const elBtnLint = document.getElementById("btn-lint");
+      const elBtnFix = document.getElementById("btn-autofix");
+      const elBtnRestore = document.getElementById("btn-restore");
+      const elBtnDownload = document.getElementById("btn-download");
+      const elFixNotice = document.getElementById("fix-notice");
+
+      const elKpiScore = document.getElementById("kpi-score");
+      const elKpiErrors = document.getElementById("kpi-errors");
+      const elKpiWarnings = document.getElementById("kpi-warnings");
+      const elKpiVector = document.getElementById("kpi-vector");
+
+      const elFindingsMeta = document.getElementById("findings-meta");
+      const elFindingsList = document.getElementById("findings-list");
+      const elReportRaw = document.getElementById("report-raw");
+      const elChangelogCard = document.getElementById("changelog-card");
+      const elChangelogList = document.getElementById("changelog-list");
+      const elChangelogMeta = document.getElementById("changelog-meta");
+      const elCopyLive = document.getElementById("copy-live");
+
+      const PRESETS = {
+        clean: [
+          "\\section{Time-Dependent Schrödinger Equation}",
+          "Consider a particle in a scalar potential $V(x)$ with momentum operator $\\mathbf{p} = -i\\hbar\\,\\mathrm{d}/\\mathrm{d}x$.",
+          "\\begin{equation}",
+          "i\\hbar \\frac{\\mathrm{d}\\psi}{\\mathrm{d}t} = \\left(-\\frac{\\hbar^2}{2m}\\nabla^2 + V(\\mathbf{r})\\right)\\psi \\label{eq:tdse}",
+          "\\end{equation}",
+          "At the origin, $\\sin(0) = 0$ and $\\cos(0) = 1$, preserving normalization."
+        ].join("\n"),
+        quantum: [
+          "\\section{Gauge-Coupled Wavepacket}",
+          "Let the canonical momentum satisfy $\\vec{p} = -i\\hbar \\nabla - q\\mathbf{A}$.",
+          "\\begin{equation}",
+          "i\\hbar \\frac{d\\psi}{dt} = \\frac{1}{2m}(\\mathbf{p} - q\\vec{A})^2 \\psi",
+          "\\end{equation}",
+          "The energy expectation value is $E = \\langle \\psi | H | \\psi \\rangle."
+        ].join("\n"),
+        contradiction: [
+          "\\section{Boundary Condition Verification}",
+          "Evaluating the trial eigenfunction at $x = 0$ gives:",
+          "\\begin{equation}",
+          "\\sin(0) = 1, \\quad \\cos(0) = 0, \\quad e^{0} = 0",
+          "\\end{equation}",
+          "Differentiating yields $\\frac{dx}{dt} = v_0$ with missing closing brace \\frac{1}{2."
+        ].join("\n")
+      };
+
+      let originalBeforeFix = null;
+
+      function stripComments(line) {
+        let out = "";
+        for (let i = 0; i < line.length; i += 1) {
+          if (line[i] === "%" && (i === 0 || line[i - 1] !== "\\")) {
+            break;
+          }
+          out += line[i];
+        }
+        return out;
+      }
+
+      function countUnescapedSingleDollars(text) {
+        let singles = 0;
+        let doubles = 0;
+        let i = 0;
+        while (i < text.length) {
+          if (text[i] === "\\" && i + 1 < text.length) {
+            i += 2;
+            continue;
+          }
+          if (text[i] === "$") {
+            if (text[i + 1] === "$") {
+              doubles += 1;
+              i += 2;
+              continue;
+            }
+            singles += 1;
+          }
+          i += 1;
+        }
+        return { singles: singles, doubles: doubles };
+      }
+
+      function lintLatex(source) {
+        const lines = (source || "").replace(/\r\n/g, "\n").split("\n");
+        const cleanLines = lines.map(stripComments);
+        const cleanText = cleanLines.join("\n");
+        const findings = [];
+
+        const dCounts = countUnescapedSingleDollars(cleanText);
+        if (dCounts.singles % 2 !== 0) {
+          findings.push({
+            severity: "ERROR",
+            badgeClass: "badge-fail",
+            rule: "$ 区切り記号の不均衡",
+            line: 0,
+            message: "未エスケープの単一 '$' が " + dCounts.singles + " 個（奇数）あります。",
+            snippet: "インライン数式 $...$ の閉じ漏れを確認してください。"
+          });
+        }
+        if (dCounts.doubles % 2 !== 0) {
+          findings.push({
+            severity: "ERROR",
+            badgeClass: "badge-fail",
+            rule: "$$ 区切り記号の不均衡",
+            line: 0,
+            message: "未エスケープの '$$' が " + dCounts.doubles + " 個（奇数）あります。",
+            snippet: "ディスプレイ数式 $$...$$ のペアを確認してください。"
+          });
+        }
+        const openBracketMath = (cleanText.match(/\\\[/g) || []).length;
+        const closeBracketMath = (cleanText.match(/\\\]/g) || []).length;
+        if (openBracketMath !== closeBracketMath) {
+          findings.push({
+            severity: "ERROR",
+            badgeClass: "badge-fail",
+            rule: "\\[ \\] 区切り記号の不均衡",
+            line: 0,
+            message: "'\\[' が " + openBracketMath + " 個、'\\]' が " + closeBracketMath + " 個あります。",
+            snippet: "すべての '\\[' に対応する '\\]' を配置してください。"
+          });
+        }
+
+        let braceDepth = 0;
+        let firstBadBraceLine = 0;
+        for (let ln = 0; ln < cleanLines.length; ln += 1) {
+          const s = cleanLines[ln];
+          for (let i = 0; i < s.length; i += 1) {
+            if (s[i] === "\\" && i + 1 < s.length) {
+              i += 1;
+              continue;
+            }
+            if (s[i] === "{") {
+              braceDepth += 1;
+            } else if (s[i] === "}") {
+              braceDepth -= 1;
+              if (braceDepth < 0 && firstBadBraceLine === 0) {
+                firstBadBraceLine = ln + 1;
+              }
+            }
+          }
+        }
+        if (braceDepth > 0) {
+          findings.push({
+            severity: "ERROR",
+            badgeClass: "badge-fail",
+            rule: "{ } 中括弧の閉じ漏れ",
+            line: cleanLines.length,
+            message: "閉じ括弧 '}' が " + braceDepth + " 個不足しています。",
+            snippet: "未完了の引数に " + "}".repeat(braceDepth) + " を補ってください。"
+          });
+        } else if (braceDepth < 0) {
+          findings.push({
+            severity: "ERROR",
+            badgeClass: "badge-fail",
+            rule: "余分な閉じ中括弧 }",
+            line: firstBadBraceLine,
+            message: "余分な '}' が " + Math.abs(braceDepth) + " 個検出されました。",
+            snippet: cleanLines[Math.max(0, firstBadBraceLine - 1)] || ""
+          });
+        }
+
+        const envStack = [];
+        const envRegex = /\\(begin|end)\{([a-zA-Z*]+)\}/g;
+        for (let ln = 0; ln < cleanLines.length; ln += 1) {
+          const s = cleanLines[ln];
+          envRegex.lastIndex = 0;
+          let m;
+          while ((m = envRegex.exec(s)) !== null) {
+            const kind = m[1];
+            const name = m[2];
+            if (kind === "begin") {
+              envStack.push({ name: name, line: ln + 1, hasLabel: false });
+            } else {
+              if (envStack.length === 0) {
+                findings.push({
+                  severity: "ERROR",
+                  badgeClass: "badge-fail",
+                  rule: "対応のない \\end{" + name + "}",
+                  line: ln + 1,
+                  message: "対応する \\begin{" + name + "} がありません。",
+                  snippet: s.trim()
+                });
+              } else {
+                const top = envStack.pop();
+                if (top.name !== name) {
+                  findings.push({
+                    severity: "ERROR",
+                    badgeClass: "badge-fail",
+                    rule: "環境の不一致",
+                    line: ln + 1,
+                    message: "\\end{" + top.name + "}（開始行 " + top.line + "）を期待しましたが \\end{" + name + "} が現れました。",
+                    snippet: s.trim()
+                  });
+                } else if (top.name === "equation" || top.name === "align") {
+                  const blockLines = cleanLines.slice(top.line - 1, ln + 1).join("\n");
+                  if (!/\\label\{eq:[^}]+\}/.test(blockLines) && !/\\label\{[^}]+\}/.test(blockLines)) {
+                    findings.push({
+                      severity: "WARN",
+                      badgeClass: "badge-warn",
+                      rule: "\\label{eq:...} の欠落",
+                      line: top.line,
+                      message: "番号付き \\begin{" + top.name + "} ブロックに相互参照用の \\label{eq:...} がありません。",
+                      snippet: cleanLines[top.line - 1].trim()
+                    });
+                  }
+                }
+              }
+            }
+          }
+        }
+        envStack.forEach(function (unclosed) {
+          findings.push({
+            severity: "ERROR",
+            badgeClass: "badge-fail",
+            rule: "未閉じの \\begin{" + unclosed.name + "}",
+            line: unclosed.line,
+            message: "環境 '" + unclosed.name + "' が \\end{" + unclosed.name + "} で閉じられていません。",
+            snippet: cleanLines[unclosed.line - 1].trim()
+          });
+        });
+
+        const vecHits = [];
+        const bfHits = [];
+        for (let ln = 0; ln < cleanLines.length; ln += 1) {
+          const s = cleanLines[ln];
+          const v = s.match(/\\vec\{[^}]+\}/g);
+          const b = s.match(/\\(?:mathbf|boldsymbol)\{[^}]+\}/g);
+          if (v) v.forEach(function (tok) { vecHits.push({ tok: tok, line: ln + 1 }); });
+          if (b) b.forEach(function (tok) { bfHits.push({ tok: tok, line: ln + 1 }); });
+        }
+        let vectorStatus = "なし";
+        if (vecHits.length > 0 && bfHits.length > 0) {
+          vectorStatus = "混在";
+          findings.push({
+            severity: "WARN",
+            badgeClass: "badge-warn",
+            rule: "\\vec と \\mathbf 表記の混在",
+            line: vecHits[0].line,
+            message: "\\vec{...} が " + vecHits.length + " 箇所、\\mathbf{...} が " + bfHits.length + " 箇所混在しています。投稿誌の規約に統一してください。",
+            snippet: vecHits[0].tok + " (L" + vecHits[0].line + ") vs " + bfHits[0].tok + " (L" + bfHits[0].line + ")"
+          });
+        } else if (vecHits.length > 0) {
+          vectorStatus = "\\vec (" + vecHits.length + ")";
+        } else if (bfHits.length > 0) {
+          vectorStatus = "\\mathbf (" + bfHits.length + ")";
+        }
+
+        const diffFracRegex = /\\frac\{d(?![a-zA-Z]{2,})([^}]*)\}\{d(?![a-zA-Z]{2,})([^}]*)\}/g;
+        const diffInlineRegex = /(^|[^\\a-zA-Z])d([xyzt])\/d([xyzt])(?![a-zA-Z])/g;
+        for (let ln = 0; ln < cleanLines.length; ln += 1) {
+          const s = cleanLines[ln];
+          diffFracRegex.lastIndex = 0;
+          let m;
+          while ((m = diffFracRegex.exec(s)) !== null) {
+            findings.push({
+              severity: "WARN",
+              badgeClass: "badge-warn",
+              rule: "斜体の微分記号",
+              line: ln + 1,
+              message: "ISO/APS規約では微分の d に立体 \\mathrm{d} を使用します。",
+              snippet: m[0] + " → \\frac{\\mathrm{d}" + m[1] + "}{\\mathrm{d}" + m[2] + "}"
+            });
+          }
+          diffInlineRegex.lastIndex = 0;
+          while ((m = diffInlineRegex.exec(s)) !== null) {
+            findings.push({
+              severity: "WARN",
+              badgeClass: "badge-warn",
+              rule: "インライン斜体微分",
+              line: ln + 1,
+              message: "インライン微分表記でも立体 \\mathrm{d} の使用を推奨します。",
+              snippet: "d" + m[2] + "/d" + m[3] + " → \\mathrm{d}" + m[2] + "/\\mathrm{d}" + m[3]
+            });
+          }
+        }
+
+        const contradictionRules = [
+          { re: /(?:\\sin|\bsin)\s*\(\s*0\s*\)\s*=\s*1\b/, rule: "矛盾: sin(0) = 1", msg: "数学的に誤りです（正しくは sin(0) = 0）。" },
+          { re: /(?:\\cos|\bcos)\s*\(\s*0\s*\)\s*=\s*0\b/, rule: "矛盾: cos(0) = 0", msg: "数学的に誤りです（正しくは cos(0) = 1）。" },
+          { re: /(?:\\sin|\bsin)\s*\(\s*(?:\\frac\{\\pi\}\{2\}|\\pi\/2)\s*\)\s*=\s*0\b/, rule: "矛盾: sin(pi/2) = 0", msg: "数学的に誤りです（正しくは sin(pi/2) = 1）。" },
+          { re: /(?:\\cos|\bcos)\s*\(\s*(?:\\frac\{\\pi\}\{2\}|\\pi\/2)\s*\)\s*=\s*1\b/, rule: "矛盾: cos(pi/2) = 1", msg: "数学的に誤りです（正しくは cos(pi/2) = 0）。" },
+          { re: /\be\^\{?0\}?\s*=\s*0\b/, rule: "矛盾: e^0 = 0", msg: "数学的に誤りです（正しくは e^0 = 1）。" },
+          { re: /(?:^|[\s,$])0\s*=\s*1(?=$|[\s,$.])/, rule: "矛盾: 0 = 1", msg: "恒等的な矛盾が数式内に含まれています。" }
+        ];
+        for (let ln = 0; ln < cleanLines.length; ln += 1) {
+          const s = cleanLines[ln];
+          contradictionRules.forEach(function (cr) {
+            const match = s.match(cr.re);
+            if (match) {
+              findings.push({
+                severity: "ERROR",
+                badgeClass: "badge-fail",
+                rule: cr.rule,
+                line: ln + 1,
+                message: cr.msg + "（検出のみ：自動修復では物理的主張を書き換えません。）",
+                snippet: match[0].trim()
+              });
+            }
+          });
+        }
+
+        const errors = findings.filter(function (f) { return f.severity === "ERROR"; }).length;
+        const warnings = findings.filter(function (f) { return f.severity === "WARN"; }).length;
+        const score = Math.max(0, 100 - errors * 22 - warnings * 10);
+
+        return {
+          findings: findings,
+          errors: errors,
+          warnings: warnings,
+          score: score,
+          vectorStatus: vectorStatus
+        };
+      }
+
+      function renderLint(result) {
+        elKpiScore.textContent = result.score + "/100";
+        elKpiScore.className = "kpi-val " + (result.score >= 90 ? "kpi-emerald" : result.score >= 65 ? "kpi-amber" : "kpi-rose");
+        elKpiErrors.textContent = String(result.errors);
+        elKpiErrors.className = "kpi-val " + (result.errors === 0 ? "kpi-emerald" : "kpi-rose");
+        elKpiWarnings.textContent = String(result.warnings);
+        elKpiWarnings.className = "kpi-val " + (result.warnings === 0 ? "kpi-emerald" : "kpi-amber");
+        elKpiVector.textContent = result.vectorStatus;
+        elKpiVector.className = "kpi-val " + (result.vectorStatus === "混在" ? "kpi-amber" : "kpi-cyan");
+
+        while (elFindingsList.firstChild) {
+          elFindingsList.removeChild(elFindingsList.firstChild);
+        }
+
+        if (result.findings.length === 0) {
+          const li = document.createElement("li");
+          li.className = "finding";
+          const top = document.createElement("div");
+          top.className = "finding-top";
+          const badge = document.createElement("span");
+          badge.className = "check-badge badge-pass";
+          badge.textContent = "PASS";
+          const title = document.createElement("span");
+          title.className = "finding-title";
+          title.textContent = "すべてのクイック検査を通過（100/100）";
+          top.appendChild(badge);
+          top.appendChild(title);
+          li.appendChild(top);
+          const msg = document.createElement("div");
+          msg.className = "finding-msg";
+          msg.textContent = "区切り記号・中括弧・環境・ベクトル表記・微分記号・数式ラベル・明白な矛盾に問題はありません。";
+          li.appendChild(msg);
+          elFindingsList.appendChild(li);
+          elFindingsMeta.textContent = "指摘 0件";
+          elReportRaw.textContent = "PASS (100/100): エラー 0件, 警告 0件。";
+          return;
+        }
+
+        elFindingsMeta.textContent = "指摘 " + result.findings.length + "件（エラー " + result.errors + "件・警告 " + result.warnings + "件）";
+        result.findings.forEach(function (f) {
+          const li = document.createElement("li");
+          li.className = "finding";
+          const top = document.createElement("div");
+          top.className = "finding-top";
+
+          const badge = document.createElement("span");
+          badge.className = "check-badge " + f.badgeClass;
+          badge.textContent = f.severity;
+          top.appendChild(badge);
+
+          const title = document.createElement("span");
+          title.className = "finding-title";
+          title.textContent = f.rule;
+          top.appendChild(title);
+
+          if (f.line > 0) {
+            const ln = document.createElement("span");
+            ln.className = "finding-line";
+            ln.textContent = "行 " + f.line;
+            top.appendChild(ln);
+          }
+
+          li.appendChild(top);
+          const msg = document.createElement("div");
+          msg.className = "finding-msg";
+          msg.textContent = f.message;
+          li.appendChild(msg);
+
+          if (f.snippet) {
+            const sn = document.createElement("div");
+            sn.className = "finding-snip";
+            sn.textContent = f.snippet;
+            li.appendChild(sn);
+          }
+          elFindingsList.appendChild(li);
+        });
+
+        elReportRaw.textContent = "スコア: " + result.score + "/100 (エラー " + result.errors + "件, 警告 " + result.warnings + "件)\n\n" +
+          result.findings.map(function (f) {
+            return "[" + f.severity + "]" + (f.line > 0 ? " L" + f.line : "") + " " + f.rule + " — " + f.message;
+          }).join("\n");
+      }
+
+      function applyAutoFix() {
+        const beforeText = elInput.value;
+        const beforeResult = lintLatex(beforeText);
+        if (originalBeforeFix === null) {
+          originalBeforeFix = beforeText;
+        }
+
+        let fixed = beforeText;
+        const changes = [];
+        const vecMode = elVectorTarget.value;
+
+        if (vecMode === "mathbf") {
+          const count = (fixed.match(/\\vec\{([^}]+)\}/g) || []).length;
+          if (count > 0 && /\\(?:mathbf|boldsymbol)\{[^}]+\}/.test(fixed)) {
+            fixed = fixed.replace(/\\vec\{([^}]+)\}/g, "\\mathbf{$1}");
+            changes.push("\\vec{...} " + count + " 箇所を \\mathbf{...} に統一しました");
+          }
+        } else {
+          const count = (fixed.match(/\\(?:mathbf|boldsymbol)\{([^}]+)\}/g) || []).length;
+          if (count > 0 && /\\vec\{[^}]+\}/.test(fixed)) {
+            fixed = fixed.replace(/\\(?:mathbf|boldsymbol)\{([^}]+)\}/g, "\\vec{$1}");
+            changes.push("\\mathbf{...} " + count + " 箇所を \\vec{...} に統一しました");
+          }
+        }
+
+        let fracDiffCount = 0;
+        fixed = fixed.replace(/\\frac\{d(?![a-zA-Z]{2,})([^}]*)\}\{d(?![a-zA-Z]{2,})([^}]*)\}/g, function (_m, a, b) {
+          fracDiffCount += 1;
+          return "\\frac{\\mathrm{d}" + a + "}{\\mathrm{d}" + b + "}";
+        });
+        if (fracDiffCount > 0) {
+          changes.push("斜体分数微分 " + fracDiffCount + " 箇所を \\mathrm{d} に変換しました");
+        }
+
+        let inlineDiffCount = 0;
+        fixed = fixed.replace(/(^|[^\\a-zA-Z])d([xyzt])\/d([xyzt])(?![a-zA-Z])/g, function (_m, p, a, b) {
+          inlineDiffCount += 1;
+          return p + "\\mathrm{d}" + a + "/\\mathrm{d}" + b;
+        });
+        if (inlineDiffCount > 0) {
+          changes.push("インライン斜体微分 " + inlineDiffCount + " 箇所を \\mathrm{d} に変換しました");
+        }
+
+        let labelSeq = 0;
+        fixed = fixed.replace(/(\\begin\{(equation|align)\})([\s\S]*?)(\\end\{\2\})/g, function (full, start, _env, body, end) {
+          if (/\\label\{[^}]+\}/.test(body)) return full;
+          labelSeq += 1;
+          const label = "\\label{eq:auto-" + labelSeq + "}";
+          const trimmedBody = body.replace(/\s+$/, "");
+          return start + trimmedBody + " " + label + "\n" + end;
+        });
+        if (labelSeq > 0) {
+          changes.push("欠落していた \\label{eq:auto-N} を " + labelSeq + " 箇所挿入しました");
+        }
+
+        const dCounts = countUnescapedSingleDollars(fixed.split("\n").map(stripComments).join("\n"));
+        if (dCounts.singles % 2 !== 0) {
+          fixed = fixed.replace(/\s*$/, "") + "$";
+          changes.push("末尾に不足していた '$' を補完しました");
+        }
+
+        let braceDepth = 0;
+        const scanLines = fixed.split("\n").map(stripComments).join("\n");
+        for (let i = 0; i < scanLines.length; i += 1) {
+          if (scanLines[i] === "\\" && i + 1 < scanLines.length) { i += 1; continue; }
+          if (scanLines[i] === "{") braceDepth += 1;
+          else if (scanLines[i] === "}") braceDepth -= 1;
+        }
+        if (braceDepth > 0) {
+          fixed = fixed.replace(/\s*$/, "") + "}".repeat(braceDepth);
+          changes.push("不足していた閉じ中括弧 '}' を " + braceDepth + " 個追加しました");
+        }
+
+        const envStack = [];
+        const envRegex = /\\(begin|end)\{([a-zA-Z*]+)\}/g;
+        let em;
+        const cleanForEnv = fixed.split("\n").map(stripComments).join("\n");
+        while ((em = envRegex.exec(cleanForEnv)) !== null) {
+          if (em[1] === "begin") envStack.push(em[2]);
+          else if (envStack.length > 0 && envStack[envStack.length - 1] === em[2]) envStack.pop();
+        }
+        if (envStack.length > 0) {
+          const closers = envStack.reverse().map(function (name) { return "\\end{" + name + "}"; });
+          fixed = fixed.replace(/\s*$/, "") + "\n" + closers.join("\n");
+          changes.push("未閉じ環境を補完しました: " + closers.join(", "));
+        }
+
+        elInput.value = fixed;
+        const afterResult = lintLatex(fixed);
+        renderLint(afterResult);
+
+        while (elChangelogList.firstChild) {
+          elChangelogList.removeChild(elChangelogList.firstChild);
+        }
+
+        if (changes.length > 0) {
+          elBtnRestore.classList.remove("hidden");
+          changes.forEach(function (c) {
+            const li = document.createElement("li");
+            li.textContent = "+ " + c;
+            elChangelogList.appendChild(li);
+          });
+          elChangelogMeta.textContent = "スコア: " + beforeResult.score + "/100 → " + afterResult.score + "/100";
+          elChangelogCard.classList.remove("hidden");
+          elFixNotice.textContent = changes.length + " 件の自動修復を適用しました（" + beforeResult.score + "/100 → " + afterResult.score + "/100）。" + (afterResult.errors > 0 ? " 残りのエラー（数学的矛盾など）は手動で確認してください。" : "");
+          elFixNotice.classList.add("visible");
+        } else {
+          elChangelogCard.classList.add("hidden");
+          elFixNotice.textContent = afterResult.errors > 0
+            ? "安全に自動修正できる構文項目はありません。数学的矛盾は手動で修正してください。"
+            : "すでにクリーンです。自動修復は不要です。";
+          elFixNotice.classList.add("visible");
+        }
+      }
+
+      async function copyText(text, btn) {
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch (_err) {
+            copied = false;
+          }
+        }
+        if (!copied) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "readonly");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            copied = document.execCommand("copy");
+          } catch (_err) {
+            copied = false;
+          }
+          document.body.removeChild(ta);
+        }
+        const orig = btn.dataset.origLabel || btn.textContent;
+        btn.dataset.origLabel = orig;
+        btn.textContent = copied ? "コピーしました" : "コピー失敗";
+        if (copied) {
+          btn.classList.add("btn-copied");
+          elCopyLive.textContent = "クリップボードにコピーしました。";
+        }
+        window.setTimeout(function () {
+          btn.textContent = orig;
+          btn.classList.remove("btn-copied");
+        }, 1400);
+      }
+
+      function loadPreset(key) {
+        const text = PRESETS[key];
+        if (!text) return;
+        originalBeforeFix = null;
+        elBtnRestore.classList.add("hidden");
+        elChangelogCard.classList.add("hidden");
+        elFixNotice.classList.remove("visible");
+        elInput.value = text;
+        document.querySelectorAll(".preset-btn").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-preset") === key);
+        });
+        renderLint(lintLatex(elInput.value));
+      }
+
+      document.querySelectorAll(".preset-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          loadPreset(btn.getAttribute("data-preset"));
+        });
+      });
+
+      document.querySelectorAll(".copy-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const target = document.getElementById(btn.getAttribute("data-copy-target"));
+          if (!target) return;
+          const val = target.tagName === "TEXTAREA" ? target.value : (target.textContent || "");
+          copyText(val, btn);
+        });
+      });
+
+      elBtnDownload.addEventListener("click", function () {
+        const blob = new Blob([elInput.value || ""], { type: "text/x-tex;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "manuscript_checked.tex";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+
+      elBtnLint.addEventListener("click", function () {
+        renderLint(lintLatex(elInput.value));
+      });
+      elBtnFix.addEventListener("click", applyAutoFix);
+      elBtnRestore.addEventListener("click", function () {
+        if (originalBeforeFix !== null) {
+          elInput.value = originalBeforeFix;
+          originalBeforeFix = null;
+          elBtnRestore.classList.add("hidden");
+          elChangelogCard.classList.add("hidden");
+          elFixNotice.classList.remove("visible");
+          renderLint(lintLatex(elInput.value));
+        }
+      });
+      elInput.addEventListener("input", function () {
+        renderLint(lintLatex(elInput.value));
+      });
+
+      loadPreset("quantum");
+    })();
+  </script>
+</body>
+</html>

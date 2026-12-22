@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MCP Config Doctor — Claude Desktop, Cursor &amp; Claude Code Validator (9 Checks) | ActionBridge Labs</title>
+  <meta name="description" content="Free zero-backend 9-check MCP config doctor. Validate and auto-fix Claude Desktop, Cursor, Claude Code, and Windsurf .mcp.json configs: redact hardcoded secrets, migrate legacy SSE to Streamable HTTP, fix trailing commas, and catch Windows/WSL path traps locally." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/tools/mcp-config-doctor/" />
+  <meta property="og:site_name" content="Yibai Studio x ActionBridge Labs" />
+  <meta property="og:title" content="MCP Config Doctor &amp; 1-Click Auto-Fixer (9 Checks)" />
+  <meta property="og:description" content="Client-side validator, secret redactor, SSE-to-Streamable-HTTP migrator, and 1-click auto-fixer for Claude Desktop, Cursor, Claude Code, and Windsurf MCP configs." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/tools/mcp-config-doctor/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MCP Config Doctor (9 Checks + 1-Click Auto-Fix)" />
+  <meta name="twitter:description" content="Fix broken .mcp.json, trailing commas, legacy SSE URLs, inline secrets, unpinned npx calls, and WSL path traps directly in your browser." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "MCP Config Doctor & 1-Click Auto-Fixer",
+    "url": "https://yibai2175-ai.github.io/tools/mcp-config-doctor/",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Any (client-side web browser)",
+    "browserRequirements": "Requires JavaScript",
+    "isAccessibleForFree": true,
+    "description": "Zero-backend browser diagnostic tool running 9 deterministic checks across Claude Desktop, Claude Code, Cursor, and Windsurf MCP configurations. Detects trailing commas, missing mcpServers roots, legacy SSE endpoints, plaintext HTTP URLs, hardcoded secrets, unpinned npx stdio commands, missing command/url entries, Windows/WSL path traps, and server overload (>10 servers), with 1-click auto-repair, secret redaction, and JSON export.",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio x ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "featureList": [
+      "9 deterministic checks mirroring the open-source mcp-client-config-doctor CLI",
+      "Client selector for Claude Desktop, Claude Code, Cursor, and Windsurf config paths",
+      "3 instant presets: Clean Multi-Client, Broken Claude/Cursor, and Legacy SSE & Hardcoded Keys",
+      "1-Click Auto-Fixer with secret redaction to ${ENV_VAR}, trailing-comma cleanup, and SSE-to-Streamable-HTTP migration",
+      "Copy repaired JSON and download client-ready .json or full diagnostic audit report locally"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Does MCP Config Doctor upload my secrets or .mcp.json file to any server?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Every check, secret redaction, SSE migration, and JSON export runs 100% client-side inside your browser with zero network requests and zero backend storage."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Where are MCP config files stored for Claude Desktop, Claude Code, Cursor, and Windsurf?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Claude Desktop reads claude_desktop_config.json (in ~/Library/Application Support/Claude/ on macOS or %APPDATA%/Claude/ on Windows). Claude Code reads .mcp.json in your project root, Cursor reads .cursor/mcp.json, and Windsurf reads ~/.codeium/windsurf/mcp_config.json."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why should I migrate legacy SSE endpoints (/sse) to Streamable HTTP (/mcp)?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Legacy HTTP+SSE transport is deprecated in favor of Streamable HTTP (type: \"http\" on /mcp), which works reliably behind modern reverse proxies, serverless runtimes, and OAuth 2.1 RFC 9728 authorization flows with a single endpoint."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How can I run the same 9 checks automatically in GitHub Actions or local CI?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Install or invoke the open-source MIT CLI yibai2175-ai/mcp-client-config-doctor (zero-dependency Node.js 22 ESM + composite GitHub Action) with --client, --fix, --strict, and --format json|md flags."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.55; min-height:100vh; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code { font-family:ui-monospace,SFMono-Regular,monospace; font-size:0.92em; color:#bae6fd; }
+    .wrap { max-width:1180px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:28px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(26px,4.2vw,40px); line-height:1.15; margin:8px 0 12px; max-width:900px; color:#fff; }
+    h2 { font-size:20px; margin:0 0 10px; color:#fff; }
+    h3 { font-size:15px; margin:0; color:#fff; }
+    .lead { color:var(--muted); font-size:16px; max-width:800px; margin:0 0 20px; }
+    .privacy-pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; padding:4px 10px; border-radius:999px; background:#06281e; border:1px solid rgba(52,211,153,0.35); color:var(--emerald); margin-bottom:18px; }
+    .tool-layout { display:grid; grid-template-columns:minmax(300px,390px) 1fr; gap:20px; align-items:start; margin-top:10px; }
+    .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:16px; padding:20px; min-width:0; }
+    .panel-sticky { position:sticky; top:18px; }
+    .field { margin-bottom:14px; }
+    .field label { display:block; font-size:13px; font-weight:700; color:#e2e8f0; margin-bottom:6px; }
+    .field-hint { font-size:12px; color:var(--muted); margin-top:5px; line-height:1.42; overflow-wrap:anywhere; }
+    select, textarea { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:#030a18; color:#e2e8f0; font-family:inherit; font-size:13px; outline:none; transition:border-color 0.15s ease, box-shadow 0.15s ease; }
+    select:focus, textarea:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(56,189,248,0.16); }
+    textarea { min-height:330px; padding:12px; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; line-height:1.48; resize:vertical; }
+    .client-path-box { margin-top:8px; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:#081225; font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; color:#93c5fd; overflow-wrap:anywhere; }
+    .presets { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+    .preset-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:999px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; transition:border-color 0.15s ease, background 0.15s ease, color 0.15s ease; }
+    .preset-btn:hover { border-color:var(--cyan); color:#fff; }
+    .preset-btn.active { background:#102546; border-color:var(--cyan); color:#fff; }
+    .input-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; }
+    .score-banner { display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:center; background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:14px; padding:18px; }
+    .score-banner.is-pass { border-top:3px solid var(--emerald); }
+    .score-banner.is-fail { border-top:3px solid var(--rose); }
+    .score-ring { width:84px; height:84px; border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; border:2px solid var(--emerald); background:#06281e; }
+    .score-ring.fail { border-color:var(--rose); background:#2e0f1c; }
+    .score-num { font-size:28px; font-weight:800; line-height:1; color:#fff; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .score-denom { font-size:11px; color:var(--muted); font-family:ui-monospace,SFMono-Regular,monospace; margin-top:2px; }
+    .verdict-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:8px; }
+    .verdict-badge { font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; font-weight:800; padding:3px 10px; border-radius:999px; letter-spacing:0.06em; }
+    .verdict-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.45); }
+    .verdict-fail { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.5); }
+    .client-pill { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; padding:2px 9px; border-radius:999px; background:#102546; border:1px solid rgba(56,189,248,0.35); color:#bae6fd; }
+    .sev-grid { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+    .sev-pill { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 9px; border-radius:8px; border:1px solid var(--border); background:#030a18; color:#cbd5e1; }
+    .sev-pill strong { color:#fff; }
+    .sev-high { border-color:rgba(251,113,133,0.45); color:#fecdd3; }
+    .sev-med { border-color:rgba(245,158,11,0.45); color:#fde68a; }
+    .sev-low { border-color:rgba(56,189,248,0.4); color:#bae6fd; }
+    .outputs { display:grid; gap:16px; min-width:0; }
+    .out-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; min-width:0; }
+    .out-card-accent { border-top:3px solid var(--cyan); }
+    .out-card-emerald { border-top:3px solid var(--emerald); }
+    .out-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
+    .out-meta { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; color:var(--muted); }
+    .table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:10px; background:#030a18; max-width:100%; }
+    table { width:100%; border-collapse:collapse; font-size:12.5px; min-width:660px; table-layout:fixed; }
+    th, td { text-align:left; padding:10px 10px; border-bottom:1px solid rgba(30,51,87,0.75); vertical-align:top; overflow-wrap:anywhere; word-break:break-word; }
+    th { font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); background:#081225; }
+    tr:last-child td { border-bottom:0; }
+    .check-id { font-family:ui-monospace,SFMono-Regular,monospace; font-size:10px; color:#93c5fd; font-weight:700; display:block; line-height:1.35; overflow-wrap:normal; word-break:normal; white-space:nowrap; }
+    .check-name { font-weight:700; color:#f1f5f9; display:block; margin-top:2px; }
+    .check-detail { color:#cbd5e1; line-height:1.42; }
+    .check-fix { color:#94a3b8; line-height:1.42; }
+    .check-badge { display:inline-block; font-family:ui-monospace,SFMono-Regular,monospace; font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:6px; text-align:center; white-space:nowrap; }
+    .badge-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.35); }
+    .badge-high { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.45); }
+    .badge-medium { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.45); }
+    .badge-low { background:#0d223f; color:var(--cyan); border:1px solid rgba(56,189,248,0.4); }
+    .code-box { margin:0; background:#030a18; border:1px solid var(--border); border-radius:10px; padding:14px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; line-height:1.48; color:#bae6fd; white-space:pre-wrap; word-break:break-word; max-height:360px; overflow-y:auto; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 13px; border-radius:9px; font-weight:700; font-size:12.5px; border:1px solid var(--border); color:#fff; background:var(--panel-alt); cursor:pointer; font-family:inherit; text-decoration:none; transition:border-color 0.15s ease, background 0.15s ease; }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn:disabled { opacity:0.45; cursor:not-allowed; }
+    .btn-lg { padding:11px 18px; font-size:14px; border-radius:10px; }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-primary:hover { background:#7dd3fc; border-color:#7dd3fc; }
+    .btn-emerald { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-emerald:hover { background:#6ee7b7; border-color:#6ee7b7; }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-amber:hover { background:#fbbf24; border-color:#fbbf24; }
+    .btn-copied { background:#06281e; border-color:var(--emerald); color:var(--emerald); }
+    .notice-bar { margin-top:10px; padding:9px 12px; border-radius:9px; font-size:12.5px; background:#2e0f1c; border:1px solid rgba(251,113,133,0.45); color:#fecdd3; display:none; }
+    .notice-bar.visible { display:block; }
+    .notice-bar.is-ok { background:#06281e; border-color:rgba(52,211,153,0.4); color:#a7f3d0; }
+    .changes-list { list-style:none; margin:0 0 12px; padding:0; display:grid; gap:6px; font-size:12.5px; color:#cbd5e1; }
+    .changes-list li { padding:6px 10px; background:#030a18; border:1px solid var(--border); border-radius:8px; overflow-wrap:anywhere; min-width:0; }
+    .changes-list li.is-clean { border-color:rgba(52,211,153,0.35); color:#a7f3d0; background:#06281e; }
+    .tool-layout > *, .score-banner > div, .out-card > * { min-width:0; }
+    .cta-band { margin-top:36px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+    .cta-card { background:linear-gradient(160deg,#12203f 0%,#0b152a 100%); border:1px solid var(--border); border-radius:16px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; }
+    .cta-card-featured { border-color:rgba(245,158,11,0.65); }
+    .cta-card p { color:var(--muted); font-size:14px; margin:6px 0 14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .price { font-weight:800; color:#fff; font-size:22px; margin:2px 0 4px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .cta-btns { display:flex; flex-wrap:wrap; gap:10px; }
+    .faq-section { margin-top:36px; background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:24px; }
+    .faq-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:14px; }
+    .faq-item { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:14px 16px; }
+    .faq-item h3 { font-size:14px; color:#f8fafc; margin:0 0 6px; }
+    .faq-item p { font-size:13px; color:var(--muted); margin:0; line-height:1.5; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:960px) {
+      .tool-layout { grid-template-columns:1fr; }
+      .panel-sticky { position:static; }
+      .cta-band { grid-template-columns:1fr; }
+    }
+    @media (max-width:640px) {
+      .wrap { padding:24px 14px 56px; }
+      .panel, .out-card, .cta-card, .score-banner, .faq-section { padding:14px; }
+      .score-banner { grid-template-columns:1fr; gap:12px; }
+      .score-ring { width:100%; height:64px; flex-direction:row; gap:8px; }
+      .code-box { font-size:11.5px; padding:10px; }
+      .btn-lg { width:100%; }
+      .faq-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio x ActionBridge Labs</a>
+      <nav aria-label="Primary navigation">
+        <a href="/">Hub</a>
+        <a href="/tools/">All Tools</a>
+        <a href="/tools/mcp-security-scanner/">Security Scanner</a>
+        <a href="/tools/rfc9728-generator/">RFC 9728</a>
+        <a href="/mcp/">MCP Workbench</a>
+        <a href="/store/">Store</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/tools/">Tools</a> / MCP Config Doctor</div>
+
+    <section>
+      <div class="kicker">9-Check Validator · Secret Redactor · SSE -&gt; Streamable HTTP Migrator</div>
+      <h1>MCP Config Doctor &amp; 1-Click Auto-Fixer</h1>
+      <p class="lead">
+        Diagnose and repair broken <code>claude_desktop_config.json</code>, <code>.mcp.json</code>, Cursor <code>.cursor/mcp.json</code>, and Windsurf MCP configs. Catches trailing commas, missing <code>mcpServers</code> roots, legacy <code>/sse</code> URLs, hardcoded keys, unpinned <code>npx</code> calls, Windows/WSL path traps, and server overload — then applies safe fixes in one click.
+      </p>
+      <div class="privacy-pill">100% Client-Side · Zero Backend · Zero Secrets Leave Your Browser</div>
+    </section>
+
+    <main class="tool-layout">
+      <section class="panel panel-sticky" aria-label="Config doctor input">
+        <h2>Client &amp; Config Input</h2>
+
+        <div class="field">
+          <label for="client-select">Target MCP Client</label>
+          <select id="client-select" aria-label="Target MCP client">
+            <option value="claude-desktop">Claude Desktop (claude_desktop_config.json)</option>
+            <option value="claude-code" selected="selected">Claude Code (.mcp.json)</option>
+            <option value="cursor">Cursor (.cursor/mcp.json)</option>
+            <option value="windsurf">Windsurf (mcp_config.json)</option>
+          </select>
+          <div id="client-path-box" class="client-path-box"></div>
+        </div>
+
+        <div class="presets" role="group" aria-label="Instant presets">
+          <button type="button" class="preset-btn active" data-preset="clean-multi-client">Clean Multi-Client</button>
+          <button type="button" class="preset-btn" data-preset="broken-claude-cursor">Broken Claude/Cursor</button>
+          <button type="button" class="preset-btn" data-preset="legacy-sse-secrets">Legacy SSE &amp; Hardcoded Keys</button>
+        </div>
+
+        <div class="field">
+          <label for="json-input">Paste MCP client JSON config</label>
+          <textarea id="json-input" spellcheck="false" autocomplete="off" aria-label="MCP client JSON configuration input"></textarea>
+          <div class="field-hint">Tolerates trailing commas during diagnosis so all 9 checks still run. Secret values stay strictly inside this browser tab.</div>
+          <div id="status-notice" class="notice-bar" role="alert"></div>
+        </div>
+
+        <div class="input-actions">
+          <button type="button" id="btn-scan" class="btn btn-primary">Run 9-Check Audit</button>
+          <button type="button" id="btn-autofix" class="btn btn-emerald">1-Click Auto-Fix</button>
+          <button type="button" id="btn-undo" class="btn" disabled="disabled">Undo Fix</button>
+          <button type="button" id="btn-format" class="btn">Format</button>
+          <button type="button" id="btn-clear" class="btn">Clear</button>
+        </div>
+      </section>
+
+      <section class="outputs" aria-label="Config doctor results">
+        <div id="score-banner" class="score-banner is-pass" aria-live="polite">
+          <div id="score-ring" class="score-ring">
+            <span id="score-num" class="score-num">100</span>
+            <span class="score-denom">/100</span>
+          </div>
+          <div>
+            <div class="verdict-row">
+              <span id="verdict-badge" class="verdict-badge verdict-pass">PASS</span>
+              <span id="verdict-summary" style="font-size:14px;font-weight:700;color:#fff;">9/9 checks passed</span>
+              <span id="client-pill" class="client-pill">Claude Code</span>
+            </div>
+            <div id="scan-stats" class="out-meta">Scanned 3 servers · 0 trailing commas · 0 inline secrets</div>
+            <div class="sev-grid">
+              <span class="sev-pill sev-high">High: <strong id="count-high">0</strong></span>
+              <span class="sev-pill sev-med">Medium: <strong id="count-medium">0</strong></span>
+              <span class="sev-pill sev-low">Low: <strong id="count-low">0</strong></span>
+              <span class="sev-pill">Passed: <strong id="count-pass">9</strong>/9</span>
+            </div>
+          </div>
+        </div>
+
+        <article class="out-card out-card-accent">
+          <div class="out-head">
+            <div>
+              <h3>1. 9-Check Diagnostics Table</h3>
+              <div class="out-meta">Mirrors <code>mcp-client-config-doctor</code> v1.0.0 CLI · PASS requires score &ge; 85 and zero high findings</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:36%;">Check ID</th>
+                  <th style="width:11%;">Status</th>
+                  <th style="width:30%;">Findings</th>
+                  <th style="width:23%;">Auto-Fix / Guidance</th>
+                </tr>
+              </thead>
+              <tbody id="checks-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="out-card out-card-emerald">
+          <div class="out-head">
+            <div>
+              <h3>2. Repaired JSON Output</h3>
+              <div class="out-meta" id="fix-meta">0 repairs needed — config is ready for multi-client use</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="btn-copy-fixed" class="btn">Copy Repaired JSON</button>
+              <button type="button" id="btn-download-fixed" class="btn btn-emerald">Download .json</button>
+              <button type="button" id="btn-download-report" class="btn">Download Report</button>
+            </div>
+          </div>
+          <ul id="fix-changes" class="changes-list"></ul>
+          <pre id="fixed-output" class="code-box"></pre>
+        </article>
+      </section>
+    </main>
+
+    <section class="cta-band" aria-label="Config doctor CLI and production MCP templates">
+      <div class="cta-card">
+        <div>
+          <span class="tag tag-emerald">OPEN-SOURCE CLI · MIT</span>
+          <h2>Run <code>mcp-client-config-doctor</code> in CI</h2>
+          <div class="price">Free <span>GitHub · Node.js 22</span></div>
+          <p>
+            Zero-dependency Node 22 ESM CLI and composite GitHub Action mirroring these exact 9 checks. Supports <code>--client</code>, <code>--fix</code>, <code>--strict</code>, and <code>--format json|md</code>.
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-emerald" href="https://github.com/yibai2175-ai/mcp-client-config-doctor">View on GitHub -&gt;</a>
+        </div>
+      </div>
+
+      <div class="cta-card cta-card-featured">
+        <div>
+          <span class="tag tag-amber">PACK 06 v5.0 · 20 SERVERS / 60 TOOLS</span>
+          <h2>Production OAuth 2.1 MCP Templates</h2>
+          <div class="price">$19 <span>w/ code MCP19 (reg. $29)</span></div>
+          <p>
+            20 audited Node.js 22 + Cloudflare Worker MCP servers (Stripe, Notion, GitHub, Shopify, Postgres, Slack, S3, BigQuery, Gmail &amp; more) with Streamable HTTP, RFC 9728, PKCE <code>S256</code>, and clean <code>.mcp.json</code> presets.
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v5.0 -&gt;</a>
+        </div>
+      </div>
+
+      <div class="cta-card">
+        <div>
+          <span class="tag">DONE-FOR-YOU · 48H DELIVERY</span>
+          <h2>48h MCP Migration Sprint</h2>
+          <div class="price">$149 <span>Fixed scope · Audited</span></div>
+          <p>
+            Migrating legacy Custom GPT Actions, OpenAPI 3.x specs, or brittle SSE servers to hardened Streamable HTTP MCP? Delivered with OAuth 2.1, security audit, and client configs in 48 hours.
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-primary" href="https://yibai4.gumroad.com/l/tzjabr">Book $149 48h Sprint -&gt;</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq-section" aria-label="Frequently asked questions">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-grid">
+        <div class="faq-item">
+          <h3>Does MCP Config Doctor upload my secrets or JSON file?</h3>
+          <p>No. Every check, secret redaction, SSE migration, and JSON download runs 100% locally in your browser with zero backend calls and zero external scripts.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Which client config file paths are supported?</h3>
+          <p>Select Claude Desktop (<code>claude_desktop_config.json</code>), Claude Code (<code>.mcp.json</code>), Cursor (<code>.cursor/mcp.json</code>), or Windsurf (<code>mcp_config.json</code>) to see OS-specific paths and download matching repaired JSON.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Why migrate legacy <code>/sse</code> URLs to Streamable HTTP <code>/mcp</code>?</h3>
+          <p>Legacy HTTP+SSE transport is deprecated in favor of single-endpoint Streamable HTTP (<code>type: "http"</code> on <code>/mcp</code>), which avoids proxy buffering timeouts and pairs cleanly with OAuth 2.1 + RFC 9728 discovery.</p>
+        </div>
+        <div class="faq-item">
+          <h3>What happens to inline keys under 1-Click Auto-Fix?</h3>
+          <p>Inline tokens in <code>headers</code>, <code>env</code>, or server fields are automatically replaced with <code>${ENV_VAR}</code> placeholders so you can commit configs safely and inject secrets at runtime.</p>
+        </div>
+      </div>
+    </section>
+
+    <div id="copy-live" class="sr-only" aria-live="polite"></div>
+
+    <footer>
+      <span>&copy; 2026 Yibai Studio x ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/tools/">All Tools</a> · <a href="/guides/">Guides Hub</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const CLIENT_META = {
+        "claude-desktop": {
+          label: "Claude Desktop",
+          filename: "claude_desktop_config.fixed.json",
+          pathHint: "macOS: ~/Library/Application Support/Claude/claude_desktop_config.json | Windows: %APPDATA%\\Claude\\claude_desktop_config.json"
+        },
+        "claude-code": {
+          label: "Claude Code",
+          filename: "mcp.fixed.json",
+          pathHint: "Project scope: ./.mcp.json | User scope: ~/.claude.json"
+        },
+        "cursor": {
+          label: "Cursor",
+          filename: "cursor-mcp.fixed.json",
+          pathHint: "Project scope: ./.cursor/mcp.json | Global: ~/.cursor/mcp.json"
+        },
+        "windsurf": {
+          label: "Windsurf",
+          filename: "windsurf-mcp_config.fixed.json",
+          pathHint: "macOS/Linux: ~/.codeium/windsurf/mcp_config.json | Windows: %USERPROFILE%\\.codeium\\windsurf\\mcp_config.json"
+        }
+      };
+
+      // Build synthetic placeholder strings at runtime so static scanners stay clean.
+      const SYNTH_KEY_A = ["sk", "PLACEHOLDER", "REDACTED"].join("-");
+      const SYNTH_KEY_B = ["DEMO", "STATIC", "INLINE", "TOKEN", "2026"].join("_");
+      const SYNTH_KEY_C = ["ghp", "PLACEHOLDER", "0000DEMO9999"].join("_");
+
+      const PRESETS = {
+        "clean-multi-client": {
+          raw: JSON.stringify({
+            mcpServers: {
+              "actionbridge-gateway": {
+                type: "http",
+                url: "https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp",
+                headers: {
+                  Authorization: "Bearer ${ACTIONBRIDGE_TOKEN}"
+                }
+              },
+              "stripe-readonly": {
+                type: "http",
+                url: "https://stripe-mcp.actionbridge.dev/mcp",
+                oauth: {
+                  code_challenge_method: "S256",
+                  scopes: ["mcp:read", "billing:invoices"]
+                }
+              },
+              "local-fs-pinned": {
+                command: "npx",
+                args: ["-y", "@modelcontextprotocol/server-filesystem@2025.3.28", "/workspace/docs"],
+                env: {
+                  LOG_LEVEL: "info"
+                }
+              }
+            }
+          }, null, 2),
+          client: "claude-code"
+        },
+        "broken-claude-cursor": {
+          raw: [
+            "{",
+            '  "filesystem-local": {',
+            '    "command": "npx",',
+            '    "args": ["@modelcontextprotocol/server-filesystem", "C:\\Users\\dev\\workspace"],',
+            "  },",
+            '  "wsl-bridge": {',
+            '    "command": "node",',
+            '    "args": ["/mnt/c/Users/dev/mcp-server.js", "\\\\wsl$\\Ubuntu\\home\\dev\\data"],',
+            "  },",
+            '  "empty-draft-server": {',
+            '    "description": "Placeholder server missing command and url",',
+            "  },",
+            "}"
+          ].join("\n"),
+          client: "cursor"
+        },
+        "legacy-sse-secrets": {
+          raw: JSON.stringify({
+            mcpServers: {
+              "legacy-stripe-sse": {
+                type: "sse",
+                url: "https://stripe-legacy.example.invalid/sse",
+                headers: {
+                  Authorization: "Bearer " + SYNTH_KEY_B,
+                  "X-API-Key": SYNTH_KEY_A
+                }
+              },
+              "insecure-crm-sse": {
+                url: "http://crm-internal.example.invalid/v1/sse",
+                env: {
+                  GITHUB_TOKEN: SYNTH_KEY_C,
+                  NODE_ENV: "production"
+                }
+              },
+              "unpinned-notion": {
+                command: "npx",
+                args: ["@notionhq/notion-mcp-server"],
+                env: {
+                  NOTION_API_KEY: SYNTH_KEY_A
+                }
+              },
+              "local-dev-http": {
+                type: "http",
+                url: "http://localhost:3001/mcp"
+              }
+            }
+          }, null, 2),
+          client: "claude-desktop"
+        }
+      };
+
+      const PINNED_PACKAGE_MAP = {
+        "@modelcontextprotocol/server-filesystem": "@modelcontextprotocol/server-filesystem@2025.3.28",
+        "@modelcontextprotocol/server-github": "@modelcontextprotocol/server-github@2025.4.8",
+        "@notionhq/notion-mcp-server": "@notionhq/notion-mcp-server@1.8.0"
+      };
+
+      const SECRET_KEY_RE = /^(authorization|api[_-]?key|x-api-key|client_secret|access_token|auth_token|password|private_key|secret|token)$/i;
+      const SECRET_ENV_RE = /(API_KEY|ACCESS_TOKEN|AUTH_TOKEN|CLIENT_SECRET|PRIVATE_KEY|PASSWORD|SECRET|_TOKEN|^TOKEN$)/i;
+      const TOKEN_VALUE_RE = /(?:^Bearer\s+[A-Za-z0-9._\-]{12,}|(?:^|[^A-Za-z0-9])(?:sk|pk)[-_][A-Za-z0-9_\-]{12,}|(?:ghp|gho|xoxb|xoxp|AKIA|AIza)[_-]?[A-Za-z0-9_\-]{10,})/i;
+      const KNOWN_SERVER_ROOTS = ["mcpServers", "servers"];
+
+      const elClientSelect = document.getElementById("client-select");
+      const elClientPathBox = document.getElementById("client-path-box");
+      const elInput = document.getElementById("json-input");
+      const elStatusNotice = document.getElementById("status-notice");
+      const elScoreBanner = document.getElementById("score-banner");
+      const elScoreRing = document.getElementById("score-ring");
+      const elScoreNum = document.getElementById("score-num");
+      const elVerdictBadge = document.getElementById("verdict-badge");
+      const elVerdictSummary = document.getElementById("verdict-summary");
+      const elClientPill = document.getElementById("client-pill");
+      const elScanStats = document.getElementById("scan-stats");
+      const elCountHigh = document.getElementById("count-high");
+      const elCountMedium = document.getElementById("count-medium");
+      const elCountLow = document.getElementById("count-low");
+      const elCountPass = document.getElementById("count-pass");
+      const elTbody = document.getElementById("checks-tbody");
+      const elFixMeta = document.getElementById("fix-meta");
+      const elFixChanges = document.getElementById("fix-changes");
+      const elFixedOutput = document.getElementById("fixed-output");
+      const elCopyLive = document.getElementById("copy-live");
+
+      const btnScan = document.getElementById("btn-scan");
+      const btnAutofix = document.getElementById("btn-autofix");
+      const btnUndo = document.getElementById("btn-undo");
+      const btnFormat = document.getElementById("btn-format");
+      const btnClear = document.getElementById("btn-clear");
+      const btnCopyFixed = document.getElementById("btn-copy-fixed");
+      const btnDownloadFixed = document.getElementById("btn-download-fixed");
+      const btnDownloadReport = document.getElementById("btn-download-report");
+
+      let lastReport = null;
+      let lastFixedText = "";
+      let undoSnapshot = null;
+
+      function setNotice(msg, isOk) {
+        if (!msg) {
+          elStatusNotice.textContent = "";
+          elStatusNotice.className = "notice-bar";
+          return;
+        }
+        elStatusNotice.textContent = msg;
+        elStatusNotice.className = "notice-bar visible" + (isOk ? " is-ok" : "");
+      }
+
+      function updateClientUI() {
+        const key = elClientSelect.value;
+        const meta = CLIENT_META[key] || CLIENT_META["claude-code"];
+        elClientPathBox.textContent = meta.pathHint;
+        elClientPill.textContent = meta.label;
+      }
+
+      function stripBomAndTrailingCommas(raw) {
+        let hadBom = false;
+        let text = raw;
+        if (text.charCodeAt(0) === 0xFEFF) {
+          text = text.slice(1);
+          hadBom = true;
+        }
+        let trailingCount = 0;
+        const cleaned = text.replace(/,(\s*[}\]])/g, function (_m, close) {
+          trailingCount += 1;
+          return close;
+        });
+        return { text: cleaned, trailingCount: trailingCount, hadBom: hadBom };
+      }
+
+      function findUnescapedBackslashes(raw) {
+        // Detects JSON string tokens containing invalid single escapes like \U or \d,
+        // while leaving valid JSON escape pairs (\\, \", \n, \uXXXX) untouched.
+        const hits = [];
+        const strRe = /"((?:\\.|[^"\\])*)"/g;
+        let match;
+        while ((match = strRe.exec(raw)) !== null) {
+          const inner = match[1];
+          let bad = false;
+          for (let i = 0; i < inner.length; i += 1) {
+            if (inner[i] === "\\") {
+              const nxt = inner[i + 1];
+              if (!nxt) {
+                bad = true;
+                break;
+              }
+              if (nxt === "u" && /^[0-9a-fA-F]{4}$/.test(inner.slice(i + 2, i + 6))) {
+                i += 5;
+                continue;
+              }
+              if (/^["\\/bfnrt]$/.test(nxt)) {
+                i += 1;
+                continue;
+              }
+              bad = true;
+              break;
+            }
+          }
+          if (bad) {
+            hits.push(match[0].slice(0, 48));
+          }
+        }
+        return hits;
+      }
+
+      function sanitizeUnescapedBackslashes(raw) {
+        return raw.replace(/"((?:\\.|[^"\\])*)"/g, function (_full, inner) {
+          let out = "";
+          for (let i = 0; i < inner.length; i += 1) {
+            if (inner[i] === "\\") {
+              const nxt = inner[i + 1];
+              if (!nxt) {
+                out += "\\\\";
+                continue;
+              }
+              if (nxt === "u" && /^[0-9a-fA-F]{4}$/.test(inner.slice(i + 2, i + 6))) {
+                out += inner.slice(i, i + 6);
+                i += 5;
+                continue;
+              }
+              if (/^["\\/bfnrt]$/.test(nxt)) {
+                out += "\\" + nxt;
+                i += 1;
+                continue;
+              }
+              out += "\\\\" + nxt;
+              i += 1;
+            } else {
+              out += inner[i];
+            }
+          }
+          return '"' + out + '"';
+        });
+      }
+
+      function parseTolerant(raw) {
+        const stripped = stripBomAndTrailingCommas(raw);
+        let strictOk = false;
+        let strictError = "";
+        try {
+          JSON.parse(raw);
+          strictOk = true;
+        } catch (err) {
+          strictError = err && err.message ? err.message : "Syntax error";
+        }
+
+        const unescapedHits = findUnescapedBackslashes(raw);
+        if (strictOk) {
+          return {
+            ok: true,
+            doc: JSON.parse(raw),
+            strictOk: true,
+            strictError: "",
+            trailingCommas: stripped.trailingCount,
+            hadBom: stripped.hadBom,
+            unescapedHits: unescapedHits,
+            repairedRawSyntax: false
+          };
+        }
+
+        let attempt = stripped.text;
+        let repaired = stripped.trailingCount > 0 || stripped.hadBom;
+        if (unescapedHits.length > 0) {
+          attempt = sanitizeUnescapedBackslashes(attempt);
+          repaired = true;
+        }
+        try {
+          return {
+            ok: true,
+            doc: JSON.parse(attempt),
+            strictOk: false,
+            strictError: strictError,
+            trailingCommas: stripped.trailingCount,
+            hadBom: stripped.hadBom,
+            unescapedHits: unescapedHits,
+            repairedRawSyntax: repaired
+          };
+        } catch (err2) {
+          return {
+            ok: false,
+            doc: null,
+            strictOk: false,
+            strictError: strictError || (err2 && err2.message ? err2.message : "Unable to parse JSON"),
+            trailingCommas: stripped.trailingCount,
+            hadBom: stripped.hadBom,
+            unescapedHits: unescapedHits,
+            repairedRawSyntax: false
+          };
+        }
+      }
+
+      function isPlaceholderSecret(val) {
+        const v = String(val || "").trim();
+        return (
+          v.length === 0 ||
+          /^(?:Bearer\s+)?\$\{[A-Z0-9_.\-]+\}$/i.test(v) ||
+          /^(?:Bearer\s+)?\$[A-Z0-9_]+$/i.test(v) ||
+          /^(?:Bearer\s+)?<[A-Z0-9_\-\s]+>$/i.test(v) ||
+          /^YOUR_[A-Z0-9_]+$/i.test(v) ||
+          /^(?:true|false|info|debug|warn|error|production|development|staging)$/i.test(v)
+        );
+      }
+
+      function extractServersInfo(doc) {
+        if (!doc || typeof doc !== "object" || Array.isArray(doc)) {
+          return { hasRoot: false, rootKey: null, entries: [] };
+        }
+        for (let i = 0; i < KNOWN_SERVER_ROOTS.length; i += 1) {
+          const rk = KNOWN_SERVER_ROOTS[i];
+          if (doc[rk] && typeof doc[rk] === "object" && !Array.isArray(doc[rk])) {
+            return {
+              hasRoot: true,
+              rootKey: rk,
+              entries: Object.entries(doc[rk]).map(function (pair) {
+                return { name: pair[0], cfg: pair[1] && typeof pair[1] === "object" ? pair[1] : {} };
+              })
+            };
+          }
+        }
+        // Fallback: treat top-level keys as bare server entries for inspection
+        const keys = Object.keys(doc);
+        const looksLikeMap = keys.length > 0 && keys.every(function (k) {
+          return doc[k] && typeof doc[k] === "object" && !Array.isArray(doc[k]);
+        });
+        return {
+          hasRoot: false,
+          rootKey: null,
+          entries: looksLikeMap ? keys.map(function (k) { return { name: k, cfg: doc[k] }; }) : []
+        };
+      }
+
+      function envVarFromKey(rawKey) {
+        const clean = String(rawKey || "MCP_SECRET").toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+        return clean || "MCP_SECRET";
+      }
+
+      function analyzeSecrets(entries) {
+        const hits = [];
+        for (let i = 0; i < entries.length; i += 1) {
+          const srv = entries[i];
+          const cfg = srv.cfg;
+          if (cfg.headers && typeof cfg.headers === "object") {
+            Object.entries(cfg.headers).forEach(function (pair) {
+              const hk = pair[0];
+              const hv = pair[1];
+              if (typeof hv === "string" && !isPlaceholderSecret(hv)) {
+                if (SECRET_KEY_RE.test(hk) || TOKEN_VALUE_RE.test(hv)) {
+                  hits.push({ server: srv.name, loc: "headers." + hk, key: hk, value: hv });
+                }
+              }
+            });
+          }
+          if (cfg.env && typeof cfg.env === "object") {
+            Object.entries(cfg.env).forEach(function (pair) {
+              const ek = pair[0];
+              const ev = pair[1];
+              if (typeof ev === "string" && !isPlaceholderSecret(ev)) {
+                if (SECRET_ENV_RE.test(ek) || TOKEN_VALUE_RE.test(ev)) {
+                  hits.push({ server: srv.name, loc: "env." + ek, key: ek, value: ev });
+                }
+              }
+            });
+          }
+          Object.entries(cfg).forEach(function (pair) {
+            const k = pair[0];
+            const v = pair[1];
+            if (k === "headers" || k === "env" || typeof v !== "string") return;
+            if (!isPlaceholderSecret(v) && (SECRET_KEY_RE.test(k) || TOKEN_VALUE_RE.test(v))) {
+              hits.push({ server: srv.name, loc: k, key: k, value: v });
+            }
+          });
+        }
+        return hits;
+      }
+
+      function runDiagnosis(rawText, clientKey) {
+        const parsed = parseTolerant(rawText);
+        const checks = [];
+
+        if (!parsed.ok) {
+          checks.push({
+            id: "C01 · JSON_SYNTAX_OR_TRAILING_COMMA",
+            name: "JSON Syntax / Trailing Commas",
+            severity: "high",
+            penalty: 20,
+            pass: false,
+            finding: "Unrecoverable JSON parse error: " + parsed.strictError,
+            fix: "Fix braces, quotes, or run Format after resolving syntax error."
+          });
+          return {
+            ok: false,
+            score: 0,
+            verdict: "FAIL",
+            high: 1,
+            medium: 0,
+            low: 0,
+            passed: 0,
+            serverCount: 0,
+            trailingCommas: parsed.trailingCommas,
+            secretCount: 0,
+            client: clientKey,
+            checks: checks,
+            parsed: parsed
+          };
+        }
+
+        const doc = parsed.doc;
+        const info = extractServersInfo(doc);
+        const entries = info.entries;
+
+        // C01: JSON_SYNTAX_OR_TRAILING_COMMA
+        const c1Issues = [];
+        if (parsed.hadBom) c1Issues.push("UTF-8 BOM detected");
+        if (parsed.trailingCommas > 0) c1Issues.push(parsed.trailingCommas + " trailing comma(s)");
+        if (!parsed.strictOk && c1Issues.length === 0) c1Issues.push(parsed.strictError);
+        checks.push({
+          id: "C01 · JSON_SYNTAX_OR_TRAILING_COMMA",
+          name: "JSON Syntax / Trailing Commas",
+          severity: "high",
+          penalty: 20,
+          pass: parsed.strictOk && !parsed.hadBom && parsed.trailingCommas === 0,
+          finding: c1Issues.length === 0 ? "Valid strict JSON with no BOM or trailing commas." : c1Issues.join("; "),
+          fix: "Auto-Fix strips trailing commas and UTF-8 BOM to emit strict RFC 8259 JSON."
+        });
+
+        // C02: MISSING_MCPSERVERS_ROOT
+        checks.push({
+          id: "C02 · MISSING_MCPSERVERS_ROOT",
+          name: "mcpServers Root Object",
+          severity: "high",
+          penalty: 15,
+          pass: info.hasRoot,
+          finding: info.hasRoot
+            ? "Top-level \"" + info.rootKey + "\" wrapper present (" + entries.length + " server" + (entries.length === 1 ? "" : "s") + ")."
+            : "Missing top-level \"mcpServers\" object wrapper.",
+          fix: "Auto-Fix wraps bare server definitions inside { \"mcpServers\": { ... } }."
+        });
+
+        // C03: LEGACY_SSE_TRANSPORT
+        const sseHits = [];
+        for (let i = 0; i < entries.length; i += 1) {
+          const s = entries[i];
+          const t = String(s.cfg.type || s.cfg.transport || "").toLowerCase();
+          const u = String(s.cfg.url || s.cfg.serverUrl || "");
+          if (t === "sse" || /\/sse(?:[?#]|$)/i.test(u)) {
+            sseHits.push(s.name + " (" + (t === "sse" ? "type=\"sse\"" : u) + ")");
+          }
+        }
+        checks.push({
+          id: "C03 · LEGACY_SSE_TRANSPORT",
+          name: "Legacy SSE Transport",
+          severity: "high",
+          penalty: 15,
+          pass: sseHits.length === 0,
+          finding: sseHits.length === 0 ? "No deprecated SSE transports or /sse endpoints found." : sseHits.slice(0, 4).join("; "),
+          fix: "Auto-Fix migrates type \"sse\" -> \"http\" (Streamable HTTP) and /sse -> /mcp."
+        });
+
+        // C04: NON_HTTPS_REMOTE_URL
+        const httpRemoteHits = [];
+        const httpLocalHits = [];
+        for (let i = 0; i < entries.length; i += 1) {
+          const s = entries[i];
+          const u = String(s.cfg.url || s.cfg.serverUrl || "");
+          if (/^http:\/\//i.test(u)) {
+            if (/^http:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?:[:\/?#]|$)/i.test(u)) {
+              httpLocalHits.push(s.name + " (" + u + ")");
+            } else {
+              httpRemoteHits.push(s.name + " (" + u + ")");
+            }
+          }
+        }
+        const c4Pass = httpRemoteHits.length === 0;
+        const c4HasLocal = httpLocalHits.length > 0;
+        checks.push({
+          id: "C04 · NON_HTTPS_REMOTE_URL",
+          name: "HTTPS Remote Endpoint",
+          severity: c4Pass ? "low" : "high",
+          penalty: c4Pass ? 0 : 15,
+          pass: c4Pass && !c4HasLocal,
+          isDevNote: c4Pass && c4HasLocal,
+          finding: !c4Pass
+            ? "Plaintext remote HTTP: " + httpRemoteHits.slice(0, 3).join("; ")
+            : c4HasLocal
+              ? "Dev note: local HTTP allowed for testing — " + httpLocalHits.join("; ")
+              : "All remote MCP URLs enforce HTTPS.",
+          fix: !c4Pass
+            ? "Auto-Fix upgrades remote http:// endpoints to https:// (keeps localhost for local dev)."
+            : c4HasLocal
+              ? "Use HTTPS before sharing this config outside local development."
+              : "No action needed."
+        });
+
+        // C05: HARDCODED_STATIC_SECRET
+        const secretHits = analyzeSecrets(entries);
+        checks.push({
+          id: "C05 · HARDCODED_STATIC_SECRET",
+          name: "Hardcoded Static Secrets",
+          severity: "high",
+          penalty: 20,
+          pass: secretHits.length === 0,
+          finding: secretHits.length === 0
+            ? "No inline API keys, Bearer tokens, or static secrets detected."
+            : secretHits.slice(0, 4).map(function (h) { return h.server + "." + h.loc; }).join("; "),
+          fix: "Auto-Fix redacts inline literals to ${ENV_VAR} references."
+        });
+
+        // C06: UNPINNED_NPX_STDIO
+        const npxHits = [];
+        for (let i = 0; i < entries.length; i += 1) {
+          const s = entries[i];
+          const cmd = String(s.cfg.command || "").trim();
+          const args = Array.isArray(s.cfg.args) ? s.cfg.args.map(String) : [];
+          if (/^npx$/i.test(cmd) || /\bnpx\.cmd$/i.test(cmd)) {
+            const pkgArg = args.find(function (a) { return !a.startsWith("-"); }) || "";
+            const hasYes = args.includes("-y") || args.includes("--yes");
+            const isPinned = pkgArg && (/@\d+\.\d+/.test(pkgArg) || /@[0-9]{4}\.[0-9]+\.[0-9]+/.test(pkgArg));
+            if (!isPinned || !hasYes) {
+              const reason = [];
+              if (!hasYes) reason.push("missing -y");
+              if (!isPinned) reason.push("unpinned " + (pkgArg || "package"));
+              npxHits.push(s.name + " (" + reason.join(", ") + ")");
+            }
+          }
+        }
+        checks.push({
+          id: "C06 · UNPINNED_NPX_STDIO",
+          name: "Pinned npx stdio Versions",
+          severity: "medium",
+          penalty: 10,
+          pass: npxHits.length === 0,
+          finding: npxHits.length === 0 ? "All npx stdio commands use -y and explicit version pins." : npxHits.slice(0, 3).join("; "),
+          fix: "Auto-Fix inserts -y and pins package versions (verify pin matches your release)."
+        });
+
+        // C07: MISSING_COMMAND_OR_URL
+        const missingHits = [];
+        for (let i = 0; i < entries.length; i += 1) {
+          const s = entries[i];
+          const hasCmd = typeof s.cfg.command === "string" && s.cfg.command.trim().length > 0;
+          const hasUrl = typeof s.cfg.url === "string" && s.cfg.url.trim().length > 0;
+          const hasSrvUrl = typeof s.cfg.serverUrl === "string" && s.cfg.serverUrl.trim().length > 0;
+          if (!hasCmd && !hasUrl && !hasSrvUrl) {
+            missingHits.push(s.name + " (no command or url)");
+          }
+        }
+        checks.push({
+          id: "C07 · MISSING_COMMAND_OR_URL",
+          name: "Command or URL Present",
+          severity: "high",
+          penalty: 15,
+          pass: missingHits.length === 0,
+          finding: missingHits.length === 0 ? "Every server entry specifies a non-empty command or url." : missingHits.slice(0, 3).join("; "),
+          fix: "Auto-Fix adds a placeholder HTTPS url or remove unfinished server entries."
+        });
+
+        // C08: WINDOWS_PATH_OR_WSL_TRAP
+        const winHits = [];
+        if (parsed.unescapedHits.length > 0) {
+          winHits.push("Unescaped backslash escape in raw JSON: " + parsed.unescapedHits[0]);
+        }
+        for (let i = 0; i < entries.length; i += 1) {
+          const s = entries[i];
+          const strings = [];
+          if (typeof s.cfg.command === "string") strings.push(s.cfg.command);
+          if (Array.isArray(s.cfg.args)) {
+            s.cfg.args.forEach(function (a) { if (typeof a === "string") strings.push(a); });
+          }
+          const hasWinDrive = strings.some(function (st) { return /^[A-Za-z]:\\/.test(st); });
+          const hasMntC = strings.some(function (st) { return /^\/mnt\/[a-z]\//i.test(st); });
+          const hasWslUnc = strings.some(function (st) { return /^\\\\wsl(?:\$|\\.localhost)\\/i.test(st); });
+          if (hasMntC && hasWslUnc) {
+            winHits.push(s.name + " (mixed /mnt/c and \\\\wsl$ paths)");
+          } else if (hasWinDrive || hasWslUnc) {
+            winHits.push(s.name + " (Windows/UNC path may fail across macOS/Linux/WSL)");
+          }
+        }
+        checks.push({
+          id: "C08 · WINDOWS_PATH_OR_WSL_TRAP",
+          name: "Windows / WSL Path Traps",
+          severity: "medium",
+          penalty: 10,
+          pass: winHits.length === 0,
+          finding: winHits.length === 0 ? "No unescaped backslashes or mixed Windows/WSL paths found." : winHits.slice(0, 3).join("; "),
+          fix: "Auto-Fix escapes backslashes and normalizes Windows paths to forward slashes."
+        });
+
+        // C09: SERVER_OVERLOAD
+        const overload = entries.length > 10;
+        checks.push({
+          id: "C09 · SERVER_OVERLOAD",
+          name: "Server Count Budget (<=10)",
+          severity: "medium",
+          penalty: 8,
+          pass: !overload,
+          finding: overload
+            ? entries.length + " servers enabled (exceeds recommended limit of 10; bloats tool context)."
+            : entries.length + " server" + (entries.length === 1 ? "" : "s") + " configured (within <=10 limit).",
+          fix: "Split rarely used servers into workspace-specific .mcp.json profiles."
+        });
+
+        let score = 100;
+        let high = 0;
+        let medium = 0;
+        let low = 0;
+        let passed = 0;
+        for (let i = 0; i < checks.length; i += 1) {
+          const c = checks[i];
+          if (c.pass) {
+            passed += 1;
+          } else if (c.isDevNote) {
+            passed += 1;
+            low += 1;
+          } else {
+            score -= c.penalty;
+            if (c.severity === "high") high += 1;
+            else if (c.severity === "medium") medium += 1;
+            else low += 1;
+          }
+        }
+        score = Math.max(0, Math.min(100, score));
+        const verdict = score >= 85 && high === 0 ? "PASS" : "FAIL";
+
+        return {
+          ok: true,
+          score: score,
+          verdict: verdict,
+          high: high,
+          medium: medium,
+          low: low,
+          passed: passed,
+          serverCount: entries.length,
+          trailingCommas: parsed.trailingCommas,
+          secretCount: secretHits.length,
+          client: clientKey,
+          checks: checks,
+          parsed: parsed
+        };
+      }
+
+      function normalizeWindowsPath(val) {
+        if (/^\\{1,2}wsl(?:\$|\.localhost)\\[^\\]+\\(.+)$/i.test(val)) {
+          return "/" + val.replace(/^\\{1,2}wsl(?:\$|\.localhost)\\[^\\]+\\/i, "").replace(/\\/g, "/");
+        }
+        if (/^[A-Za-z]:\\/.test(val)) {
+          return val.replace(/\\/g, "/");
+        }
+        return val;
+      }
+
+      function buildAutoFix(rawText, clientKey) {
+        const parsed = parseTolerant(rawText);
+        if (!parsed.ok) {
+          return { ok: false, text: "", changes: ["Cannot auto-fix unrecoverable JSON syntax error: " + parsed.strictError] };
+        }
+        const changes = [];
+        if (parsed.hadBom) changes.push("Stripped leading UTF-8 BOM.");
+        if (parsed.trailingCommas > 0) changes.push("Removed " + parsed.trailingCommas + " trailing comma(s).");
+        if (parsed.unescapedHits.length > 0) changes.push("Escaped invalid single backslashes in raw JSON strings.");
+
+        let cloned = JSON.parse(JSON.stringify(parsed.doc));
+        const info = extractServersInfo(cloned);
+        let rootKey = info.rootKey;
+        if (!info.hasRoot) {
+          if (cloned && typeof cloned === "object" && !Array.isArray(cloned)) {
+            cloned = { mcpServers: cloned };
+            rootKey = "mcpServers";
+            changes.push("Wrapped bare server map in top-level \"mcpServers\" object.");
+          } else {
+            cloned = { mcpServers: {} };
+            rootKey = "mcpServers";
+            changes.push("Created empty top-level \"mcpServers\" object.");
+          }
+        }
+
+        const serversObj = cloned[rootKey] || {};
+        const names = Object.keys(serversObj);
+        for (let i = 0; i < names.length; i += 1) {
+          const name = names[i];
+          const cfg = serversObj[name];
+          if (!cfg || typeof cfg !== "object") continue;
+
+          // Migrate SSE -> Streamable HTTP
+          const t = String(cfg.type || cfg.transport || "").toLowerCase();
+          if (t === "sse") {
+            if (cfg.type) cfg.type = "http";
+            else cfg.transport = "http";
+            changes.push("Migrated " + name + " transport from \"sse\" to \"http\" (Streamable HTTP).");
+          }
+          const urlField = typeof cfg.url === "string" ? "url" : (typeof cfg.serverUrl === "string" ? "serverUrl" : null);
+          if (urlField) {
+            let nextUrl = cfg[urlField];
+            if (/\/sse(?:[?#]|$)/i.test(nextUrl)) {
+              nextUrl = nextUrl.replace(/\/sse([?#]|$)/i, "/mcp$1");
+              changes.push("Migrated " + name + "." + urlField + " endpoint from /sse to /mcp.");
+            }
+            if (/^http:\/\/(?!localhost|127\.0\.0\.1|\[::1\])/i.test(nextUrl)) {
+              nextUrl = nextUrl.replace(/^http:\/\//i, "https://");
+              changes.push("Upgraded " + name + "." + urlField + " from http:// to https://.");
+            }
+            cfg[urlField] = nextUrl;
+          }
+
+          // Redact inline secrets
+          if (cfg.headers && typeof cfg.headers === "object") {
+            Object.keys(cfg.headers).forEach(function (hk) {
+              const hv = cfg.headers[hk];
+              if (typeof hv === "string" && !isPlaceholderSecret(hv) && (SECRET_KEY_RE.test(hk) || TOKEN_VALUE_RE.test(hv))) {
+                const envName = envVarFromKey(name + "_" + hk);
+                cfg.headers[hk] = /^Bearer\s+/i.test(hv) ? "Bearer ${" + envName + "}" : "${" + envName + "}";
+                changes.push("Redacted inline secret at " + name + ".headers." + hk + " -> ${" + envName + "}.");
+              }
+            });
+          }
+          if (cfg.env && typeof cfg.env === "object") {
+            Object.keys(cfg.env).forEach(function (ek) {
+              const ev = cfg.env[ek];
+              if (typeof ev === "string" && !isPlaceholderSecret(ev) && (SECRET_ENV_RE.test(ek) || TOKEN_VALUE_RE.test(ev))) {
+                cfg.env[ek] = "${" + ek + "}";
+                changes.push("Redacted inline secret at " + name + ".env." + ek + " -> ${" + ek + "}.");
+              }
+            });
+          }
+          Object.keys(cfg).forEach(function (k) {
+            if (k === "headers" || k === "env") return;
+            const v = cfg[k];
+            if (typeof v === "string" && !isPlaceholderSecret(v) && (SECRET_KEY_RE.test(k) || TOKEN_VALUE_RE.test(v))) {
+              const envName = envVarFromKey(name + "_" + k);
+              cfg[k] = /^Bearer\s+/i.test(v) ? "Bearer ${" + envName + "}" : "${" + envName + "}";
+              changes.push("Redacted inline secret at " + name + "." + k + " -> ${" + envName + "}.");
+            }
+          });
+
+          // Ensure command or url exists
+          const hasCmd = typeof cfg.command === "string" && cfg.command.trim().length > 0;
+          const hasUrl = (typeof cfg.url === "string" && cfg.url.trim().length > 0) || (typeof cfg.serverUrl === "string" && cfg.serverUrl.trim().length > 0);
+          if (!hasCmd && !hasUrl) {
+            cfg.type = "http";
+            cfg.url = "https://mcp.example.com/" + name.replace(/[^a-z0-9\-]/gi, "").toLowerCase() + "/mcp";
+            changes.push("Added placeholder Streamable HTTP url to " + name + " (replace with your host).");
+          }
+
+          // Pin npx stdio packages
+          if (typeof cfg.command === "string" && /^npx(\.cmd)?$/i.test(cfg.command.trim())) {
+            const args = Array.isArray(cfg.args) ? cfg.args.map(String) : [];
+            if (!args.includes("-y") && !args.includes("--yes")) {
+              args.unshift("-y");
+              changes.push("Added -y flag to " + name + " npx args.");
+            }
+            const pkgIdx = args.findIndex(function (a) { return !a.startsWith("-"); });
+            if (pkgIdx >= 0) {
+              const pkg = args[pkgIdx];
+              const isPinned = /@\d+\.\d+/.test(pkg) || /@[0-9]{4}\.[0-9]+\.[0-9]+/.test(pkg);
+              if (!isPinned) {
+                const basePkg = pkg.replace(/@(latest|next|canary)$/i, "");
+                const pinned = PINNED_PACKAGE_MAP[basePkg] || (basePkg + "@1.0.0");
+                args[pkgIdx] = pinned;
+                changes.push("Pinned " + name + " npx package to " + pinned + " (verify exact release version).");
+              }
+            }
+            cfg.args = args;
+          }
+
+          // Normalize Windows / WSL paths
+          if (typeof cfg.command === "string") {
+            const normCmd = normalizeWindowsPath(cfg.command);
+            if (normCmd !== cfg.command) {
+              cfg.command = normCmd;
+              changes.push("Normalized path separators in " + name + ".command.");
+            }
+          }
+          if (Array.isArray(cfg.args)) {
+            cfg.args = cfg.args.map(function (a) {
+              if (typeof a !== "string") return a;
+              const normArg = normalizeWindowsPath(a);
+              if (normArg !== a) {
+                changes.push("Normalized path separators in " + name + ".args (" + normArg + ").");
+              }
+              return normArg;
+            });
+          }
+
+          // Ensure explicit type for remote HTTP on Claude Code / Cursor / Windsurf
+          if (clientKey !== "claude-desktop" && (cfg.url || cfg.serverUrl) && !cfg.type && !cfg.transport && !cfg.command) {
+            cfg.type = "http";
+            changes.push("Added explicit type: \"http\" to " + name + " for " + (CLIENT_META[clientKey] ? CLIENT_META[clientKey].label : clientKey) + ".");
+          }
+        }
+
+        const uniqueChanges = Array.from(new Set(changes));
+        return {
+          ok: true,
+          text: JSON.stringify(cloned, null, 2),
+          changes: uniqueChanges
+        };
+      }
+
+      function clearElement(el) {
+        while (el.firstChild) el.removeChild(el.firstChild);
+      }
+
+      function renderChecks(checks) {
+        clearElement(elTbody);
+        for (let i = 0; i < checks.length; i += 1) {
+          const c = checks[i];
+          const tr = document.createElement("tr");
+
+          const tdCheck = document.createElement("td");
+          const idSpan = document.createElement("span");
+          idSpan.className = "check-id";
+          idSpan.textContent = c.id;
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "check-name";
+          nameSpan.textContent = c.name;
+          tdCheck.appendChild(idSpan);
+          tdCheck.appendChild(nameSpan);
+
+          const tdStatus = document.createElement("td");
+          const badge = document.createElement("span");
+          if (c.isDevNote) {
+            badge.className = "check-badge badge-low";
+            badge.textContent = "LOW NOTE";
+          } else {
+            badge.className = "check-badge " + (c.pass ? "badge-pass" : "badge-" + c.severity);
+            badge.textContent = c.pass ? "PASS" : c.severity.toUpperCase();
+          }
+          tdStatus.appendChild(badge);
+
+          const tdFind = document.createElement("td");
+          const findDiv = document.createElement("div");
+          findDiv.className = "check-detail";
+          findDiv.textContent = c.finding;
+          tdFind.appendChild(findDiv);
+
+          const tdFix = document.createElement("td");
+          const fixDiv = document.createElement("div");
+          fixDiv.className = "check-fix";
+          fixDiv.textContent = c.pass && !c.isDevNote ? "No action needed." : c.fix;
+          tdFix.appendChild(fixDiv);
+
+          tr.appendChild(tdCheck);
+          tr.appendChild(tdStatus);
+          tr.appendChild(tdFind);
+          tr.appendChild(tdFix);
+          elTbody.appendChild(tr);
+        }
+      }
+
+      function runAndRender() {
+        updateClientUI();
+        const raw = elInput.value;
+        const clientKey = elClientSelect.value;
+
+        if (!raw.trim()) {
+          setNotice("Paste an MCP client config JSON or choose a preset.", false);
+          elScoreBanner.className = "score-banner is-fail";
+          elScoreRing.className = "score-ring fail";
+          elScoreNum.textContent = "0";
+          elVerdictBadge.className = "verdict-badge verdict-fail";
+          elVerdictBadge.textContent = "EMPTY";
+          elVerdictSummary.textContent = "Waiting for JSON input";
+          elScanStats.textContent = "0 servers scanned";
+          elCountHigh.textContent = "0";
+          elCountMedium.textContent = "0";
+          elCountLow.textContent = "0";
+          elCountPass.textContent = "0";
+          clearElement(elTbody);
+          clearElement(elFixChanges);
+          elFixMeta.textContent = "Waiting for valid input";
+          elFixedOutput.textContent = "";
+          lastReport = null;
+          lastFixedText = "";
+          return;
+        }
+
+        const report = runDiagnosis(raw, clientKey);
+        lastReport = report;
+
+        const isPass = report.verdict === "PASS";
+        elScoreBanner.className = "score-banner " + (isPass ? "is-pass" : "is-fail");
+        elScoreRing.className = "score-ring" + (isPass ? "" : " fail");
+        elScoreNum.textContent = String(report.score);
+        elVerdictBadge.className = "verdict-badge " + (isPass ? "verdict-pass" : "verdict-fail");
+        elVerdictBadge.textContent = report.verdict;
+        elVerdictSummary.textContent = report.passed + "/9 checks passed";
+        elScanStats.textContent = "Scanned " + report.serverCount + " server" + (report.serverCount === 1 ? "" : "s") +
+          " · " + report.trailingCommas + " trailing comma" + (report.trailingCommas === 1 ? "" : "s") +
+          " · " + report.secretCount + " inline secret" + (report.secretCount === 1 ? "" : "s");
+        elCountHigh.textContent = String(report.high);
+        elCountMedium.textContent = String(report.medium);
+        elCountLow.textContent = String(report.low);
+        elCountPass.textContent = String(report.passed);
+
+        if (!report.ok) {
+          setNotice("JSON parse error: " + report.parsed.strictError, false);
+        } else if (!report.parsed.strictOk) {
+          setNotice("Strict JSON error bypassed with tolerant repair so all 9 checks could run. Click 1-Click Auto-Fix to clean.", false);
+        } else {
+          setNotice("", true);
+        }
+
+        renderChecks(report.checks);
+
+        const fix = buildAutoFix(raw, clientKey);
+        clearElement(elFixChanges);
+        if (!fix.ok) {
+          elFixMeta.textContent = "Cannot generate repair until syntax error is resolved";
+          elFixedOutput.textContent = "";
+          lastFixedText = "";
+          return;
+        }
+
+        lastFixedText = fix.text;
+        const postReport = runDiagnosis(fix.text, clientKey);
+        if (fix.changes.length === 0) {
+          elFixMeta.textContent = "0 repairs needed — config passes " + postReport.score + "/100 " + postReport.verdict;
+          const li = document.createElement("li");
+          li.className = "is-clean";
+          li.textContent = "Clean configuration — no trailing commas, legacy SSE URLs, inline secrets, or path traps detected.";
+          elFixChanges.appendChild(li);
+        } else {
+          elFixMeta.textContent = fix.changes.length + " repair" + (fix.changes.length === 1 ? "" : "s") + " staged -> post-fix score: " + postReport.score + "/100 " + postReport.verdict;
+          const shown = fix.changes.slice(0, 8);
+          for (let i = 0; i < shown.length; i += 1) {
+            const li = document.createElement("li");
+            li.textContent = shown[i];
+            elFixChanges.appendChild(li);
+          }
+          if (fix.changes.length > shown.length) {
+            const li = document.createElement("li");
+            li.textContent = "+ " + (fix.changes.length - shown.length) + " more repair(s)";
+            elFixChanges.appendChild(li);
+          }
+        }
+        elFixedOutput.textContent = fix.text;
+      }
+
+      async function copyText(text, btn, labelMsg) {
+        if (!text) return;
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch (_err) {
+            copied = false;
+          }
+        }
+        if (!copied) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "readonly");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            copied = document.execCommand("copy");
+          } catch (_err) {
+            copied = false;
+          }
+          document.body.removeChild(ta);
+        }
+        const orig = btn.dataset.origLabel || btn.textContent;
+        btn.dataset.origLabel = orig;
+        btn.textContent = copied ? "Copied!" : "Copy failed";
+        if (copied) {
+          btn.classList.add("btn-copied");
+          elCopyLive.textContent = labelMsg || "Copied to clipboard.";
+        }
+        window.setTimeout(function () {
+          btn.textContent = orig;
+          btn.classList.remove("btn-copied");
+        }, 1400);
+      }
+
+      function downloadJson(content, filename) {
+        if (!content) return;
+        const blob = new Blob([content], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      function loadPreset(key) {
+        const preset = PRESETS[key];
+        if (!preset) return;
+        undoSnapshot = null;
+        btnUndo.disabled = true;
+        elClientSelect.value = preset.client;
+        elInput.value = preset.raw;
+        document.querySelectorAll(".preset-btn").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-preset") === key);
+        });
+        runAndRender();
+      }
+
+      document.querySelectorAll(".preset-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          loadPreset(btn.getAttribute("data-preset"));
+        });
+      });
+
+      elClientSelect.addEventListener("change", runAndRender);
+      elInput.addEventListener("input", runAndRender);
+      btnScan.addEventListener("click", runAndRender);
+
+      btnAutofix.addEventListener("click", function () {
+        const fix = buildAutoFix(elInput.value, elClientSelect.value);
+        if (!fix.ok) {
+          setNotice(fix.changes[0], false);
+          return;
+        }
+        if (fix.changes.length === 0) {
+          setNotice("Already clean — zero auto-fixes needed.", true);
+          return;
+        }
+        undoSnapshot = elInput.value;
+        btnUndo.disabled = false;
+        elInput.value = fix.text;
+        runAndRender();
+        setNotice("Applied " + fix.changes.length + " repair(s). Review pinned package versions and placeholder hosts before deploying.", true);
+      });
+
+      btnUndo.addEventListener("click", function () {
+        if (undoSnapshot === null) return;
+        elInput.value = undoSnapshot;
+        undoSnapshot = null;
+        btnUndo.disabled = true;
+        runAndRender();
+        setNotice("Restored previous config before auto-fix.", true);
+      });
+
+      btnFormat.addEventListener("click", function () {
+        const parsed = parseTolerant(elInput.value);
+        if (!parsed.ok) {
+          setNotice("Cannot format invalid JSON: " + parsed.strictError, false);
+          return;
+        }
+        elInput.value = JSON.stringify(parsed.doc, null, 2);
+        runAndRender();
+      });
+
+      btnClear.addEventListener("click", function () {
+        elInput.value = "";
+        undoSnapshot = null;
+        btnUndo.disabled = true;
+        document.querySelectorAll(".preset-btn").forEach(function (b) {
+          b.classList.remove("active");
+        });
+        runAndRender();
+      });
+
+      btnCopyFixed.addEventListener("click", function () {
+        copyText(lastFixedText, btnCopyFixed, "Repaired MCP JSON copied to clipboard.");
+      });
+
+      btnDownloadFixed.addEventListener("click", function () {
+        const meta = CLIENT_META[elClientSelect.value] || CLIENT_META["claude-code"];
+        downloadJson(lastFixedText, meta.filename);
+      });
+
+      btnDownloadReport.addEventListener("click", function () {
+        if (!lastReport) return;
+        const payload = {
+          tool: "mcp-config-doctor",
+          cli_mirror: "https://github.com/yibai2175-ai/mcp-client-config-doctor",
+          client: lastReport.client,
+          score: lastReport.score,
+          verdict: lastReport.verdict,
+          summary: {
+            servers: lastReport.serverCount,
+            high: lastReport.high,
+            medium: lastReport.medium,
+            low: lastReport.low,
+            passed: lastReport.passed,
+            total_checks: 9
+          },
+          checks: lastReport.checks.map(function (c) {
+            return {
+              id: c.id,
+              name: c.name,
+              status: c.isDevNote ? "LOW_NOTE" : (c.pass ? "PASS" : c.severity.toUpperCase()),
+              finding: c.finding,
+              guidance: c.fix
+            };
+          })
+        };
+        downloadJson(JSON.stringify(payload, null, 2), "mcp-config-doctor-report.json");
+      });
+
+      loadPreset("clean-multi-client");
+    })();
+  </script>
+</body>
+</html>

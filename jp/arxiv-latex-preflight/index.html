@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>arXiv LaTeX投稿前チェックリスト：AutoTeX却下を防ぐ10項目検査 | Yibai Studio</title>
+  <meta name="description" content="arXiv投稿時のAutoTeXコンパイル失敗を事前に防ぐ10項目決定論的チェックガイド。第14 MITリポジトリarxiv-latex-preflight、無料ブラウザツール/tools/arxiv-preflight-checker/、Pack 02 v2.0、Pack 04 v2.0（CALC14）、Mega-Bundle v4.0（約¥6,800 / BUNDLE45）。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/arxiv-latex-preflight/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/arxiv-latex-preflight/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/arxiv-latex-preflight-checklist/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/arxiv-latex-preflight-checklist/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="arXiv LaTeX投稿前10項目チェックリスト（日本語版）" />
+  <meta property="og:description" content="TeXLive不要・純Python標準ライブラリだけで.bbl漏れ・禁止パッケージ・相対パス違反・ラベル重複・非ASCII混入を自動検査。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/arxiv-latex-preflight/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="arXiv LaTeX投稿前10項目検査ガイド | Yibai Studio" />
+  <meta name="twitter:description" content="第14 MITリポジトリarxiv-latex-preflight、/tools/arxiv-preflight-checker/、Pack 02/04 v2.0、Mega-Bundle v4.0（約¥6,800）。" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "arXiv LaTeX投稿前チェックリスト：AutoTeX却下を防ぐ10項目自動検査",
+    "description": "第14 MITリポジトリarxiv-latex-preflight、無料ブラウザツール/tools/arxiv-preflight-checker/、Pack 02 v2.0、Pack 04 v2.0（CALC14）、Mega-Bundle v4.0（約¥6,800）によるarXiv投稿バンドル検証ガイド。",
+    "url": "https://yibai2175-ai.github.io/jp/arxiv-latex-preflight/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/jp/arxiv-latex-preflight/",
+    "inLanguage": "ja",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": {
+      "@type": "Organization",
+      "name": "Yibai Studio",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "arXiv",
+      "LaTeX",
+      "AutoTeX",
+      "Preflight Validation",
+      "Python CLI"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Overleafで通るのにarXivで失敗する主な理由は？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "arXivのAutoTeXは --shell-escape が無効で、.bblファイルの同梱・\\pdfoutput=1の指定・絶対パスや../の禁止・1ファイル10MB/合計50MB制限などの厳格なルールを課しているためです。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "arxiv-latex-preflightはTeXLiveなしで動きますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "はい。第14 MITリポジトリ yibai2175-ai/arxiv-latex-preflight は純Python標準ライブラリのみで動作し、GitHub Actionsにも対応しています。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "日本語環境からのPack 02・04・Mega-Bundleの価格目安は？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Pack 02 v2.0は約¥3,600 ($24)、Pack 04 v2.0は約¥2,100 ($14 w/ CALC14)、全5パックv2.0収録のMega-Bundle v4.0は約¥6,800 ($45 w/ BUNDLE45) です（米ドル建てGumroad決済）。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 22% 0%,#082528 0%,var(--bg) 52%); color:var(--text); line-height:1.7; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1060px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12.5px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.1em; color:var(--emerald); text-transform:uppercase; }
+    h1 { font-size:clamp(25px,4vw,38px); line-height:1.25; margin:8px 0 14px; max-width:900px; }
+    h2 { font-size:22px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:16.5px; max-width:820px; margin:0 0 22px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--emerald); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; line-height:1.55; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:13.8px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:12px; margin:14px 0 24px; }
+    table { width:100%; border-collapse:collapse; background:var(--panel); font-size:13.5px; }
+    th, td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel-alt); color:#e2e8f0; font-weight:700; }
+    tr:last-child td { border-bottom:none; }
+    .sev-high { color:var(--rose); font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .sev-med { color:var(--amber); font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .price { font-weight:800; color:#fff; font-size:17px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:12.5px; font-weight:600; display:block; margin-top:2px; }
+    .faq-item { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+    .faq-item p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/jp/">JPハブ</a>
+        <a href="/jp/tools/">無料ツール15種</a>
+        <a href="/jp/physics-latex-checker/">LaTeX検査</a>
+        <a href="/jp/sympy-physics-verification/">SymPy検証</a>
+        <a href="/jp/quantum-tunneling-lab/">20モデル実験室</a>
+        <a href="/arxiv-latex-preflight-checklist/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / arXiv LaTeX投稿前10項目チェック</div>
+
+    <section>
+      <div class="kicker">TRACK B · 第14 MITリポジトリ · 無料ツール #15</div>
+      <h1>arXiv LaTeX投稿前チェックリスト：AutoTeX却下を防ぐ10項目検査</h1>
+      <p class="lead">
+        ローカルやOverleafで通る論文でも、arXivのAutoTeXでは<code>.bbl</code>欠落・<code>--shell-escape</code>禁止パッケージ・絶対パス参照・非ASCII文字混入などで弾かれがちです。第14 MITリポジトリ<code>arxiv-latex-preflight</code>と無料ブラウザ検査ツールで投稿前に10項目を自動検証できます。
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-accent" href="/tools/arxiv-preflight-checker/">arXiv Preflight Checker →</a>
+        <a class="btn" href="https://github.com/yibai2175-ai/arxiv-latex-preflight">MIT版 arxiv-latex-preflight →</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Mega-Bundle v4.0（約¥6,800）→</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/lekie">Pack 02 v2.0（約¥3,600）→</a>
+      </div>
+    </section>
+
+    <h2>全10項目のarXiv投稿前プレフライト検査</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>チェックID</th>
+            <th>重要度</th>
+            <th>検出内容</th>
+            <th>修正方法</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td><code>MISSING_DOCUMENTCLASS</code></td><td><span class="sev-high">HIGH</span></td><td>メイン<code>.tex</code>に<code>\documentclass</code>がない。</td><td>プリアンブル付きルート原稿を同梱。</td></tr>
+          <tr><td>2</td><td><code>MISSING_PDFOUTPUT</code></td><td><span class="sev-med">MEDIUM</span></td><td><code>pdflatex/hyperref</code>使用時に<code>\pdfoutput=1</code>が未指定。</td><td>先頭5行以内に<code>\pdfoutput=1</code>を追記。</td></tr>
+          <tr><td>3</td><td><code>FORBIDDEN_SHELL_ESCAPE_PKG</code></td><td><span class="sev-high">HIGH</span></td><td><code>minted</code>・<code>svg</code>・<code>gnuplottex</code>・<code>epstopdf</code>・<code>--shell-escape</code>。</td><td><code>listings</code>や事前出力PDF/PNGへ置換。</td></tr>
+          <tr><td>4</td><td><code>UNSAFE_INCLUDEGRAPHICS_PATH</code></td><td><span class="sev-high">HIGH</span></td><td>絶対パス<code>/</code>・<code>C:\</code>・親階層<code>../</code>参照。</td><td><code>./figs/</code>配下へ移動し相対パス化。</td></tr>
+          <tr><td>5</td><td><code>MISSING_BBL_FILE</code></td><td><span class="sev-high">HIGH</span></td><td><code>\bibliography{...}</code>に対応する<code>.bbl</code>が未同梱。</td><td>手元でBibTeX実行し<code>.bbl</code>を含める。</td></tr>
+          <tr><td>6</td><td><code>BROKEN_REF_OR_CITE</code></td><td><span class="sev-med">MEDIUM</span></td><td>存在しない<code>\label</code>・<code>\bibitem</code>/<code>.bib</code>を参照。</td><td>参照キーと定義側を完全一致させる。</td></tr>
+          <tr><td>7</td><td><code>DUPLICATE_LABEL</code></td><td><span class="sev-med">MEDIUM</span></td><td>同一の<code>\label{...}</code>が重複定義されている。</td><td><code>eq:</code>/<code>fig:</code>等で一意に命名。</td></tr>
+          <tr><td>8</td><td><code>RAW_NON_ASCII_LEAK</code></td><td><span class="sev-med">MEDIUM</span></td><td>絵文字・問題のあるUnicode・不要な非ASCII文字混入。</td><td>標準LaTeXコマンドかASCII表記へ変換。</td></tr>
+          <tr><td>9</td><td><code>MATH_DELIMITER_OR_COMMENT_PITFALL</code></td><td><span class="sev-high">HIGH</span></td><td><code>$</code>の対応漏れや未エスケープの<code>%</code>。</td><td>数式デリミタを対応させ<code>\%</code>に修正。</td></tr>
+          <tr><td>10</td><td><code>OVERSIZED_ASSET_BUNDLE</code></td><td><span class="sev-med">MEDIUM</span></td><td>単体<code>10MB</code>超または全体<code>50MB</code>超のアセット。</td><td>画像を圧縮または軽量ベクタPDF化。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>純Python CLIでの実行例</h2>
+    <div class="code-box">git clone https://github.com/yibai2175-ai/arxiv-latex-preflight.git
+cd arxiv-latex-preflight
+python3 -m arxiv_preflight examples/clean_paper/
+python3 -m arxiv_preflight examples/rejected_paper/ --format json
+python3 -W error::RuntimeWarning -m unittest -v tests/test_preflight.py</div>
+
+    <h2>関連パック・バンドル（USD決済・円は参考換算）</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">PACK 02 · v2.0</span>
+          <h3>AI Physics Referee SymPyスイート</h3>
+          <p>SSH・Haldane・Bloch/Lindblad・Mohr/EulerのSymPy検証5本＋9チェックLaTeX審判CLI。</p>
+          <div class="price">約¥3,600 ($24) <span>買い切り</span></div>
+        </div>
+        <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/lekie">Pack 02 v2.0を見る →</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag">PACK 04 · v2.0 · 6演習冊子</span>
+          <h3>AP/IB/五輪 LaTeX + Python</h3>
+          <p>編集可能<code>.tex</code>教材6冊・PDF・60点採点基準・Python作図スクリプト＋Colab。</p>
+          <div class="price">約¥2,100 ($14) <span>コード CALC14（通常 $19）</span></div>
+        </div>
+        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/evgdqu">Pack 04 v2.0を見る →</a>
+      </div>
+      <div class="card card-featured">
+        <div>
+          <span class="tag tag-amber">最推奨 · 全5パック v2.0</span>
+          <h3>All-Access Mega-Bundle v4.0</h3>
+          <p>Pack 01〜05のすべてを<code>v2.0</code>で一括収録（Pack 02・04を含む）。</p>
+          <div class="price">約¥6,800 ($45) <span>コード BUNDLE45（通常 $59 / 約¥9,000）</span></div>
+        </div>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">バンドルv4.0を入手 →</a>
+      </div>
+    </div>
+
+    <h2>関連ガイド・ツール</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/tools/arxiv-preflight-checker/">arXiv Preflight Checker →</a>
+      <a class="pill-link" href="/tools/latex-physics-template-generator/">LaTeX 100/100生成 →</a>
+      <a class="pill-link" href="/jp/physics-latex-checker/">9チェックLaTeX審判 →</a>
+      <a class="pill-link" href="/jp/sympy-physics-verification/">SymPy検証ガイド →</a>
+      <a class="pill-link" href="/jp/quantum-tunneling-lab/">20モデル実験室 v5.5 →</a>
+      <a class="pill-link" href="/arxiv-latex-preflight-checklist/" hreflang="en" lang="en">English Guide →</a>
+    </div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>お問い合わせ: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/jp/">JPハブ</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quantum Tunneling &amp; 2D Lamb-Oseen Vortex Dipole Lab v5.5 (20 Models) | Yibai Studio</title>
+  <meta name="description" content="Explore Models 19 and 20 marking our 20-model 60fps browser lab v5.5 milestone: 2D Lamb-Oseen Vortex Dipole / Co-Rotating Merger (navier_stokes_vortex) and 1D Unitary Quantum Tunneling (schrodinger_tunneling, R+T=1.0000). Links Free Starter v4.0 (8-scene Colab) and Mega-Bundle v4.0 ($45 w/ BUNDLE45)." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/quantum-tunneling-and-vortex-lab/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/quantum-tunneling-and-vortex-lab/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/quantum-tunneling-lab/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/quantum-tunneling-and-vortex-lab/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="Quantum Tunneling &amp; 2D Vortex Dipole — 20-Model Lab v5.5 Milestone" />
+  <meta property="og:description" content="Real-time 2D Lamb-Oseen vortex dynamics and 1D unitary split-step Fourier quantum tunneling (R+T=1.0000, WKB check) at 60fps with free WebM export." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/quantum-tunneling-and-vortex-lab/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="20-Model /lab v5.5: Quantum Tunneling &amp; Vortex Dipole | Yibai Studio" />
+  <meta name="twitter:description" content="Models 19 &amp; 20 in /lab v5.5, Free Starter v4.0 (8-scene Colab + MCP audit quickstart), and Mega-Bundle v4.0 ($45 w/ BUNDLE45)." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "2D Lamb-Oseen Vortex Dipole & 1D Unitary Quantum Tunneling in the 20-Model /lab v5.5",
+    "description": "Mathematical overview and interactive ?model= deep links for Models 19 (navier_stokes_vortex) and 20 (schrodinger_tunneling) completing Yibai Studio's 20-model 60fps browser lab v5.5, paired with Free Starter v4.0 (8-scene Colab) and Mega-Bundle v4.0.",
+    "url": "https://yibai2175-ai.github.io/quantum-tunneling-and-vortex-lab/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/quantum-tunneling-and-vortex-lab/",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": {
+      "@type": "Organization",
+      "name": "Yibai Studio",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "Quantum Tunneling",
+      "Schrodinger Equation",
+      "Split-Step Fourier",
+      "Navier-Stokes",
+      "Lamb-Oseen Vortex",
+      "Computational Fluid Dynamics"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Is Model 20 (schrodinger_tunneling) strictly unitary?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Model 20 evolves a Gaussian wavepacket across a rectangular potential barrier V_0 using a norm-preserving unitary solver (|norm - 1| < 1e-6), displaying live transmission T, reflection R, R+T=1.0000 unitarity verification, and WKB analytic comparison."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What does Model 19 (navier_stokes_vortex) simulate?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Model 19 renders a 2D Lamb-Oseen vortex dipole or co-rotating vortex pair merger using mutual RK4 advection and viscous core diffusion, displaying vorticity heatmaps, velocity streamlines, total circulation, enstrophy Z, core radius r_c(t), and separation d."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is new in Free STEM & MCP Starter Pack v4.0?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Free Starter v4.0 ($0+ on Gumroad) expands the verified Google Colab notebook to 8 runnable STEM scenes (adding 1D Yee-grid FDTD Maxwell EM Wave and Quantum Harmonic Oscillator coherent wavepackets), adds a zero-dep Node 22 mcp_audit_quickstart.mjs script, and indexes all 14 MIT repos."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 22% 0%,#082528 0%,var(--bg) 52%); color:var(--text); line-height:1.65; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--emerald); text-transform:uppercase; }
+    h1 { font-size:clamp(28px,4.4vw,42px); line-height:1.15; margin:8px 0 14px; max-width:880px; }
+    h2 { font-size:23px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:17px; max-width:810px; margin:0 0 22px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--emerald); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; line-height:1.55; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-violet { background:#1b1740; color:var(--violet); }
+    .price { font-weight:800; color:#fff; font-size:18px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .faq-item { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+    .faq-item p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/">Hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/lab/">20-Model Lab</a>
+        <a href="/free-physics-simulation-lab/">Lab Directory</a>
+        <a href="/tools/">15 Free Tools</a>
+        <a href="/jp/quantum-tunneling-lab/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / Quantum Tunneling &amp; Vortex Dipole Lab v5.5</div>
+
+    <section>
+      <div class="kicker">Track B · Milestone Release · 20 Models in /lab v5.5 · Starter v4.0</div>
+      <h1>2D Lamb-Oseen Vortex Dipole &amp; 1D Unitary Quantum Tunneling at 60fps</h1>
+      <p class="lead">
+        Models 19 and 20 complete our <strong>20-model HTML5 Canvas physics lab milestone (<code>/lab v5.5</code>)</strong>: viscous vortex pair dynamics with real-time vorticity heatmaps and streamlines, plus a strictly unitary Gaussian wavepacket tunneling across a rectangular potential barrier—paired with <strong>Free Starter Pack v4.0 (8-scene Colab)</strong> and <strong>Mega-Bundle v4.0</strong>.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=navier_stokes_vortex">Launch Model 19: Vortex Dipole →</a>
+        <a class="btn btn-accent" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=schrodinger_tunneling">Launch Model 20: Tunneling →</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/adsbb">Free Starter v4.0 ($0+) →</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Mega-Bundle v4.0 ($45) →</a>
+      </div>
+    </section>
+
+    <h2>Models 19 &amp; 20 — Physics Engines &amp; Live Controls</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag">MODEL 19 · FLUID DYNAMICS</span>
+          <h3>2D Lamb-Oseen Vortex Dipole &amp; Pair Merger</h3>
+          <p>Mutual RK4 advection and viscous core diffusion <code>ω(x,y,t)</code> rendered with smooth vorticity heatmaps and velocity streamlines. Switch between translating opposite-sign dipoles and co-rotating vortex merger presets.</p>
+          <p><strong>HUD Telemetry:</strong> total circulation <code>Γ_tot</code>, enstrophy <code>Z</code>, core radius <code>r_c(t)</code>, pair separation <code>d</code>.</p>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=navier_stokes_vortex&amp;theme=dark">Dark Cinema →</a>
+          <a class="btn" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=navier_stokes_vortex&amp;theme=paper">Lecture Paper →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag tag-violet">MODEL 20 · QUANTUM MECHANICS</span>
+          <h3>1D Unitary Quantum Tunneling</h3>
+          <p>Propagates a Gaussian wavepacket into a rectangular potential barrier <code>V₀</code> using a norm-preserving unitary solver (<code>|norm - 1| &lt; 1e-6</code>). Compare real-time reflection and tunneling against the analytic WKB estimate.</p>
+          <p><strong>HUD Telemetry:</strong> transmission <code>T</code>, reflection <code>R</code>, unitarity check <code>R+T = 1.0000</code>, WKB comparison.</p>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-accent" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=schrodinger_tunneling&amp;theme=dark">Dark Cinema →</a>
+          <a class="btn" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=schrodinger_tunneling&amp;theme=paper">Lecture Paper →</a>
+        </div>
+      </div>
+    </div>
+
+    <h2>Core Equations &amp; Conservation Checks</h2>
+    <div class="code-box"># Model 19 — 2D Lamb-Oseen Vortex Core &amp; Mutual Advection
+omega(r,t) = (Gamma / (4 * pi * nu * t)) * exp(-r^2 / (4 * nu * t))
+r_c(t)     = sqrt(r_0^2 + 4 * nu * t)      Z = 0.5 * integral(omega^2 dA)
+
+# Model 20 — 1D Time-Dependent Schrodinger Equation (Unitary Solver)
+i * hbar * d(psi)/dt = [ -(hbar^2 / 2m) * d^2/dx^2 + V(x) ] * psi
+R + T = 1.0000       T_WKB ~ exp(-2 * a * sqrt(2m*(V_0 - E)) / hbar)</div>
+
+    <h2>Free Starter Pack v4.0 (8-Scene Colab) &amp; Mega-Bundle v4.0</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">FREE LEAD MAGNET · v4.0</span>
+          <h3>Free STEM &amp; MCP Starter Pack v4.0</h3>
+          <p>Upgraded to <strong>8 runnable Google Colab scenes</strong> (adding 1D Yee-grid Maxwell FDTD &amp; QHO coherent states), zero-dep Node 22 <code>mcp_audit_quickstart.mjs</code>, and the full 14 MIT repo catalog.</p>
+          <div class="price">$0+ <span>Pay what you want</span></div>
+        </div>
+        <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/adsbb">Download Starter v4.0 →</a>
+      </div>
+      <div class="card card-featured">
+        <div>
+          <span class="tag tag-amber">BEST VALUE · ALL 5 PACKS v2.0</span>
+          <h3>All-Access STEM Mega-Bundle v4.0</h3>
+          <p>Includes Packs 01–05 upgraded to <code>v2.0</code>: 8 dual-theme Python scenes, 5 SymPy verifiers + LaTeX CLI, 7 algorithm scripts, 6 LaTeX workbooks, and 10-slide animated decks.</p>
+          <div class="price">$45 <span>w/ BUNDLE45 (reg. $59)</span></div>
+        </div>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Get Mega-Bundle v4.0 →</a>
+      </div>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item">
+      <h3>Can I export 1080p stills or video loops from all 20 models?</h3>
+      <p>Yes. Every model in <code>/lab v5.5</code> supports Dark Cinema and Lecture Paper (<code>&amp;theme=paper</code>) palettes plus free zero-login 1080p PNG snapshots and 5-second WebM video export.</p>
+    </div>
+    <div class="faq-item">
+      <h3>What comes before Models 19 &amp; 20?</h3>
+      <p>Browse the complete <a href="/free-physics-simulation-lab/">20-model simulation directory</a> or read our deep-dives on <a href="/maxwell-fdtd-and-quantum-oscillator-lab/">Models 17 &amp; 18 (Maxwell FDTD &amp; QHO)</a> and <a href="/black-hole-lensing-and-normal-modes-lab/">Models 15 &amp; 16 (Black Hole Lensing &amp; Normal Modes)</a>.</p>
+    </div>
+
+    <h2>Related Guides &amp; Tools</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/free-physics-simulation-lab/">All 20 Models Directory →</a>
+      <a class="pill-link" href="/maxwell-fdtd-and-quantum-oscillator-lab/">Models 17 &amp; 18 Guide →</a>
+      <a class="pill-link" href="/arxiv-latex-preflight-checklist/">arXiv Preflight Checklist →</a>
+      <a class="pill-link" href="/tools/fresnel-and-qho-calculator/">Fresnel &amp; QHO Calculator →</a>
+      <a class="pill-link" href="/jp/quantum-tunneling-lab/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;&#29256; /jp/quantum-tunneling-lab/ →</a>
+    </div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/tools/">15 Free Tools</a> · <a href="/guides/">Guides Hub</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

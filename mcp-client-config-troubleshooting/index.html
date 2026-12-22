@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MCP Client Config Troubleshooting: 9 Checks &amp; Auto-Fixer | ActionBridge Labs</title>
+  <meta name="description" content="Diagnose and auto-fix broken Claude Desktop, Claude Code (.mcp.json), Cursor, and Windsurf MCP configs with 9 deterministic checks. Links 13th MIT repo mcp-client-config-doctor, 9th live /mcp tool diagnose_mcp_client_config, free /tools/mcp-config-doctor/, Pack 06 v5.0 ($19 w/ MCP19), and $149 Sprint." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/mcp-client-config-troubleshooting/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/mcp-client-config-troubleshooting/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/mcp-config-doctor/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/mcp-client-config-troubleshooting/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="MCP Client Config Troubleshooting — 9-Check Doctor &amp; Auto-Fixer" />
+  <meta property="og:description" content="Auto-fix trailing commas, migrate deprecated SSE to Streamable HTTP /mcp, redact hardcoded secrets, and catch Windows/WSL path traps across Claude Desktop, Claude Code, Cursor &amp; Windsurf." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/mcp-client-config-troubleshooting/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="9-Check MCP Client Config Doctor &amp; Auto-Fix Guide | ActionBridge Labs" />
+  <meta name="twitter:description" content="13th MIT repo mcp-client-config-doctor, 9th live /mcp tool diagnose_mcp_client_config (v2.0.0), /tools/mcp-config-doctor/, Pack 06 v5.0 ($19 w/ MCP19), and $149 Sprint." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "MCP Client Config Troubleshooting: 9 Deterministic Checks & Auto-Fix for Claude Desktop, Cursor & Claude Code",
+    "description": "Engineering troubleshooting guide covering 9 deterministic MCP client configuration checks and safe auto-fixes across Claude Desktop, Claude Code (.mcp.json), Cursor, and Windsurf, referencing 13th MIT repo mcp-client-config-doctor, 9th live /mcp tool diagnose_mcp_client_config, free browser tool /tools/mcp-config-doctor/, Pack 06 v5.0 (20 templates / 60 tools), and the $149 48h Sprint.",
+    "url": "https://yibai2175-ai.github.io/mcp-client-config-troubleshooting/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/mcp-client-config-troubleshooting/",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "Model Context Protocol",
+      "MCP Client Configuration",
+      "Claude Desktop",
+      "Claude Code",
+      "Cursor",
+      "Streamable HTTP"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Why do Claude Desktop, Cursor, and Claude Code silently fail to load MCP servers?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Most silent load failures trace back to 9 common mistakes: invalid JSON or trailing commas, a missing mcpServers root key, deprecated SSE transports instead of Streamable HTTP /mcp, non-HTTPS remote URLs, hardcoded static secrets, unpinned npx packages, missing command/url fields, unescaped Windows/WSL paths, or overloading more than 10 servers in one profile."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What are the 3 ways to run the 9-check MCP client config doctor?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Run the free client-side auto-fixer at /tools/mcp-config-doctor/, call the 9th live read-only /mcp tool diagnose_mcp_client_config on ActionBridge MCP v2.0.0, or execute the 13th MIT repository yibai2175-ai/mcp-client-config-doctor locally (with --fix) or in GitHub Actions."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What does the --fix flag repair safely?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Running mcp-client-config-doctor with --fix strips trailing commas, normalizes deprecated /sse entries toward Streamable HTTP /mcp hints, and redacts detected static secrets into ${ENV_VAR} placeholders without writing credentials to disk or external services."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 20% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.65; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(28px,4.4vw,42px); line-height:1.15; margin:8px 0 14px; max-width:880px; }
+    h2 { font-size:23px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:17px; max-width:810px; margin:0 0 22px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .callout { background:#081a30; border:1px solid rgba(56,189,248,0.4); border-left:4px solid var(--cyan); border-radius:12px; padding:14px 18px; margin:16px 0 26px; font-size:14.5px; color:#e0f2fe; }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; line-height:1.55; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-violet { background:#1b1740; color:var(--violet); }
+    .table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:12px; margin:14px 0 24px; }
+    table { width:100%; border-collapse:collapse; background:var(--panel); font-size:13.5px; }
+    th, td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel-alt); color:#e2e8f0; font-weight:700; }
+    tr:last-child td { border-bottom:none; }
+    .sev-high { color:var(--rose); font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .sev-med { color:var(--amber); font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .sev-low { color:var(--emerald); font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .price { font-weight:800; color:#fff; font-size:18px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .faq-item { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+    .faq-item p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/">Hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/tools/">15 Free Tools</a>
+        <a href="/mcp/">MCP Workbench</a>
+        <a href="/lab/">20-Model Lab</a>
+        <a href="https://github.com/yibai2175-ai">GitHub</a>
+        <a href="/jp/mcp-config-doctor/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / MCP Client Config Troubleshooting</div>
+
+    <section>
+      <div class="kicker">Track A · 13th MIT Repo · 9th Live /mcp Tool (v2.0.0)</div>
+      <h1>MCP Client Config Troubleshooting: 9 Checks &amp; 1-Click Auto-Fix</h1>
+      <p class="lead">
+        Trailing commas, missing <code>mcpServers</code> roots, deprecated <code>/sse</code> URLs, leaked static secrets, unpinned <code>npx</code> commands, and Windows/WSL path traps silently break Claude Desktop, Claude Code (<code>.mcp.json</code>), Cursor, and Windsurf. Catch and auto-repair every bug with our 13th MIT repo <code>mcp-client-config-doctor</code>, browser auto-fixer, and 9th live <code>/mcp</code> tool <code>diagnose_mcp_client_config</code>.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/tools/mcp-config-doctor/">Open MCP Config Doctor →</a>
+        <a class="btn" href="https://github.com/yibai2175-ai/mcp-client-config-doctor">MIT Repo: mcp-client-config-doctor →</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v5.0 ($19 w/ MCP19) →</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/tzjabr">$149 48h Sprint →</a>
+      </div>
+      <div class="callout">
+        <strong>ActionBridge MCP v2.0.0 milestone:</strong> Our zero-key remote endpoint now exposes <strong>9 live read-only tools</strong>—including <code>diagnose_mcp_client_config</code>—backed by <strong>14 MIT repos</strong>, <strong>15 free browser tools</strong>, and <strong>66 indexed routes</strong>.
+      </div>
+    </section>
+
+    <h2>The 9 Deterministic MCP Client Config Checks</h2>
+    <p>Every check below runs identically across the zero-dependency Node 22 CLI/GitHub Action (<code>yibai2175-ai/mcp-client-config-doctor</code>), the browser auto-fixer (<code>/tools/mcp-config-doctor/</code>), and the 9th live <code>/mcp</code> tool (<code>diagnose_mcp_client_config</code>).</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Check ID</th>
+            <th>Severity</th>
+            <th>What It Detects</th>
+            <th>Auto-Fix / Remediation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td><code>JSON_SYNTAX_OR_TRAILING_COMMA</code></td>
+            <td><span class="sev-high">HIGH</span></td>
+            <td>Invalid JSON syntax or dangling trailing commas in objects/arrays.</td>
+            <td><code>--fix</code> strips trailing commas and reformats valid JSON.</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td><code>MISSING_MCPSERVERS_ROOT</code></td>
+            <td><span class="sev-high">HIGH</span></td>
+            <td>Config lacks the expected top-level <code>mcpServers</code> dictionary required by clients.</td>
+            <td>Wrap server definitions inside <code>{"mcpServers": { ... }}</code>.</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td><code>LEGACY_SSE_TRANSPORT</code></td>
+            <td><span class="sev-med">MEDIUM</span></td>
+            <td>Deprecated <code>/sse</code> URLs or <code>type: "sse"</code> transport declarations.</td>
+            <td>Migrate to Streamable HTTP (<code>type: "http"</code>, canonical <code>/mcp</code>).</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td><code>NON_HTTPS_REMOTE_URL</code></td>
+            <td><span class="sev-low">LOW/HIGH</span></td>
+            <td>Plain <code>http://</code> remote MCP URLs (flagged as low dev note for <code>localhost</code>).</td>
+            <td>Upgrade remote endpoints to <code>https://</code> with OAuth 2.1 + PKCE <code>S256</code>.</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td><code>HARDCODED_STATIC_SECRET</code></td>
+            <td><span class="sev-high">HIGH</span></td>
+            <td>API keys, Bearer tokens, or static credentials embedded directly in config JSON.</td>
+            <td><code>--fix</code> redacts values into <code>${ENV_VAR}</code> placeholders safely.</td>
+          </tr>
+          <tr>
+            <td>6</td>
+            <td><code>UNPINNED_NPX_STDIO</code></td>
+            <td><span class="sev-med">MEDIUM</span></td>
+            <td><code>npx</code> stdio commands running unpinned packages without <code>@version</code>.</td>
+            <td>Pin an exact version (e.g., <code>pkg@1.2.3</code>) to block supply-chain drift.</td>
+          </tr>
+          <tr>
+            <td>7</td>
+            <td><code>MISSING_COMMAND_OR_URL</code></td>
+            <td><span class="sev-high">HIGH</span></td>
+            <td>Server entry defines neither a local <code>command</code> nor a remote <code>url</code>.</td>
+            <td>Specify a valid stdio executable or Streamable HTTP <code>/mcp</code> URL.</td>
+          </tr>
+          <tr>
+            <td>8</td>
+            <td><code>WINDOWS_PATH_OR_WSL_TRAP</code></td>
+            <td><span class="sev-med">MEDIUM</span></td>
+            <td>Unescaped single backslashes in Windows paths or mixed Windows/WSL path syntax.</td>
+            <td>Escape backslashes (<code>\\</code>) or use clean POSIX forward slashes in WSL.</td>
+          </tr>
+          <tr>
+            <td>9</td>
+            <td><code>SERVER_OVERLOAD</code></td>
+            <td><span class="sev-med">MEDIUM</span></td>
+            <td>More than <code>10</code> MCP servers loaded simultaneously in one client config.</td>
+            <td>Split into lean per-project <code>.mcp.json</code> profiles to stay within token budgets.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Three Ways to Diagnose &amp; Repair Your Config</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag">OPTION 1 · BROWSER TOOL #14</span>
+          <h3>MCP Config Doctor &amp; Auto-Fixer</h3>
+          <p>Paste Claude Desktop, Cursor, or Claude Code JSON locally with 3 instant presets, client selector, 9-check diagnostics table, 1-click auto-repair, and Copy/Download <code>.json</code>.</p>
+        </div>
+        <a class="btn btn-primary" href="/tools/mcp-config-doctor/">Launch Config Doctor →</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">OPTION 2 · LIVE /mcp TOOL #9</span>
+          <h3><code>diagnose_mcp_client_config</code></h3>
+          <p>Invoke the 9th read-only tool on ActionBridge MCP <code>v2.0.0</code> from Claude Code, Cursor, or the <a href="/tools/mcp-jsonrpc-tester/">JSON-RPC 2.0 Tester</a> with zero API key required.</p>
+        </div>
+        <a class="btn" href="/tools/mcp-jsonrpc-tester/">Test via JSON-RPC →</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag tag-violet">OPTION 3 · 13TH MIT REPO</span>
+          <h3>CLI &amp; GitHub Action</h3>
+          <p>Zero-dependency Node 22 ESM CLI (<code>--client</code>, <code>--fix</code>, <code>--format json|md</code>, <code>--strict</code>, <code>--self-test</code>), composite Action, and 3 test fixtures.</p>
+        </div>
+        <a class="btn" href="https://github.com/yibai2175-ai/mcp-client-config-doctor">View on GitHub →</a>
+      </div>
+    </div>
+
+    <div class="code-box"># 1. Connect to ActionBridge Remote MCP v2.0.0 (9 live read-only tools)
+claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp
+
+# 2. Run the 13th MIT CLI locally (exit codes: 0 PASS / 1 WARN / 2 FAIL)
+git clone https://github.com/yibai2175-ai/mcp-client-config-doctor.git
+node mcp-client-config-doctor/bin/mcp-client-config-doctor.mjs examples/broken-claude-cursor.json
+node mcp-client-config-doctor/bin/mcp-client-config-doctor.mjs examples/legacy-sse-and-secrets.json --fix --format json</div>
+
+    <h2>Client Config File Locations Quick Reference</h2>
+    <div class="code-box">Claude Code (project):   .mcp.json
+Cursor (project):        .cursor/mcp.json
+Claude Desktop (macOS):  ~/Library/Application Support/Claude/claude_desktop_config.json
+Claude Desktop (Win):    %APPDATA%\Claude\claude_desktop_config.json
+Windsurf:                ~/.codeium/windsurf/mcp_config.json</div>
+
+    <h2>Upgrade to Audited Templates or Done-For-You Migration</h2>
+    <div class="grid">
+      <div class="card card-featured">
+        <div>
+          <span class="tag tag-amber">PACK 06 v5.0 · 20 TEMPLATES / 60 TOOLS</span>
+          <h3>Production MCP OAuth 2.1 Server Kit</h3>
+          <p>20 Node 22 + Cloudflare Worker servers—incl. AWS S3, Cloudflare Workers/KV, BigQuery read-only &amp; Gmail read-only triage—pre-configured for Streamable HTTP <code>/mcp</code>, RFC 9728 &amp; PKCE <code>S256</code>.</p>
+          <div class="price">$19 <span>w/ MCP19 (reg. $29)</span></div>
+        </div>
+        <a class="btn btn-amber" href="/pack06-20-mcp-oauth-templates/">Explore Pack 06 v5.0 →</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag">DONE-FOR-YOU · 48H SLA</span>
+          <h3>48h MCP Migration &amp; Audit Sprint</h3>
+          <p>Fixed-scope conversion of your Custom GPT, Gemini Gem, or OpenAPI 3.x spec into an RFC 9728-verified, security-audited, token-budgeted, client-tested OAuth 2.1 Remote MCP server.</p>
+          <div class="price">$149 <span>Fixed scope</span></div>
+        </div>
+        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/tzjabr">Book $149 Sprint →</a>
+      </div>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item">
+      <h3>Does the browser Config Doctor upload my secrets or JSON files?</h3>
+      <p>No. <code>/tools/mcp-config-doctor/</code> runs 100% locally in browser memory with zero network transmission and redacts detected static secrets into <code>${ENV_VAR}</code> placeholders.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Why should I replace <code>/sse</code> with Streamable HTTP <code>/mcp</code>?</h3>
+      <p>Legacy SSE transport is deprecated across modern MCP clients and complicates OAuth 2.1 <code>401 WWW-Authenticate</code> discovery and stateless serverless hosting. Canonical <code>https://&lt;host&gt;/mcp</code> works cleanly with RFC 9728, Claude Code, Cursor, and Cloud Run.</p>
+    </div>
+    <div class="faq-item">
+      <h3>How does Config Doctor pair with our other MCP guardrails?</h3>
+      <p>Use <a href="/mcp-client-config-troubleshooting/">Config Doctor</a> for client JSON hygiene, <a href="/mcp-security-audit-guide/"><code>mcp-security-audit</code></a> (10 checks) for tool poisoning &amp; SSRF, and <a href="/mcp-token-budget-optimization/"><code>mcp-token-budget-guard</code></a> (8 checks) to keep schemas slim.</p>
+    </div>
+
+    <h2>Related Guides &amp; Tools</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/tools/mcp-config-doctor/">MCP Config Doctor Tool →</a>
+      <a class="pill-link" href="/tools/claude-cursor-mcp-config-builder/">Config Builder →</a>
+      <a class="pill-link" href="/mcp-token-budget-optimization/">Token Budget Guide →</a>
+      <a class="pill-link" href="/mcp-security-audit-guide/">Security Audit Guide →</a>
+      <a class="pill-link" href="/pack06-20-mcp-oauth-templates/">Pack 06 v5.0 (20 Templates) →</a>
+      <a class="pill-link" href="/jp/mcp-config-doctor/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;&#29256; /jp/mcp-config-doctor/ →</a>
+    </div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/tools/">15 Free Tools</a> · <a href="/guides/">Guides Hub</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>量子トンネル効果＆2D渦対合体 60fps実験室 v5.5（全20モデル到達） | Yibai Studio</title>
+  <meta name="description" content="無料20モデル60fpsブラウザ実験室/lab v5.5の新搭載モデル19・20解説：2D Lamb-Oseen渦ダイポール／同符号渦対合体（navier_stokes_vortex）と1Dユニタリ量子トンネル効果（schrodinger_tunneling, R+T=1.0000）。Free Starter v4.0（8シーンColab）とMega-Bundle v4.0（約¥6,800）。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/quantum-tunneling-lab/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/quantum-tunneling-lab/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/quantum-tunneling-and-vortex-lab/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/quantum-tunneling-and-vortex-lab/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="量子トンネル効果＆2D渦対 — 20モデル物理実験室 v5.5" />
+  <meta property="og:description" content="ログイン不要・60fps・WebM出力対応。Free Starter v4.0（8シーンColab＋MCP監査クイックスタート）とMega-Bundle v4.0（約¥6,800）。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/quantum-tunneling-lab/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="20モデル /lab v5.5：量子トンネル効果＆2D渦対（日本語版） | Yibai Studio" />
+  <meta name="twitter:description" content="モデル19・20解説、Free Starter v4.0（$0+）、Mega-Bundle v4.0（約¥6,800 / $45 w/ BUNDLE45）。" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "2D Lamb-Oseen渦対合体＆1Dユニタリ量子トンネル効果（20モデル /lab v5.5）",
+    "description": "無料20モデル60fpsブラウザ実験室/lab v5.5のモデル19（navier_stokes_vortex）・20（schrodinger_tunneling）の数式解説と、Free Starter v4.0（8シーンColab）、Mega-Bundle v4.0（約¥6,800）の日本語ガイド。",
+    "url": "https://yibai2175-ai.github.io/jp/quantum-tunneling-lab/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/jp/quantum-tunneling-lab/",
+    "inLanguage": "ja",
+    "datePublished": "2026-12-21",
+    "dateModified": "2026-12-21",
+    "author": {
+      "@type": "Organization",
+      "name": "Yibai Studio",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "Quantum Tunneling",
+      "Schrodinger Equation",
+      "Lamb-Oseen Vortex",
+      "Navier-Stokes",
+      "Computational Physics"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "モデル20（schrodinger_tunneling）はユニタリ性を保ちますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "はい。ノルム保存型ユニタリ解法（|norm - 1| < 1e-6）で矩形ポテンシャル障壁V₀に対するガウス波束の散乱を計算し、透過率T・反射率R・R+T=1.0000チェック・WKB近似比較をHUDに表示します。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "モデル19（navier_stokes_vortex）では何が見られますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Lamb-Oseen渦ダイポール／同符号渦対合体の渦度ヒートマップと速度流線を描画し、総循環Γ_tot・エンストロフィーZ・コア半径r_c(t)・渦間距離dをリアルタイム表示します。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Free Starter Pack v4.0のアップデート内容は？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "無料（$0+）のままGoogle Colabノートブックが8シーン（FDTDマクスウェル＆QHOコヒーレント状態を追加）へ拡張され、Node 22のmcp_audit_quickstart.mjsと全14 MITリポジトリ一覧も収録されています。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 22% 0%,#082528 0%,var(--bg) 52%); color:var(--text); line-height:1.7; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1060px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12.5px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.1em; color:var(--emerald); text-transform:uppercase; }
+    h1 { font-size:clamp(25px,4vw,38px); line-height:1.25; margin:8px 0 14px; max-width:900px; }
+    h2 { font-size:22px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:16.5px; max-width:820px; margin:0 0 22px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--emerald); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; line-height:1.55; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:13.8px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-violet { background:#1b1740; color:var(--violet); }
+    .price { font-weight:800; color:#fff; font-size:17px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:12.5px; font-weight:600; display:block; margin-top:2px; }
+    .faq-item { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+    .faq-item p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/jp/">JPハブ</a>
+        <a href="/jp/tools/">無料ツール15種</a>
+        <a href="/jp/free-physics-lab/">20モデル実験室</a>
+        <a href="/jp/maxwell-quantum-lab/">FDTD＆QHO</a>
+        <a href="/jp/arxiv-latex-preflight/">arXiv検査</a>
+        <a href="/quantum-tunneling-and-vortex-lab/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / 量子トンネル効果＆2D渦対 v5.5</div>
+
+    <section>
+      <div class="kicker">TRACK B · /lab v5.5 マイルストーン全20モデル · Starter v4.0</div>
+      <h1>量子トンネル効果＆2D渦対合体 60fps実験室 v5.5（全20モデル）</h1>
+      <p class="lead">
+        無料ブラウザ物理実験室が<strong>全20モデル（<code>/lab v5.5</code>）</strong>に到達しました。2D Lamb-Oseen渦ダイポール／同符号渦対合体と1Dユニタリ量子トンネル効果（<code>R+T=1.0000</code>）を60fpsで直接操作でき、<strong>Free Starter v4.0（8シーンColab）</strong>とも連携しています。
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=navier_stokes_vortex">モデル19：2D渦対 →</a>
+        <a class="btn btn-accent" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=schrodinger_tunneling">モデル20：量子トンネル →</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/adsbb">Free Starter v4.0（¥0+）→</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Mega-Bundle v4.0（約¥6,800）→</a>
+      </div>
+    </section>
+
+    <h2>新モデル19・20の仕様とテレメトリ</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag">MODEL 19 · 流体力学</span>
+          <h3>2D Lamb-Oseen 渦ダイポール／渦対合体</h3>
+          <p>相互RK4移流＋粘性コア拡散<code>ω(x,y,t)</code>を渦度ヒートマップと速度流線で描画。総循環<code>Γ_tot</code>・エンストロフィー<code>Z</code>・コア半径<code>r_c(t)</code>・距離<code>d</code>をリアルタイム表示。</p>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=navier_stokes_vortex&amp;theme=dark">Dark →</a>
+          <a class="btn" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=navier_stokes_vortex&amp;theme=paper">Paper →</a>
+        </div>
+      </div>
+      <div class="card">
+        <div>
+          <span class="tag tag-violet">MODEL 20 · 量子力学</span>
+          <h3>1D ユニタリ量子トンネル効果</h3>
+          <p>ノルム保存型ユニタリ解法（<code>|norm-1|&lt;1e-6</code>）で矩形ポテンシャル障壁<code>V₀</code>を通過する波束を計算。透過率<code>T</code>・反射率<code>R</code>・<code>R+T=1.0000</code>・WKB近似を常時検証。</p>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-accent" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=schrodinger_tunneling&amp;theme=dark">Dark →</a>
+          <a class="btn" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=schrodinger_tunneling&amp;theme=paper">Paper →</a>
+        </div>
+      </div>
+    </div>
+
+    <h2>数式リファレンス</h2>
+    <div class="code-box"># Model 19 — Lamb-Oseen渦コア &amp; エンストロフィー
+omega(r,t) = (Gamma / (4 * pi * nu * t)) * exp(-r^2 / (4 * nu * t))
+r_c(t)     = sqrt(r_0^2 + 4 * nu * t)    Z = 0.5 * integral(omega^2 dA)
+
+# Model 20 — 1Dシュレディンガー方程式 &amp; WKB透過率目安
+R + T = 1.0000    T_WKB ~ exp(-2 * a * sqrt(2m*(V_0 - E)) / hbar)</div>
+
+    <h2>スターターパック v4.0＆バンドル v4.0</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">無料リードマグネット · v4.0</span>
+          <h3>Free STEM &amp; MCP スターターパック v4.0</h3>
+          <p><strong>8シーン実行済みColab</strong>（FDTDマクスウェル＆QHO追加）＋Node 22 <code>mcp_audit_quickstart.mjs</code>＋全14 MITリポジトリ一覧。</p>
+          <div class="price">¥0+ ($0+) <span>任意金額でダウンロード</span></div>
+        </div>
+        <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/adsbb">無料ダウンロード →</a>
+      </div>
+      <div class="card card-featured">
+        <div>
+          <span class="tag tag-amber">最推奨 · 全5パック v2.0</span>
+          <h3>All-Access Mega-Bundle v4.0</h3>
+          <p>Pack 01〜05のすべてを<code>v2.0</code>で収録（8シーンPython・5 SymPy検証・7アルゴリズム・6 LaTeX演習・10スライドPPTX）。USD決済。</p>
+          <div class="price">約¥6,800 ($45) <span>コード BUNDLE45（通常 $59 / 約¥9,000）</span></div>
+        </div>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">バンドルv4.0を入手 →</a>
+      </div>
+    </div>
+
+    <h2>関連ガイド・ツール</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/jp/free-physics-lab/">全20モデル一覧 →</a>
+      <a class="pill-link" href="/jp/maxwell-quantum-lab/">モデル17・18解説 →</a>
+      <a class="pill-link" href="/jp/arxiv-latex-preflight/">arXiv投稿前10項目 →</a>
+      <a class="pill-link" href="/tools/fresnel-and-qho-calculator/">フレネル＆QHO計算機 →</a>
+      <a class="pill-link" href="/quantum-tunneling-and-vortex-lab/" hreflang="en" lang="en">English Guide →</a>
+    </div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>お問い合わせ: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/jp/">JPハブ</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

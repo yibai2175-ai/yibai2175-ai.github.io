@@ -89,7 +89,7 @@ STALE_PROMO_RE = re.compile(
             r"Pack 06 v[1-5](?:\.\d+)?\b",
             r"Pack 02 v[12](?:\.\d+)?\b",
             r"Bundle v[1-4](?:\.\d+)?\b",
-            r"Mega-Bundle v[1-4](?:\.\d+)?\b",
+            r"Mega-Bundle v(?:[1-5](?:\.\d+)?|6\.[0-3])\b",
             r"\b(?:6|8|10|12|14|16|18|20|22)-Model Lab\b",
             r"/lab v(?:[1-5]\.\d+|6\.0)\b",
             r"ActionBridge MCP v(?:1\.\d+|2\.[01])\b",
@@ -355,7 +355,7 @@ def main() -> int:
     if missing_report_pngs:
         errors.append(f"MISSING_REPORT_PNGS={missing_report_pngs}")
 
-    # 8. `node --check` on every inline <script> inside all 19 /tools/*/index.html + interactive report pages
+    # 8. `node --check` on every inline <script> inside all 30 /tools/*/index.html + interactive report pages
     tool_pages = sorted((ROOT / "tools").glob("*/index.html"))
     if len(tool_pages) != EXPECTED_TOOL_PAGES:
         errors.append(f"TOOL_PAGES={len(tool_pages)} (expected {EXPECTED_TOOL_PAGES})")

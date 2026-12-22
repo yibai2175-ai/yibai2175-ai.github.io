@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MCP Schema Diff ＆ BibTeX引用監査CIガイド | ActionBridge Labs</title>
-  <meta name="description" content="MCP tools/listの破壊的変更・プロンプトインジェクション混入と、LLM生成論文のハルシネーションDOI・\\cite{}不整合をCIで自動検知。無料ツール18・19（/tools/mcp-schema-diff/・/tools/bibtex-citation-auditor/）、Pack 06 v6.0、Pack 02 v3.0、Bundle v5.0（約¥6,800）。" />
+  <meta name="description" content="MCP tools/listの破壊的変更・プロンプトインジェクション混入と、LLM生成論文のハルシネーションDOI・\\cite{}不整合をCIで自動検知。無料ツール18・19（/tools/mcp-schema-diff/・/tools/bibtex-citation-auditor/）、Pack 06 v6.0、Pack 02 v3.0、Mega-Bundle v6.4 Master（約¥6,800）。" />
   <link rel="canonical" href="https://yibai2175-ai.github.io/jp/guides/mcp-schema-diff-bibtex-ci/" />
   <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/guides/mcp-schema-diff-bibtex-ci/" />
   <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/guides/mcp-schema-diff-bibtex-ci/" />
@@ -12,7 +12,7 @@
   <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
   <meta property="og:locale" content="ja_JP" />
   <meta property="og:title" content="MCP Schema Diff ＆ BibTeX引用監査 — CI自動ガードガイド" />
-  <meta property="og:description" content="tools/listの破壊的変更＋インジェクション検知と、偽DOI・構文バグの自動修復。ActionBridge MCP v2.2.0（12ツール）・Pack 06 v6.0・Bundle v5.0。" />
+  <meta property="og:description" content="tools/listの破壊的変更＋インジェクション検知と、偽DOI・構文バグの自動修復。ActionBridge MCP v2.2.0（12ツール）・Pack 06 v6.0・Mega-Bundle v6.4 Master。" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://yibai2175-ai.github.io/jp/guides/mcp-schema-diff-bibtex-ci/" />
   <meta property="og:image" content="https://yibai2175-ai.github.io/assets/og/og-hub-jp.png" />
@@ -21,13 +21,13 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://yibai2175-ai.github.io/assets/og/og-hub-jp.png" />
   <meta name="twitter:title" content="MCP Schema Diff ＆ BibTeX引用監査CIガイド | ActionBridge Labs" />
-  <meta name="twitter:description" content="無料ブラウザツール#18・#19、MIT公開#17・#18、Pack 06 v6.0（22テンプレート/66ツール）、Pack 02 v3.0、Bundle v5.0（約¥6,800）。" />
+  <meta name="twitter:description" content="無料ブラウザツール#18・#19、MIT公開#17・#18、Pack 06 v6.0（22テンプレート/66ツール）、Pack 02 v3.0、Mega-Bundle v6.4 Master（約¥6,800）。" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "TechArticle",
     "headline": "MCP Schema Diff ＆ BibTeX引用監査：ツールと論文のための決定論CIガード",
-    "description": "無料ブラウザツール/tools/mcp-schema-diff/と/tools/bibtex-citation-auditor/、ActionBridge MCP v2.2.0（12ツール）、Pack 06 v6.0、Pack 02 v3.0、Bundle v5.0を活用した日本語CIガイド。",
+    "description": "無料ブラウザツール/tools/mcp-schema-diff/と/tools/bibtex-citation-auditor/、ActionBridge MCP v2.2.0（12ツール）、Pack 06 v6.0、Pack 02 v3.0、Mega-Bundle v6.4 Masterを活用した日本語CIガイド。",
     "url": "https://yibai2175-ai.github.io/jp/guides/mcp-schema-diff-bibtex-ci/",
     "mainEntityOfPage": "https://yibai2175-ai.github.io/jp/guides/mcp-schema-diff-bibtex-ci/",
     "inLanguage": "ja",
@@ -76,10 +76,10 @@
       },
       {
         "@type": "Question",
-        "name": "Pack 06 v6.0とBundle v5.0の内容・価格目安は？",
+        "name": "Pack 06 v6.0とMega-Bundle v6.4 Masterの内容・価格目安は？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Pack 06 v6.0（22テンプレート / 66ツール）は約¥2,900（$19 w/ MCP19・通常$29）、全6パック収録のAll-Access Mega-Bundle v5.0は約¥6,800（$45 w/ BUNDLE45・通常$59）です（USD決済）。"
+          "text": "Pack 06 v6.0（22テンプレート / 66ツール）は約¥2,900（$19 w/ MCP19・通常$29）、全6パック収録のAll-Access Mega-Bundle v6.4 Masterは約¥6,800（$45 w/ BUNDLE45・通常$59）です（USD決済）。"
         }
       }
     ]
@@ -156,7 +156,7 @@
         <a class="btn btn-primary" href="/tools/mcp-schema-diff/">MCP Schema Diffを開く →</a>
         <a class="btn btn-accent" href="/tools/bibtex-citation-auditor/">BibTeX監査ツールを開く →</a>
         <a class="btn" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp">公開 /mcp v2.2.0 →</a>
-        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Bundle v5.0（約¥6,800）→</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Mega-Bundle v6.4 Master（約¥6,800）→</a>
       </div>
     </section>
 
@@ -201,7 +201,7 @@ python3 -m bibtex_auditor paper.bib --tex main.tex --autofix --output paper.fixe
 # 3. 公開ActionBridge MCP v2.2.0（12ツール・キー不要）へ接続
 claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp</div>
 
-    <h2>本番キット：Pack 06 v6.0・Pack 02 v3.0・Bundle v5.0</h2>
+    <h2>本番キット：Pack 06 v6.0・Pack 02 v3.0・Mega-Bundle v6.4 Master</h2>
     <div class="grid">
       <div class="card">
         <div>
@@ -226,11 +226,11 @@ claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq
       <div class="card card-featured">
         <div>
           <span class="tag tag-amber">最推奨 · 全6パック</span>
-          <h3>All-Access Mega-Bundle v5.0</h3>
+          <h3>All-Access Mega-Bundle v6.4 Master</h3>
           <p>Pack 01 v3.0・Pack 02 v3.0・Pack 03〜05 v2.0・<strong>Pack 06 v6.0（22テンプレート / 66ツール）</strong>をまとめて入手。</p>
           <div class="price">約¥6,800 ($45) <span>コード BUNDLE45（通常 $59 / 約¥9,000）</span></div>
         </div>
-        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">バンドルv5.0を入手 →</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Mega-Bundle v6.4 Masterを入手 →</a>
       </div>
     </div>
 

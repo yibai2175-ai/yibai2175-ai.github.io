@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import struct
 import subprocess
 import sys
 import tempfile
@@ -23,6 +24,7 @@ BASE_URL = "https://yibai2175-ai.github.io"
 ROOT = Path(__file__).resolve().parent.parent
 
 EXPECTED_HTML_COUNT = 107
+EXPECTED_OG_SIZE = (1200, 630)
 EXPECTED_SITEMAP_COUNT = 109
 EXPECTED_RECIPROCAL_HREFLANG = 47
 EXPECTED_TOOL_PAGES = 20
@@ -142,6 +144,9 @@ LOCAL_IMG_RE = re.compile(
     r'<img\b[^>]*\bsrc=["\']((?:https://yibai2175-ai\.github\.io)?/assets/[^"\']+)["\']',
     re.IGNORECASE,
 )
+META_TAG_RE = re.compile(r"<meta\b[^>]*>", re.IGNORECASE)
+META_KEY_RE = re.compile(r'\b(?:property|name)=["\']([^"\']+)["\']', re.IGNORECASE)
+META_CONTENT_RE = re.compile(r'\bcontent=["\']([^"\']*)["\']', re.IGNORECASE)
 
 
 def iter_repo_files() -> list[Path]:
@@ -407,6 +412,66 @@ def main() -> int:
     if raw_minmax_hits:
         errors.append(f"RAW_MINMAX_OVERFLOW={len(raw_minmax_hits)} -> {raw_minmax_hits[:10]}")
 
+    # 10. OpenGraph & Twitter large-image metadata + 1200x630 PNG validation
+    missing_og_image: list[str] = []
+    bad_og_assets: list[str] = []
+    checked_og_assets: dict[str, tuple[int, int] | None] = {}
+    og_prefix = f"{BASE_URL}/assets/og/"
+
+    for p in html_files:
+        rel = p.relative_to(ROOT).as_posix()
+        txt = p.read_text(encoding="utf-8")
+        meta_vals: dict[str, list[str]] = {
+            "og:image": [],
+            "twitter:image": [],
+            "twitter:card": [],
+        }
+        for tag in META_TAG_RE.findall(txt):
+            km = META_KEY_RE.search(tag)
+            if not km:
+                continue
+            key = km.group(1).lower()
+            if key not in meta_vals:
+                continue
+            cm = META_CONTENT_RE.search(tag)
+            meta_vals[key].append(cm.group(1) if cm else "")
+
+        page_issues: list[str] = []
+        if len(meta_vals["og:image"]) != 1:
+            page_issues.append(f"og:image={len(meta_vals['og:image'])}")
+        if len(meta_vals["twitter:image"]) != 1:
+            page_issues.append(f"twitter:image={len(meta_vals['twitter:image'])}")
+        if meta_vals["twitter:card"] != ["summary_large_image"]:
+            page_issues.append(f"twitter:card={meta_vals['twitter:card']}")
+        if page_issues:
+            missing_og_image.append(f"{rel} ({', '.join(page_issues)})")
+
+        for key in ("og:image", "twitter:image"):
+            for url in meta_vals[key]:
+                if not url.startswith(og_prefix) or not url.endswith(".png"):
+                    bad_og_assets.append(f"{rel} ({key}={url})")
+                    continue
+                fname = url.removeprefix(og_prefix)
+                if fname not in checked_og_assets:
+                    asset_path = ROOT / "assets" / "og" / fname
+                    dims: tuple[int, int] | None = None
+                    if not asset_path.is_file():
+                        bad_og_assets.append(f"{fname}: missing on disk")
+                    else:
+                        data = asset_path.read_bytes()
+                        if len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR":
+                            bad_og_assets.append(f"{fname}: invalid PNG header")
+                        else:
+                            dims = struct.unpack(">II", data[16:24])
+                            if dims != EXPECTED_OG_SIZE:
+                                bad_og_assets.append(f"{fname}: size={dims} (expected {EXPECTED_OG_SIZE})")
+                    checked_og_assets[fname] = dims
+
+    if missing_og_image:
+        errors.append(f"MISSING_OG_IMAGE={missing_og_image}")
+    if bad_og_assets:
+        errors.append(f"BAD_OG_ASSETS={bad_og_assets}")
+
     print(f"HTML_COUNT={len(html_files)}")
     print(f"JSONLD_VALID_BLOCKS={valid_jsonld_blocks}")
     print(f"BAD_JSONLD={bad_jsonld}")
@@ -421,6 +486,9 @@ def main() -> int:
     print(f"DEVTO_PNG_COUNT={devto_png_count}")
     print(f"REPORT_PNG_COUNT={report_png_count}")
     print(f"MISSING_REPORT_PNGS={missing_report_pngs}")
+    print(f"OG_ASSETS_VALID={sum(1 for d in checked_og_assets.values() if d == EXPECTED_OG_SIZE)}/{len(checked_og_assets)}")
+    print(f"MISSING_OG_IMAGE={missing_og_image}")
+    print(f"BAD_OG_ASSETS={bad_og_assets}")
     print(f"TOOL_PAGES={len(tool_pages)}")
     print(f"INLINE_SCRIPTS_CHECKED={inline_scripts_checked}")
     print(f"NODE_CHECK_FAILURES={len(script_failures)}")

@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MCP Production Readiness Scorecard (10-Dimension Self-Audit) | ActionBridge Labs</title>
+  <meta name="description" content="100% client-side 10-dimension MCP production readiness self-audit scorecard (0-100 weighted score). Toggle Pass/Partial/Fail/N/A across RFC 9728 PRM, RFC 8707 aud, PKCE S256, least-privilege scopes, DCR/CIMD, Mcp-Session-Id CORS, 308 trailing-slash, IPv6 SSRF, schema token budget, and Streamable HTTP. Includes 5 presets, remediation roadmap linked to free tools #21-#29, and Markdown/JSON export." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/tools/mcp-compliance-readiness-scorecard/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/tools/mcp-compliance-readiness-scorecard/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/tools/mcp-compliance-readiness-scorecard/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/tools/mcp-compliance-readiness-scorecard/" />
+  <meta property="og:site_name" content="Yibai Studio x ActionBridge Labs" />
+  <meta property="og:title" content="MCP Production Readiness Scorecard (10-Dimension Self-Audit)" />
+  <meta property="og:description" content="Weighted 0-100 offline self-audit across 10 MCP compliance dimensions. 5 presets, prioritized remediation roadmap linking to free tools #21-#29, and copyable Markdown/JSON reports." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/tools/mcp-compliance-readiness-scorecard/" />
+  <meta property="og:image" content="https://yibai2175-ai.github.io/assets/og/og-tools-en.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MCP Production Readiness Scorecard (10-Dimension Self-Audit) | ActionBridge Labs" />
+  <meta name="twitter:description" content="Free offline 10-dimension MCP compliance self-audit (0-100 weighted score), 5 presets, remediation links to tools #21-#29, and Markdown/JSON report export." />
+  <meta name="twitter:image" content="https://yibai2175-ai.github.io/assets/og/og-tools-en.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "MCP Production Readiness Scorecard (10-Dimension Self-Audit)",
+    "url": "https://yibai2175-ai.github.io/tools/mcp-compliance-readiness-scorecard/",
+    "inLanguage": "en",
+    "applicationCategory": "SecurityApplication",
+    "operatingSystem": "Web Browser",
+    "browserRequirements": "Requires JavaScript",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "100% client-side offline self-audit scorecard scoring MCP servers 0-100 across 10 weighted compliance dimensions: RFC 9728 PRM discovery, RFC 8707 aud exact match, PKCE S256, least-privilege scopes and 403 insufficient_scope, DCR/CIMD registration safety, CORS and Mcp-Session-Id exposure, 308 trailing-slash handling, tool-poisoning and IPv6 SSRF protection, schema token budget hygiene, and Streamable HTTP vs legacy SSE.",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio x ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "featureList": [
+      "10 weighted interactive compliance dimensions toggleable between Pass, Partial, Fail, and N/A (0-100 score)",
+      "5 built-in presets: MVP Local Prototype, Public OAuth SaaS MCP, Legacy SSE Upgrade, Enterprise High-Compliance MCP, and Hardened Reference (100/100)",
+      "Prioritized remediation roadmap linking directly to matching free companion tools #21 through #29",
+      "Copyable and downloadable Markdown and JSON self-audit report export with zero network calls"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How is the 0-100 weighted MCP readiness score calculated?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The 10 dimensions sum to 100 total weight points (12 pts each for RFC 9728 PRM, RFC 8707 aud, CORS Mcp-Session-Id, and Tool-Poisoning/IPv6 SSRF; 10 pts each for PKCE S256, Least-Privilege Scopes, and DCR/CIMD; 8 pts each for 308 trailing-slash and Streamable HTTP; 6 pts for schema token budget hygiene). Pass awards 100% of the dimension weight, Partial awards 50%, Fail awards 0%, and N/A excludes that dimension from both numerator and denominator."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "When should I mark a dimension as N/A instead of Fail?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Use N/A only when a control genuinely does not apply to your deployment model—for example, OAuth 2.1 dimensions (RFC 9728 PRM, RFC 8707 aud, PKCE S256, scopes, DCR/CIMD) on an intentionally public, read-only server with no user data, or on a local stdio-only prototype that is not exposed over HTTP."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which free tools help fix each failing dimension?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Every open Fail or Partial item in the remediation roadmap links directly to its companion zero-backend tool: Tool #21 for token cost and schema ROI, Tool #22 for tool-poisoning and SSRF scanning, Tool #23 for RFC 9728 PRM JSON, Tool #24 for JWT aud and PKCE S256 inspection, Tool #25 for stdio-to-HTTP migration, Tool #26 for CORS/Mcp-Session-Id and 308 redirects, Tool #27 for legacy SSE migration, Tool #28 for least-privilege scopes, and Tool #29 for DCR vs CIMD registration."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does this scorecard send my server name, audit selections, or report to a backend?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Scoring, preset switching, remediation prioritization, and Markdown/JSON report generation execute 100% locally in browser memory with zero network calls, zero cookies, and zero telemetry."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    html, body { max-width:100%; overflow-x:clip; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.58; min-height:100vh; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code, pre { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; overflow-wrap:anywhere; }
+    code { font-size:0.9em; color:#bae6fd; }
+    .wrap { max-width:1180px; margin:0 auto; padding:32px 20px 68px; min-width:0; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:26px; border-bottom:1px solid var(--border); padding-bottom:14px; }
+    .brand { font-weight:800; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12.5px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.11em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(23px,3.7vw,37px); line-height:1.18; margin:8px 0 12px; max-width:980px; color:#fff; }
+    h2 { font-size:20px; margin:34px 0 12px; color:#fff; border-bottom:1px solid var(--border); padding-bottom:7px; }
+    h3 { font-size:15.5px; margin:0 0 4px; color:#fff; }
+    .lead { color:var(--muted); font-size:15.4px; max-width:920px; margin:0 0 16px; }
+    .badge-row { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px; }
+    .badge { display:inline-block; padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .b-emerald { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.38); }
+    .b-amber { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.45); }
+    .b-cyan { background:#0e2545; color:var(--cyan); border:1px solid rgba(56,189,248,0.38); }
+    .b-rose { background:#2e0f1c; color:#fda4af; border:1px solid rgba(251,113,133,0.48); }
+    .b-muted { background:#111d34; color:#cbd5e1; border:1px solid var(--border); }
+    .safety-note { background:#071b33; border:1px solid rgba(56,189,248,0.4); border-left:4px solid var(--cyan); border-radius:11px; padding:11px 14px; font-size:12.8px; color:#dbeafe; margin:0 0 22px; overflow-wrap:anywhere; }
+    .tool-layout { display:grid; grid-template-columns:minmax(min(220px, 100%), 360px) minmax(0, 1fr); gap:20px; align-items:start; }
+    @media (max-width:980px) { .tool-layout { grid-template-columns:minmax(0, 1fr); } }
+    .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:14px; padding:20px; min-width:0; max-width:100%; }
+    .panel-sticky { position:sticky; top:16px; }
+    @media (max-width:980px) { .panel-sticky { position:static; } }
+    .section-lbl { font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.09em; text-transform:uppercase; color:var(--muted); margin:0 0 8px; display:block; }
+    .preset-grid { display:grid; grid-template-columns:minmax(0, 1fr); gap:7px; margin:0 0 16px; }
+    .preset-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:9px; padding:8px 11px; font-size:12px; font-weight:700; cursor:pointer; font-family:inherit; max-width:100%; overflow-wrap:anywhere; text-align:left; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .preset-btn:hover { border-color:var(--cyan); color:#fff; }
+    .preset-btn.active { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .preset-btn .sc-tag { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10px; padding:2px 6px; border-radius:5px; background:rgba(255,255,255,0.08); flex-shrink:0; }
+    .preset-btn.active .sc-tag { background:rgba(5,8,20,0.18); color:#050814; }
+    .field { margin-bottom:11px; min-width:0; }
+    .field label { display:block; font-size:12px; font-weight:700; color:#e2e8f0; margin-bottom:4px; }
+    .field-row-2 { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(130px, 100%), 1fr)); gap:9px; }
+    input[type="text"], select { width:100%; max-width:100%; min-width:0; padding:8px 10px; border-radius:9px; border:1px solid var(--border); background:#030a18; color:#f8fafc; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.6px; outline:none; }
+    input:focus, select:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(56,189,248,0.16); }
+    .btn-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; max-width:100%; min-width:0; padding:8px 13px; border-radius:9px; font-weight:700; font-size:12.2px; border:1px solid var(--border); color:#fff; background:var(--panel-alt); cursor:pointer; font-family:inherit; text-decoration:none; text-align:center; overflow-wrap:anywhere; }
+    .btn:hover { border-color:var(--cyan); text-decoration:none; }
+    .btn-sm { padding:6px 10px; font-size:11.4px; border-radius:8px; }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-emerald { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-copied { background:#06281e; color:var(--emerald); border-color:var(--emerald); }
+    .bar-list { display:grid; gap:6px; margin-top:14px; padding-top:12px; border-top:1px solid var(--border); }
+    .bar-row { display:grid; grid-template-columns:minmax(0, 1fr) 44px; gap:6px; align-items:center; font-size:11px; color:var(--muted); }
+    .bar-name { overflow-wrap:anywhere; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .bar-track { height:5px; border-radius:999px; background:#030a18; border:1px solid rgba(30,51,87,0.8); overflow:hidden; grid-column:1 / -1; margin-top:-2px; }
+    .bar-fill { height:100%; border-radius:999px; transition:width 0.18s ease; }
+    .bar-fill.pass { background:var(--emerald); }
+    .bar-fill.partial { background:var(--amber); }
+    .bar-fill.fail { background:var(--rose); }
+    .bar-fill.na { background:#475569; }
+    .bar-pts { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10.5px; text-align:right; color:#cbd5e1; }
+    .outputs { display:grid; gap:16px; min-width:0; }
+    .status-banner { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-top:3px solid var(--emerald); border-radius:14px; padding:16px 18px; min-width:0; }
+    .status-banner.is-warn { border-top-color:var(--amber); }
+    .status-banner.is-fail { border-top-color:var(--rose); }
+    .status-banner.is-na { border-top-color:#64748b; }
+    .score-num { font-size:28px; font-weight:900; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--emerald); line-height:1.1; }
+    .status-banner.is-warn .score-num { color:var(--amber); }
+    .status-banner.is-fail .score-num { color:var(--rose); }
+    .status-banner.is-na .score-num { color:#94a3b8; }
+    .status-text { min-width:0; flex:1 1 180px; }
+    .status-title { font-size:15.5px; font-weight:800; color:#fff; overflow-wrap:anywhere; }
+    .status-sub { font-size:12.2px; color:var(--muted); margin-top:3px; overflow-wrap:anywhere; }
+    .progress-outer { width:100%; height:9px; border-radius:999px; background:#030a18; border:1px solid var(--border); overflow:hidden; margin-top:10px; }
+    .progress-inner { height:100%; background:var(--emerald); transition:width 0.2s ease; }
+    .stat-row { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100px, 100%), 1fr)); gap:10px; min-width:0; }
+    .stat-box { background:#030a18; border:1px solid var(--border); border-radius:10px; padding:10px 12px; min-width:0; }
+    .stat-val { font-size:17px; font-weight:800; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:#fff; line-height:1.25; }
+    .stat-val.rose { color:var(--rose); }
+    .stat-val.amber { color:var(--amber); }
+    .stat-val.emerald { color:var(--emerald); }
+    .stat-val.muted { color:#94a3b8; }
+    .stat-lbl { font-size:11px; color:var(--muted); margin-top:2px; }
+    .out-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; min-width:0; max-width:100%; }
+    .out-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; }
+    .out-meta { font-size:11.6px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--muted); overflow-wrap:anywhere; margin-top:2px; }
+    .dim-list { display:grid; gap:10px; }
+    .dim-item { background:#030a18; border:1px solid var(--border); border-radius:11px; padding:12px 13px; display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:10px 14px; align-items:center; min-width:0; }
+    .dim-item.st-pass { border-color:rgba(52,211,153,0.42); }
+    .dim-item.st-partial { border-color:rgba(245,158,11,0.48); background:#161106; }
+    .dim-item.st-fail { border-color:rgba(251,113,133,0.52); background:#1a0b14; }
+    .dim-item.st-na { border-color:#334155; opacity:0.86; }
+    .dim-info { min-width:0; }
+    .dim-title-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:3px; }
+    .dim-idx { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10.5px; font-weight:700; color:var(--cyan); background:#0c2240; border:1px solid rgba(56,189,248,0.35); border-radius:5px; padding:1px 6px; }
+    .dim-title { font-size:13.2px; font-weight:800; color:#fff; overflow-wrap:anywhere; }
+    .dim-wt { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10.5px; color:var(--muted); background:#0b162c; border:1px solid var(--border); border-radius:5px; padding:1px 6px; }
+    .dim-desc { font-size:11.8px; color:var(--muted); line-height:1.45; overflow-wrap:anywhere; }
+    .dim-tool { margin-top:4px; font-size:11.2px; overflow-wrap:anywhere; }
+    .seg-group { display:grid; grid-template-columns:repeat(4, auto); gap:4px; flex-shrink:0; }
+    .seg-btn { border:1px solid var(--border); background:#0a152a; color:#cbd5e1; border-radius:7px; padding:6px 8px; font-size:11px; font-weight:700; cursor:pointer; font-family:inherit; white-space:nowrap; }
+    .seg-btn:hover { border-color:var(--cyan); color:#fff; }
+    .seg-btn.active-pass { background:#063225; color:#6ee7b7; border-color:var(--emerald); }
+    .seg-btn.active-partial { background:#332306; color:#fde68a; border-color:var(--amber); }
+    .seg-btn.active-fail { background:#3a1021; color:#fda4af; border-color:var(--rose); }
+    .seg-btn.active-na { background:#1e293b; color:#e2e8f0; border-color:#64748b; }
+    .road-list { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+    .road-item { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:10px; background:#030a18; border:1px solid var(--border); border-radius:10px; padding:11px 12px; min-width:0; overflow-wrap:anywhere; }
+    .road-item.p1 { border-left:3px solid var(--rose); background:#180b13; }
+    .road-item.p2 { border-left:3px solid var(--amber); background:#171106; }
+    .road-item.all-ok { border-left:3px solid var(--emerald); background:#061f18; color:#a7f3d0; font-size:13px; }
+    .road-body { min-width:0; flex:1 1 200px; }
+    .road-head { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:3px; }
+    .road-head strong { color:#fff; font-size:12.8px; overflow-wrap:anywhere; }
+    .road-fix { color:var(--muted); font-size:12px; line-height:1.46; overflow-wrap:anywhere; }
+    .pill { display:inline-block; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10px; font-weight:700; padding:2px 7px; border-radius:6px; }
+    .pill-p1 { background:#2e0f1c; color:#fda4af; border:1px solid rgba(251,113,133,0.55); }
+    .pill-p2 { background:#2a1d06; color:#fde68a; border:1px solid rgba(245,158,11,0.5); }
+    .pill-gain { background:#0e2545; color:var(--cyan); border:1px solid rgba(56,189,248,0.4); }
+    .suite-strip { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; padding-top:12px; border-top:1px solid var(--border); }
+    .suite-chip { font-size:11.2px; padding:4px 9px; border-radius:999px; background:#030a18; border:1px solid var(--border); color:#cbd5e1; overflow-wrap:anywhere; }
+    .suite-chip:hover { border-color:var(--cyan); color:#fff; text-decoration:none; }
+    .tabs { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:10px; }
+    .tab-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:9px; padding:7px 11px; font-size:11.8px; font-weight:700; cursor:pointer; font-family:inherit; max-width:100%; overflow-wrap:anywhere; }
+    .tab-btn:hover { border-color:var(--cyan); color:#fff; }
+    .tab-btn.active { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .code-box { margin:0; max-width:100%; background:#030a18; border:1px solid var(--border); border-radius:10px; padding:12px 14px; font-size:11.4px; line-height:1.5; color:#bae6fd; white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word; max-height:430px; overflow-y:auto; }
+    .code-box.emerald-box { color:#6ee7b7; border-color:rgba(52,211,153,0.4); }
+    .cta-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap:14px; margin-top:14px; }
+    .cta-card { background:linear-gradient(160deg,#12203f 0%,#0b152a 100%); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; min-width:0; overflow-wrap:anywhere; }
+    .cta-card.featured { border-color:rgba(245,158,11,0.6); }
+    .cta-card p { margin:5px 0 0; font-size:13px; color:var(--muted); }
+    .tag { display:inline-block; font-size:10.5px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:7px; }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    details.faq { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin-bottom:10px; }
+    details.faq summary { font-weight:700; color:#fff; cursor:pointer; font-size:14.5px; }
+    details.faq p { margin:8px 0 0; color:var(--muted); font-size:13.5px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:9px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 13px; font-size:12.5px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:46px; padding-top:18px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:740px) {
+      .dim-item { grid-template-columns:minmax(0, 1fr); }
+      .seg-group { grid-template-columns:repeat(4, minmax(0, 1fr)); width:100%; }
+      .seg-btn { text-align:center; padding:6px 4px; font-size:10.8px; min-width:0; }
+    }
+    @media (max-width:680px) {
+      .wrap { padding:20px 12px 48px; }
+      .panel, .out-card, .status-banner, .cta-card { padding:13px; }
+      .code-box { font-size:10.5px; padding:10px 11px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio x ActionBridge Labs</a>
+      <nav aria-label="Primary navigation">
+        <a href="/">Hub</a>
+        <a href="/tools/">30 Free Tools</a>
+        <a href="/tools/rfc9728-prm-json-generator/">#23 PRM</a>
+        <a href="/tools/mcp-jwt-aud-pkce-inspector/">#24 JWT</a>
+        <a href="/tools/mcp-dcr-cimd-registration-advisor/">#29 DCR/CIMD</a>
+        <a href="/jp/tools/mcp-compliance-readiness-scorecard/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/tools/">Tools</a> / MCP Production Readiness Scorecard (10-Dimension Self-Audit)</div>
+
+    <div class="kicker">Tool #30 · Milestone 30/30 EN/JP Parity · 60 Localized Tool Pages · Zero Backend</div>
+    <h1>MCP Production Readiness Scorecard (10-Dimension Self-Audit)</h1>
+    <p class="lead">
+      Run a structured, weighted <code>0..100</code> self-audit of any MCP server across 10 production compliance dimensions: RFC 9728 PRM discovery, RFC 8707 <code>aud</code> match, PKCE <code>S256</code>, least-privilege scopes (<code>403 insufficient_scope</code>), DCR/CIMD registration safety, <code>Mcp-Session-Id</code> CORS exposure, <code>308</code> trailing-slash handling, tool-poisoning &amp; IPv6 SSRF protection, schema token budget hygiene, and Streamable HTTP vs legacy SSE. Export factual Markdown or JSON reports directly from your browser.
+    </p>
+    <div class="badge-row">
+      <span class="badge b-emerald">100% Client-Side · Zero Network Calls</span>
+      <span class="badge b-cyan">10 Weighted Dimensions · 5 Presets</span>
+      <span class="badge b-amber">Linked to Tools #21-#29 · MD / JSON Export</span>
+    </div>
+    <div class="safety-note" role="note">
+      <strong>Local Self-Audit Only:</strong> Every score calculation, preset, remediation roadmap, and Markdown/JSON export runs strictly in browser memory with <strong>zero outbound requests</strong>. Share exported reports internally or attach them to pull requests as a pre-launch checklist.
+    </div>
+
+    <main class="tool-layout">
+      <section class="panel panel-sticky" aria-label="Scorecard presets and report context">
+        <span class="section-lbl">1. Load Reference Preset (5 Profiles)</span>
+        <div class="preset-grid" role="group" aria-label="MCP readiness presets">
+          <button type="button" class="preset-btn" data-preset="mvp_local"><span>1. MVP Local Prototype</span><span class="sc-tag">LOCAL</span></button>
+          <button type="button" class="preset-btn active" data-preset="public_oauth_saas"><span>2. Public OAuth SaaS MCP</span><span class="sc-tag">SAAS</span></button>
+          <button type="button" class="preset-btn" data-preset="legacy_sse_upgrade"><span>3. Legacy SSE Upgrade</span><span class="sc-tag">SSE</span></button>
+          <button type="button" class="preset-btn" data-preset="enterprise_high_compliance"><span>4. Enterprise High-Compliance</span><span class="sc-tag">ENT</span></button>
+          <button type="button" class="preset-btn" data-preset="hardened_reference"><span>5. Hardened Reference (100/100)</span><span class="sc-tag">100</span></button>
+        </div>
+
+        <span class="section-lbl">2. Self-Audit Report Metadata</span>
+        <div class="field">
+          <label for="inp-server">Server / Endpoint Label</label>
+          <input type="text" id="inp-server" value="https://mcp.example.com/mcp" spellcheck="false" />
+        </div>
+        <div class="field-row-2">
+          <div class="field">
+            <label for="inp-env">Environment</label>
+            <select id="inp-env">
+              <option value="staging">Staging</option>
+              <option value="production">Production</option>
+              <option value="local">Local Dev</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="inp-owner">Reviewer (Optional)</label>
+            <input type="text" id="inp-owner" value="platform-team" spellcheck="false" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-emerald btn-sm" id="btn-all-pass">Set All Pass (100)</button>
+          <button type="button" class="btn btn-sm" id="btn-reset">Reset Preset</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-copy-md-side">Copy MD</button>
+          <button type="button" class="btn btn-sm" id="btn-copy-json-side">Copy JSON</button>
+        </div>
+
+        <div class="bar-list" id="bar-list" aria-label="Score contribution by dimension"></div>
+      </section>
+
+      <div class="outputs">
+        <div class="status-banner is-warn" id="status-banner">
+          <div class="status-text">
+            <div class="status-title" id="status-title">Evaluating MCP readiness...</div>
+            <div class="status-sub" id="status-sub">Toggle any dimension below to update your weighted score and remediation plan.</div>
+            <div class="progress-outer" aria-hidden="true"><div class="progress-inner" id="progress-inner" style="width:61%;"></div></div>
+          </div>
+          <div style="text-align:right; flex-shrink:0;">
+            <div class="score-num" id="score-num">61/100</div>
+            <span class="badge b-amber" id="score-badge">NEEDS WORK</span>
+          </div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-box">
+            <div class="stat-val emerald" id="stat-pass">0</div>
+            <div class="stat-lbl">Pass</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val amber" id="stat-partial">0</div>
+            <div class="stat-lbl">Partial</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val rose" id="stat-fail">0</div>
+            <div class="stat-lbl">Fail</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val muted" id="stat-na">0</div>
+            <div class="stat-lbl">N/A Excluded</div>
+          </div>
+        </div>
+
+        <section class="out-card" aria-label="10 interactive compliance dimensions">
+          <div class="out-head">
+            <div>
+              <h3>1. 10-Dimension Compliance Scorecard</h3>
+              <div class="out-meta">Weights total 100 pts · Pass = 100%, Partial = 50%, Fail = 0%, N/A = excluded from denominator</div>
+            </div>
+          </div>
+          <div class="dim-list" id="dim-list"></div>
+        </section>
+
+        <section class="out-card" aria-label="Prioritized remediation roadmap">
+          <div class="out-head">
+            <div>
+              <h3>2. Prioritized Remediation Roadmap</h3>
+              <div class="out-meta" id="road-meta">Sorted by severity (Fail before Partial) and weight impact descending</div>
+            </div>
+          </div>
+          <ul class="road-list" id="road-list"></ul>
+          <div class="suite-strip" aria-label="Companion free tools #21 to #29">
+            <a class="suite-chip" href="/tools/mcp-token-cost-roi-calculator/">#21 Token ROI</a>
+            <a class="suite-chip" href="/tools/mcp-tool-poisoning-scanner/">#22 Poisoning/SSRF</a>
+            <a class="suite-chip" href="/tools/rfc9728-prm-json-generator/">#23 RFC 9728 PRM</a>
+            <a class="suite-chip" href="/tools/mcp-jwt-aud-pkce-inspector/">#24 JWT &amp; PKCE</a>
+            <a class="suite-chip" href="/tools/mcp-stdio-to-streamable-http-migrator/">#25 stdio-&gt;HTTP</a>
+            <a class="suite-chip" href="/tools/mcp-error-cors-redirect-simulator/">#26 CORS &amp; 308</a>
+            <a class="suite-chip" href="/tools/mcp-sse-to-streamable-http-migrator/">#27 SSE-&gt;HTTP</a>
+            <a class="suite-chip" href="/tools/mcp-oauth-scope-matrix-designer/">#28 Scopes</a>
+            <a class="suite-chip" href="/tools/mcp-dcr-cimd-registration-advisor/">#29 DCR/CIMD</a>
+          </div>
+        </section>
+
+        <section class="out-card" aria-label="Self-audit report export">
+          <div class="out-head">
+            <div>
+              <h3>3. Export Self-Audit Report (Markdown / JSON)</h3>
+              <div class="out-meta" id="export-meta">Markdown summary ready for PR reviews, launch gates, or ticket handoffs</div>
+            </div>
+            <div class="btn-row" style="margin-top:0;">
+              <button type="button" class="btn btn-emerald btn-sm" id="btn-copy-export">Copy Report</button>
+              <button type="button" class="btn btn-sm" id="btn-download-export">Download</button>
+            </div>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Export format tabs">
+            <button type="button" class="tab-btn active" data-etab="md">Markdown Report</button>
+            <button type="button" class="tab-btn" data-etab="json">JSON Report</button>
+          </div>
+          <pre class="code-box emerald-box" id="out-export"></pre>
+        </section>
+      </div>
+    </main>
+
+    <h2>Next Steps: Ship Hardened MCP Compliance</h2>
+    <div class="cta-grid">
+      <div class="cta-card featured">
+        <div>
+          <span class="tag tag-amber">PACK 06 v6.0 · PROMO: MCP19</span>
+          <h3>22 Production MCP OAuth 2.1 Templates</h3>
+          <p>Zero-dependency Node 22 + Cloudflare Worker starters with RFC 9728 PRM, PKCE <code>S256</code>, SSRF-safe fetches, <code>Mcp-Session-Id</code> CORS, and HTTP <code>308</code> handling (<strong>$19 w/ MCP19</strong>, reg. $29).</p>
+        </div>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 ($19 w/ MCP19) &rarr;</a>
+      </div>
+      <div class="cta-card">
+        <div>
+          <span class="tag">BUNDLE v6.4 · PROMO: BUNDLE45</span>
+          <h3>All-Access Bundle v6.4 (Packs 01-06)</h3>
+          <p>Includes Pack 06 (22 MCP OAuth 2.1 templates / 66 tools) alongside Packs 01-05 physics, SymPy, and LaTeX kits (<strong>$45 w/ BUNDLE45</strong>, reg. $59).</p>
+        </div>
+        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/hrtmnw">Get Bundle v6.4 ($45 w/ BUNDLE45) &rarr;</a>
+      </div>
+      <div class="cta-card">
+        <div>
+          <span class="tag tag-emerald">DONE-FOR-YOU · 48H SPRINT</span>
+          <h3>$149 48h MCP Compliance Sprint</h3>
+          <p>Share your staging URL or MCP repo. Get RFC 9728 PRM, OAuth 2.1 <code>aud</code>/scope/PKCE enforcement, CORS <code>Mcp-Session-Id</code>, and HTTP <code>308</code> compliance delivered in 48 hours.</p>
+        </div>
+        <a class="btn btn-emerald" href="https://yibai4.gumroad.com/l/tzjabr">Book $149 48h Sprint &rarr;</a>
+      </div>
+      <div class="cta-card">
+        <div>
+          <span class="tag">LIVE WORKBENCH · SPRINT TAB</span>
+          <h3>Sprint Readiness Workbench</h3>
+          <p>Cross-check your scorecard findings with the live <code>curl -i</code> header auditor and compliance checklists inside <code>/playground?tab=sprint</code>.</p>
+        </div>
+        <a class="btn" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=sprint">Open ?tab=sprint &rarr;</a>
+      </div>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    <details class="faq" open>
+      <summary>How is the 0-100 weighted MCP readiness score calculated?</summary>
+      <p>The 10 dimensions sum to 100 total weight points (12 pts each for RFC 9728 PRM, RFC 8707 <code>aud</code>, CORS <code>Mcp-Session-Id</code>, and Tool-Poisoning/IPv6 SSRF; 10 pts each for PKCE <code>S256</code>, Least-Privilege Scopes, and DCR/CIMD; 8 pts each for <code>308</code> trailing-slash and Streamable HTTP; 6 pts for schema token budget hygiene). <strong>Pass</strong> awards 100% of the dimension weight, <strong>Partial</strong> awards 50%, <strong>Fail</strong> awards 0%, and <strong>N/A</strong> excludes that dimension from both numerator and denominator.</p>
+    </details>
+    <details class="faq">
+      <summary>When should I mark a dimension as N/A instead of Fail?</summary>
+      <p>Use <strong>N/A</strong> only when a control genuinely does not apply to your deployment model—for example, OAuth 2.1 dimensions (RFC 9728 PRM, RFC 8707 <code>aud</code>, PKCE <code>S256</code>, scopes, DCR/CIMD) on an intentionally public, read-only server with no user data, or on a local <code>stdio</code>-only prototype not exposed over HTTP.</p>
+    </details>
+    <details class="faq">
+      <summary>Which free tools help fix each failing dimension?</summary>
+      <p>Every open Fail or Partial item in the remediation roadmap links directly to its companion zero-backend tool: <a href="/tools/mcp-token-cost-roi-calculator/">#21</a> (token ROI), <a href="/tools/mcp-tool-poisoning-scanner/">#22</a> (poisoning &amp; SSRF), <a href="/tools/rfc9728-prm-json-generator/">#23</a> (RFC 9728 PRM), <a href="/tools/mcp-jwt-aud-pkce-inspector/">#24</a> (JWT <code>aud</code> &amp; PKCE <code>S256</code>), <a href="/tools/mcp-stdio-to-streamable-http-migrator/">#25</a> (<code>stdio</code> to HTTP), <a href="/tools/mcp-error-cors-redirect-simulator/">#26</a> (CORS &amp; <code>308</code>), <a href="/tools/mcp-sse-to-streamable-http-migrator/">#27</a> (SSE to Streamable HTTP), <a href="/tools/mcp-oauth-scope-matrix-designer/">#28</a> (least-privilege scopes), and <a href="/tools/mcp-dcr-cimd-registration-advisor/">#29</a> (DCR vs CIMD).</p>
+    </details>
+    <details class="faq">
+      <summary>Does this scorecard send my server name, audit selections, or report to a backend?</summary>
+      <p>No. Scoring, preset switching, remediation prioritization, and Markdown/JSON report generation execute 100% locally in browser memory with zero network calls, zero cookies, and zero telemetry.</p>
+    </details>
+
+    <h2>Related Tools &amp; Reports</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/reports/mcp-2026-compliance-benchmark/">52-Server 2026 MCP Benchmark &rarr;</a>
+      <a class="pill-link" href="/guides/fix-mcp-session-id-cors-308/">Fix Mcp-Session-Id CORS &amp; 308 Guide &rarr;</a>
+      <a class="pill-link" href="/guides/mcp-tool-poisoning-ssrf-defense/">SSRF &amp; Poisoning Defense Guide &rarr;</a>
+      <a class="pill-link" href="/tools/">All 30 Free Tools &rarr;</a>
+      <a class="pill-link" href="/jp/tools/mcp-compliance-readiness-scorecard/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;&#29256; &rarr;</a>
+    </div>
+
+    <footer>
+      <span>&copy; 2026 Yibai Studio x ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · 100% Client-Side · Zero Network Calls</span>
+    </footer>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    var BASE_URL = "https://yibai2175-ai.github.io";
+
+    var DIMENSIONS = [
+      {
+        id: "prm",
+        num: "01",
+        title: "RFC 9728 PRM Discovery",
+        weight: 12,
+        criteria: "Serves /.well-known/oauth-protected-resource with canonical resource URL and comma-bug-free 401 WWW-Authenticate: Bearer resource_metadata=\"...\".",
+        fix: "Generate valid PRM JSON and header syntax; verify no trailing-slash mismatch or extra comma after Bearer.",
+        toolNum: "#23",
+        toolName: "RFC 9728 PRM Generator",
+        toolPath: "/tools/rfc9728-prm-json-generator/"
+      },
+      {
+        id: "aud",
+        num: "02",
+        title: "RFC 8707 aud Exact Match",
+        weight: 12,
+        criteria: "Validates JWT aud exactly equals the canonical MCP resource URI and rejects token passthrough from unrelated APIs.",
+        fix: "Verify strict aud/iss comparison against your canonical MCP URI without wildcard or trailing-slash leniency.",
+        toolNum: "#24",
+        toolName: "JWT aud & PKCE Inspector",
+        toolPath: "/tools/mcp-jwt-aud-pkce-inspector/"
+      },
+      {
+        id: "pkce",
+        num: "03",
+        title: "PKCE S256 Enforcement",
+        weight: 10,
+        criteria: "Requires PKCE code_challenge_method=S256 on OAuth 2.1 authorization flows and disables plain downgrade.",
+        fix: "Publish code_challenge_methods_supported: [\"S256\"] only and verify verifier/challenge derivation.",
+        toolNum: "#24",
+        toolName: "JWT aud & PKCE Inspector",
+        toolPath: "/tools/mcp-jwt-aud-pkce-inspector/"
+      },
+      {
+        id: "scopes",
+        num: "04",
+        title: "Least-Privilege Scopes & 403 insufficient_scope",
+        weight: 10,
+        criteria: "Separates readOnlyHint and destructiveHint tools across narrow scopes (no * or admin:all) with step-up HTTP 403 WWW-Authenticate.",
+        fix: "Split broad read/write scopes per tool class and emit RFC 6750/9728 step-up 403 headers on missing scope.",
+        toolNum: "#28",
+        toolName: "OAuth Scope Designer",
+        toolPath: "/tools/mcp-oauth-scope-matrix-designer/"
+      },
+      {
+        id: "dcr",
+        num: "05",
+        title: "DCR / CIMD Registration Safety",
+        weight: 10,
+        criteria: "Uses CIMD or IAT/rate-limited RFC 7591 DCR, exact HTTPS redirect URIs (no wildcards), and token_endpoint_auth_method: \"none\" for public clients.",
+        fix: "Remove wildcard/non-loopback http:// redirects, gate DCR writes with rate limits/TTL, and pin SSRF checks on CIMD fetch.",
+        toolNum: "#29",
+        toolName: "DCR vs CIMD Advisor",
+        toolPath: "/tools/mcp-dcr-cimd-registration-advisor/"
+      },
+      {
+        id: "cors",
+        num: "06",
+        title: "CORS & Access-Control-Expose-Headers: Mcp-Session-Id",
+        weight: 12,
+        criteria: "Handles OPTIONS preflight cleanly (204) and exposes Mcp-Session-Id in Access-Control-Expose-Headers for browser MCP clients.",
+        fix: "Return OPTIONS 204 before auth middleware and explicitly include Mcp-Session-Id in Access-Control-Expose-Headers.",
+        toolNum: "#26",
+        toolName: "CORS & 308 Simulator",
+        toolPath: "/tools/mcp-error-cors-redirect-simulator/"
+      },
+      {
+        id: "slash",
+        num: "07",
+        title: "308 Trailing-Slash Canonical Handling",
+        weight: 8,
+        criteria: "Handles /mcp and /mcp/ consistently using HTTP 308 (preserving POST method and body) or serving both directly with zero 307/301 downgrades.",
+        fix: "Replace 301/302/307 redirects on /mcp/ with 308 Permanent Redirect over HTTPS or route both paths cleanly.",
+        toolNum: "#26",
+        toolName: "CORS & 308 Simulator",
+        toolPath: "/tools/mcp-error-cors-redirect-simulator/"
+      },
+      {
+        id: "poison",
+        num: "08",
+        title: "Tool-Poisoning & IPv6 SSRF Protection",
+        weight: 12,
+        criteria: "Scans tools/list descriptions for prompt injection and invisible Unicode; blocks private/link-local IPs including Node 22 [::ffff:a9fe:a9fe].",
+        fix: "Run tools/list poisoning scan, add destructiveHint/dry_run guards, and validate resolved IP bytes before outbound fetches.",
+        toolNum: "#22",
+        toolName: "Tool-Poisoning Scanner",
+        toolPath: "/tools/mcp-tool-poisoning-scanner/"
+      },
+      {
+        id: "budget",
+        num: "09",
+        title: "Schema Token Budget Hygiene",
+        weight: 6,
+        criteria: "Keeps tools/list schemas concise and bounded to avoid excessive context-window consumption on every client turn.",
+        fix: "Measure tools/list token overhead, trim redundant prose descriptions, and remove unused optional properties.",
+        toolNum: "#21",
+        toolName: "Token Cost & ROI Calculator",
+        toolPath: "/tools/mcp-token-cost-roi-calculator/"
+      },
+      {
+        id: "transport",
+        num: "10",
+        title: "Streamable HTTP vs Legacy SSE",
+        weight: 8,
+        criteria: "Uses unified Streamable HTTP (POST/GET/DELETE /mcp, MCP-Protocol-Version) rather than deprecated 2024-11-05 HTTP+SSE (/sse + /messages).",
+        fix: "Migrate /sse + /messages endpoints (or local stdio-only wrappers) to unified Streamable HTTP /mcp transport.",
+        toolNum: "#27",
+        toolName: "SSE -> Streamable HTTP Migrator",
+        toolPath: "/tools/mcp-sse-to-streamable-http-migrator/",
+        altToolNum: "#25",
+        altToolName: "stdio -> HTTP Migrator",
+        altToolPath: "/tools/mcp-stdio-to-streamable-http-migrator/"
+      }
+    ];
+
+    var PRESETS = {
+      mvp_local: {
+        label: "MVP Local Prototype",
+        server: "http://127.0.0.1:3000/mcp",
+        env: "local",
+        statuses: {
+          prm: "na", aud: "na", pkce: "na", scopes: "na", dcr: "na",
+          cors: "fail", slash: "fail", poison: "partial", budget: "pass", transport: "fail"
+        }
+      },
+      public_oauth_saas: {
+        label: "Public OAuth SaaS MCP",
+        server: "https://mcp.example.com/mcp",
+        env: "staging",
+        statuses: {
+          prm: "pass", aud: "pass", pkce: "pass", scopes: "partial", dcr: "partial",
+          cors: "fail", slash: "fail", poison: "partial", budget: "partial", transport: "pass"
+        }
+      },
+      legacy_sse_upgrade: {
+        label: "Legacy SSE Upgrade",
+        server: "https://legacy-mcp.example.com/sse",
+        env: "production",
+        statuses: {
+          prm: "fail", aud: "fail", pkce: "partial", scopes: "partial", dcr: "fail",
+          cors: "fail", slash: "fail", poison: "partial", budget: "pass", transport: "fail"
+        }
+      },
+      enterprise_high_compliance: {
+        label: "Enterprise High-Compliance MCP",
+        server: "https://mcp.corp.example.com/mcp",
+        env: "production",
+        statuses: {
+          prm: "pass", aud: "pass", pkce: "pass", scopes: "pass", dcr: "pass",
+          cors: "pass", slash: "partial", poison: "pass", budget: "partial", transport: "pass"
+        }
+      },
+      hardened_reference: {
+        label: "Hardened Reference (100/100)",
+        server: "https://ref-mcp.example.com/mcp",
+        env: "production",
+        statuses: {
+          prm: "pass", aud: "pass", pkce: "pass", scopes: "pass", dcr: "pass",
+          cors: "pass", slash: "pass", poison: "pass", budget: "pass", transport: "pass"
+        }
+      }
+    };
+
+    var STATUS_LABELS = { pass: "Pass", partial: "Partial", fail: "Fail", na: "N/A" };
+    var STATUS_FACTOR = { pass: 1, partial: 0.5, fail: 0, na: null };
+
+    var state = {
+      preset: "public_oauth_saas",
+      etab: "md",
+      statuses: Object.assign({}, PRESETS.public_oauth_saas.statuses)
+    };
+
+    var els = {
+      server: document.getElementById("inp-server"),
+      env: document.getElementById("inp-env"),
+      owner: document.getElementById("inp-owner"),
+      banner: document.getElementById("status-banner"),
+      title: document.getElementById("status-title"),
+      sub: document.getElementById("status-sub"),
+      progress: document.getElementById("progress-inner"),
+      scoreNum: document.getElementById("score-num"),
+      scoreBadge: document.getElementById("score-badge"),
+      statPass: document.getElementById("stat-pass"),
+      statPartial: document.getElementById("stat-partial"),
+      statFail: document.getElementById("stat-fail"),
+      statNa: document.getElementById("stat-na"),
+      barList: document.getElementById("bar-list"),
+      dimList: document.getElementById("dim-list"),
+      roadList: document.getElementById("road-list"),
+      roadMeta: document.getElementById("road-meta"),
+      exportMeta: document.getElementById("export-meta"),
+      outExport: document.getElementById("out-export"),
+      btnAllPass: document.getElementById("btn-all-pass"),
+      btnReset: document.getElementById("btn-reset"),
+      btnCopyMdSide: document.getElementById("btn-copy-md-side"),
+      btnCopyJsonSide: document.getElementById("btn-copy-json-side"),
+      btnCopyExport: document.getElementById("btn-copy-export"),
+      btnDownloadExport: document.getElementById("btn-download-export")
+    };
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c];
+      });
+    }
+
+    function copyText(text, btn, origLabel) {
+      function markCopied() {
+        btn.classList.add("btn-copied");
+        btn.textContent = "Copied!";
+        setTimeout(function () {
+          btn.classList.remove("btn-copied");
+          btn.textContent = origLabel;
+        }, 1400);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(markCopied).catch(function () {
+          fallbackCopy(text, markCopied);
+        });
+      } else {
+        fallbackCopy(text, markCopied);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    function computeAudit() {
+      var applicableWeight = 0;
+      var earnedWeight = 0;
+      var counts = { pass: 0, partial: 0, fail: 0, na: 0 };
+      var rows = [];
+      var roadmap = [];
+
+      DIMENSIONS.forEach(function (d) {
+        var st = state.statuses[d.id] || "fail";
+        counts[st] += 1;
+        var factor = STATUS_FACTOR[st];
+        var earned = factor === null ? 0 : d.weight * factor;
+        if (factor !== null) {
+          applicableWeight += d.weight;
+          earnedWeight += earned;
+        }
+        rows.push({
+          dim: d,
+          status: st,
+          earned: earned,
+          max: factor === null ? 0 : d.weight
+        });
+        if (st === "fail" || st === "partial") {
+          roadmap.push({
+            dim: d,
+            status: st,
+            priority: st === "fail" ? 1 : 2,
+            gain: st === "fail" ? d.weight : d.weight * 0.5
+          });
+        }
+      });
+
+      roadmap.sort(function (a, b) {
+        if (a.priority !== b.priority) return a.priority - b.priority;
+        return b.gain - a.gain;
+      });
+
+      var score = applicableWeight === 0 ? null : Math.round((earnedWeight / applicableWeight) * 100);
+      var tier = "N/A";
+      var cls = "is-na";
+      var badgeCls = "b-muted";
+      var summary = "All 10 dimensions are marked N/A. Mark applicable dimensions to compute a readiness score.";
+
+      if (score !== null) {
+        if (score >= 95 && counts.fail === 0) {
+          tier = "PRODUCTION READY";
+          cls = "";
+          badgeCls = "b-emerald";
+          summary = counts.partial === 0
+            ? "All applicable compliance checks pass. Ready for production launch gate."
+            : "Strong compliance posture with minor partial items remaining.";
+        } else if (score >= 80 && counts.fail === 0) {
+          tier = "NEAR READY";
+          cls = "is-warn";
+          badgeCls = "b-amber";
+          summary = "Zero critical Fail items, but partial items remain before full readiness.";
+        } else if (score >= 50) {
+          tier = "NEEDS WORK";
+          cls = "is-warn";
+          badgeCls = "b-amber";
+          summary = "Key gaps remain in " + counts.fail + " Fail and " + counts.partial + " Partial dimension(s). Follow the prioritized roadmap below.";
+        } else {
+          tier = "HIGH RISK";
+          cls = "is-fail";
+          badgeCls = "b-rose";
+          summary = "Multiple critical MCP compliance controls are failing (" + counts.fail + " Fail, " + counts.partial + " Partial). Resolve P1 items before exposing publicly.";
+        }
+      }
+
+      return {
+        applicableWeight: applicableWeight,
+        earnedWeight: earnedWeight,
+        score: score,
+        tier: tier,
+        cls: cls,
+        badgeCls: badgeCls,
+        summary: summary,
+        counts: counts,
+        rows: rows,
+        roadmap: roadmap
+      };
+    }
+
+    function buildMarkdown(audit) {
+      var dateStr = new Date().toISOString().slice(0, 10);
+      var serverVal = (els.server.value || "unspecified").trim();
+      var envVal = els.env.value || "staging";
+      var ownerVal = (els.owner.value || "unspecified").trim();
+      var presetLabel = PRESETS[state.preset] ? PRESETS[state.preset].label : "Custom";
+      var scoreStr = audit.score === null ? "N/A" : audit.score + "/100";
+
+      var lines = [];
+      lines.push("# MCP Production Readiness Self-Audit Report");
+      lines.push("");
+      lines.push("- **Endpoint:** `" + serverVal + "`");
+      lines.push("- **Environment:** " + envVal);
+      lines.push("- **Reviewer:** " + ownerVal);
+      lines.push("- **Date (UTC):** " + dateStr);
+      lines.push("- **Baseline Preset:** " + presetLabel);
+      lines.push("- **Weighted Score:** **" + scoreStr + "** (" + audit.tier + ")");
+      lines.push("- **Earned / Applicable Weight:** " + audit.earnedWeight + " / " + audit.applicableWeight + " pts");
+      lines.push("- **Summary:** " + audit.counts.pass + " Pass | " + audit.counts.partial + " Partial | " + audit.counts.fail + " Fail | " + audit.counts.na + " N/A");
+      lines.push("");
+      lines.push("## 10-Dimension Results");
+      lines.push("");
+      lines.push("| # | Dimension | Weight | Status | Earned |");
+      lines.push("|---|---|---:|---|---:|");
+      audit.rows.forEach(function (r) {
+        var maxStr = r.status === "na" ? "-" : r.earned + "/" + r.dim.weight;
+        lines.push("| " + r.dim.num + " | " + r.dim.title + " | " + r.dim.weight + " | " + STATUS_LABELS[r.status] + " | " + maxStr + " |");
+      });
+      lines.push("");
+      lines.push("## Prioritized Remediation Roadmap");
+      lines.push("");
+      if (audit.roadmap.length === 0) {
+        lines.push("No open Fail or Partial items.");
+      } else {
+        audit.roadmap.forEach(function (item, idx) {
+          var prio = item.priority === 1 ? "P1 (Fail)" : "P2 (Partial)";
+          lines.push((idx + 1) + ". **[" + prio + " | +" + item.gain + " pts]** " + item.dim.title + " — " + item.dim.fix + " Tool " + item.dim.toolNum + ": " + BASE_URL + item.dim.toolPath);
+        });
+      }
+      lines.push("");
+      lines.push("---");
+      lines.push("Generated offline with ActionBridge Labs Tool #30: " + BASE_URL + "/tools/mcp-compliance-readiness-scorecard/");
+      return lines.join("\n");
+    }
+
+    function buildJson(audit) {
+      var payload = {
+        schema: "actionbridge.mcp-readiness-scorecard.v1",
+        generated_date_utc: new Date().toISOString().slice(0, 10),
+        endpoint: (els.server.value || "").trim(),
+        environment: els.env.value || "staging",
+        reviewer: (els.owner.value || "").trim(),
+        preset: state.preset,
+        score: audit.score,
+        tier: audit.tier,
+        earned_weight: audit.earnedWeight,
+        applicable_weight: audit.applicableWeight,
+        counts: audit.counts,
+        dimensions: audit.rows.map(function (r) {
+          return {
+            id: r.dim.id,
+            index: r.dim.num,
+            title: r.dim.title,
+            weight: r.dim.weight,
+            status: r.status,
+            earned_points: r.status === "na" ? null : r.earned,
+            recommended_tool: r.dim.toolNum,
+            recommended_tool_url: BASE_URL + r.dim.toolPath
+          };
+        }),
+        remediation_roadmap: audit.roadmap.map(function (item, idx) {
+          return {
+            order: idx + 1,
+            priority: item.priority === 1 ? "P1" : "P2",
+            id: item.dim.id,
+            title: item.dim.title,
+            status: item.status,
+            point_gain: item.gain,
+            action: item.dim.fix,
+            tool_url: BASE_URL + item.dim.toolPath
+          };
+        }),
+        source_url: BASE_URL + "/tools/mcp-compliance-readiness-scorecard/"
+      };
+      return JSON.stringify(payload, null, 2);
+    }
+
+    function render() {
+      var audit = computeAudit();
+
+      els.banner.className = "status-banner" + (audit.cls ? " " + audit.cls : "");
+      els.scoreNum.textContent = audit.score === null ? "N/A" : audit.score + "/100";
+      els.scoreBadge.className = "badge " + audit.badgeCls;
+      els.scoreBadge.textContent = audit.tier;
+      els.title.textContent = audit.score === null ? "No Applicable Dimensions Selected" : "Readiness Score: " + audit.score + "/100 — " + audit.tier;
+      els.sub.textContent = audit.summary;
+      els.progress.style.width = (audit.score === null ? 0 : audit.score) + "%";
+      els.progress.style.background = audit.score === null ? "#64748b" : (audit.score >= 95 && audit.counts.fail === 0 ? "var(--emerald)" : (audit.score >= 50 ? "var(--amber)" : "var(--rose)"));
+
+      els.statPass.textContent = String(audit.counts.pass);
+      els.statPartial.textContent = String(audit.counts.partial);
+      els.statFail.textContent = String(audit.counts.fail);
+      els.statNa.textContent = String(audit.counts.na);
+
+      // Left mini breakdown bars
+      els.barList.innerHTML = audit.rows.map(function (r) {
+        var pct = r.status === "pass" ? 100 : (r.status === "partial" ? 50 : 0);
+        var ptsText = r.status === "na" ? "N/A" : r.earned + "/" + r.dim.weight;
+        return '<div class="bar-row">' +
+          '<span class="bar-name">' + esc(r.dim.num + " " + r.dim.title) + '</span>' +
+          '<span class="bar-pts">' + esc(ptsText) + '</span>' +
+          '<div class="bar-track"><div class="bar-fill ' + r.status + '" style="width:' + pct + '%;"></div></div>' +
+        '</div>';
+      }).join("");
+
+      // Interactive 10 dimensions
+      els.dimList.innerHTML = audit.rows.map(function (r) {
+        var d = r.dim;
+        var st = r.status;
+        var altLink = (d.altToolPath && state.preset === "mvp_local")
+          ? ' · <a href="' + esc(d.altToolPath) + '">' + esc(d.altToolNum + " " + d.altToolName) + ' &rarr;</a>'
+          : '';
+        var btns = ["pass", "partial", "fail", "na"].map(function (opt) {
+          var cls = "seg-btn" + (st === opt ? " active-" + opt : "");
+          return '<button type="button" class="' + cls + '" data-dim="' + esc(d.id) + '" data-val="' + opt + '" aria-pressed="' + (st === opt ? "true" : "false") + '">' + esc(STATUS_LABELS[opt]) + '</button>';
+        }).join("");
+        return '<div class="dim-item st-' + st + '">' +
+          '<div class="dim-info">' +
+            '<div class="dim-title-row">' +
+              '<span class="dim-idx">' + esc(d.num) + '</span>' +
+              '<span class="dim-title">' + esc(d.title) + '</span>' +
+              '<span class="dim-wt">' + d.weight + ' pts</span>' +
+            '</div>' +
+            '<div class="dim-desc">' + esc(d.criteria) + '</div>' +
+            '<div class="dim-tool">Companion: <a href="' + esc(d.toolPath) + '">' + esc(d.toolNum + " " + d.toolName) + ' &rarr;</a>' + altLink + '</div>' +
+          '</div>' +
+          '<div class="seg-group" role="group" aria-label="' + esc(d.title) + ' status">' + btns + '</div>' +
+        '</div>';
+      }).join("");
+
+      // Bind dimension toggle buttons
+      els.dimList.querySelectorAll(".seg-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.statuses[btn.getAttribute("data-dim")] = btn.getAttribute("data-val");
+          render();
+        });
+      });
+
+      // Prioritized remediation roadmap
+      if (audit.roadmap.length === 0) {
+        els.roadMeta.textContent = "0 open remediation items across " + (10 - audit.counts.na) + " applicable dimension(s)";
+        els.roadList.innerHTML = '<li class="road-item all-ok">All applicable dimensions pass. No open Fail or Partial remediation actions remain.</li>';
+      } else {
+        els.roadMeta.textContent = audit.roadmap.length + " open item(s) sorted by priority (P1 Fail before P2 Partial) and weight gain";
+        els.roadList.innerHTML = audit.roadmap.map(function (item) {
+          var d = item.dim;
+          var isP1 = item.priority === 1;
+          var altBtn = (d.altToolPath && state.preset === "mvp_local")
+            ? ' <a class="btn btn-sm" href="' + esc(d.altToolPath) + '">' + esc(d.altToolNum) + ' stdio &rarr;</a>'
+            : '';
+          return '<li class="road-item ' + (isP1 ? "p1" : "p2") + '">' +
+            '<div class="road-body">' +
+              '<div class="road-head">' +
+                '<span class="pill ' + (isP1 ? "pill-p1" : "pill-p2") + '">' + (isP1 ? "P1 FAIL" : "P2 PARTIAL") + '</span>' +
+                '<span class="pill pill-gain">+' + item.gain + ' pts</span>' +
+                '<strong>' + esc(d.num + ". " + d.title) + '</strong>' +
+              '</div>' +
+              '<div class="road-fix">' + esc(d.fix) + '</div>' +
+            '</div>' +
+            '<div class="btn-row" style="margin-top:0; flex-shrink:0;">' +
+              '<a class="btn btn-primary btn-sm" href="' + esc(d.toolPath) + '">Fix w/ ' + esc(d.toolNum) + ' &rarr;</a>' +
+              altBtn +
+            '</div>' +
+          '</li>';
+        }).join("");
+      }
+
+      // Export preview
+      var md = buildMarkdown(audit);
+      var js = buildJson(audit);
+      if (state.etab === "md") {
+        els.exportMeta.textContent = "Markdown self-audit summary · mcp-readiness-scorecard.md";
+        els.outExport.className = "code-box emerald-box";
+        els.outExport.textContent = md;
+      } else {
+        els.exportMeta.textContent = "Structured JSON self-audit · mcp-readiness-scorecard.json";
+        els.outExport.className = "code-box";
+        els.outExport.textContent = js;
+      }
+
+      // Highlight preset button
+      document.querySelectorAll(".preset-btn").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-preset") === state.preset);
+      });
+      document.querySelectorAll("[data-etab]").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-etab") === state.etab);
+      });
+    }
+
+    function loadPreset(key) {
+      var p = PRESETS[key];
+      if (!p) return;
+      state.preset = key;
+      state.statuses = Object.assign({}, p.statuses);
+      els.server.value = p.server;
+      els.env.value = p.env;
+      render();
+    }
+
+    document.querySelectorAll(".preset-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        loadPreset(btn.getAttribute("data-preset"));
+      });
+    });
+
+    document.querySelectorAll("[data-etab]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.etab = btn.getAttribute("data-etab");
+        render();
+      });
+    });
+
+    els.server.addEventListener("input", render);
+    els.env.addEventListener("change", render);
+    els.owner.addEventListener("input", render);
+
+    els.btnAllPass.addEventListener("click", function () {
+      state.preset = "hardened_reference";
+      DIMENSIONS.forEach(function (d) { state.statuses[d.id] = "pass"; });
+      render();
+    });
+
+    els.btnReset.addEventListener("click", function () {
+      loadPreset(state.preset);
+    });
+
+    els.btnCopyMdSide.addEventListener("click", function () {
+      copyText(buildMarkdown(computeAudit()), els.btnCopyMdSide, "Copy MD");
+    });
+
+    els.btnCopyJsonSide.addEventListener("click", function () {
+      copyText(buildJson(computeAudit()), els.btnCopyJsonSide, "Copy JSON");
+    });
+
+    els.btnCopyExport.addEventListener("click", function () {
+      var audit = computeAudit();
+      var txt = state.etab === "md" ? buildMarkdown(audit) : buildJson(audit);
+      copyText(txt, els.btnCopyExport, "Copy Report");
+    });
+
+    els.btnDownloadExport.addEventListener("click", function () {
+      var audit = computeAudit();
+      var isMd = state.etab === "md";
+      var content = isMd ? buildMarkdown(audit) : buildJson(audit);
+      var mime = isMd ? "text/markdown;charset=utf-8" : "application/json;charset=utf-8";
+      var fname = isMd ? "mcp-readiness-scorecard.md" : "mcp-readiness-scorecard.json";
+      var blob = new Blob([content], { type: mime });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = fname;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 250);
+    });
+
+    render();
+  })();
+  </script>
+</body>
+</html>

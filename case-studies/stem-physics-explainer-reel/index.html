@@ -126,7 +126,7 @@
     ul.checklist { list-style:none; padding:0; margin:12px 0 26px; display:grid; gap:10px; }
     ul.checklist li { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px 16px; font-size:14px; }
     ul.checklist li strong { color:#fff; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(285px,1fr)); gap:16px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(285px, 100%),1fr)); gap:16px; }
     .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; }
     .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
     .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }

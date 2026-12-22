@@ -126,8 +126,8 @@
     th, td { text-align:left; padding:12px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
     th { background:var(--panel-alt); color:#fff; font-size:13px; letter-spacing:0.03em; text-transform:uppercase; }
     tr:last-child td { border-bottom:none; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:15px; }
-    .tier-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:16px; margin-top:16px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(240px, 100%),1fr)); gap:15px; }
+    .tier-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px, 100%),1fr)); gap:16px; margin-top:16px; }
     .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
     .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#12203f 0%,#0b152a 100%); }
     .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }

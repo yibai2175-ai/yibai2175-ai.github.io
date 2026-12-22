@@ -4,7 +4,8 @@
 Verifies HTML count, JSON-LD validity, sitemap.xml integrity, reciprocal
 EN/JP hreflang pairs, zero raw CJK outside jp/, zero secrets, zero stale
 promo strings on normalized Hub v12 surfaces, valid local /assets/ image
-references, and `node --check` on every inline <script> in /tools/*/index.html.
+references, zero raw minmax(>=240px) grid overflow rules, and `node --check`
+on every inline <script> in /tools/*/index.html and interactive report pages.
 """
 
 from __future__ import annotations
@@ -106,6 +107,11 @@ SCRIPT_RE = re.compile(r"<script\b([^>]*)>(.*?)</script>", re.IGNORECASE | re.DO
 HREFLANG_TAG_RE = re.compile(r'<link\b[^>]*rel=["\']alternate["\'][^>]*>', re.IGNORECASE)
 HREFLANG_ATTR_RE = re.compile(r'hreflang=["\']([^"\']+)["\']', re.IGNORECASE)
 HREF_ATTR_RE = re.compile(r'href=["\']([^"\']+)["\']', re.IGNORECASE)
+RAW_MINMAX_RE = re.compile(r"minmax\(\s*(\d{3,})px\b", re.IGNORECASE)
+REPORT_SCRIPT_PAGES = (
+    "reports/mcp-2026-compliance-benchmark/index.html",
+    "jp/reports/mcp-2026-compliance-benchmark/index.html",
+)
 LOCAL_IMG_RE = re.compile(
     r'<img\b[^>]*\bsrc=["\']((?:https://yibai2175-ai\.github\.io)?/assets/[^"\']+)["\']',
     re.IGNORECASE,
@@ -308,14 +314,22 @@ def main() -> int:
     if missing_report_pngs:
         errors.append(f"MISSING_REPORT_PNGS={missing_report_pngs}")
 
-    # 8. `node --check` on every inline <script> inside all 19 /tools/*/index.html pages
+    # 8. `node --check` on every inline <script> inside all 19 /tools/*/index.html + interactive report pages
     tool_pages = sorted((ROOT / "tools").glob("*/index.html"))
     if len(tool_pages) != EXPECTED_TOOL_PAGES:
         errors.append(f"TOOL_PAGES={len(tool_pages)} (expected {EXPECTED_TOOL_PAGES})")
 
+    script_check_pages = list(tool_pages)
+    for rel in REPORT_SCRIPT_PAGES:
+        rp = ROOT / rel
+        if rp.is_file():
+            script_check_pages.append(rp)
+        else:
+            errors.append(f"MISSING_REPORT_SCRIPT_PAGE={rel}")
+
     inline_scripts_checked = 0
     script_failures: list[str] = []
-    for p in tool_pages:
+    for p in script_check_pages:
         rel = p.relative_to(ROOT).as_posix()
         txt = p.read_text(encoding="utf-8")
         page_scripts = 0
@@ -351,6 +365,22 @@ def main() -> int:
     if script_failures:
         errors.append(f"NODE_CHECK_FAILURES={script_failures}")
 
+    # 9. Zero raw minmax(>=240px) not wrapped in min(..., 100%) in HTML/CSS files
+    raw_minmax_hits: list[str] = []
+    for p in files:
+        if p.suffix.lower() not in (".html", ".css"):
+            continue
+        rel = p.relative_to(ROOT).as_posix()
+        txt = p.read_text(encoding="utf-8")
+        for m in RAW_MINMAX_RE.finditer(txt):
+            px = int(m.group(1))
+            if px >= 240:
+                line_no = txt.count("\n", 0, m.start()) + 1
+                raw_minmax_hits.append(f"{rel}:{line_no} ({m.group(0)})")
+
+    if raw_minmax_hits:
+        errors.append(f"RAW_MINMAX_OVERFLOW={len(raw_minmax_hits)} -> {raw_minmax_hits[:10]}")
+
     print(f"HTML_COUNT={len(html_files)}")
     print(f"JSONLD_VALID_BLOCKS={valid_jsonld_blocks}")
     print(f"BAD_JSONLD={bad_jsonld}")
@@ -368,6 +398,7 @@ def main() -> int:
     print(f"TOOL_PAGES={len(tool_pages)}")
     print(f"INLINE_SCRIPTS_CHECKED={inline_scripts_checked}")
     print(f"NODE_CHECK_FAILURES={len(script_failures)}")
+    print(f"RAW_MINMAX_OVERFLOW={len(raw_minmax_hits)}")
 
     if errors:
         print("QA_STATUS=FAIL", file=sys.stderr)

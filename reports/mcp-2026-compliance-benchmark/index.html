@@ -160,13 +160,47 @@
     .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
     .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
     .url-cell { font-family:ui-monospace,SFMono-Regular,monospace; font-size:11.5px; color:var(--muted); word-break:break-all; }
+    .comp-panel { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; margin:16px 0 28px; min-width:0; max-width:100%; }
+    .comp-controls { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px 14px; margin-bottom:12px; min-width:0; }
+    .filter-group { display:flex; flex-wrap:wrap; align-items:center; gap:6px; min-width:0; max-width:100%; }
+    .filter-label { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; margin-right:2px; }
+    .f-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:999px; padding:5px 11px; font-size:12px; font-weight:600; cursor:pointer; max-width:100%; transition:border-color 0.15s,background 0.15s; }
+    .f-btn:hover { border-color:var(--cyan); color:#fff; }
+    .f-btn.active { background:var(--cyan); color:#050814; border-color:var(--cyan); font-weight:700; }
+    .sort-select { background:#030a18; color:#f1f5f9; border:1px solid var(--border); border-radius:8px; padding:6px 10px; font-size:12.5px; max-width:100%; min-width:0; }
+    .comp-meta { font-size:12.5px; color:var(--muted); margin:0 0 10px; font-family:ui-monospace,SFMono-Regular,monospace; overflow-wrap:anywhere; }
+    .comp-table-wrap { margin:0; }
+    .comp-table { min-width:780px; }
+    .bar-track { width:100%; max-width:110px; height:6px; border-radius:999px; background:#1e293b; overflow:hidden; margin-top:4px; }
+    .bar-fill { height:100%; border-radius:999px; }
+    .bar-cyan { background:var(--cyan); }
+    .bar-emerald { background:var(--emerald); }
+    .bar-amber { background:var(--amber); }
+    .bar-rose { background:var(--rose); }
+    .muted-cell { color:var(--muted); font-size:12px; }
+    .analyzer-actions { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 12px; align-items:center; }
+    .json-input { width:100%; max-width:100%; min-width:0; min-height:175px; background:#030a18; color:#bae6fd; border:1px solid var(--border); border-radius:10px; padding:12px; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; line-height:1.5; resize:vertical; }
+    .json-input:focus { outline:2px solid rgba(56,189,248,0.45); border-color:var(--cyan); }
+    .analyzer-err { background:#2c0d19; border:1px solid rgba(251,113,133,0.45); color:#fecdd3; border-radius:10px; padding:10px 14px; font-size:13px; margin-top:10px; overflow-wrap:anywhere; }
+    .analyzer-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(150px, 100%),1fr)); gap:10px; margin:14px 0; }
+    .mini-kpi { background:var(--panel-alt); border:1px solid var(--border); border-radius:10px; padding:12px; min-width:0; overflow-wrap:anywhere; }
+    .mini-val { font-size:20px; font-weight:800; font-family:ui-monospace,SFMono-Regular,monospace; line-height:1.2; color:#fff; }
+    .mini-lbl { font-size:11.5px; color:var(--muted); margin-top:4px; }
+    .flag-list { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 12px; }
+    .remed-box { background:#081a30; border:1px solid rgba(56,189,248,0.38); border-left:4px solid var(--cyan); border-radius:10px; padding:14px 16px; margin-top:12px; font-size:13.5px; color:#e0f2fe; min-width:0; overflow-wrap:anywhere; }
+    .remed-box p { margin:0 0 10px; }
+    .remed-box p:last-child { margin-bottom:0; }
+    .remed-links { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    .btn-sm { padding:8px 13px; font-size:12.5px; border-radius:8px; cursor:pointer; }
+    .hidden { display:none !important; }
     footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
     @media (max-width:600px) {
       .wrap { padding:22px 14px 52px; }
       header { margin-bottom:22px; }
-      .fix-card { padding:16px; }
+      .fix-card, .comp-panel { padding:14px; }
       .code-box { font-size:11.8px; padding:12px 14px; }
       .kpi-val { font-size:24px; }
+      .mini-val { font-size:18px; }
     }
   </style>
 </head>
@@ -227,6 +261,490 @@
     <div class="callout callout-emerald">
       <strong>Disclosure &amp; fairness note:</strong> ActionBridge MCP is our own reference server and is included alongside 17 third-party production endpoints for direct reproducibility. We credit every team acing protocol fundamentals: <strong>WorkOS</strong> (7/7 OAuth), <strong>Firecrawl</strong> (7/7 Public), <strong>Console.dev</strong> (lightest schema at 534 tokens, 92/100 WARN), <strong>ReadMe</strong> and <strong>Upstash Context7</strong> (6/7), and the <strong>4 checks with 0% failure</strong> across the entire cohort. No write operations, auth bypasses, or invasive load tests were run.
     </div>
+
+    <section id="interactive-comparator" aria-labelledby="comp-heading">
+      <h2 id="comp-heading">Interactive 18-Server Comparator &amp; <code>tools/list</code> Analyzer</h2>
+      <p style="font-size:14px;color:var(--muted);margin-top:-6px;">Filter and sort the embedded 2026-12-22 UTC benchmark dataset locally (zero network calls), or paste your own <code>tools/list</code> JSON below to estimate token footprint, bloat %, and score against the 10-server public cohort (mean <strong>66.2/100</strong>, median <strong>72.0/100</strong>).</p>
+
+      <div class="comp-panel">
+        <div class="comp-controls">
+          <div class="filter-group" role="group" aria-label="Filter by auth type">
+            <span class="filter-label">Auth:</span>
+            <button type="button" class="f-btn active" data-filter-auth="all">All (18)</button>
+            <button type="button" class="f-btn" data-filter-auth="oauth">OAuth (8)</button>
+            <button type="button" class="f-btn" data-filter-auth="public">Public (10)</button>
+          </div>
+          <div class="filter-group" role="group" aria-label="Filter by compliance status">
+            <span class="filter-label">Status:</span>
+            <button type="button" class="f-btn active" data-filter-status="all">All</button>
+            <button type="button" class="f-btn" data-filter-status="perfect">7/7 Perfect (3)</button>
+            <button type="button" class="f-btn" data-filter-status="needs-fix">Needs Fix (15)</button>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="comp-sort">Sort:</label>
+            <select id="comp-sort" class="sort-select">
+              <option value="rfc-desc">RFC 9728 Score (High → Low)</option>
+              <option value="rfc-asc">RFC 9728 Score (Low → High)</option>
+              <option value="tools-desc">Tool Count (High → Low)</option>
+              <option value="tokens-desc">Est. Tokens (High → Low)</option>
+              <option value="savings-desc">Saveable Bloat Tokens (High → Low)</option>
+              <option value="savings-pct-desc">Saveable Bloat % (High → Low)</option>
+            </select>
+          </div>
+        </div>
+        <p class="comp-meta" id="comp-summary">Showing 18 of 18 servers · 100% client-side data</p>
+        <div class="table-wrap comp-table-wrap">
+          <table class="comp-table">
+            <thead>
+              <tr>
+                <th>Server</th>
+                <th>Auth</th>
+                <th class="num">RFC 9728</th>
+                <th class="num">Tools</th>
+                <th class="num">Est. Tokens</th>
+                <th class="num">Saveable Bloat</th>
+                <th class="num">Guard Score</th>
+                <th>Failed Checks</th>
+              </tr>
+            </thead>
+            <tbody id="comp-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="comp-panel" id="tools-analyzer">
+        <h3>Test Your Own <code>tools/list</code> JSON</h3>
+        <p style="font-size:13.5px;color:var(--muted);margin:4px 0 8px;">Runs 100% in your browser (nothing leaves your device). Accepts a standard <code>{ "tools": [...] }</code> payload, a full JSON-RPC <code>{ "result": { "tools": [...] } }</code> response, a raw tool array <code>[...]</code>, or a single tool object. Estimates tokens as <code>Math.ceil(JSON.stringify(tool).length / 4)</code> and flags descriptions &gt; 180 chars, verbose schemas (&gt; 1,200 chars), unbounded fields, and missing safety hints.</p>
+        <div class="analyzer-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-analyze-json">Analyze Payload</button>
+          <button type="button" class="btn btn-sm" id="btn-load-sample">Load Sample Bloated Payload</button>
+          <button type="button" class="btn btn-sm" id="btn-clear-json">Clear</button>
+        </div>
+        <textarea id="tools-json-input" class="json-input" spellcheck="false" aria-label="Paste tools/list JSON payload" placeholder='{"tools":[{"name":"search_docs","description":"Short concise description.","inputSchema":{"type":"object","properties":{"query":{"type":"string","maxLength":200}}},"annotations":{"readOnlyHint":true,"destructiveHint":false}}]}'></textarea>
+        <div id="analyzer-error" class="analyzer-err hidden" role="alert"></div>
+        <div id="analyzer-output" class="hidden" aria-live="polite">
+          <div class="analyzer-kpis" id="analyzer-kpis"></div>
+          <div class="flag-list" id="analyzer-flags"></div>
+          <div class="table-wrap comp-table-wrap">
+            <table class="compact">
+              <thead>
+                <tr>
+                  <th>Tool</th>
+                  <th class="num">Est. Tokens</th>
+                  <th class="num">Desc. Chars</th>
+                  <th class="num">Saveable Est.</th>
+                  <th>Issues Detected</th>
+                </tr>
+              </thead>
+              <tbody id="analyzer-tbody"></tbody>
+            </table>
+          </div>
+          <div class="remed-box" id="analyzer-remediation"></div>
+        </div>
+      </div>
+    </section>
+
+    <script>
+    (function () {
+      "use strict";
+
+      var BENCHMARK_DATA = [
+        {"id":1,"name":"ActionBridge MCP","mode":"public","url":"https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp","passed":7,"applicable":7,"scorePct":100.0,"allPassed":true,"failedChecks":[],"tools":12,"tokens":2916,"ctxPct":1.5,"savings":331,"savingsPct":11.4,"guardScore":72,"guardVerdict":"FAIL","guardChecks":["VERBOSE_DESCRIPTION","UNBOUNDED_FIELDS"]},
+        {"id":2,"name":"WorkOS","mode":"oauth","url":"https://mcp.workos.com/mcp","passed":7,"applicable":7,"scorePct":100.0,"allPassed":true,"failedChecks":[],"tools":null,"tokens":null,"ctxPct":null,"savings":null,"savingsPct":null,"guardScore":null,"guardVerdict":null,"guardChecks":[]},
+        {"id":3,"name":"Firecrawl","mode":"public","url":"https://mcp.firecrawl.dev/mcp","passed":7,"applicable":7,"scorePct":100.0,"allPassed":true,"failedChecks":[],"tools":3,"tokens":5324,"ctxPct":2.7,"savings":2776,"savingsPct":52.1,"guardScore":64,"guardVerdict":"FAIL","guardChecks":["VERBOSE_DESCRIPTION","OVERSIZED_SCHEMA","UNBOUNDED_FIELDS"]},
+        {"id":4,"name":"Upstash Context7","mode":"public","url":"https://mcp.context7.com/mcp","passed":6,"applicable":7,"scorePct":85.7,"allPassed":false,"failedChecks":["trailing-slash-safety"],"tools":2,"tokens":1473,"ctxPct":0.7,"savings":660,"savingsPct":44.8,"guardScore":83,"guardVerdict":"FAIL","guardChecks":["VERBOSE_DESCRIPTION","MISSING_PAGINATION","UNBOUNDED_FIELDS"]},
+        {"id":5,"name":"Console.dev","mode":"public","url":"https://console.dev/mcp","passed":6,"applicable":7,"scorePct":85.7,"allPassed":false,"failedChecks":["cors-preflight-options"],"tools":3,"tokens":534,"ctxPct":0.3,"savings":59,"savingsPct":11,"guardScore":92,"guardVerdict":"WARN","guardChecks":["VERBOSE_DESCRIPTION","UNBOUNDED_FIELDS"]},
+        {"id":6,"name":"Semgrep","mode":"oauth","url":"https://mcp.semgrep.ai/mcp","passed":3,"applicable":7,"scorePct":42.9,"allPassed":false,"failedChecks":["protected-resource-metadata","cors-preflight-options","cors-expose-mcp-session-id","trailing-slash-safety"],"tools":null,"tokens":null,"ctxPct":null,"savings":null,"savingsPct":null,"guardScore":null,"guardVerdict":null,"guardChecks":[]},
+        {"id":7,"name":"SUGUKURU","mode":"public","url":"https://houjin.mcp.sugu-kuru.co.jp/mcp","passed":5,"applicable":7,"scorePct":71.4,"allPassed":false,"failedChecks":["invalid-jsonrpc-32600","trailing-slash-safety"],"tools":7,"tokens":10257,"ctxPct":5.1,"savings":925,"savingsPct":9,"guardScore":72,"guardVerdict":"FAIL","guardChecks":["VERBOSE_DESCRIPTION","UNBOUNDED_FIELDS"]},
+        {"id":8,"name":"OpenAlex","mode":"oauth","url":"https://mcp.openalex.org/mcp","passed":5,"applicable":7,"scorePct":71.4,"allPassed":false,"failedChecks":["cors-expose-mcp-session-id","trailing-slash-safety"],"tools":null,"tokens":null,"ctxPct":null,"savings":null,"savingsPct":null,"guardScore":null,"guardVerdict":null,"guardChecks":[]},
+        {"id":9,"name":"Stytch","mode":"oauth","url":"https://mcp.stytch.dev/mcp","passed":5,"applicable":7,"scorePct":71.4,"allPassed":false,"failedChecks":["protected-resource-metadata","cors-expose-mcp-session-id"],"tools":null,"tokens":null,"ctxPct":null,"savings":null,"savingsPct":null,"guardScore":null,"guardVerdict":null,"guardChecks":[]},
+        {"id":10,"name":"Render","mode":"oauth","url":"https://mcp.render.com/mcp","passed":5,"applicable":7,"scorePct":71.4,"allPassed":false,"failedChecks":["cors-preflight-options","cors-expose-mcp-session-id"],"tools":null,"tokens":null,"ctxPct":null,"savings":null,"savingsPct":null,"guardScore":null,"guardVerdict":null,"guardChecks":[]},
+        {"id":11,"name":"ReadMe","mode":"public","url":"https://docs.readme.com/mcp","passed":6,"applicable":7,"scorePct":85.7,"allPassed":false,"failedChecks":["cors-expose-mcp-session-id"],"tools":8,"tokens":2104,"ctxPct":1.1,"savings":455,"savingsPct":21.6,"guardScore":59,"guardVerdict":"FAIL","guardChecks":["VERBOSE_DESCRIPTION","OVERSIZED_SCHEMA","MISSING_PAGINATION","UNBOUNDED_FIELDS"]},
+        {"id":12,"name":"Langfuse","mode":"public","url":"https://langfuse.com/api/mcp","passed":4,"applicable":7,"scorePct":57.1,"allPassed":false,"failedChecks":["cors-preflight-options","cors-expose-mcp-session-id","tools-list-schema-annotations"],"tools":4,"tokens":957,"ctxPct":0.5,"savings":347,"savingsPct":36.3,"guardScore":75,"guardVerdict":"FAIL","guardChecks":["VERBOSE_DESCRIPTION","MISSING_PAGINATION","UNBOUNDED_FIELDS"]},
+        {"id":13,"name":"Clerk","mode":"public","url":"https://mcp.clerk.com/mcp","passed":4,"applicable":7,"scorePct":57.1,"allPassed":false,"failedChecks":["cors-preflight-options","cors-expose-mcp-session-id","invalid-jsonrpc-32600"],"tools":51,"tokens":29470,"ctxPct":14.7,"savings":6357,"savingsPct":21.6,"guardScore":2,"guardVerdict":"FAIL","guardChecks":["CONTEXT_BUDGET_EXCEEDED","VERBOSE_DESCRIPTION","OVERSIZED_SCHEMA","MISSING_PAGINATION","UNBOUNDED_FIELDS","REDUNDANT_BLOAT","MULTI_SERVER_OVERLOAD"]},
+        {"id":14,"name":"Turso","mode":"oauth","url":"https://mcp.turso.ai/mcp","passed":4,"applicable":7,"scorePct":57.1,"allPassed":false,"failedChecks":["cors-preflight-options","cors-expose-mcp-session-id","trailing-slash-safety"],"tools":null,"tokens":null,"ctxPct":null,"savings":null,"savingsPct":null,"guardScore":null,"guardVerdict":null,"guardChecks":[]},
+        {"id":15,"name":"Railway","mode":"oauth","url":"https://mcp.railway.com/mcp","passed":5,"applicable":7,"scorePct":71.4,"allPassed":false,"failedChecks":["cors-expose-mcp-session-id","trailing-slash-safety"],"tools":null,"tokens":null,"ctxPct":null,"savings":null,"savingsPct":null,"guardScore":null,"guardVerdict":null,"guardChecks":[]},
+        {"id":16,"name":"Sourcegraph","mode":"oauth","url":"https://sourcegraph.com/.api/mcp","passed":5,"applicable":7,"scorePct":71.4,"allPassed":false,"failedChecks":["cors-expose-mcp-session-id","trailing-slash-safety"],"tools":null,"tokens":null,"ctxPct":null,"savings":null,"savingsPct":null,"guardScore":null,"guardVerdict":null,"guardChecks":[]},
+        {"id":17,"name":"Mintlify","mode":"public","url":"https://www.mintlify.com/docs/mcp","passed":5,"applicable":7,"scorePct":71.4,"allPassed":false,"failedChecks":["cors-preflight-options","cors-expose-mcp-session-id"],"tools":3,"tokens":1434,"ctxPct":0.7,"savings":896,"savingsPct":62.5,"guardScore":72,"guardVerdict":"FAIL","guardChecks":["VERBOSE_DESCRIPTION","MISSING_PAGINATION","UNBOUNDED_FIELDS"]},
+        {"id":18,"name":"GitBook","mode":"public","url":"https://gitbook.com/docs/~gitbook/mcp","passed":3,"applicable":7,"scorePct":42.9,"allPassed":false,"failedChecks":["cors-preflight-options","cors-expose-mcp-session-id","invalid-jsonrpc-32600","trailing-slash-safety"],"tools":4,"tokens":1298,"ctxPct":0.6,"savings":400,"savingsPct":30.8,"guardScore":71,"guardVerdict":"FAIL","guardChecks":["VERBOSE_DESCRIPTION","MISSING_PAGINATION","UNBOUNDED_FIELDS"]}
+      ];
+
+      var BENCH_MEAN_SCORE = 66.2;
+      var BENCH_MEDIAN_SCORE = 72.0;
+
+      var SAMPLE_BLOATED = {
+        tools: [
+          {
+            name: "search_customer_records_v2",
+            description: "Search across all production customer accounts, billing histories, subscription invoices, support tickets, webhook delivery logs, and internal CRM notes in a single call. IMPORTANT: Always pass as many filter properties as possible so the backend does not time out. Do NOT use this tool for single-record lookups unless get_customer_by_id fails with a 404 or returns stale cached data from a regional read replica.",
+            inputSchema: {
+              type: "object",
+              properties: {
+                query: { type: "string", description: "Free-text search expression supporting boolean operators AND, OR, NOT, phrase quotes, wildcard suffixes, and field prefixes like email:, plan:, region:, or account_status:. Make sure to escape reserved punctuation characters before sending." },
+                filters: {
+                  type: "object",
+                  description: "Arbitrary nested filter criteria object. Include plan tiers, churn risk flags, date ranges, and custom metadata keys.",
+                  properties: {
+                    plans: { type: "array", items: { type: "string" }, description: "List of subscription plan IDs to include in the result set without any limit specified." },
+                    regions: { type: "array", items: { type: "string" }, description: "Optional list of ISO region codes for multi-region customer workspaces." },
+                    includeArchived: { type: "boolean", description: "Set to true when historical cancelled accounts should also be returned in the response payload." },
+                    metadataEquals: { type: "object", description: "Unbounded key-value map of exact metadata matches." }
+                  }
+                },
+                sortBy: { type: "string", description: "Field name used to sort matching customer records in ascending or descending order." },
+                tags: { type: "array", items: { type: "string" }, description: "Array of CRM tags that must all be present on every returned customer account." }
+              },
+              required: ["query"]
+            }
+          },
+          {
+            name: "export_analytics_report_full",
+            description: "Generate and return a comprehensive multi-dimensional analytics export covering daily active users, retention cohorts, API error histograms, tool call latencies, token consumption percentiles, and regional revenue breakdowns. Responses may be very large when wide date ranges are selected; always double check column names, aggregation windows, timezone offsets, and output formatting instructions carefully before invoking this endpoint.",
+            inputSchema: {
+              type: "object",
+              properties: {
+                startDate: { type: "string", description: "Inclusive start timestamp formatted as ISO 8601 UTC string." },
+                endDate: { type: "string", description: "Exclusive end timestamp formatted as ISO 8601 UTC string." },
+                metrics: { type: "array", items: { type: "string" }, description: "One or more analytics metric identifiers to aggregate across the full window." },
+                dimensions: { type: "array", items: { type: "string" }, description: "Grouping dimensions such as plan, country, sdk_version, client_name, or transport_mode." },
+                format: { type: "string", description: "Output serialization format: json, ndjson, csv, or markdown_table." },
+                notes: { type: "string", description: "Optional free-form annotation string stored alongside the exported report artifact." }
+              },
+              required: ["startDate", "endDate", "metrics"]
+            }
+          },
+          {
+            name: "list_audit_events_all",
+            description: "Retrieve security and compliance audit events including OAuth token exchanges, RFC 9728 metadata fetches, scope escalations, CORS rejections, and tool execution approvals. Use this tool for compliance investigations and incident timelines across all environments.",
+            inputSchema: {
+              type: "object",
+              properties: {
+                actorId: { type: "string", description: "Optional actor or service account ID to filter audit log events." },
+                cursor: { type: "string", description: "Opaque pagination token returned by a previous call." },
+                eventTypes: { type: "array", items: { type: "string" }, description: "Filter by one or more audit event type strings." }
+              }
+            },
+            annotations: { readOnlyHint: true }
+          }
+        ]
+      };
+
+      var state = { auth: "all", status: "all", sort: "rfc-desc" };
+
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function numVal(v, fallback) {
+        return typeof v === "number" && !isNaN(v) ? v : fallback;
+      }
+
+      function renderComparator() {
+        var tbody = document.getElementById("comp-tbody");
+        var summary = document.getElementById("comp-summary");
+        if (!tbody || !summary) return;
+
+        var rows = BENCHMARK_DATA.filter(function (r) {
+          if (state.auth !== "all" && r.mode !== state.auth) return false;
+          if (state.status === "perfect" && !r.allPassed) return false;
+          if (state.status === "needs-fix" && r.allPassed) return false;
+          return true;
+        });
+
+        rows.sort(function (a, b) {
+          if (state.sort === "rfc-desc") return (b.passed - a.passed) || (a.id - b.id);
+          if (state.sort === "rfc-asc") return (a.passed - b.passed) || (a.id - b.id);
+          if (state.sort === "tools-desc") return numVal(b.tools, -1) - numVal(a.tools, -1);
+          if (state.sort === "tokens-desc") return numVal(b.tokens, -1) - numVal(a.tokens, -1);
+          if (state.sort === "savings-desc") return numVal(b.savings, -1) - numVal(a.savings, -1);
+          if (state.sort === "savings-pct-desc") return numVal(b.savingsPct, -1) - numVal(a.savingsPct, -1);
+          return a.id - b.id;
+        });
+
+        var auditedInView = rows.filter(function (r) { return r.tokens !== null; });
+        var totTokens = auditedInView.reduce(function (acc, r) { return acc + r.tokens; }, 0);
+        summary.textContent = "Showing " + rows.length + " of " + BENCHMARK_DATA.length + " servers" +
+          (auditedInView.length ? " | " + auditedInView.length + " public token-audited (" + totTokens.toLocaleString() + " tok)" : " | No public token-audited servers in selection");
+
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="8" class="muted-cell">No servers match the selected filters.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = rows.map(function (r) {
+          var scoreCls = r.passed === 7 ? "b-pass" : (r.passed >= 5 ? "b-warn" : "b-fail");
+          var modeBadge = r.mode === "oauth"
+            ? '<span class="badge b-oauth">OAUTH</span>'
+            : '<span class="badge b-pub">PUBLIC</span>';
+          var toolsCell = r.tools !== null ? String(r.tools) : '<span class="muted-cell">Auth-gated</span>';
+          var tokensCell = r.tokens !== null
+            ? r.tokens.toLocaleString() + ' <span class="muted-cell">(' + r.ctxPct + '%)</span>'
+            : '<span class="muted-cell">-</span>';
+          var bloatCell;
+          if (r.savings !== null) {
+            var barCls = r.savingsPct >= 40 ? "bar-rose" : (r.savingsPct >= 20 ? "bar-amber" : "bar-emerald");
+            bloatCell = r.savings.toLocaleString() + " (" + r.savingsPct + '%)' +
+              '<div class="bar-track"><div class="bar-fill ' + barCls + '" style="width:' + Math.min(100, r.savingsPct) + '%"></div></div>';
+          } else {
+            bloatCell = '<span class="muted-cell">-</span>';
+          }
+          var guardCell;
+          if (r.guardScore !== null) {
+            var gCls = r.guardScore >= 95 ? "b-pass" : (r.guardScore >= 80 ? "b-warn" : "b-fail");
+            guardCell = '<span class="badge ' + gCls + '">' + r.guardScore + '/100</span>';
+          } else {
+            guardCell = '<span class="muted-cell">-</span>';
+          }
+          var failCell = r.failedChecks.length
+            ? r.failedChecks.map(function (c) { return "<code>" + esc(c) + "</code>"; }).join(", ")
+            : '<span class="badge b-pass">None (7/7)</span>';
+
+          return "<tr>" +
+            '<td><strong>' + esc(r.name) + '</strong><br><span class="url-cell">' + esc(r.url) + "</span></td>" +
+            "<td>" + modeBadge + "</td>" +
+            '<td class="num"><span class="badge ' + scoreCls + '">' + r.passed + "/" + r.applicable + "</span></td>" +
+            '<td class="num">' + toolsCell + "</td>" +
+            '<td class="num">' + tokensCell + "</td>" +
+            '<td class="num">' + bloatCell + "</td>" +
+            '<td class="num">' + guardCell + "</td>" +
+            "<td>" + failCell + "</td>" +
+          "</tr>";
+        }).join("");
+      }
+
+      function countSchemaIssues(node, stats) {
+        if (!node || typeof node !== "object") return;
+        if (node.properties && typeof node.properties === "object") {
+          Object.keys(node.properties).forEach(function (k) {
+            var prop = node.properties[k];
+            if (!prop || typeof prop !== "object") return;
+            if (typeof prop.description === "string" && prop.description.length > 120) {
+              stats.propDescExcess += prop.description.length - 120;
+            }
+            if (prop.type === "string" && typeof prop.maxLength !== "number" && !Array.isArray(prop.enum)) {
+              stats.unbounded++;
+            }
+            if (prop.type === "array" && typeof prop.maxItems !== "number") {
+              stats.unbounded++;
+            }
+            if (prop.type === "object" && prop.properties) {
+              countSchemaIssues(prop, stats);
+            }
+          });
+        }
+      }
+
+      function extractTools(parsed) {
+        if (Array.isArray(parsed)) return parsed;
+        if (parsed && typeof parsed === "object") {
+          if (Array.isArray(parsed.tools)) return parsed.tools;
+          if (parsed.result && Array.isArray(parsed.result.tools)) return parsed.result.tools;
+          if (typeof parsed.name === "string" && (parsed.inputSchema || parsed.description)) return [parsed];
+        }
+        return null;
+      }
+
+      function analyzePayload() {
+        var inputEl = document.getElementById("tools-json-input");
+        var errEl = document.getElementById("analyzer-error");
+        var outEl = document.getElementById("analyzer-output");
+        if (!inputEl || !errEl || !outEl) return;
+
+        var raw = inputEl.value.trim();
+        errEl.classList.add("hidden");
+        outEl.classList.add("hidden");
+
+        if (!raw) {
+          errEl.textContent = "Paste a tools/list JSON payload or click \"Load Sample Bloated Payload\".";
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        var parsed;
+        try {
+          parsed = JSON.parse(raw);
+        } catch (e) {
+          errEl.textContent = "Invalid JSON: " + e.message;
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        var tools = extractTools(parsed);
+        if (!tools || !tools.length) {
+          errEl.textContent = "Expected a non-empty array under \"tools\", \"result.tools\", or a top-level array of tool objects.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        var totalTokens = 0;
+        var totalSaveable = 0;
+        var verboseCount = 0;
+        var oversizedCount = 0;
+        var unboundedTotal = 0;
+        var missingAnnCount = 0;
+        var perToolRows = [];
+
+        tools.forEach(function (tool, idx) {
+          if (!tool || typeof tool !== "object") return;
+          var name = typeof tool.name === "string" ? tool.name : "tool_" + (idx + 1);
+          var jsonStr = JSON.stringify(tool);
+          var estTokens = Math.ceil(jsonStr.length / 4);
+          var desc = typeof tool.description === "string" ? tool.description : "";
+          var schemaStr = tool.inputSchema ? JSON.stringify(tool.inputSchema) : "";
+
+          var descExcess = desc.length > 180 ? desc.length - 180 : 0;
+          var schemaExcess = schemaStr.length > 1200 ? Math.ceil((schemaStr.length - 1200) * 0.45) : 0;
+          var stats = { propDescExcess: 0, unbounded: 0 };
+          if (tool.inputSchema) countSchemaIssues(tool.inputSchema, stats);
+
+          var issues = [];
+          if (desc.length > 180) { verboseCount++; issues.push("DESC>180"); }
+          if (schemaStr.length > 1200) { oversizedCount++; issues.push("OVERSIZED_SCHEMA"); }
+          if (stats.unbounded > 0) { unboundedTotal += stats.unbounded; issues.push("UNBOUNDED(" + stats.unbounded + ")"); }
+
+          var ann = tool.annotations;
+          var hasAnn = ann && typeof ann.readOnlyHint === "boolean" && typeof ann.destructiveHint === "boolean";
+          if (!hasAnn) { missingAnnCount++; issues.push("MISSING_HINTS"); }
+
+          var saveChars = Math.min(Math.floor(jsonStr.length * 0.75), descExcess + schemaExcess + stats.propDescExcess);
+          var saveTok = Math.ceil(saveChars / 4);
+
+          totalTokens += estTokens;
+          totalSaveable += saveTok;
+          perToolRows.push({ name: name, estTokens: estTokens, descLen: desc.length, saveTok: saveTok, issues: issues });
+        });
+
+        if (!perToolRows.length) {
+          errEl.textContent = "No valid tool objects found in the payload.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        var bloatPct = totalTokens > 0 ? Math.round((totalSaveable / totalTokens) * 1000) / 10 : 0;
+        var ctxPct = Math.round((totalTokens / 200000) * 1000) / 10;
+
+        var score = 100;
+        score -= Math.min(35, Math.round((bloatPct / 65) * 35));
+        if (totalTokens > 20000) score -= 25;
+        else if (totalTokens > 10000) score -= 15;
+        else if (totalTokens > 4000) score -= 8;
+        score -= Math.min(18, verboseCount * 4);
+        score -= Math.min(12, oversizedCount * 5);
+        score -= Math.min(10, missingAnnCount * 3);
+        score -= Math.min(10, unboundedTotal * 2);
+        score = Math.max(0, Math.min(100, score));
+
+        var verdict = score >= 95 ? "PASS" : (score >= 80 ? "WARN" : "FAIL");
+        var verdictColor = score >= 95 ? "var(--emerald)" : (score >= 80 ? "var(--amber)" : "var(--rose)");
+        var diffMean = Math.round((score - BENCH_MEAN_SCORE) * 10) / 10;
+        var diffLabel = (diffMean >= 0 ? "+" : "") + diffMean + " vs mean (66.2)";
+
+        document.getElementById("analyzer-kpis").innerHTML =
+          '<div class="mini-kpi"><div class="mini-val" style="color:var(--cyan);">' + totalTokens.toLocaleString() + ' tok</div><div class="mini-lbl">' + perToolRows.length + ' tools (' + ctxPct + '% of 200k ctx)</div></div>' +
+          '<div class="mini-kpi"><div class="mini-val" style="color:' + (bloatPct >= 25 ? "var(--rose)" : "var(--amber)") + ';">' + bloatPct + '%</div><div class="mini-lbl">~' + totalSaveable.toLocaleString() + ' saveable bloat tokens</div></div>' +
+          '<div class="mini-kpi"><div class="mini-val" style="color:' + verdictColor + ';">' + score + '/100 (' + verdict + ')</div><div class="mini-lbl">' + diffLabel + ' | median 72.0</div></div>';
+
+        var flags = [];
+        if (verboseCount) flags.push('<span class="badge b-warn">VERBOSE_DESCRIPTION ×' + verboseCount + "</span>");
+        if (oversizedCount) flags.push('<span class="badge b-fail">OVERSIZED_SCHEMA ×' + oversizedCount + "</span>");
+        if (unboundedTotal) flags.push('<span class="badge b-warn">UNBOUNDED_FIELDS ×' + unboundedTotal + "</span>");
+        if (missingAnnCount) flags.push('<span class="badge b-fail">MISSING_ANNOTATIONS ×' + missingAnnCount + "</span>");
+        if (!flags.length) flags.push('<span class="badge b-pass">CLEAN SCHEMA</span>');
+        document.getElementById("analyzer-flags").innerHTML = flags.join("");
+
+        document.getElementById("analyzer-tbody").innerHTML = perToolRows.map(function (t) {
+          var tIssues = t.issues.length
+            ? t.issues.map(function (x) { return "<code>" + esc(x) + "</code>"; }).join(", ")
+            : '<span class="badge b-pass">OK</span>';
+          return "<tr>" +
+            "<td><code>" + esc(t.name) + "</code></td>" +
+            '<td class="num">' + t.estTokens.toLocaleString() + "</td>" +
+            '<td class="num">' + t.descLen + "</td>" +
+            '<td class="num">' + t.saveTok.toLocaleString() + "</td>" +
+            "<td>" + tIssues + "</td>" +
+          "</tr>";
+        }).join("");
+
+        var recText;
+        if (score >= 85) {
+          recText = "<strong>Above cohort average!</strong> Your schema is leaner than most of the 10 audited public servers (mean 66.2/100, median 72.0/100). Double-check CORS <code>Mcp-Session-Id</code> and RFC 9728 headers in our live playground.";
+        } else if (score >= 60) {
+          recText = "<strong>Close to the 10-server benchmark range (66.2 mean / 72.0 median).</strong> Trim descriptions under 180 chars, add <code>maxLength</code>/<code>maxItems</code> bounds, and declare <code>readOnlyHint</code>/<code>destructiveHint</code> to reclaim ~" + totalSaveable.toLocaleString() + " tokens/turn.";
+        } else {
+          recText = "<strong>Heavy context tax detected (~" + bloatPct + "% saveable bloat).</strong> Connecting this server alongside others can eat your 200k window fast. Start from slim RFC 9728 templates or hand it off for a 48h compliance + schema-trimming sprint.";
+        }
+
+        document.getElementById("analyzer-remediation").innerHTML =
+          "<p>" + recText + "</p>" +
+          '<div class="remed-links">' +
+            '<a class="btn btn-accent btn-sm" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground">Audit Live in /playground →</a>' +
+            '<a class="btn btn-primary btn-sm" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v6.0 ($19 w/ MCP19) →</a>' +
+            '<a class="btn btn-amber btn-sm" href="https://yibai4.gumroad.com/l/tzjabr">48h MCP Migration Sprint ($149) →</a>' +
+          "</div>";
+
+        outEl.classList.remove("hidden");
+      }
+
+      document.querySelectorAll("[data-filter-auth]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.auth = btn.getAttribute("data-filter-auth");
+          document.querySelectorAll("[data-filter-auth]").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          renderComparator();
+        });
+      });
+
+      document.querySelectorAll("[data-filter-status]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.status = btn.getAttribute("data-filter-status");
+          document.querySelectorAll("[data-filter-status]").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          renderComparator();
+        });
+      });
+
+      var sortEl = document.getElementById("comp-sort");
+      if (sortEl) {
+        sortEl.addEventListener("change", function () {
+          state.sort = sortEl.value;
+          renderComparator();
+        });
+      }
+
+      var analyzeBtn = document.getElementById("btn-analyze-json");
+      if (analyzeBtn) analyzeBtn.addEventListener("click", analyzePayload);
+
+      var sampleBtn = document.getElementById("btn-load-sample");
+      if (sampleBtn) {
+        sampleBtn.addEventListener("click", function () {
+          var inputEl = document.getElementById("tools-json-input");
+          if (inputEl) {
+            inputEl.value = JSON.stringify(SAMPLE_BLOATED, null, 2);
+            analyzePayload();
+          }
+        });
+      }
+
+      var clearBtn = document.getElementById("btn-clear-json");
+      if (clearBtn) {
+        clearBtn.addEventListener("click", function () {
+          var inputEl = document.getElementById("tools-json-input");
+          var errEl = document.getElementById("analyzer-error");
+          var outEl = document.getElementById("analyzer-output");
+          if (inputEl) inputEl.value = "";
+          if (errEl) errEl.classList.add("hidden");
+          if (outEl) outEl.classList.add("hidden");
+        });
+      }
+
+      renderComparator();
+    })();
+    </script>
 
     <h2>1. RFC 9728 &amp; Streamable HTTP Compliance Matrix (18 Servers)</h2>
     <p>Each server was evaluated on <strong>7 applicable checks</strong> out of 10 in <code>mcp-rfc9728-probe v1.0.0</code>, with 3 mode-gated checks skipped per server (OAuth discovery checks skipped on public endpoints; authenticated JSON-RPC checks skipped on OAuth endpoints where no bearer token was supplied). That yields <code>18 × 7 = 126</code> applicable checks: <strong>92 PASS</strong>, <strong>34 FAIL</strong>.</p>

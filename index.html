@@ -58,7 +58,7 @@
     .btn:hover { text-decoration:none; border-color:var(--cyan); }
     .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
     .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
-    .track-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(310px,1fr)); gap:18px; margin:16px 0 38px; }
+    .track-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(310px, 100%),1fr)); gap:18px; margin:16px 0 38px; }
     .track-card { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:16px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; }
     .track-a { border-top:3px solid var(--cyan); }
     .track-b { border-top:3px solid var(--emerald); }
@@ -70,7 +70,7 @@
     .track-actions { display:flex; flex-wrap:wrap; gap:10px; }
     .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:14px 0 34px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; }
     h2 { font-size:22px; margin:40px 0 14px; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(285px,1fr)); gap:16px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(285px, 100%),1fr)); gap:16px; }
     .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; }
     .card h3 { margin:0 0 6px; font-size:17px; color:#fff; }
     .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }

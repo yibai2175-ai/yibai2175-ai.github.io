@@ -115,7 +115,7 @@
     .tab-tag { font-size:10.5px; font-family:ui-monospace,SFMono-Regular,monospace; padding:2px 6px; border-radius:999px; background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.35); }
     .tab-panel { display:none; }
     .tab-panel.active { display:block; }
-    .tool-layout { display:grid; grid-template-columns:minmax(290px,360px) 1fr; gap:20px; align-items:start; }
+    .tool-layout { display:grid; grid-template-columns:minmax(min(290px, 100%),360px) 1fr; gap:20px; align-items:start; }
     .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:16px; padding:20px; min-width:0; }
     .panel-sticky { position:sticky; top:18px; }
     .field { margin-bottom:15px; }

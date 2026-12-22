@@ -21,11 +21,16 @@ from pathlib import Path
 BASE_URL = "https://yibai2175-ai.github.io"
 ROOT = Path(__file__).resolve().parent.parent
 
-EXPECTED_HTML_COUNT = 84
-EXPECTED_SITEMAP_COUNT = 86
-EXPECTED_RECIPROCAL_HREFLANG = 26
+EXPECTED_HTML_COUNT = 86
+EXPECTED_SITEMAP_COUNT = 88
+EXPECTED_RECIPROCAL_HREFLANG = 27
 EXPECTED_TOOL_PAGES = 19
 MIN_DEVTO_PNG_COUNT = 44
+EXPECTED_REPORT_PNGS = (
+    "bench_18_rfc9728_matrix.png",
+    "bench_18_token_budget.png",
+    "bench_18_failure_modes.png",
+)
 
 REDIRECT_STUBS = {
     "claim/index.html",
@@ -293,6 +298,16 @@ def main() -> int:
             f"DEVTO_PNG_COUNT={devto_png_count} (expected >={MIN_DEVTO_PNG_COUNT})"
         )
 
+    reports_dir = ROOT / "assets" / "reports"
+    missing_report_pngs = [
+        name
+        for name in EXPECTED_REPORT_PNGS
+        if not (reports_dir / name).is_file() or (reports_dir / name).stat().st_size == 0
+    ]
+    report_png_count = len(list(reports_dir.glob("*.png"))) if reports_dir.is_dir() else 0
+    if missing_report_pngs:
+        errors.append(f"MISSING_REPORT_PNGS={missing_report_pngs}")
+
     # 8. `node --check` on every inline <script> inside all 19 /tools/*/index.html pages
     tool_pages = sorted((ROOT / "tools").glob("*/index.html"))
     if len(tool_pages) != EXPECTED_TOOL_PAGES:
@@ -348,6 +363,8 @@ def main() -> int:
     print(f"ASSET_IMGS_CHECKED={asset_imgs_checked}")
     print(f"BROKEN_ASSET_IMGS={broken_imgs}")
     print(f"DEVTO_PNG_COUNT={devto_png_count}")
+    print(f"REPORT_PNG_COUNT={report_png_count}")
+    print(f"MISSING_REPORT_PNGS={missing_report_pngs}")
     print(f"TOOL_PAGES={len(tool_pages)}")
     print(f"INLINE_SCRIPTS_CHECKED={inline_scripts_checked}")
     print(f"NODE_CHECK_FAILURES={len(script_failures)}")

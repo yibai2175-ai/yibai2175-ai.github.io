@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fix Mcp-Session-Id CORS, OPTIONS 204 &amp; HTTP 308 /mcp/ Redirects (52-Server Guide) | ActionBridge Labs</title>
+  <meta name="description" content="Fix the top 4 measured MCP compliance failures from our 52-server 2026 live benchmark (228/379 PASS, 60.2%): missing Mcp-Session-Id (84.6% fail), /mcp/ trailing-slash errors (57.7%), OPTIONS preflight failures (53.8%), and RFC 9728 WWW-Authenticate bugs (25.0%). Copy-paste Express/Node 22, Cloudflare Worker TS, and FastAPI Pure ASGI fixes + curl -i checks." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/guides/fix-mcp-session-id-cors-308/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/guides/fix-mcp-session-id-cors-308/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/guides/fix-mcp-session-id-cors-308/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/guides/fix-mcp-session-id-cors-308/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="Fix Mcp-Session-Id CORS, OPTIONS 204 &amp; HTTP 308 /mcp/ Redirects" />
+  <meta property="og:description" content="Runnable Express/Node 22, Cloudflare Worker TS &amp; FastAPI Pure ASGI middleware fixing 67.5% of all 52-server MCP benchmark failures (84.6% missing Mcp-Session-Id, 57.7% /mcp/ fail, 53.8% OPTIONS fail, 25.0% PRM fail)." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/guides/fix-mcp-session-id-cors-308/" />
+  <meta property="og:image" content="https://yibai2175-ai.github.io/assets/og/og-guides-en.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://yibai2175-ai.github.io/assets/og/og-guides-en.png" />
+  <meta name="twitter:title" content="Fix Mcp-Session-Id CORS, OPTIONS 204 &amp; HTTP 308 /mcp/ Redirects" />
+  <meta name="twitter:description" content="Grounded in 52 live production MCP servers (228/379 PASS, 3/52 full 7/7). Includes Express, Cloudflare Worker TS &amp; FastAPI Pure ASGI fixes + offline curl -i auditor." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Fix Mcp-Session-Id CORS, OPTIONS 204 & HTTP 308 /mcp/ Redirects in Production MCP Servers",
+    "description": "Production remediation guide grounded in the 52-server 2026 live MCP compliance benchmark (228/379 PASS, 60.2%; 3/52 full 7/7). Covers Mcp-Session-Id CORS exposure (84.6% fail), trailing-slash HTTP 308 redirects (57.7% fail), unauthenticated OPTIONS 204 preflight (53.8% fail), and RFC 9728 WWW-Authenticate headers (25.0% fail) with runnable Express, Cloudflare Worker TS, and FastAPI Pure ASGI fixes.",
+    "url": "https://yibai2175-ai.github.io/guides/fix-mcp-session-id-cors-308/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/guides/fix-mcp-session-id-cors-308/",
+    "inLanguage": "en",
+    "datePublished": "2026-12-22",
+    "dateModified": "2026-12-22",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "Model Context Protocol",
+      "Mcp-Session-Id",
+      "CORS Preflight OPTIONS 204",
+      "HTTP 308 Permanent Redirect",
+      "RFC 9728",
+      "WWW-Authenticate",
+      "FastAPI ASGI Middleware",
+      "Cloudflare Workers"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Why do 84.6% of production MCP servers fail the Mcp-Session-Id CORS check?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "In our 52-server 2026 live MCP benchmark, 44/52 servers (84.6%) — including 37/40 OAuth servers (92.5%) — omit Mcp-Session-Id from Access-Control-Expose-Headers. Browsers block client-side JavaScript from reading custom response headers unless explicitly exposed, breaking Streamable HTTP session correlation in web MCP clients."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why must /mcp/ return HTTP 308 instead of HTTP 301, 307, or 200?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "HTTP 301/302 allow clients to downgrade POST requests to GET and drop the JSON-RPC body. HTTP 307 is temporary and does not enforce canonical URI permanence. Returning HTTP 200 on both /mcp and /mcp/ splits RFC 9728 resource identity. HTTP 308 Permanent Redirect preserves the POST method and body while redirecting strictly to the canonical no-trailing-slash /mcp URL."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How can I audit a private staging or VPC MCP server without exposing it to the internet?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Run the three curl -i commands locally against your staging URL, then paste the raw response headers into ActionBridge's offline Header & PRM Auditor at https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=headers. It runs 100% client-side in your browser with zero backend uploads."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is the fastest way to get a full 7/7 RFC 9728 compliant MCP server?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "For DIY teams, Pack 06 v6.0 ($19 w/ MCP19, reg. $29) ships 22 production OAuth 2.1 MCP templates / 66 tools with pre-wired CORS, HTTP 308, RFC 9728 metadata, and automated smoke tests. For teams on a tight deadline, the fixed-scope $149 48h MCP Compliance Sprint delivers a verified 7/7 repository with remediation proof."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    html, body { max-width:100%; overflow-x:clip; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 20% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.65; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code, pre { overflow-wrap:anywhere; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.9em; color:#bae6fd; }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 72px; min-width:0; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; overflow-wrap:anywhere; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--rose); text-transform:uppercase; }
+    h1 { font-size:clamp(26px,4.2vw,41px); line-height:1.16; margin:8px 0 14px; max-width:900px; }
+    h2 { font-size:23px; margin:40px 0 14px; color:#fff; border-bottom:1px solid var(--border); padding-bottom:8px; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:16.5px; max-width:840px; margin:0 0 22px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; max-width:100%; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:14px; margin:18px 0 28px; }
+    .kpi { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:14px; padding:16px 18px; min-width:0; }
+    .kpi-val { font-size:24px; font-weight:800; font-family:ui-monospace,SFMono-Regular,monospace; line-height:1.15; }
+    .kpi-val.rose { color:var(--rose); }
+    .kpi-val.amber { color:var(--amber); }
+    .kpi-val.cyan { color:var(--cyan); }
+    .kpi-val.emerald { color:var(--emerald); }
+    .kpi-lbl { font-size:12.5px; color:var(--muted); margin-top:6px; }
+    .callout { background:#081a30; border:1px solid rgba(56,189,248,0.4); border-left:4px solid var(--cyan); border-radius:12px; padding:14px 18px; margin:16px 0 24px; font-size:14.2px; color:#e0f2fe; overflow-wrap:anywhere; }
+    .callout-amber { background:#231807; border-color:rgba(245,158,11,0.45); border-left-color:var(--amber); color:#fef3c7; }
+    .code-box { max-width:100%; background:#030a18; border:1px solid var(--border); border-radius:12px; padding:15px 18px; margin:10px 0 22px; overflow-x:auto; -webkit-overflow-scrolling:touch; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12.4px; color:#bae6fd; white-space:pre; line-height:1.52; overflow-wrap:anywhere; }
+    .table-wrap { width:100%; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; margin:14px 0 24px; border:1px solid var(--border); border-radius:12px; background:var(--panel); }
+    table { width:100%; border-collapse:collapse; font-size:13.5px; min-width:560px; }
+    th, td { text-align:left; padding:11px 13px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel-alt); color:#e2e8f0; font-size:11.5px; text-transform:uppercase; letter-spacing:0.05em; }
+    tr:last-child td { border-bottom:none; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; white-space:nowrap; }
+    .b-fail { background:#2c0d19; color:var(--rose); border:1px solid rgba(251,113,133,0.35); }
+    .b-warn { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.35); }
+    .b-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.35); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; min-width:0; overflow-wrap:anywhere; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-rose { background:#2c0d19; color:var(--rose); }
+    .price { font-weight:800; color:#fff; font-size:19px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .faq-item { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:12px; overflow-wrap:anywhere; }
+    .faq-item p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 14px 56px; } .code-box { font-size:11.6px; padding:12px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/">Hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/tools/mcp-cors-308-middleware-generator/">CORS/308 Tool</a>
+        <a href="/reports/mcp-2026-compliance-benchmark/">52-Server Report</a>
+        <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=headers">Header Auditor</a>
+        <a href="/jp/guides/fix-mcp-session-id-cors-308/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / Fix Mcp-Session-Id CORS, OPTIONS 204 &amp; HTTP 308</div>
+
+    <section>
+      <div class="kicker">52-Server 2026 MCP Benchmark · Gateway Remediation Playbook</div>
+      <h1>Fix <code>Mcp-Session-Id</code> CORS, <code>OPTIONS 204</code> &amp; HTTP <code>308</code> <code>/mcp/</code> Redirects</h1>
+      <p class="lead">
+        Across <strong>52 live production Streamable HTTP MCP servers</strong> tested read-only on <code>2026-12-22 UTC</code>, overall check compliance was just <strong>228/379 PASS (60.2%)</strong> and only <strong>3/52 (5.8%)</strong> passed all 7 checks. This guide ships copy-paste middleware for <strong>Express / Node 22</strong>, <strong>Cloudflare Worker TS</strong>, and <strong>FastAPI / Starlette Pure ASGI</strong> that eliminates the top 4 failure modes in under 10 minutes.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=headers">Audit Your curl -i Headers (Offline) →</a>
+        <a class="btn btn-accent" href="https://yibai2175-ai.github.io/tools/mcp-cors-308-middleware-generator/">Open Middleware Generator →</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v6.0 ($19 w/ MCP19) →</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/tzjabr">$149 48h Sprint →</a>
+      </div>
+    </section>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-val emerald">228/379</div>
+        <div class="kpi-lbl">Overall pass rate (<strong>60.2%</strong>) · only <strong>3/52</strong> full <code>7/7</code> (WorkOS, ActionBridge MCP, Firecrawl)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val rose">84.6%</div>
+        <div class="kpi-lbl"><strong>44/52</strong> fail <code>Mcp-Session-Id</code> CORS exposure (<strong>37/40 = 92.5%</strong> OAuth)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val amber">57.7%</div>
+        <div class="kpi-lbl"><strong>30/52</strong> fail trailing-slash <code>/mcp/</code> safety (split identity / 307 / 401)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val amber">53.8%</div>
+        <div class="kpi-lbl"><strong>28/52</strong> fail unauthenticated <code>OPTIONS</code> preflight · <strong>10/40 (25.0%)</strong> PRM / <code>WWW-Authenticate</code> fail</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Why these 3 middleware rules matter so much:</strong> Across <code>151</code> total failures in the <a href="/reports/mcp-2026-compliance-benchmark/">52-server compliance benchmark</a>, just three checks — missing <code>Mcp-Session-Id</code> (<code>44</code>), unsafe <code>/mcp/</code> handling (<code>30</code>), and broken <code>OPTIONS</code> preflight (<code>28</code>) — account for <strong>102/151 (67.5%) of all failures</strong>. Fixing them before your auth layer turns a <code>4/7</code> or <code>5/7</code> gateway into a clean <code>7/7 PASS</code>.
+    </div>
+
+    <h2>Root-Cause Matrix (52 Live Production MCP Servers)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Failure Mode</th>
+            <th>52-Server Rate</th>
+            <th>Why Clients Break</th>
+            <th>Required HTTP Fix</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Missing <code>Mcp-Session-Id</code> in <code>Access-Control-Expose-Headers</code></strong></td>
+            <td><span class="badge b-fail">44/52 (84.6%)</span></td>
+            <td>Browser MCP clients cannot read response session headers unless CORS explicitly exposes them, dropping session state on subsequent calls.</td>
+            <td>Include <code>Mcp-Session-Id, WWW-Authenticate, Retry-After</code> in <code>Access-Control-Expose-Headers</code> on every response including <code>OPTIONS</code> and <code>401</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>Trailing-slash <code>/mcp/</code> mishandling</strong></td>
+            <td><span class="badge b-warn">30/52 (57.7%)</span></td>
+            <td><code>301/302</code> downgrade <code>POST</code> to <code>GET</code>; <code>307</code> is non-canonical; returning <code>200</code> or <code>401</code> on <code>/mcp/</code> splits RFC 9728 resource identity.</td>
+            <td>Respond with <code>HTTP 308 Permanent Redirect</code> + <code>Location: https://host/mcp</code> before authentication runs (preserves <code>POST</code> method &amp; body).</td>
+          </tr>
+          <tr>
+            <td><strong>Broken <code>OPTIONS</code> CORS preflight</strong></td>
+            <td><span class="badge b-warn">28/52 (53.8%)</span></td>
+            <td>Auth middleware intercepts browser preflight requests and emits <code>401/403/405</code> without CORS headers, blocking cross-origin calls instantly.</td>
+            <td>Mount CORS middleware <em>outermost</em> before auth and return unauthenticated <code>HTTP 204 No Content</code> with allow/expose headers.</td>
+          </tr>
+          <tr>
+            <td><strong>RFC 9728 PRM &amp; <code>WWW-Authenticate</code> bugs</strong></td>
+            <td><span class="badge b-fail">10/40 (25.0%)</span></td>
+            <td>Comma typo (<code>Bearer, realm=...</code>), missing <code>resource_metadata</code> URL, <code>resource</code> mismatch against canonical <code>/mcp</code>, or 404 metadata doc breaks OAuth auto-discovery.</td>
+            <td>Emit <code>Bearer realm="mcp", resource_metadata="https://host/.well-known/oauth-protected-resource"</code> (no comma after <code>Bearer</code>) and match exact canonical <code>resource</code> URI.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>1. Express / Node.js 22 Middleware (Zero Dependencies)</h2>
+    <p>Mount <code>mcpComplianceMiddleware</code> <strong>before</strong> any bearer auth guard, body parser, or router so <code>OPTIONS 204</code> and <code>HTTP 308</code> fire immediately.</p>
+    <pre class="code-box"><code>// express_mcp_middleware.mjs (Node 22+, zero dependencies)
+const CANONICAL_MCP_URL = "https://mcp.example.com/mcp";
+const CANONICAL_PATH = "/mcp";
+const OAUTH_ISSUER = "https://auth.example.com";
+const RESOURCE_METADATA_URL = "https://mcp.example.com/.well-known/oauth-protected-resource";
+const ALLOWED_ORIGINS = new Set(["https://claude.ai", "https://yibai2175-ai.github.io"]);
+
+function buildCorsHeaders(reqOrigin) {
+  const headers = {
+    "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version",
+    "Access-Control-Expose-Headers": "Mcp-Session-Id, WWW-Authenticate, Retry-After",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin"
+  };
+  if (reqOrigin && ALLOWED_ORIGINS.has(reqOrigin)) {
+    headers["Access-Control-Allow-Origin"] = reqOrigin;
+  }
+  return headers;
+}
+
+export function mcpComplianceMiddleware(req, res, next) {
+  const url = new URL(req.originalUrl || req.url, CANONICAL_MCP_URL);
+  const corsHeaders = buildCorsHeaders(req.headers.origin);
+  for (const [k, v] of Object.entries(corsHeaders)) res.setHeader(k, v);
+
+  // 1) Canonical HTTP 308 on /mcp/ BEFORE auth (preserves POST method + body)
+  if (url.pathname === CANONICAL_PATH + "/") {
+    res.writeHead(308, { Location: CANONICAL_MCP_URL + url.search, ...corsHeaders });
+    return res.end();
+  }
+
+  // 2) Unauthenticated OPTIONS 204 preflight BEFORE auth
+  if (req.method === "OPTIONS") {
+    res.writeHead(204, corsHeaders);
+    return res.end();
+  }
+
+  // 3) RFC 9728 Protected Resource Metadata (exact canonical URI match)
+  if (
+    req.method === "GET" &&
+    (url.pathname === "/.well-known/oauth-protected-resource" ||
+      url.pathname === "/.well-known/oauth-protected-resource" + CANONICAL_PATH)
+  ) {
+    res.setHeader("Cache-Control", "public, max-age=300");
+    return res.status(200).json({
+      resource: CANONICAL_MCP_URL,
+      authorization_servers: [OAUTH_ISSUER],
+      bearer_methods_supported: ["header"],
+      scopes_supported: ["mcp:tools"]
+    });
+  }
+  next();
+}
+
+export function sendUnauthorizedMcp(res) {
+  // No comma after "Bearer" (prevents strict RFC 6750/9728 parser failure)
+  res.setHeader("WWW-Authenticate", `Bearer realm="mcp", resource_metadata="${RESOURCE_METADATA_URL}"`);
+  res.status(401).json({ error: "unauthorized" });
+}</code></pre>
+
+    <h2>2. Cloudflare Worker (TypeScript) Adapter</h2>
+    <p>Merge CORS headers back onto the upstream <code>Response</code> so <code>Mcp-Session-Id</code> stays exposed on <code>200</code>, <code>401</code>, and SSE streams.</p>
+    <pre class="code-box"><code>// worker_mcp_gateway.ts (Cloudflare Workers, zero dependencies)
+const CANONICAL_MCP_URL = "https://mcp.example.com/mcp";
+const CANONICAL_PATH = "/mcp";
+const OAUTH_ISSUER = "https://auth.example.com";
+const RESOURCE_METADATA_URL = "https://mcp.example.com/.well-known/oauth-protected-resource";
+const ALLOWED_ORIGINS = new Set&lt;string&gt;(["https://claude.ai", "https://yibai2175-ai.github.io"]);
+
+function corsHeaders(reqOrigin: string | null): Record&lt;string, string&gt; {
+  const h: Record&lt;string, string&gt; = {
+    "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version",
+    "Access-Control-Expose-Headers": "Mcp-Session-Id, WWW-Authenticate, Retry-After",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin"
+  };
+  if (reqOrigin &amp;&amp; ALLOWED_ORIGINS.has(reqOrigin)) {
+    h["Access-Control-Allow-Origin"] = reqOrigin;
+  }
+  return h;
+}
+
+export default {
+  async fetch(request: Request): Promise&lt;Response&gt; {
+    const url = new URL(request.url);
+    const cors = corsHeaders(request.headers.get("Origin"));
+
+    if (url.pathname === CANONICAL_PATH + "/") {
+      return new Response(null, { status: 308, headers: { Location: CANONICAL_MCP_URL + url.search, ...cors } });
+    }
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: cors });
+    }
+    if (
+      request.method === "GET" &amp;&amp;
+      (url.pathname === "/.well-known/oauth-protected-resource" ||
+        url.pathname === "/.well-known/oauth-protected-resource" + CANONICAL_PATH)
+    ) {
+      return new Response(
+        JSON.stringify({
+          resource: CANONICAL_MCP_URL,
+          authorization_servers: [OAUTH_ISSUER],
+          bearer_methods_supported: ["header"],
+          scopes_supported: ["mcp:tools"]
+        }),
+        { status: 200, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300", ...cors } }
+      );
+    }
+
+    const auth = request.headers.get("Authorization");
+    if (url.pathname === CANONICAL_PATH &amp;&amp; (!auth || !auth.startsWith("Bearer "))) {
+      return new Response(JSON.stringify({ error: "unauthorized" }), {
+        status: 401,
+        headers: {
+          "Content-Type": "application/json",
+          "WWW-Authenticate": `Bearer realm="mcp", resource_metadata="${RESOURCE_METADATA_URL}"`,
+          ...cors
+        }
+      });
+    }
+
+    const upstream = await handleMcp(request);
+    const merged = new Headers(upstream.headers);
+    for (const [k, v] of Object.entries(cors)) merged.set(k, v);
+    return new Response(upstream.body, { status: upstream.status, headers: merged });
+  }
+};</code></pre>
+
+    <h2>3. FastAPI / Starlette Pure ASGI Middleware (Python)</h2>
+    <p>Prefer pure ASGI over Starlette's <code>BaseHTTPMiddleware</code> so streaming SSE responses and <code>Mcp-Session-Id</code> headers are never buffered or dropped. Disable FastAPI's automatic <code>307</code> slash redirects with <code>redirect_slashes=False</code>.</p>
+    <pre class="code-box"><code># mcp_asgi_middleware.py (FastAPI / Starlette pure ASGI, zero extra deps)
+import json
+from typing import Any
+
+CANONICAL_MCP_URL = "https://mcp.example.com/mcp"
+CANONICAL_PATH = "/mcp"
+OAUTH_ISSUER = "https://auth.example.com"
+ALLOWED_ORIGINS = {"https://claude.ai", "https://yibai2175-ai.github.io"}
+
+def _cors_pairs(origin: str) -> list[tuple[bytes, bytes]]:
+    pairs = [
+        (b"access-control-allow-methods", b"GET, POST, DELETE, OPTIONS"),
+        (b"access-control-allow-headers", b"Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version"),
+        (b"access-control-expose-headers", b"Mcp-Session-Id, WWW-Authenticate, Retry-After"),
+        (b"access-control-max-age", b"86400"),
+        (b"vary", b"Origin"),
+    ]
+    if origin in ALLOWED_ORIGINS:
+        pairs.append((b"access-control-allow-origin", origin.encode("latin-1")))
+    return pairs
+
+class McpComplianceMiddleware:
+    def __init__(self, app: Any) -> None:
+        self.app = app
+
+    async def __call__(self, scope: dict[str, Any], receive: Any, send: Any) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        method = scope.get("method", "GET")
+        path = scope.get("path", "/")
+        origin = dict(scope.get("headers", [])).get(b"origin", b"").decode("latin-1")
+        cors = _cors_pairs(origin)
+
+        if path == CANONICAL_PATH + "/":
+            qs = scope.get("query_string", b"").decode("latin-1")
+            loc = CANONICAL_MCP_URL + (f"?{qs}" if qs else "")
+            await send({"type": "http.response.start", "status": 308, "headers": [(b"location", loc.encode("latin-1"))] + cors})
+            await send({"type": "http.response.body", "body": b""})
+            return
+
+        if method == "OPTIONS":
+            await send({"type": "http.response.start", "status": 204, "headers": cors})
+            await send({"type": "http.response.body", "body": b""})
+            return
+
+        if method == "GET" and path in (
+            "/.well-known/oauth-protected-resource",
+            f"/.well-known/oauth-protected-resource{CANONICAL_PATH}",
+        ):
+            body = json.dumps({
+                "resource": CANONICAL_MCP_URL,
+                "authorization_servers": [OAUTH_ISSUER],
+                "bearer_methods_supported": ["header"],
+                "scopes_supported": ["mcp:tools"],
+            }).encode("utf-8")
+            hdrs = [(b"content-type", b"application/json; charset=utf-8"), (b"cache-control", b"public, max-age=300")] + cors
+            await send({"type": "http.response.start", "status": 200, "headers": hdrs})
+            await send({"type": "http.response.body", "body": body})
+            return
+
+        async def send_with_cors(msg: dict[str, Any]) -> None:
+            if msg["type"] == "http.response.start":
+                existing = list(msg.get("headers", []))
+                keys = {k.lower() for k, _ in existing}
+                for k, v in cors:
+                    if k.lower() not in keys:
+                        existing.append((k, v))
+                msg = {**msg, "headers": existing}
+            await send(msg)
+
+        await self.app(scope, receive, send_with_cors)
+
+# Mount LAST so it executes OUTERMOST (before auth guards):
+# app = FastAPI(redirect_slashes=False)
+# app.add_middleware(McpComplianceMiddleware)</code></pre>
+
+    <h2>4. Verify With <code>curl -i</code> &amp; Offline Header Auditor</h2>
+    <p>Run these four checks from your terminal or CI runner. If your server is inside a private VPC or staging firewall, paste the raw <code>curl -i</code> output directly into our <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=headers"><strong>Offline Header &amp; PRM Auditor (<code>?tab=headers</code>)</strong></a> — zero data leaves your browser.</p>
+    <pre class="code-box"><code># 1) OPTIONS preflight MUST return 204 and expose Mcp-Session-Id
+curl -i -X OPTIONS "https://mcp.example.com/mcp" \
+  -H "Origin: https://claude.ai" \
+  -H "Access-Control-Request-Method: POST" \
+  -H "Access-Control-Request-Headers: Content-Type, Authorization, Mcp-Session-Id"
+
+# 2) Trailing slash /mcp/ MUST return HTTP 308 -> canonical /mcp
+curl -i -X POST "https://mcp.example.com/mcp/" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}'
+
+# 3) Unauthenticated OAuth POST /mcp MUST return 401 + Bearer resource_metadata="..." (no comma!)
+curl -i -X POST "https://mcp.example.com/mcp" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}'
+
+# 4) RFC 9728 metadata JSON MUST return exact canonical resource URI
+curl -i "https://mcp.example.com/.well-known/oauth-protected-resource"
+
+# 5) Full automated 10-check benchmark probe (Node 22+, zero install)
+npx github:yibai2175-ai/mcp-rfc9728-probe "https://mcp.example.com/mcp" --markdown</code></pre>
+
+    <div class="callout callout-amber">
+      <strong>Customize for your own origin &amp; issuer:</strong> Use our free <a href="https://yibai2175-ai.github.io/tools/mcp-cors-308-middleware-generator/"><strong>MCP CORS, HTTP 308 &amp; RFC 9728 Middleware Generator</strong></a> to plug in your exact domain, allowed origins, scopes, and credentials flag — then re-check headers in <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=headers"><code>/playground?tab=headers</code></a>.
+    </div>
+
+    <h2>Ship 7/7 Faster: DIY Kit vs. Done-For-You 48h Sprint</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">FREE · INSTANT AUDIT</span>
+          <h3>Offline Header Auditor + Generator</h3>
+          <p>Validate private staging <code>curl -i</code> output in <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=headers"><code>/playground?tab=headers</code></a> or customize stack middleware in our <a href="https://yibai2175-ai.github.io/tools/mcp-cors-308-middleware-generator/">CORS/308 generator</a>.</p>
+          <div class="price">$0 <span>Zero login · 100% client-side</span></div>
+        </div>
+        <a class="btn btn-accent" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=headers">Open ?tab=headers →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag tag-amber">PACK 06 · v6.0 · 22 TEMPLATES / 66 TOOLS</span>
+          <h3>Production MCP OAuth 2.1 Server Kit</h3>
+          <p>Complete OAuth 2.1 PKCE <code>S256</code>, RFC 9728 discovery, CORS/<code>308</code> middleware, Cloudflare Worker &amp; Node 22 adapters, and smoke tests across <strong>22 templates / 66 tools</strong>.</p>
+          <div class="price">$19 <span>w/ MCP19 (reg. $29)</span></div>
+        </div>
+        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v6.0 →</a>
+      </div>
+
+      <div class="card card-featured">
+        <div>
+          <span class="tag tag-rose">DONE-FOR-YOU · 48H FIXED SCOPE</span>
+          <h3>48h MCP Compliance &amp; Migration Sprint</h3>
+          <p>Send your failing MCP URL or OpenAPI spec. Receive a verified <strong>7/7 RFC 9728 + CORS + HTTP 308</strong> repository, trimmed schemas, and CI probe evidence in 48 hours.</p>
+          <div class="price">$149 <span>Fixed scope · 48h delivery</span></div>
+        </div>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/tzjabr">Book $149 48h Sprint →</a>
+      </div>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item">
+      <h3>Why do 84.6% of production MCP servers fail the <code>Mcp-Session-Id</code> CORS check?</h3>
+      <p>In our 52-server 2026 benchmark, <code>44/52</code> servers (<code>84.6%</code>) — and <code>37/40</code> OAuth servers (<code>92.5%</code>) — omit <code>Mcp-Session-Id</code> from <code>Access-Control-Expose-Headers</code>. Browsers block JavaScript from reading custom response headers unless explicitly exposed.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Why must <code>/mcp/</code> return HTTP <code>308</code> instead of <code>301</code>, <code>307</code>, or <code>200</code>?</h3>
+      <p><code>301/302</code> allow clients to downgrade <code>POST</code> to <code>GET</code>; <code>307</code> is temporary; returning <code>200</code> on both URLs splits RFC 9728 resource identity. <code>HTTP 308</code> permanently redirects to canonical <code>/mcp</code> while preserving the <code>POST</code> method and JSON-RPC body.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Can I audit a private staging or VPC server without exposing it publicly?</h3>
+      <p>Yes. Run <code>curl -i</code> inside your VPC, then paste the headers into <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=headers"><code>/playground?tab=headers</code></a>. Parsing and scoring happen strictly in browser memory with zero backend requests.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Should I buy Pack 06 v6.0 or book the $149 48h Sprint?</h3>
+      <p>Pick <a href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v6.0 (<code>$19 w/ MCP19</code>)</a> if your engineers want reusable TypeScript/Node 22 OAuth 2.1 templates. Pick the <a href="https://yibai4.gumroad.com/l/tzjabr"><code>$149</code> 48h Sprint</a> if you want our team to patch, test, and hand over a 7/7 passing repo.</p>
+    </div>
+
+    <h2>Related Guides &amp; Tools</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/reports/mcp-2026-compliance-benchmark/">52-Server Benchmark Report →</a>
+      <a class="pill-link" href="https://yibai2175-ai.github.io/tools/mcp-cors-308-middleware-generator/">CORS / 308 Middleware Generator →</a>
+      <a class="pill-link" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=headers">Offline Header Auditor →</a>
+      <a class="pill-link" href="/guides/custom-gpt-actions-to-oauth21-mcp/">Custom GPT → OAuth 2.1 MCP Guide →</a>
+      <a class="pill-link" href="/tools/rfc9728-generator/">RFC 9728 JSON Generator →</a>
+      <a class="pill-link" href="/jp/guides/fix-mcp-session-id-cors-308/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;&#29256; →</a>
+    </div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/guides/">Guides</a> · <a href="/tools/">20 Free Tools</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

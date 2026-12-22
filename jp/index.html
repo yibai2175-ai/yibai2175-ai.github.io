@@ -244,6 +244,8 @@
             <li><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=optimizer">Playground：トークン最適化</a> · <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=config">MCP設定ジェネレーター</a></li>
             <li><a href="/jp/tools/">無料ブラウザツール全20種（完全日本語UI 20/20）</a></li>
             <li><a href="/jp/tools/mcp-cors-308-middleware-generator/">新着ツール#20：CORS・HTTP 308・RFC 9728生成</a></li>
+            <li><a href="/jp/guides/fix-mcp-session-id-cors-308/"><strong>新着：</strong>Mcp-Session-Id CORS・OPTIONS 204・HTTP 308修正ガイド（52社実測）</a></li>
+            <li><a href="/jp/guides/custom-gpt-actions-to-oauth21-mcp/"><strong>新着：</strong>Custom GPT / Gemini Gems → OAuth 2.1 MCP移行ガイド（ROI比較）</a></li>
             <li><a href="/jp/guides/mcp-schema-diff-bibtex-ci/">MCP Schema Diff ＆ BibTeX引用監査CIガイド</a></li>
             <li><a href="/jp/tools/mcp-schema-diff/">ツール#18：MCP Schema Diff ＆ インジェクション検知</a></li>
             <li><a href="/jp/mcp-server-benchmark/">MCPベンチマーク＆SLA設計ガイド</a></li>
@@ -261,7 +263,7 @@
         </div>
         <div class="track-actions">
           <a class="btn btn-primary" href="/jp/tools/">日本語ツール20種を開く</a>
-          <a class="btn" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=optimizer">トークン最適化 →</a>
+          <a class="btn" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=headers">ヘッダー監査 →</a>
         </div>
       </div>
 
@@ -315,8 +317,10 @@
       </p>
     </section>
 
-    <h2>日本語ガイド・事例・レポート・ツール（全47ページ・47/47 EN↔JP相互リンク）</h2>
+    <h2>日本語ガイド・事例・レポート・ツール（全49ペア EN↔JP相互リンク）</h2>
     <div class="grid">
+      <div class="card"><div><span class="tag tag-rose">JP NEW · 52社実測修正</span><h3>Mcp-Session-Id CORS・HTTP 308 修正ガイド</h3><p><code>84.6%</code>欠落・<code>57.7%</code> <code>/mcp/</code>失敗・<code>53.8%</code> <code>OPTIONS</code>失敗をExpress/Workers/FastAPI純ASGIで即修正。</p></div><a href="/jp/guides/fix-mcp-session-id-cors-308/">記事を読む →</a></div>
+      <div class="card"><div><span class="tag tag-amber">JP NEW · ROI比較</span><h3>Custom GPT・Gems → OAuth 2.1 MCP移行</h3><p>7ステップ設計、<code>−49.7%</code>/<code>−65.3%</code>トークン削減、Pack 06（<code>$19</code>）vs 48h代行（<code>$149</code>）比較。</p></div><a href="/jp/guides/custom-gpt-actions-to-oauth21-mcp/">記事を読む →</a></div>
       <div class="card"><div><span class="tag tag-rose">JP · 実測レポート</span><h3>本番MCP 52社実測ベンチマーク（2026）</h3><p><code>228/379 PASS</code>（<code>60.2%</code>）、<code>3/52</code>社が<code>7/7</code>満点、<code>84.6%</code>が<code>Mcp-Session-Id</code>未公開、公開10社<code>55,767</code>tok（<code>23.7%</code>削減余地・平均<code>66.2</code>）。</p></div><a href="/jp/reports/mcp-2026-compliance-benchmark/">レポートを読む →</a></div>
       <div class="card"><div><span class="tag tag-amber">JP CASE STUDY · TRACK A</span><h3>Stripe GPT → MCP 48時間移行事例</h3><p>RFC 9728監査<code>0→100</code>、トークン<code>21,890→1,095（−95%）</code>、納品ツリー＆公開<code>/mcp</code>証跡。</p></div><a href="/jp/case-studies/stripe-gpt-to-mcp-48h/">事例を読む →</a></div>
       <div class="card"><div><span class="tag tag-emerald">JP CASE STUDY · TRACK B</span><h3>純Python物理解説リール制作事例</h3><p>両テーマ対応、RK4誤差<code>3.33e-09</code>、ホフスタッター蝶、薄肉レンズCoC設計＆48hチェックリスト。</p></div><a href="/jp/case-studies/stem-physics-explainer-reel/">事例を読む →</a></div>

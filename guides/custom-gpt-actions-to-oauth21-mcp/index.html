@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Custom GPT Actions &amp; Gemini Gems to OAuth 2.1 MCP Migration Guide (ROI + -65.3% Tokens) | ActionBridge Labs</title>
+  <meta name="description" content="Complete engineering migration checklist comparing retired Custom GPT Actions &amp; Gemini Gems vs OAuth 2.1 Remote MCP servers: 7-step architecture, token-budget bloat reduction (-49.7% / -65.3%), and DIY (Pack 06 v6.0 $19 w/ MCP19) vs Done-For-You ($149 48h Sprint) ROI matrix." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/guides/custom-gpt-actions-to-oauth21-mcp/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/guides/custom-gpt-actions-to-oauth21-mcp/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/guides/custom-gpt-actions-to-oauth21-mcp/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/guides/custom-gpt-actions-to-oauth21-mcp/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="Custom GPT Actions &amp; Gemini Gems to OAuth 2.1 Remote MCP Migration Guide" />
+  <meta property="og:description" content="Side-by-side comparison, 7-step OAuth 2.1 PKCE S256 migration architecture, -49.7% / -65.3% token-budget trimming proof, and DIY ($19 Pack 06) vs 48h Done-For-You ($149) ROI matrix." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/guides/custom-gpt-actions-to-oauth21-mcp/" />
+  <meta property="og:image" content="https://yibai2175-ai.github.io/assets/og/og-guides-en.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://yibai2175-ai.github.io/assets/og/og-guides-en.png" />
+  <meta name="twitter:title" content="Custom GPT &amp; Gemini Gems → OAuth 2.1 MCP Migration Guide" />
+  <meta name="twitter:description" content="7-step migration architecture, -49.7% / -65.3% token bloat reduction, and DIY Pack 06 ($19 w/ MCP19) vs Done-For-You 48h Sprint ($149) ROI matrix." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Custom GPT Actions & Gemini Gems to OAuth 2.1 Remote MCP Server: 7-Step Migration & ROI Guide",
+    "description": "Engineering migration guide comparing retired OpenAI Custom GPT Actions and Google Gemini Gems against OAuth 2.1 PKCE S256 Remote MCP servers, including token-budget reduction (-49.7% / -65.3%), 7-step architecture, and DIY (Pack 06 v6.0, $19 w/ MCP19) vs 48h Done-For-You Sprint ($149) ROI matrix.",
+    "url": "https://yibai2175-ai.github.io/guides/custom-gpt-actions-to-oauth21-mcp/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/guides/custom-gpt-actions-to-oauth21-mcp/",
+    "inLanguage": "en",
+    "datePublished": "2026-12-22",
+    "dateModified": "2026-12-22",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "Custom GPT Migration",
+      "Gemini Gems Migration",
+      "OAuth 2.1 Remote MCP",
+      "RFC 9728",
+      "PKCE S256",
+      "Token Budget Optimization",
+      "SKILL.md"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "When do Custom GPT Actions and Gemini Gems retire?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Consumer Custom GPTs retired on December 11, 2026 and personal Gemini Gems on December 17, 2026. Enterprise and FedRAMP Custom GPTs follow on February 28, 2027, with Google Workspace Gemini Gems transitioning in March 2027. Migrating to a single OAuth 2.1 Remote MCP server plus portable SKILL.md eliminates vendor lock-in across Claude, ChatGPT Connectors, and Cursor."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How much context token bloat can schema optimization remove during migration?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "In our live /playground?tab=optimizer trimmer benchmark, verbose tools/list schemas shrink from 2,563 tokens to 1,290 tokens (-49.7%), and minified definitions drop to 889 tokens (-65.3%). Across our 10-public-server live subset (97 tools, 55,767 estimated tokens), 13,206 tokens (23.7%) are immediately saveable bloat, while our bloated 20-tool ERP fixture shrinks from 21,890 to 1,095 tokens (-95%)."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do DIY (Pack 06 v6.0) and the $149 48h Sprint compare on ROI?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Building RFC 9728, PKCE S256, CORS/308, Zod schemas, and CI probes from scratch typically takes 16–32 engineering hours ($1,920–$4,800 at $120–$150/hr). Pack 06 v6.0 ($19 w/ MCP19) reduces DIY effort to ~2–4 hours with 22 production templates / 66 tools, while the fixed-scope $149 48h Sprint delivers a verified 7/7 repo in two days with zero internal distraction."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do I lose my Custom GPT system prompt and instructions when moving to MCP?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Convert system prompts into portable YAML frontmatter SKILL.md, CLAUDE.md, and Cursor .mdc files using our free /tools/skill-md-converter/ or MIT CLI custom-gpt-to-skill-md, while keeping API execution inside your OAuth 2.1 Remote MCP server."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    html, body { max-width:100%; overflow-x:clip; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 20% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.65; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code, pre { overflow-wrap:anywhere; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.9em; color:#bae6fd; }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 72px; min-width:0; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; overflow-wrap:anywhere; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--amber); text-transform:uppercase; }
+    h1 { font-size:clamp(26px,4.2vw,41px); line-height:1.16; margin:8px 0 14px; max-width:900px; }
+    h2 { font-size:23px; margin:40px 0 14px; color:#fff; border-bottom:1px solid var(--border); padding-bottom:8px; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:16.5px; max-width:840px; margin:0 0 22px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; max-width:100%; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .callout { background:#181020; border:1px solid rgba(251,113,133,0.45); border-left:4px solid var(--rose); border-radius:12px; padding:14px 18px; margin:16px 0 24px; font-size:14.2px; color:#ffe4e6; overflow-wrap:anywhere; }
+    .callout-cyan { background:#081a30; border-color:rgba(56,189,248,0.4); border-left-color:var(--cyan); color:#e0f2fe; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:14px; margin:18px 0 28px; }
+    .kpi { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:14px; padding:16px 18px; min-width:0; }
+    .kpi-val { font-size:24px; font-weight:800; font-family:ui-monospace,SFMono-Regular,monospace; line-height:1.15; }
+    .kpi-val.emerald { color:var(--emerald); }
+    .kpi-val.cyan { color:var(--cyan); }
+    .kpi-val.amber { color:var(--amber); }
+    .kpi-val.rose { color:var(--rose); }
+    .kpi-lbl { font-size:12.5px; color:var(--muted); margin-top:6px; }
+    .table-wrap { width:100%; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; margin:14px 0 24px; border:1px solid var(--border); border-radius:12px; background:var(--panel); }
+    table { width:100%; border-collapse:collapse; font-size:13.4px; min-width:600px; }
+    th, td { text-align:left; padding:11px 13px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel-alt); color:#e2e8f0; font-size:11.5px; text-transform:uppercase; letter-spacing:0.05em; }
+    tr:last-child td { border-bottom:none; }
+    .steps { list-style:none; padding:0; margin:14px 0 24px; display:grid; gap:12px; }
+    .steps li { background:var(--panel); border:1px solid var(--border); border-left:4px solid var(--cyan); border-radius:12px; padding:14px 16px; font-size:14.2px; color:#e2e8f0; overflow-wrap:anywhere; }
+    .steps li strong { color:#fff; }
+    .code-box { max-width:100%; background:#030a18; border:1px solid var(--border); border-radius:12px; padding:15px 18px; margin:10px 0 22px; overflow-x:auto; -webkit-overflow-scrolling:touch; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12.4px; color:#bae6fd; white-space:pre; line-height:1.52; overflow-wrap:anywhere; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; min-width:0; overflow-wrap:anywhere; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-rose { background:#2c0d19; color:var(--rose); }
+    .price { font-weight:800; color:#fff; font-size:19px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .faq-item { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:12px; overflow-wrap:anywhere; }
+    .faq-item p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 14px 56px; } .code-box { font-size:11.6px; padding:12px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/">Hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/tools/migration-roi-calculator/">ROI Calculator</a>
+        <a href="/tools/skill-md-converter/">SKILL.md Tool</a>
+        <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=optimizer">Token Optimizer</a>
+        <a href="/jp/guides/custom-gpt-actions-to-oauth21-mcp/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / Custom GPT Actions &amp; Gemini Gems to OAuth 2.1 MCP</div>
+
+    <section>
+      <div class="kicker">Migration Playbook · RFC 9728 · PKCE S256 · Token-Budget Engineering</div>
+      <h1>Custom GPT Actions &amp; Gemini Gems to OAuth 2.1 Remote MCP Server</h1>
+      <p class="lead">
+        Move off retired single-vendor assistant silos to a portable <strong>Streamable HTTP (<code>/mcp</code>) OAuth 2.1 PKCE <code>S256</code> server</strong> + <strong><code>SKILL.md</code></strong> workflow that works across Claude Code, ChatGPT Connectors, and Cursor — while slashing schema token bloat by <strong>−49.7% to −65.3%</strong>.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/tools/migration-roi-calculator/">Calculate Your Migration ROI →</a>
+        <a class="btn btn-accent" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=optimizer">Test Token Optimizer (-65.3%) →</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v6.0 ($19 w/ MCP19) →</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/tzjabr">$149 48h Sprint →</a>
+      </div>
+    </section>
+
+    <div class="callout">
+      <strong>Retirement timeline:</strong> Consumer Custom GPTs retired <strong>December 11, 2026</strong>; personal Gemini Gems retired <strong>December 17, 2026</strong>. Enterprise/FedRAMP Custom GPTs follow <strong>February 28, 2027</strong>, and Google Workspace Gemini Gems transition in <strong>March 2027</strong>.
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-val emerald">−49.7%</div>
+        <div class="kpi-lbl">Trimmed schema bloat in <code>/playground?tab=optimizer</code> (<code>2,563 → 1,290</code> tokens)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val cyan">−65.3%</div>
+        <div class="kpi-lbl">Minified <code>tools/list</code> payload (<code>2,563 → 889</code> tokens) — zero lost parameters</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val amber">23.7%</div>
+        <div class="kpi-lbl">Saveable bloat across 10 live public MCP servers (<code>13,206 / 55,767</code> tokens)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val rose">3/52</div>
+        <div class="kpi-lbl">Live servers passing <code>7/7</code> RFC 9728 + CORS + <code>308</code> checks out of the box</div>
+      </div>
+    </div>
+
+    <h2>1. Side-by-Side: Legacy Assistants vs. OAuth 2.1 Remote MCP</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Capability</th>
+            <th>Custom GPT Actions / Gemini Gems</th>
+            <th>OAuth 2.1 Remote MCP + <code>SKILL.md</code></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Auth &amp; Secrets</strong></td>
+            <td>Static <code>X-API-Key</code> or shared Bearer pasted inside UI / OpenAPI YAML.</td>
+            <td>OAuth 2.1 Authorization Code + PKCE <code>S256</code>, RFC 9728 PRM discovery, server-side secret injection.</td>
+          </tr>
+          <tr>
+            <td><strong>Client Portability</strong></td>
+            <td>Locked to one vendor UI (<code>chatgpt.com/g/...</code> or Gemini Gems).</td>
+            <td>Single canonical <code>/mcp</code> endpoint runs in Claude Code, Claude Desktop, ChatGPT Connectors, Cursor, and Windsurf.</td>
+          </tr>
+          <tr>
+            <td><strong>Prompt Instructions</strong></td>
+            <td>Trapped in proprietary assistant text boxes.</td>
+            <td>Version-controlled YAML <code>SKILL.md</code>, <code>CLAUDE.md</code>, and Cursor <code>.mdc</code> in Git.</td>
+          </tr>
+          <tr>
+            <td><strong>Token-Budget Control</strong></td>
+            <td>No schema-bloat guardrails; bloated OpenAPI specs burn context every turn.</td>
+            <td>Deterministic trimming cuts <strong>−49.7%</strong> (<code>2,563→1,290</code>) to <strong>−65.3%</strong> (<code>→889</code> min); CI enforces limits.</td>
+          </tr>
+          <tr>
+            <td><strong>CI Security &amp; Drift</strong></td>
+            <td>Zero schema-diff gate or prompt-injection detection on tool updates.</td>
+            <td>GitHub Actions gates via <code>mcp-schema-diff</code>, <code>mcp-security-audit</code>, and <code>mcp-rfc9728-probe</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>Gateway Compliance</strong></td>
+            <td>Hidden vendor proxy; breaks on strict cross-origin browser clients.</td>
+            <td>Explicit <code>Mcp-Session-Id</code> CORS exposure, <code>OPTIONS 204</code>, and canonical <code>HTTP 308</code> <code>/mcp/</code> redirect.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>2. Measured Token-Budget Bloat Reduction</h2>
+    <div class="callout callout-cyan">
+      <strong>Why token trimming compounds on every turn:</strong> Every MCP client injects connected <code>tools/list</code> definitions into the prompt context. On multi-turn agent loops, oversized OpenAPI descriptions and unbounded schemas quietly burn 10–15% of a 200k window before the user asks a single question.
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Measured Dataset</th>
+            <th>Baseline</th>
+            <th>Optimized / Saveable</th>
+            <th>Reduction</th>
+            <th>Tool Used</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Playground Sample Schema (Trimmed)</strong></td>
+            <td><code>2,563</code> tokens</td>
+            <td><code>1,290</code> tokens</td>
+            <td><strong>−49.7%</strong></td>
+            <td><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=optimizer"><code>/playground?tab=optimizer</code></a></td>
+          </tr>
+          <tr>
+            <td><strong>Playground Sample Schema (Minified)</strong></td>
+            <td><code>2,563</code> tokens</td>
+            <td><code>889</code> tokens</td>
+            <td><strong>−65.3%</strong></td>
+            <td><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=optimizer"><code>/playground?tab=optimizer</code></a></td>
+          </tr>
+          <tr>
+            <td><strong>10 Live Public MCP Servers (97 Tools)</strong></td>
+            <td><code>55,767</code> tokens</td>
+            <td><code>13,206</code> saveable bloat</td>
+            <td><strong>−23.7%</strong></td>
+            <td><a href="/reports/mcp-2026-compliance-benchmark/"><code>mcp-token-budget-guard</code></a></td>
+          </tr>
+          <tr>
+            <td><strong>Bloated 20-Tool Enterprise ERP Fixture</strong></td>
+            <td><code>21,890</code> tokens</td>
+            <td><code>1,095</code> tokens</td>
+            <td><strong>−95.0%</strong></td>
+            <td><a href="/case-studies/stripe-gpt-to-mcp-48h/">48h Case Study</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>3. Seven-Step Migration Architecture</h2>
+    <ol class="steps">
+      <li><strong>Step 1 — Inventory &amp; Export:</strong> Export your OpenAPI 3.0/3.1 JSON/YAML spec plus Custom GPT / Gemini Gem system instructions. Strip any embedded static API keys or tenant tokens immediately.</li>
+      <li><strong>Step 2 — Convert Prompts to Portable <code>SKILL.md</code>:</strong> Run <a href="/tools/skill-md-converter/"><code>/tools/skill-md-converter/</code></a> (or MIT CLI <code>custom-gpt-to-skill-md</code>) to emit versioned <code>SKILL.md</code>, <code>CLAUDE.md</code>, and Cursor <code>.mdc</code> files.</li>
+      <li><strong>Step 3 — Generate Typed MCP Tools &amp; Zod Schemas:</strong> Use <a href="/tools/openapi-to-mcp-preview/"><code>/tools/openapi-to-mcp-preview/</code></a> or <code>openapi-to-mcp-ts</code> to convert OpenAPI operations into clean <code>tools.json</code>, <code>schemas.zod.ts</code>, and read-only/destructive safety hints.</li>
+      <li><strong>Step 4 — Trim Schema Token Bloat (−49.7% / −65.3%):</strong> Run <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=optimizer"><code>/playground?tab=optimizer</code></a> and <code>mcp-token-budget-guard</code> to shorten verbose descriptions, add pagination bounds, and keep total tools well under 10% of the 200k context window.</li>
+      <li><strong>Step 5 — Wrap in OAuth 2.1 PKCE <code>S256</code> + RFC 9728 + CORS/308:</strong> Add <code>/.well-known/oauth-protected-resource</code>, clean <code>401 WWW-Authenticate</code>, exposed <code>Mcp-Session-Id</code>, unauthenticated <code>OPTIONS 204</code>, and canonical <code>HTTP 308</code> on <code>/mcp/</code>. See our <a href="/guides/fix-mcp-session-id-cors-308/">CORS/308 remediation guide</a>.</li>
+      <li><strong>Step 6 — Gate CI with Security &amp; Schema-Diff Checks:</strong> Wire <code>mcp-security-audit</code> (10 checks for SSRF/tool poisoning) and <code>mcp-schema-diff</code> (breaking change &amp; prompt-injection drift) into GitHub Actions before merge.</li>
+      <li><strong>Step 7 — Verify 7/7 &amp; Distribute Multi-Client Configs:</strong> Validate live or staging headers with <code>mcp-rfc9728-probe</code> and <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=headers"><code>/playground?tab=headers</code></a>, then ship <code>.mcp.json</code> and <code>claude mcp add</code> snippets to users.</li>
+    </ol>
+
+    <pre class="code-box"><code># Run the migration audit pipeline locally (Node 22+, zero install)
+npx github:yibai2175-ai/custom-gpt-to-skill-md instructions.txt --markdown
+npx github:yibai2175-ai/openapi-to-mcp-ts openapi.json --out ./mcp-src --dry-run-guard
+npx github:yibai2175-ai/mcp-token-budget-guard ./mcp-src/tools.json --optimize-preview
+npx github:yibai2175-ai/mcp-security-audit ./mcp-src/tools.json --markdown
+npx github:yibai2175-ai/mcp-rfc9728-probe https://mcp.your-domain.com/mcp --markdown</code></pre>
+
+    <h2>4. ROI Matrix: Scratch DIY vs. Pack 06 v6.0 ($19) vs. 48h Sprint ($149)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Option</th>
+            <th>Direct Cost</th>
+            <th>Eng. Time</th>
+            <th>Est. Total Cost*</th>
+            <th>Deliverables &amp; Risk Profile</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Build From Scratch (DIY)</strong></td>
+            <td>$0</td>
+            <td>16–32 hrs</td>
+            <td>$1,920 – $4,800</td>
+            <td>High chance of failing <code>Mcp-Session-Id</code> (84.6%), <code>/mcp/</code> (57.7%), or PRM (25.0%) on first ship.</td>
+          </tr>
+          <tr>
+            <td><strong>Pack 06 v6.0 (<code>MCP19</code>)</strong></td>
+            <td><strong>$19</strong> <span style="color:var(--muted);">(reg. $29)</span></td>
+            <td>2–4 hrs</td>
+            <td>$259 – $619</td>
+            <td><strong>22 production OAuth 2.1 templates / 66 tools</strong>, RFC 9728, PKCE <code>S256</code>, CORS/<code>308</code>, smoke tests. Best for dev teams.</td>
+          </tr>
+          <tr>
+            <td><strong>ActionBridge 48h Sprint</strong></td>
+            <td><strong>$149</strong> fixed</td>
+            <td>&lt; 1 hr brief</td>
+            <td><strong>$149 – $299</strong></td>
+            <td>Done-for-you 7/7 verified repo, trimmed schemas (−49.7% to −65.3%), CI probe report &amp; client configs in 48 hours.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);margin-top:-14px;">*Estimated blended engineering cost assumes $120–$150/hr loaded rate. Adjust team size, hourly rate, and assistant count in our interactive <a href="/tools/migration-roi-calculator/"><strong>MCP Migration ROI Calculator</strong></a>.</p>
+
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag tag-amber">PACK 06 · v6.0 · SELF-SERVE</span>
+          <h3>Production MCP OAuth 2.1 Kit v6.0</h3>
+          <p><strong>22 templates / 66 tools</strong> with Node 22 + Cloudflare Worker adapters, RFC 9728, PKCE <code>S256</code>, CORS/<code>308</code>, and automated self-tests.</p>
+          <div class="price">$19 <span>w/ MCP19 (reg. $29)</span></div>
+        </div>
+        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v6.0 →</a>
+      </div>
+
+      <div class="card card-featured">
+        <div>
+          <span class="tag tag-rose">DONE-FOR-YOU · 48H SPRINT</span>
+          <h3>48h Custom GPT → MCP Sprint</h3>
+          <p>Send your OpenAPI spec + assistant prompt. Receive a live-tested, <strong>7/7 RFC 9728 compliant</strong> OAuth 2.1 MCP repo + trimmed schemas in 48 hours.</p>
+          <div class="price">$149 <span>Fixed scope · 48h delivery</span></div>
+        </div>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/tzjabr">Book $149 48h Sprint →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">9-FILE BUNDLE · PASS</span>
+          <h3>ActionBridge Pass (9-File .ZIP)</h3>
+          <p>Single-app migration bundle: Node 22 + Worker server, <code>SKILL.md</code>, RFC 9728 metadata, <code>.mcp.json</code>, and zero-key BYOK client portal.</p>
+          <div class="price">$29 <span>One-time</span></div>
+        </div>
+        <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/axmezq">Get ActionBridge Pass →</a>
+      </div>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item">
+      <h3>When do Custom GPT Actions and Gemini Gems retire?</h3>
+      <p>Consumer Custom GPTs retired Dec 11, 2026 and personal Gemini Gems Dec 17, 2026. Enterprise/FedRAMP Custom GPTs follow Feb 28, 2027, and Google Workspace Gemini Gems transition in March 2027.</p>
+    </div>
+    <div class="faq-item">
+      <h3>How much context token bloat can schema optimization cut?</h3>
+      <p>In our live <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=optimizer"><code>/playground?tab=optimizer</code></a> trimmer, schemas drop from <code>2,563 → 1,290</code> tokens (<strong>−49.7%</strong>), or <code>889</code> tokens minified (<strong>−65.3%</strong>). On our 10-public-server subset, <code>13,206 / 55,767</code> tokens (<code>23.7%</code>) are saveable bloat.</p>
+    </div>
+    <div class="faq-item">
+      <h3>How do Pack 06 v6.0 ($19) and the $149 48h Sprint compare on ROI?</h3>
+      <p>Scratch DIY averages 16–32 hours ($1,920–$4,800). <a href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v6.0 (<code>$19 w/ MCP19</code>)</a> trims that to ~2–4 hours with 22 templates / 66 tools. The <a href="https://yibai4.gumroad.com/l/tzjabr"><code>$149</code> 48h Sprint</a> eliminates build risk completely with a 7/7 verified handoff.</p>
+    </div>
+    <div class="faq-item">
+      <h3>What happens to our existing system prompt and custom instructions?</h3>
+      <p>Convert them into versioned YAML <code>SKILL.md</code>, <code>CLAUDE.md</code>, and Cursor <code>.mdc</code> files using <a href="/tools/skill-md-converter/"><code>/tools/skill-md-converter/</code></a>, while running authenticated API tools inside your OAuth 2.1 Remote MCP server.</p>
+    </div>
+
+    <h2>Related Guides &amp; Tools</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/tools/migration-roi-calculator/">Migration ROI Calculator →</a>
+      <a class="pill-link" href="/tools/skill-md-converter/">SKILL.md Converter →</a>
+      <a class="pill-link" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=optimizer">Token Optimizer (-65.3%) →</a>
+      <a class="pill-link" href="/guides/fix-mcp-session-id-cors-308/">CORS / 308 Fix Guide →</a>
+      <a class="pill-link" href="/case-studies/stripe-gpt-to-mcp-48h/">48h Stripe Case Study →</a>
+      <a class="pill-link" href="/jp/guides/custom-gpt-actions-to-oauth21-mcp/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;&#29256; →</a>
+    </div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/guides/">Guides</a> · <a href="/tools/">20 Free Tools</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

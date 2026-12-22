@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mcp-Session-Id CORS・OPTIONS 204・HTTP 308 (/mcp/) 修正完全ガイド（52社実測）| ActionBridge Labs</title>
+  <meta name="description" content="本番MCPサーバー52社実測ベンチマーク（228/379 PASS・60.2%・7/7満点3社）の上位4障害（Mcp-Session-Id欠落84.6%、/mcp/末尾スラッシュ57.7%、OPTIONS失敗53.8%、PRM/WWW-Authenticate失敗25.0%）を完全修正。Express/Node 22・Cloudflare Worker TS・FastAPI純ASGIの実装例とcurl -i検証コマンド付き。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/guides/fix-mcp-session-id-cors-308/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/guides/fix-mcp-session-id-cors-308/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/guides/fix-mcp-session-id-cors-308/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/guides/fix-mcp-session-id-cors-308/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="Mcp-Session-Id CORS・OPTIONS 204・HTTP 308 修正完全ガイド（52社実測）" />
+  <meta property="og:description" content="52社実測の失敗67.5%を占有する3つのゲートウェイ障害＋RFC 9728認証ヘッダー不備を、Express・Cloudflare Worker・FastAPI純ASGIで即修正。オフラインcurl -i監査ツール付き。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/guides/fix-mcp-session-id-cors-308/" />
+  <meta property="og:image" content="https://yibai2175-ai.github.io/assets/og/og-hub-jp.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://yibai2175-ai.github.io/assets/og/og-hub-jp.png" />
+  <meta name="twitter:title" content="Mcp-Session-Id CORS・OPTIONS 204・HTTP 308 修正ガイド（52社実測）" />
+  <meta name="twitter:description" content="228/379 PASS（60.2%）・3/52満点の実測データに基づき、Express・Workers・FastAPI純ASGIの完全修正コードとcurl検証手順を解説。" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Mcp-Session-Id CORS・OPTIONS 204・HTTP 308 (/mcp/) 修正完全ガイド（52社実測）",
+    "description": "2026年52社本番MCP実測ベンチマーク（228/379 PASS・60.2%、7/7満点3/52社）に基づき、Mcp-Session-Id未公開（84.6%失敗）、/mcp/末尾スラッシュ処理（57.7%失敗）、OPTIONSプリフライト失敗（53.8%失敗）、PRM/WWW-Authenticate不備（25.0%失敗）の修正コードを解説。",
+    "url": "https://yibai2175-ai.github.io/jp/guides/fix-mcp-session-id-cors-308/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/jp/guides/fix-mcp-session-id-cors-308/",
+    "inLanguage": "ja",
+    "datePublished": "2026-12-22",
+    "dateModified": "2026-12-22",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "Model Context Protocol",
+      "Mcp-Session-Id",
+      "CORS OPTIONS 204",
+      "HTTP 308",
+      "RFC 9728",
+      "FastAPI ASGI"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "なぜ84.6%の本番MCPサーバーがMcp-Session-IdのCORS検査に落ちるのですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "2026年の52社実測ベンチマークでは、44/52社（84.6%、OAuthサーバーでは37/40=92.5%）がAccess-Control-Expose-HeadersにMcp-Session-Idを含めていません。ブラウザは明示的に公開されないカスタムレスポンスヘッダーの読み取りをブロックするため、Streamable HTTPのセッション相関が破綻します。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "/mcp/ へのアクセスでHTTP 301/307/200ではなくHTTP 308を返すべき理由は？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "HTTP 301/302はPOSTをGETにダウングレードしJSON-RPC本文を失う恐れがあり、307は一時リダイレクトのため正規URIを定着できません。200を両方で返すとRFC 9728のresource同一性が分裂します。HTTP 308 Permanent RedirectならPOSTメソッドと本文を保持したまま正規の /mcp へ恒久転送できます。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "外部公開前の社内ステージング／VPC内MCPサーバーも診断できますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "はい。ローカルでcurl -iを実行し、出力ヘッダーを https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=headers に貼り付けるだけで、ブラウザ内完結（外部送信ゼロ）で7項目の自動採点と修正パッチ生成が可能です。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Pack 06 v6.0（$19）と48時間代行スプリント（$149）はどう選ぶべきですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "社内に実装メンバーがいてNode 22 / Cloudflare Workerの認証済みテンプレートを再利用したい場合はPack 06 v6.0（約¥2,900 / $19 w/ MCP19・通常$29）、7/7合格済みリポジトリを48時間以内に丸ごと納品してほしい場合は48h代行スプリント（約¥22,500 / $149固定）が最適です。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    html, body { max-width:100%; overflow-x:clip; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 20% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.7; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code, pre { overflow-wrap:anywhere; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.9em; color:#bae6fd; }
+    .wrap { max-width:1060px; margin:0 auto; padding:36px 20px 72px; min-width:0; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12.5px; color:var(--muted); margin-bottom:14px; overflow-wrap:anywhere; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.1em; color:var(--rose); text-transform:uppercase; }
+    h1 { font-size:clamp(24px,4vw,38px); line-height:1.25; margin:8px 0 14px; max-width:920px; }
+    h2 { font-size:22px; margin:40px 0 14px; color:#fff; border-bottom:1px solid var(--border); padding-bottom:8px; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:16px; max-width:850px; margin:0 0 22px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; max-width:100%; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:14px; margin:18px 0 28px; }
+    .kpi { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:14px; padding:16px 18px; min-width:0; }
+    .kpi-val { font-size:24px; font-weight:800; font-family:ui-monospace,SFMono-Regular,monospace; line-height:1.15; }
+    .kpi-val.rose { color:var(--rose); }
+    .kpi-val.amber { color:var(--amber); }
+    .kpi-val.emerald { color:var(--emerald); }
+    .kpi-lbl { font-size:12.5px; color:var(--muted); margin-top:6px; }
+    .callout { background:#081a30; border:1px solid rgba(56,189,248,0.4); border-left:4px solid var(--cyan); border-radius:12px; padding:14px 18px; margin:16px 0 24px; font-size:14px; color:#e0f2fe; overflow-wrap:anywhere; }
+    .callout-amber { background:#231807; border-color:rgba(245,158,11,0.45); border-left-color:var(--amber); color:#fef3c7; }
+    .code-box { max-width:100%; background:#030a18; border:1px solid var(--border); border-radius:12px; padding:15px 18px; margin:10px 0 22px; overflow-x:auto; -webkit-overflow-scrolling:touch; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12.3px; color:#bae6fd; white-space:pre; line-height:1.52; overflow-wrap:anywhere; }
+    .table-wrap { width:100%; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; margin:14px 0 24px; border:1px solid var(--border); border-radius:12px; background:var(--panel); }
+    table { width:100%; border-collapse:collapse; font-size:13.3px; min-width:560px; }
+    th, td { text-align:left; padding:11px 13px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel-alt); color:#e2e8f0; font-size:11.5px; }
+    tr:last-child td { border-bottom:none; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; white-space:nowrap; }
+    .b-fail { background:#2c0d19; color:var(--rose); border:1px solid rgba(251,113,133,0.35); }
+    .b-warn { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.35); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; min-width:0; overflow-wrap:anywhere; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:13.8px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-rose { background:#2c0d19; color:var(--rose); }
+    .price { font-weight:800; color:#fff; font-size:18px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:12.5px; font-weight:600; display:block; margin-top:2px; }
+    .faq-item { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:12px; overflow-wrap:anywhere; }
+    .faq-item p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 14px 56px; } .code-box { font-size:11.6px; padding:12px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/jp/">JPハブ</a>
+        <a href="/jp/tools/">日本語ツール20種</a>
+        <a href="/jp/tools/mcp-cors-308-middleware-generator/">CORS/308生成</a>
+        <a href="/jp/reports/mcp-2026-compliance-benchmark/">52社実測</a>
+        <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=headers">ヘッダー監査</a>
+        <a href="/guides/fix-mcp-session-id-cors-308/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / Mcp-Session-Id CORS・OPTIONS 204・HTTP 308 修正ガイド</div>
+
+    <section>
+      <div class="kicker">2026年 本番MCP 52社実測ベンチマーク · ゲートウェイ修正プレイブック</div>
+      <h1><code>Mcp-Session-Id</code> CORS・<code>OPTIONS 204</code>・HTTP <code>308</code> <code>/mcp/</code> 修正完全ガイド</h1>
+      <p class="lead">
+        <code>2026-12-22 UTC</code> に実施した<strong>本番Streamable HTTP MCPサーバー52社</strong>の読み取り専用実測では、全体合格率はわずか <strong>228/379 PASS（60.2%）</strong>、<code>7/7</code> 満点は <strong>3/52社（5.8%）</strong> に留まりました。本ガイドでは、上位4障害を10分で潰す <strong>Express / Node 22・Cloudflare Worker TS・FastAPI純ASGI</strong> の即戦力コードと <code>curl -i</code> 検証手順を掲載します。
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=headers">curl -i ヘッダーをオフライン診断 →</a>
+        <a class="btn btn-accent" href="https://yibai2175-ai.github.io/jp/tools/mcp-cors-308-middleware-generator/">日本語CORS/308生成ツール →</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v6.0（約¥2,900）→</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/tzjabr">48h代行スプリント（$149）→</a>
+      </div>
+    </section>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-val emerald">228/379</div>
+        <div class="kpi-lbl">全体合格率（<strong>60.2%</strong>）・<code>7/7</code>満点は <strong>3/52社</strong>（WorkOS・ActionBridge・Firecrawl）</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val rose">84.6%</div>
+        <div class="kpi-lbl"><strong>44/52社</strong>が <code>Mcp-Session-Id</code> 未公開（OAuthは <strong>37/40=92.5%</strong>）</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val amber">57.7%</div>
+        <div class="kpi-lbl"><strong>30/52社</strong>が末尾スラッシュ <code>/mcp/</code> 安全性で失敗</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val amber">53.8%</div>
+        <div class="kpi-lbl"><strong>28/52社</strong>が <code>OPTIONS</code> 失敗・<strong>10/40（25.0%）</strong>がPRM/<code>WWW-Authenticate</code>失敗</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>上位3ルールだけで全失敗の67.5%を解消：</strong> <a href="/jp/reports/mcp-2026-compliance-benchmark/">52社実測レポート</a>の全 <code>151</code> 件の失敗のうち、<code>Mcp-Session-Id</code> 欠落（<code>44</code>）・<code>/mcp/</code> 処理不備（<code>30</code>）・<code>OPTIONS</code> プリフライト失敗（<code>28</code>）の合計 <strong>102/151（67.5%）</strong> は認証層より手前のミドルウェア設定だけで解消できます。
+    </div>
+
+    <h2>原因と必須修正マトリクス（52社実測データ）</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>障害項目</th>
+            <th>52社失敗率</th>
+            <th>クライアントが止まる原因</th>
+            <th>必須のHTTP修正仕様</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><code>Mcp-Session-Id</code> のCORS未公開</strong></td>
+            <td><span class="badge b-fail">44/52 (84.6%)</span></td>
+            <td><code>Access-Control-Expose-Headers</code> に含まれないカスタムヘッダーはブラウザJSから読み取れず、セッションが切断されます。</td>
+            <td>全レスポンス（<code>OPTIONS</code>・<code>401</code>含む）に <code>Mcp-Session-Id, WWW-Authenticate, Retry-After</code> を設定。</td>
+          </tr>
+          <tr>
+            <td><strong>末尾スラッシュ <code>/mcp/</code> の誤処理</strong></td>
+            <td><span class="badge b-warn">30/52 (57.7%)</span></td>
+            <td><code>301/302</code>は<code>POST→GET</code>変換を起こし、<code>307</code>は非正規、<code>200</code>/<code>401</code>の重複応答はRFC 9728のresource同一性を分裂させます。</td>
+            <td>認証より手前で <code>HTTP 308 Permanent Redirect</code>＋正規 <code>/mcp</code> の <code>Location</code> を返す。</td>
+          </tr>
+          <tr>
+            <td><strong><code>OPTIONS</code> プリフライト失敗</strong></td>
+            <td><span class="badge b-warn">28/52 (53.8%)</span></td>
+            <td>認証ガードが先に実行され、CORSヘッダー無しの <code>401/403/405</code> が返りクロスオリジン通信が即ブロックされます。</td>
+            <td>CORSミドルウェアを最外層に配置し、認証不要で <code>HTTP 204 No Content</code> を返す。</td>
+          </tr>
+          <tr>
+            <td><strong>PRM / <code>WWW-Authenticate</code> 不備</strong></td>
+            <td><span class="badge b-fail">10/40 (25.0%)</span></td>
+            <td><code>Bearer,</code> のカンマ誤記、<code>resource_metadata</code> 欠落、<code>resource</code> URI不一致や404によりOAuth自動検出が失敗します。</td>
+            <td><code>Bearer realm="mcp", resource_metadata="https://host/.well-known/oauth-protected-resource"</code>（カンマ無し）と正規URI完全一致を返す。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>1. Express / Node.js 22 ミドルウェア（ゼロ依存）</h2>
+    <pre class="code-box"><code>// express_mcp_middleware.mjs (Node 22+・外部依存ゼロ)
+const CANONICAL_MCP_URL = "https://mcp.example.com/mcp";
+const CANONICAL_PATH = "/mcp";
+const OAUTH_ISSUER = "https://auth.example.com";
+const RESOURCE_METADATA_URL = "https://mcp.example.com/.well-known/oauth-protected-resource";
+const ALLOWED_ORIGINS = new Set(["https://claude.ai", "https://yibai2175-ai.github.io"]);
+
+function buildCorsHeaders(reqOrigin) {
+  const headers = {
+    "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version",
+    "Access-Control-Expose-Headers": "Mcp-Session-Id, WWW-Authenticate, Retry-After",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin"
+  };
+  if (reqOrigin &amp;&amp; ALLOWED_ORIGINS.has(reqOrigin)) {
+    headers["Access-Control-Allow-Origin"] = reqOrigin;
+  }
+  return headers;
+}
+
+export function mcpComplianceMiddleware(req, res, next) {
+  const url = new URL(req.originalUrl || req.url, CANONICAL_MCP_URL);
+  const corsHeaders = buildCorsHeaders(req.headers.origin);
+  for (const [k, v] of Object.entries(corsHeaders)) res.setHeader(k, v);
+
+  // 1) 認証より前に /mcp/ を HTTP 308 で正規化（POSTメソッド＋本文を保持）
+  if (url.pathname === CANONICAL_PATH + "/") {
+    res.writeHead(308, { Location: CANONICAL_MCP_URL + url.search, ...corsHeaders });
+    return res.end();
+  }
+
+  // 2) 認証より前に OPTIONS 204 プリフライトを即応答
+  if (req.method === "OPTIONS") {
+    res.writeHead(204, corsHeaders);
+    return res.end();
+  }
+
+  // 3) RFC 9728 Protected Resource Metadata（正規URI完全一致）
+  if (
+    req.method === "GET" &amp;&amp;
+    (url.pathname === "/.well-known/oauth-protected-resource" ||
+      url.pathname === "/.well-known/oauth-protected-resource" + CANONICAL_PATH)
+  ) {
+    res.setHeader("Cache-Control", "public, max-age=300");
+    return res.status(200).json({
+      resource: CANONICAL_MCP_URL,
+      authorization_servers: [OAUTH_ISSUER],
+      bearer_methods_supported: ["header"],
+      scopes_supported: ["mcp:tools"]
+    });
+  }
+  next();
+}
+
+export function sendUnauthorizedMcp(res) {
+  // "Bearer" の直後にカンマを入れない
+  res.setHeader("WWW-Authenticate", `Bearer realm="mcp", resource_metadata="${RESOURCE_METADATA_URL}"`);
+  res.status(401).json({ error: "unauthorized" });
+}</code></pre>
+
+    <h2>2. Cloudflare Worker（TypeScript）アダプター</h2>
+    <pre class="code-box"><code>// worker_mcp_gateway.ts (Cloudflare Workers・外部依存ゼロ)
+const CANONICAL_MCP_URL = "https://mcp.example.com/mcp";
+const CANONICAL_PATH = "/mcp";
+const OAUTH_ISSUER = "https://auth.example.com";
+const RESOURCE_METADATA_URL = "https://mcp.example.com/.well-known/oauth-protected-resource";
+const ALLOWED_ORIGINS = new Set&lt;string&gt;(["https://claude.ai", "https://yibai2175-ai.github.io"]);
+
+function corsHeaders(reqOrigin: string | null): Record&lt;string, string&gt; {
+  const h: Record&lt;string, string&gt; = {
+    "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version",
+    "Access-Control-Expose-Headers": "Mcp-Session-Id, WWW-Authenticate, Retry-After",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin"
+  };
+  if (reqOrigin &amp;&amp; ALLOWED_ORIGINS.has(reqOrigin)) {
+    h["Access-Control-Allow-Origin"] = reqOrigin;
+  }
+  return h;
+}
+
+export default {
+  async fetch(request: Request): Promise&lt;Response&gt; {
+    const url = new URL(request.url);
+    const cors = corsHeaders(request.headers.get("Origin"));
+
+    if (url.pathname === CANONICAL_PATH + "/") {
+      return new Response(null, { status: 308, headers: { Location: CANONICAL_MCP_URL + url.search, ...cors } });
+    }
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: cors });
+    }
+    if (
+      request.method === "GET" &amp;&amp;
+      (url.pathname === "/.well-known/oauth-protected-resource" ||
+        url.pathname === "/.well-known/oauth-protected-resource" + CANONICAL_PATH)
+    ) {
+      return new Response(
+        JSON.stringify({
+          resource: CANONICAL_MCP_URL,
+          authorization_servers: [OAUTH_ISSUER],
+          bearer_methods_supported: ["header"],
+          scopes_supported: ["mcp:tools"]
+        }),
+        { status: 200, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300", ...cors } }
+      );
+    }
+
+    const auth = request.headers.get("Authorization");
+    if (url.pathname === CANONICAL_PATH &amp;&amp; (!auth || !auth.startsWith("Bearer "))) {
+      return new Response(JSON.stringify({ error: "unauthorized" }), {
+        status: 401,
+        headers: {
+          "Content-Type": "application/json",
+          "WWW-Authenticate": `Bearer realm="mcp", resource_metadata="${RESOURCE_METADATA_URL}"`,
+          ...cors
+        }
+      });
+    }
+
+    const upstream = await handleMcp(request);
+    const merged = new Headers(upstream.headers);
+    for (const [k, v] of Object.entries(cors)) merged.set(k, v);
+    return new Response(upstream.body, { status: upstream.status, headers: merged });
+  }
+};</code></pre>
+
+    <h2>3. FastAPI / Starlette 純ASGIミドルウェア（Python）</h2>
+    <p>SSEストリーミングや <code>Mcp-Session-Id</code> ヘッダーの欠落を避けるため、<code>BaseHTTPMiddleware</code> ではなく純ASGIクラスを使用し、<code>redirect_slashes=False</code> を指定してください。</p>
+    <pre class="code-box"><code># mcp_asgi_middleware.py (FastAPI / Starlette 純ASGI・追加パッケージ不要)
+import json
+from typing import Any
+
+CANONICAL_MCP_URL = "https://mcp.example.com/mcp"
+CANONICAL_PATH = "/mcp"
+OAUTH_ISSUER = "https://auth.example.com"
+ALLOWED_ORIGINS = {"https://claude.ai", "https://yibai2175-ai.github.io"}
+
+def _cors_pairs(origin: str) -> list[tuple[bytes, bytes]]:
+    pairs = [
+        (b"access-control-allow-methods", b"GET, POST, DELETE, OPTIONS"),
+        (b"access-control-allow-headers", b"Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version"),
+        (b"access-control-expose-headers", b"Mcp-Session-Id, WWW-Authenticate, Retry-After"),
+        (b"access-control-max-age", b"86400"),
+        (b"vary", b"Origin"),
+    ]
+    if origin in ALLOWED_ORIGINS:
+        pairs.append((b"access-control-allow-origin", origin.encode("latin-1")))
+    return pairs
+
+class McpComplianceMiddleware:
+    def __init__(self, app: Any) -> None:
+        self.app = app
+
+    async def __call__(self, scope: dict[str, Any], receive: Any, send: Any) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        method = scope.get("method", "GET")
+        path = scope.get("path", "/")
+        origin = dict(scope.get("headers", [])).get(b"origin", b"").decode("latin-1")
+        cors = _cors_pairs(origin)
+
+        if path == CANONICAL_PATH + "/":
+            qs = scope.get("query_string", b"").decode("latin-1")
+            loc = CANONICAL_MCP_URL + (f"?{qs}" if qs else "")
+            await send({"type": "http.response.start", "status": 308, "headers": [(b"location", loc.encode("latin-1"))] + cors})
+            await send({"type": "http.response.body", "body": b""})
+            return
+
+        if method == "OPTIONS":
+            await send({"type": "http.response.start", "status": 204, "headers": cors})
+            await send({"type": "http.response.body", "body": b""})
+            return
+
+        if method == "GET" and path in (
+            "/.well-known/oauth-protected-resource",
+            f"/.well-known/oauth-protected-resource{CANONICAL_PATH}",
+        ):
+            body = json.dumps({
+                "resource": CANONICAL_MCP_URL,
+                "authorization_servers": [OAUTH_ISSUER],
+                "bearer_methods_supported": ["header"],
+                "scopes_supported": ["mcp:tools"],
+            }).encode("utf-8")
+            hdrs = [(b"content-type", b"application/json; charset=utf-8"), (b"cache-control", b"public, max-age=300")] + cors
+            await send({"type": "http.response.start", "status": 200, "headers": hdrs})
+            await send({"type": "http.response.body", "body": body})
+            return
+
+        async def send_with_cors(msg: dict[str, Any]) -> None:
+            if msg["type"] == "http.response.start":
+                existing = list(msg.get("headers", []))
+                keys = {k.lower() for k, _ in existing}
+                for k, v in cors:
+                    if k.lower() not in keys:
+                        existing.append((k, v))
+                msg = {**msg, "headers": existing}
+            await send(msg)
+
+        await self.app(scope, receive, send_with_cors)
+
+# 最後に登録することで最外層（認証ガードより前）に配置されます：
+# app = FastAPI(redirect_slashes=False)
+# app.add_middleware(McpComplianceMiddleware)</code></pre>
+
+    <h2>4. <code>curl -i</code> 検証＆オフラインヘッダー監査</h2>
+    <p>社内VPCやステージング環境でも、以下の出力を <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=headers"><strong>オフラインヘッダー＆PRM監査ツール（<code>?tab=headers</code>）</strong></a> に貼り付けるだけで外部送信ゼロで7項目を即時採点できます。</p>
+    <pre class="code-box"><code># 1) OPTIONSプリフライトが204＋Mcp-Session-Id公開を返すか確認
+curl -i -X OPTIONS "https://mcp.example.com/mcp" \
+  -H "Origin: https://claude.ai" \
+  -H "Access-Control-Request-Method: POST" \
+  -H "Access-Control-Request-Headers: Content-Type, Authorization, Mcp-Session-Id"
+
+# 2) /mcp/ 末尾スラッシュがHTTP 308 -> /mcp を返すか確認
+curl -i -X POST "https://mcp.example.com/mcp/" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}'
+
+# 3) 未認証OAuth POSTが401＋カンマ無しBearer resource_metadataを返すか確認
+curl -i -X POST "https://mcp.example.com/mcp" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}'
+
+# 4) RFC 9728メタデータのresource完全一致を確認
+curl -i "https://mcp.example.com/.well-known/oauth-protected-resource"
+
+# 5) 10項目自動監査プローブ（Node 22+・インストール不要）
+npx github:yibai2175-ai/mcp-rfc9728-probe "https://mcp.example.com/mcp" --markdown</code></pre>
+
+    <div class="callout callout-amber">
+      <strong>自社ドメイン・Originに合わせて即生成：</strong> 無料の <a href="https://yibai2175-ai.github.io/jp/tools/mcp-cors-308-middleware-generator/"><strong>MCP CORS / HTTP 308 / RFC 9728 ミドルウェア生成ツール（日本語UI）</strong></a> でコードを作成し、<a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=headers"><code>/playground?tab=headers</code></a> で7/7合格を確認してください。
+    </div>
+
+    <h2>最速で7/7準拠を達成する選択肢</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">無料 · ブラウザ完結</span>
+          <h3>ヘッダー監査＋ミドルウェア生成</h3>
+          <p><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=headers"><code>/playground?tab=headers</code></a> で非公開環境のヘッダーを診断し、<a href="https://yibai2175-ai.github.io/jp/tools/mcp-cors-308-middleware-generator/">日本語ツール#20</a> でコードを生成。</p>
+          <div class="price">¥0 ($0) <span>ログイン不要・外部送信ゼロ</span></div>
+        </div>
+        <a class="btn btn-accent" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=headers">?tab=headers を開く →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag tag-amber">PACK 06 · v6.0 · 22テンプレート / 66ツール</span>
+          <h3>本番MCP OAuth 2.1サーバーキット</h3>
+          <p>RFC 9728・PKCE <code>S256</code>・CORS/<code>308</code>・スモークテスト完備。<strong>全22テンプレート / 66ツール</strong>収録（USD決済）。</p>
+          <div class="price">約¥2,900 ($19) <span>コード MCP19（通常 $29 / 約¥4,400）</span></div>
+        </div>
+        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v6.0を見る →</a>
+      </div>
+
+      <div class="card card-featured">
+        <div>
+          <span class="tag tag-rose">丸ごと代行 · 48時間固定</span>
+          <h3>48h MCP準拠・移行スプリント</h3>
+          <p>既存のMCP URLまたはOpenAPI仕様をお送りいただくだけで、<strong>7/7合格済みリポジトリ</strong>と検証ログを48時間以内に納品します。</p>
+          <div class="price">約¥22,500 ($149) <span>固定スコープ・USD決済</span></div>
+        </div>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/tzjabr">48hスプリントを予約 →</a>
+      </div>
+    </div>
+
+    <h2>よくある質問（FAQ）</h2>
+    <div class="faq-item">
+      <h3>なぜ84.6%の本番MCPサーバーが <code>Mcp-Session-Id</code> 検査に落ちるのですか？</h3>
+      <p>52社実測で <code>44/52社（84.6%）</code>、OAuthでは <code>37/40社（92.5%）</code> が <code>Access-Control-Expose-Headers</code> に <code>Mcp-Session-Id</code> を含めていません。ブラウザは明示公開されないヘッダーを読めないためです。</p>
+    </div>
+    <div class="faq-item">
+      <h3><code>/mcp/</code> でHTTP <code>301/307/200</code> ではなく <code>308</code> を使う理由は？</h3>
+      <p><code>301/302</code>はPOST本文を失う恐れがあり、<code>307</code>は一時転送、<code>200</code>二重応答はRFC 9728のresource同一性を破壊します。<code>HTTP 308</code>はPOSTメソッドと本文を保持したまま正規URIへ恒久誘導できます。</p>
+    </div>
+    <div class="faq-item">
+      <h3>VPC内やステージング環境の非公開サーバーもチェックできますか？</h3>
+      <p>はい。<code>curl -i</code> の結果を <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=headers"><code>/playground?tab=headers</code></a> に貼るだけで、データを外部送信せずブラウザ内で7項目を採点できます。</p>
+    </div>
+    <div class="faq-item">
+      <h3>Pack 06 v6.0（$19）と48時間代行（$149）はどう選べばよいですか？</h3>
+      <p>自社実装を加速したいなら <a href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v6.0（約¥2,900）</a>、修正・テスト・CI証跡まで丸ごと任せたいなら <a href="https://yibai4.gumroad.com/l/tzjabr">48h代行スプリント（約¥22,500）</a> をご選択ください。</p>
+    </div>
+
+    <h2>関連ガイド・ツール</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/jp/reports/mcp-2026-compliance-benchmark/">52社実測ベンチマーク（日本語） →</a>
+      <a class="pill-link" href="https://yibai2175-ai.github.io/jp/tools/mcp-cors-308-middleware-generator/">CORS / 308 ミドルウェア生成 →</a>
+      <a class="pill-link" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=headers">オフラインヘッダー監査 →</a>
+      <a class="pill-link" href="/jp/guides/custom-gpt-actions-to-oauth21-mcp/">Custom GPT → OAuth 2.1 MCP移行ガイド →</a>
+      <a class="pill-link" href="/jp/tools/rfc9728-generator/">RFC 9728 JSON生成ツール →</a>
+      <a class="pill-link" href="/guides/fix-mcp-session-id-cors-308/" hreflang="en" lang="en">English Guide →</a>
+    </div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>お問い合わせ: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/jp/">JPハブ</a> · <a href="/jp/tools/">日本語ツール20種</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

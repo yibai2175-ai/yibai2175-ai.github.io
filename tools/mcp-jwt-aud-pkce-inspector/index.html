@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MCP OAuth 2.1 JWT aud / iss / scope &amp; PKCE S256 Inspector | ActionBridge Labs</title>
+  <meta name="description" content="100% client-side, offline synthetic JWT decoder &amp; RFC 8707 aud/iss/scope validator for MCP OAuth 2.1 servers. Catch trailing-slash aud mismatches, token passthrough, expired exp/nbf, missing mcp:tools:call scope, and verify Web Crypto PKCE S256 challenges. Includes Node 22 &amp; Python FastAPI snippets." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/tools/mcp-jwt-aud-pkce-inspector/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/tools/mcp-jwt-aud-pkce-inspector/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/tools/mcp-jwt-aud-pkce-inspector/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/tools/mcp-jwt-aud-pkce-inspector/" />
+  <meta property="og:site_name" content="Yibai Studio x ActionBridge Labs" />
+  <meta property="og:title" content="MCP OAuth 2.1 JWT aud / iss / scope &amp; PKCE S256 Inspector" />
+  <meta property="og:description" content="Offline synthetic JWT decoder, RFC 8707 exact aud vs canonical MCP resource validator, 5 one-click Auth0/WorkOS presets, live Web Crypto PKCE S256 verifier, and copyable Node 22 / Python FastAPI snippets." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/tools/mcp-jwt-aud-pkce-inspector/" />
+  <meta property="og:image" content="https://yibai2175-ai.github.io/assets/og/og-tools-en.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MCP OAuth 2.1 JWT aud / iss / scope &amp; PKCE S256 Inspector | ActionBridge Labs" />
+  <meta name="twitter:description" content="Free offline JWT claim validator (RFC 8707 aud, iss, exp/nbf, scope) &amp; Web Crypto PKCE S256 inspector for MCP servers. Zero data leaves your browser." />
+  <meta name="twitter:image" content="https://yibai2175-ai.github.io/assets/og/og-tools-en.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "MCP OAuth 2.1 JWT aud / iss / scope & PKCE S256 Inspector",
+    "url": "https://yibai2175-ai.github.io/tools/mcp-jwt-aud-pkce-inspector/",
+    "inLanguage": "en",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web Browser",
+    "browserRequirements": "Requires JavaScript and Web Crypto API",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "100% client-side offline synthetic JWT decoder and RFC 8707 validator for MCP OAuth 2.1 servers. Checks JWT 3-segment structure and non-none alg, exact aud match against canonical MCP resource URL (catching trailing-slash mismatches and token passthrough), iss match, exp/nbf validity with clock-skew tolerance or deterministic reference timestamp, required scope coverage, live Web Crypto PKCE S256 derivation and verification, and copyable Node 22 and Python FastAPI verification snippets.",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio x ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "featureList": [
+      "Offline synthetic Base64URL JWT header and payload decoder (zero network calls)",
+      "6-point RFC 8707 validator: 3-segment non-none alg, exact aud vs canonical MCP resource, iss match, exp with clock skew, nbf validity, and required scope",
+      "5 one-click synthetic presets: Valid Auth0, Trailing-Slash aud Bug, Token Passthrough Wrong aud, Missing Scope, and Valid WorkOS AuthKit",
+      "Deterministic reference clock or live system clock toggle with configurable skew tolerance",
+      "Live Web Crypto SHA-256 PKCE S256 code_verifier generator, code_challenge derivation, and match checker",
+      "Copyable Node 22 (jose) and Python FastAPI (PyJWT) verification snippets synced to current inputs"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Does this inspector verify cryptographic JWT signatures or send tokens to a server?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. It runs 100% locally in browser memory with zero network calls and does not perform JWKS signature verification. Use synthetic test tokens only and never paste live production secrets or bearer tokens into any browser tool. Verify signatures server-side using the generated Node 22 (jose) or Python FastAPI (PyJWT) snippets."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why does a trailing slash in the JWT aud claim break MCP OAuth 2.1 validation?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "RFC 8707 and the MCP authorization specification require exact URI matching between the access token's aud claim and the server's canonical resource identifier published in RFC 9728 metadata. If your PRM declares https://mcp.example.com/mcp while the token contains https://mcp.example.com/mcp/, strict string comparison rejects the token with 401/403."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is the MCP token passthrough vulnerability?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Token passthrough (confused deputy) occurs when an MCP server accepts an access token minted for a different downstream API audience and forwards it without verifying aud equals the MCP server's own canonical resource URL. Strict RFC 8707 aud validation rejects foreign audiences before invoking any tool handler."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How does Web Crypto PKCE S256 derivation work in this tool?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Per RFC 7636, the client generates a 43-to-128 character cryptographically random code_verifier using crypto.getRandomValues, encodes it as UTF-8, hashes it with crypto.subtle.digest('SHA-256', ...), and Base64URL-encodes the 32-byte digest without padding to produce code_challenge for code_challenge_method=S256."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    html, body { max-width:100%; overflow-x:clip; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.58; min-height:100vh; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code, pre { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; overflow-wrap:anywhere; }
+    code { font-size:0.9em; color:#bae6fd; }
+    .wrap { max-width:1140px; margin:0 auto; padding:32px 20px 68px; min-width:0; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:26px; border-bottom:1px solid var(--border); padding-bottom:14px; }
+    .brand { font-weight:800; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12.5px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.11em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(24px,3.9vw,38px); line-height:1.18; margin:8px 0 12px; max-width:920px; color:#fff; }
+    h2 { font-size:20px; margin:34px 0 12px; color:#fff; border-bottom:1px solid var(--border); padding-bottom:7px; }
+    h3 { font-size:15.5px; margin:0 0 4px; color:#fff; }
+    .lead { color:var(--muted); font-size:15.8px; max-width:850px; margin:0 0 16px; }
+    .badge-row { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px; }
+    .badge { display:inline-block; padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .b-emerald { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.38); }
+    .b-amber { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.45); }
+    .b-cyan { background:#0e2545; color:var(--cyan); border:1px solid rgba(56,189,248,0.38); }
+    .safety-note { background:#211706; border:1px solid rgba(245,158,11,0.48); border-left:4px solid var(--amber); border-radius:11px; padding:11px 14px; font-size:12.8px; color:#fde68a; margin:0 0 22px; overflow-wrap:anywhere; }
+    .tool-layout { display:grid; grid-template-columns:minmax(min(220px, 100%), 410px) minmax(0, 1fr); gap:20px; align-items:start; }
+    @media (max-width:920px) { .tool-layout { grid-template-columns:minmax(0, 1fr); } }
+    .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:14px; padding:20px; min-width:0; max-width:100%; }
+    .panel-sticky { position:sticky; top:16px; }
+    @media (max-width:920px) { .panel-sticky { position:static; } }
+    .section-lbl { font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.09em; text-transform:uppercase; color:var(--muted); margin:0 0 8px; display:block; }
+    .preset-grid { display:flex; flex-wrap:wrap; gap:7px; margin:0 0 16px; }
+    .preset-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:9px; padding:7px 10px; font-size:11.8px; font-weight:700; cursor:pointer; font-family:inherit; max-width:100%; overflow-wrap:anywhere; text-align:left; }
+    .preset-btn:hover { border-color:var(--cyan); color:#fff; }
+    .preset-btn.active { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .field { margin-bottom:13px; min-width:0; }
+    .field label { display:block; font-size:12.5px; font-weight:700; color:#e2e8f0; margin-bottom:5px; }
+    input[type="text"], input[type="url"], input[type="number"], textarea { width:100%; max-width:100%; min-width:0; padding:10px 11px; border-radius:9px; border:1px solid var(--border); background:#030a18; color:#f8fafc; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.2px; outline:none; }
+    textarea { resize:vertical; min-height:112px; line-height:1.45; word-break:break-all; overflow-wrap:anywhere; }
+    input[type="text"]:focus, input[type="url"]:focus, input[type="number"]:focus, textarea:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(56,189,248,0.16); }
+    .field-hint { font-size:11.5px; color:var(--muted); margin-top:4px; line-height:1.45; overflow-wrap:anywhere; }
+    .clock-row { display:grid; grid-template-columns:minmax(0, 1fr) 92px; gap:8px; align-items:end; }
+    @media (max-width:360px) { .clock-row { grid-template-columns:minmax(0, 1fr); } }
+    .btn-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; max-width:100%; min-width:0; padding:8px 13px; border-radius:9px; font-weight:700; font-size:12.5px; border:1px solid var(--border); color:#fff; background:var(--panel-alt); cursor:pointer; font-family:inherit; text-decoration:none; text-align:center; overflow-wrap:anywhere; }
+    .btn:hover { border-color:var(--cyan); text-decoration:none; }
+    .btn-sm { padding:6px 10px; font-size:11.5px; border-radius:8px; }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-emerald { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-copied { background:#06281e; color:var(--emerald); border-color:var(--emerald); }
+    .outputs { display:grid; gap:16px; min-width:0; }
+    .status-banner { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-top:3px solid var(--emerald); border-radius:14px; padding:16px 18px; min-width:0; }
+    .status-banner.is-warn { border-top-color:var(--amber); }
+    .status-banner.is-fail { border-top-color:var(--rose); }
+    .score-num { font-size:28px; font-weight:900; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--emerald); line-height:1.1; }
+    .status-banner.is-warn .score-num { color:var(--amber); }
+    .status-banner.is-fail .score-num { color:var(--rose); }
+    .status-text { min-width:0; flex:1 1 180px; }
+    .status-title { font-size:15px; font-weight:800; color:#fff; overflow-wrap:anywhere; }
+    .status-sub { font-size:12px; color:var(--muted); margin-top:2px; overflow-wrap:anywhere; }
+    .out-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; min-width:0; max-width:100%; }
+    .out-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
+    .out-meta { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--muted); overflow-wrap:anywhere; margin-top:2px; }
+    .code-box { margin:0; max-width:100%; background:#030a18; border:1px solid var(--border); border-radius:10px; padding:12px 14px; font-size:11.8px; line-height:1.5; color:#bae6fd; white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word; max-height:360px; overflow-y:auto; }
+    .code-box.emerald-box { color:#6ee7b7; border-color:rgba(52,211,153,0.4); }
+    .decode-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap:12px; min-width:0; }
+    .tabs { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px; }
+    .tab-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:9px; padding:7px 12px; font-size:12px; font-weight:700; cursor:pointer; font-family:inherit; max-width:100%; }
+    .tab-btn:hover { border-color:var(--cyan); color:#fff; }
+    .tab-btn.active { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .chk-list { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+    .chk-item { display:flex; align-items:flex-start; gap:9px; background:#030a18; border:1px solid var(--border); border-radius:9px; padding:9px 11px; min-width:0; overflow-wrap:anywhere; font-size:12.5px; }
+    .chk-item.pass { border-color:rgba(52,211,153,0.35); }
+    .chk-item.warn { border-color:rgba(245,158,11,0.45); background:#1a1306; }
+    .chk-item.fail { border-color:rgba(251,113,133,0.5); background:#1d0b14; }
+    .pill { flex-shrink:0; display:inline-block; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:6px; min-width:46px; text-align:center; }
+    .pill-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.45); }
+    .pill-warn { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.5); }
+    .pill-fail { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.55); }
+    .chk-body { min-width:0; flex:1 1 auto; }
+    .chk-body strong { color:#fff; display:block; font-size:12.5px; }
+    .chk-body span { color:var(--muted); font-size:11.8px; overflow-wrap:anywhere; }
+    .pkce-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap:16px; min-width:0; }
+    .pkce-status { margin-top:10px; padding:10px 12px; border-radius:10px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; font-weight:700; border:1px solid var(--border); background:#030a18; color:var(--muted); overflow-wrap:anywhere; }
+    .pkce-status.match { background:#06281e; color:var(--emerald); border-color:rgba(52,211,153,0.5); }
+    .pkce-status.mismatch { background:#2e0f1c; color:#fecdd3; border-color:rgba(251,113,133,0.55); }
+    .pkce-status.warn { background:#2a1d06; color:#fde68a; border-color:rgba(245,158,11,0.5); }
+    .cta-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap:14px; margin-top:14px; }
+    .cta-card { background:linear-gradient(160deg,#12203f 0%,#0b152a 100%); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; min-width:0; overflow-wrap:anywhere; }
+    .cta-card.featured { border-color:rgba(245,158,11,0.6); }
+    .cta-card p { margin:5px 0 0; font-size:13px; color:var(--muted); }
+    .tag { display:inline-block; font-size:10.5px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:7px; }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    details.faq { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin-bottom:10px; }
+    details.faq summary { font-weight:700; color:#fff; cursor:pointer; font-size:14.5px; }
+    details.faq p { margin:8px 0 0; color:var(--muted); font-size:13.5px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:9px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 13px; font-size:12.5px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    .note-inline { font-size:12px; color:var(--muted); margin-top:7px; overflow-wrap:anywhere; }
+    footer { margin-top:46px; padding-top:18px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:560px) {
+      .wrap { padding:20px 14px 48px; }
+      .panel, .out-card, .status-banner, .cta-card { padding:14px; }
+      .code-box { font-size:11px; padding:10px 11px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio x ActionBridge Labs</a>
+      <nav aria-label="Primary navigation">
+        <a href="/">Hub</a>
+        <a href="/tools/">24 Free Tools</a>
+        <a href="/tools/rfc9728-prm-json-generator/">Tool #23 PRM</a>
+        <a href="/reports/mcp-2026-compliance-benchmark/">52-Server Benchmark</a>
+        <a href="/jp/tools/mcp-jwt-aud-pkce-inspector/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/tools/">Tools</a> / MCP OAuth 2.1 JWT aud / iss / scope &amp; PKCE S256 Inspector</div>
+
+    <div class="kicker">Tool #24 · RFC 8707 &amp; PKCE S256 · Zero Backend · 24/24 EN/JP Parity</div>
+    <h1>MCP OAuth 2.1 JWT <code>aud</code> / <code>iss</code> / <code>scope</code> &amp; PKCE <code>S256</code> Inspector</h1>
+    <p class="lead">
+      Offline synthetic JWT decoder and 6-point RFC 8707 claim validator for remote Streamable HTTP MCP servers. Catch trailing-slash <code>aud</code> mismatches, token passthrough (wrong audience), issuer drift, expired <code>exp</code>/<code>nbf</code> claims, and missing <code>mcp:tools:call</code> scopes—plus derive and verify live <strong>Web Crypto PKCE <code>S256</code></strong> pairs and export <strong>Node 22</strong> or <strong>Python FastAPI</strong> verification snippets.
+    </p>
+    <div class="badge-row">
+      <span class="badge b-emerald">100% Client-Side · Zero Network Calls</span>
+      <span class="badge b-cyan">5 Synthetic Presets · 6-Point RFC 8707</span>
+      <span class="badge b-amber">Live Web Crypto PKCE S256 · Node 22 &amp; FastAPI</span>
+    </div>
+    <div class="safety-note" role="note">
+      <strong>Offline Synthetic JWT Decoder:</strong> Decodes Base64URL header &amp; payload purely in browser memory with <strong>zero cryptographic signature verification</strong> and zero server uploads. Never paste real production access tokens, refresh tokens, or secrets.
+    </div>
+
+    <main class="tool-layout">
+      <section class="panel panel-sticky" aria-label="JWT validation inputs">
+        <span class="section-lbl">1. Synthetic JWT Presets (1-Click)</span>
+        <div class="preset-grid" role="group" aria-label="Synthetic JWT presets">
+          <button type="button" class="preset-btn active" data-preset="valid_auth0">Valid Auth0</button>
+          <button type="button" class="preset-btn" data-preset="trailing_slash_aud">Trailing-Slash aud Bug</button>
+          <button type="button" class="preset-btn" data-preset="wrong_aud_passthrough">Token Passthrough Wrong aud</button>
+          <button type="button" class="preset-btn" data-preset="missing_scope">Missing Scope</button>
+          <button type="button" class="preset-btn" data-preset="valid_workos">Valid WorkOS AuthKit</button>
+        </div>
+
+        <div class="field">
+          <label for="inp-resource">Canonical MCP <code>resource</code> URL (RFC 8707)</label>
+          <input id="inp-resource" type="url" value="https://mcp.example.com/mcp" autocomplete="off" spellcheck="false" />
+          <div class="field-hint">Exact URL published in <code>/.well-known/oauth-protected-resource</code> (no trailing slash).</div>
+        </div>
+
+        <div class="field">
+          <label for="inp-issuer">Expected Issuer URL (<code>iss</code>)</label>
+          <input id="inp-issuer" type="url" value="https://your-tenant.us.auth0.com/" autocomplete="off" spellcheck="false" />
+          <div class="field-hint">Must match <code>payload.iss</code> verbatim (Auth0 includes trailing <code>/</code>; WorkOS does not).</div>
+        </div>
+
+        <div class="field">
+          <label for="inp-scope">Required Scope(s)</label>
+          <input id="inp-scope" type="text" value="mcp:tools:call" autocomplete="off" spellcheck="false" />
+          <div class="field-hint">Space- or comma-separated. Checked against <code>scope</code>, <code>scp</code>, and <code>permissions</code> claims.</div>
+        </div>
+
+        <div class="field">
+          <span class="section-lbl">Timestamp Mode &amp; Clock Skew</span>
+          <div class="clock-row">
+            <div class="btn-row" style="margin-top:0;">
+              <button type="button" class="btn btn-sm btn-primary" id="btn-clock-ref">Deterministic (2026-12-22Z)</button>
+              <button type="button" class="btn btn-sm" id="btn-clock-live">Live Clock</button>
+            </div>
+            <div>
+              <label for="inp-skew" style="margin-bottom:3px;font-size:11.5px;">Skew (s)</label>
+              <input id="inp-skew" type="number" min="0" max="3600" value="60" />
+            </div>
+          </div>
+          <div class="field-hint" id="clock-hint">Evaluating against fixed reference: 2026-12-22T09:00:00Z (1797930000).</div>
+        </div>
+
+        <div class="field" style="margin-bottom:0;">
+          <label for="inp-jwt">Offline Synthetic JWT (<code>header.payload.signature</code>)</label>
+          <textarea id="inp-jwt" spellcheck="false" autocomplete="off" aria-label="Synthetic JWT token input"></textarea>
+          <div class="field-hint">Signature segment is never transmitted or cryptographically verified in this offline inspector.</div>
+        </div>
+      </section>
+
+      <div class="outputs">
+        <section id="status-banner" class="status-banner" aria-live="polite">
+          <div class="status-text">
+            <div class="status-title" id="status-title">RFC 8707 JWT Checks Passed</div>
+            <div class="status-sub" id="status-sub">Preset: Valid Auth0 · Reference clock 2026-12-22T09:00:00Z</div>
+          </div>
+          <div class="score-num" id="score-num">6/6</div>
+        </section>
+
+        <section class="out-card">
+          <div class="out-head">
+            <div>
+              <h3>1. 6-Point RFC 8707 &amp; Claim Validation</h3>
+              <div class="out-meta">Evaluated live against canonical MCP resource, issuer, clock, and scope</div>
+            </div>
+          </div>
+          <ul class="chk-list" id="checklist"></ul>
+        </section>
+
+        <section class="out-card">
+          <div class="out-head">
+            <div>
+              <h3>2. Decoded Header &amp; Payload (Base64URL)</h3>
+              <div class="out-meta" id="decode-meta">3 segments decoded locally · signature not verified offline</div>
+            </div>
+            <button type="button" class="btn btn-sm" id="btn-copy-payload">Copy Payload JSON</button>
+          </div>
+          <div class="decode-grid">
+            <div>
+              <span class="section-lbl">Header</span>
+              <pre class="code-box" id="out-header"></pre>
+            </div>
+            <div>
+              <span class="section-lbl">Payload</span>
+              <pre class="code-box emerald-box" id="out-payload"></pre>
+            </div>
+          </div>
+          <div class="note-inline" id="sig-note">Signature segment: synthetic placeholder (verify JWKS signatures strictly on your server).</div>
+        </section>
+
+        <section class="out-card">
+          <div class="out-head">
+            <div>
+              <h3>3. Server-Side Verification Snippets</h3>
+              <div class="out-meta" id="snippet-meta">Node 22 (jose — jwt-verify-mcp.mjs)</div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-copy-snippet">Copy Snippet</button>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Backend verification stack">
+            <button type="button" class="tab-btn active" data-snippet="node">Node 22 (jose)</button>
+            <button type="button" class="tab-btn" data-snippet="fastapi">Python FastAPI (PyJWT)</button>
+          </div>
+          <pre class="code-box" id="out-snippet"></pre>
+        </section>
+      </div>
+    </main>
+
+    <h2>Live Web Crypto PKCE <code>S256</code> Generator &amp; Verifier (RFC 7636)</h2>
+    <section class="out-card" id="pkce-section" aria-label="PKCE S256 generator and verifier">
+      <div class="out-head">
+        <div>
+          <h3>Client-Side SHA-256 <code>code_verifier</code> &rarr; <code>code_challenge</code></h3>
+          <div class="out-meta">Uses <code>crypto.subtle.digest('SHA-256', ...)</code> + unpadded Base64URL encoding</div>
+        </div>
+        <div class="btn-row" style="margin-top:0;">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-gen-pkce">Generate Random Verifier</button>
+          <button type="button" class="btn btn-emerald btn-sm" id="btn-sync-pkce">Use Derived as Expected</button>
+          <button type="button" class="btn btn-sm" id="btn-break-pkce">Test Mismatch</button>
+        </div>
+      </div>
+
+      <div class="pkce-grid">
+        <div class="field" style="margin-bottom:0;">
+          <label for="inp-pkce-verifier"><code>code_verifier</code> (43–128 chars, RFC 7636 unreserved)</label>
+          <input id="inp-pkce-verifier" type="text" value="dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk" autocomplete="off" spellcheck="false" />
+          <div class="field-hint" id="pkce-verifier-meta">Length: 43 chars (valid RFC 7636 range: 43–128). Default is the RFC 7636 Appendix B test vector.</div>
+        </div>
+
+        <div class="field" style="margin-bottom:0;">
+          <label for="inp-pkce-expected">Expected <code>code_challenge</code> (from Authorization Request)</label>
+          <input id="inp-pkce-expected" type="text" value="E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM" autocomplete="off" spellcheck="false" />
+          <div class="field-hint">Compare the SHA-256 digest of <code>code_verifier</code> against the client's <code>code_challenge</code>.</div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <div class="out-head" style="margin-bottom:6px;">
+          <span class="section-lbl" style="margin:0;">Derived <code>code_challenge</code> (<code>code_challenge_method=S256</code>)</span>
+          <button type="button" class="btn btn-sm" id="btn-copy-challenge">Copy Challenge</button>
+        </div>
+        <pre class="code-box emerald-box" id="out-pkce-challenge" style="max-height:80px;"></pre>
+        <div id="pkce-status" class="pkce-status" role="status" aria-live="polite">Computing SHA-256 via Web Crypto...</div>
+      </div>
+    </section>
+
+    <h2>Next Steps: Generate PRM Metadata or Audit Live Headers</h2>
+    <div class="cta-grid">
+      <div class="cta-card">
+        <div>
+          <span class="tag tag-cyan">TOOL #23 · RFC 9728 PRM</span>
+          <h3>Generate PRM JSON &amp; 401 Header</h3>
+          <p>Author exact <code>/.well-known/oauth-protected-resource/mcp</code> metadata and comma-bug-free <code>WWW-Authenticate: Bearer resource_metadata="..."</code> headers for 5 IdPs.</p>
+        </div>
+        <a class="btn btn-primary" href="/tools/rfc9728-prm-json-generator/">Open Tool #23 PRM Generator &rarr;</a>
+      </div>
+      <div class="cta-card">
+        <div>
+          <span class="tag tag-emerald">LIVE WORKBENCH · TABS 4 &amp; 5</span>
+          <h3>Audit Real Headers &amp; Sprint Scope</h3>
+          <p>Paste staging <code>curl -i</code> headers into <code>/playground?tab=headers</code> offline or scope migration readiness in <code>/playground?tab=sprint</code>.</p>
+        </div>
+        <div class="btn-row" style="margin-top:0;">
+          <a class="btn btn-emerald btn-sm" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=headers">/playground?tab=headers &rarr;</a>
+          <a class="btn btn-sm" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=sprint">?tab=sprint &rarr;</a>
+        </div>
+      </div>
+      <div class="cta-card featured">
+        <div>
+          <span class="tag tag-amber">PACK 06 v6.0 · PROMO: MCP19</span>
+          <h3>22 Production MCP OAuth 2.1 Templates</h3>
+          <p>Node 22 + Cloudflare Worker starters with RFC 9728 PRM, strict <code>aud</code>/<code>iss</code>/<code>scope</code> checks, PKCE <code>S256</code>, and CORS/308 fixes (<code>$19 w/ MCP19</code>, reg. $29).</p>
+        </div>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 ($19 w/ MCP19) &rarr;</a>
+      </div>
+      <div class="cta-card">
+        <div>
+          <span class="tag tag-emerald">DONE-FOR-YOU · 48H SPRINT</span>
+          <h3>$149 48h MCP Compliance Sprint</h3>
+          <p>Send us your failing MCP server URL or Custom GPT. Receive a verified OAuth 2.1, RFC 9728, PKCE <code>S256</code>, CORS &amp; HTTP 308 hardened repository in 48 hours.</p>
+        </div>
+        <a class="btn" href="https://yibai4.gumroad.com/l/tzjabr">Book $149 48h Sprint &rarr;</a>
+      </div>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    <details class="faq" open>
+      <summary>Does this inspector verify cryptographic JWT signatures or send tokens to a server?</summary>
+      <p>No. It runs 100% locally in browser memory with zero network calls and does not perform JWKS signature verification. Use synthetic test tokens only and never paste live production secrets. Always verify signatures server-side using the Node 22 (<code>jose</code>) or Python FastAPI (<code>PyJWT</code>) snippets above.</p>
+    </details>
+    <details class="faq">
+      <summary>Why does a trailing slash in the JWT <code>aud</code> claim break MCP OAuth 2.1 validation?</summary>
+      <p>RFC 8707 and the MCP authorization spec require exact URI matching between <code>payload.aud</code> and the canonical <code>resource</code> URL in your RFC 9728 metadata. A mismatch like <code>https://mcp.example.com/mcp/</code> vs <code>https://mcp.example.com/mcp</code> rejects valid logins with HTTP <code>401</code>/<code>403</code>.</p>
+    </details>
+    <details class="faq">
+      <summary>What is the MCP token passthrough vulnerability?</summary>
+      <p>Token passthrough (confused deputy) happens when an MCP server accepts an access token minted for a different API audience and forwards it downstream. Exact RFC 8707 <code>aud</code> validation stops foreign tokens before any tool executes.</p>
+    </details>
+    <details class="faq">
+      <summary>How does Web Crypto PKCE <code>S256</code> derivation work in this tool?</summary>
+      <p>Per RFC 7636, a 43–128 character random <code>code_verifier</code> is created with <code>crypto.getRandomValues</code>, UTF-8 encoded, hashed via <code>crypto.subtle.digest('SHA-256', ...)</code>, and Base64URL-encoded without padding to derive <code>code_challenge</code>.</p>
+    </details>
+
+    <h2>Related Tools &amp; Guides</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/tools/rfc9728-prm-json-generator/">Tool #23: RFC 9728 PRM Generator &rarr;</a>
+      <a class="pill-link" href="/tools/oauth21-pkce-s256-generator/">Tool #8: OAuth 2.1 Auth URL Builder &rarr;</a>
+      <a class="pill-link" href="/tools/mcp-cors-308-middleware-generator/">Tool #20: CORS &amp; HTTP 308 Middleware &rarr;</a>
+      <a class="pill-link" href="/tools/mcp-tool-poisoning-scanner/">Tool #22: Tool-Poisoning Scanner &rarr;</a>
+      <a class="pill-link" href="/reports/mcp-2026-compliance-benchmark/">52-Server Benchmark Report &rarr;</a>
+      <a class="pill-link" href="/tools/">All 24 Free Tools &rarr;</a>
+      <a class="pill-link" href="/jp/tools/mcp-jwt-aud-pkce-inspector/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;&#29256; &rarr;</a>
+    </div>
+
+    <footer>
+      <span>&copy; 2026 Yibai Studio x ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · 100% Client-Side · Offline Synthetic Decoder</span>
+    </footer>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    var REF_NOW = 1797930000; // 2026-12-22T09:00:00Z
+    var REF_IAT = 1797926400; // 2026-12-22T08:00:00Z
+    var REF_EXP = 1797969600; // 2026-12-22T20:00:00Z
+    var SYNTH_SIG = "SYNTHETIC_OFFLINE_DEMO_SIG_NOT_VERIFIED";
+
+    function utf8ToBase64Url(str) {
+      var bytes = new TextEncoder().encode(str);
+      var bin = "";
+      for (var i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+    }
+
+    function bytesToBase64Url(bytes) {
+      var bin = "";
+      for (var i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+    }
+
+    function base64UrlToUtf8(b64u) {
+      if (!/^[A-Za-z0-9\-_]*$/.test(b64u)) {
+        throw new Error("Invalid Base64URL characters");
+      }
+      var pad = b64u.length % 4;
+      var b64 = b64u.replace(/-/g, "+").replace(/_/g, "/");
+      if (pad === 2) b64 += "==";
+      else if (pad === 3) b64 += "=";
+      else if (pad === 1) throw new Error("Invalid Base64URL length");
+      var bin = atob(b64);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    }
+
+    function makeSyntheticJwt(header, payload) {
+      return utf8ToBase64Url(JSON.stringify(header)) + "." + utf8ToBase64Url(JSON.stringify(payload)) + "." + SYNTH_SIG;
+    }
+
+    var PRESETS = {
+      valid_auth0: {
+        label: "Valid Auth0",
+        resource: "https://mcp.example.com/mcp",
+        issuer: "https://your-tenant.us.auth0.com/",
+        requiredScope: "mcp:tools:call",
+        header: { alg: "RS256", typ: "JWT", kid: "auth0-synth-2026-01" },
+        payload: {
+          iss: "https://your-tenant.us.auth0.com/",
+          sub: "auth0|synthetic-mcp-user",
+          aud: "https://mcp.example.com/mcp",
+          iat: REF_IAT,
+          nbf: REF_IAT,
+          exp: REF_EXP,
+          azp: "mcp-claude-code-client",
+          scope: "openid profile mcp:tools:read mcp:tools:call"
+        }
+      },
+      trailing_slash_aud: {
+        label: "Trailing-Slash aud Bug",
+        resource: "https://mcp.example.com/mcp",
+        issuer: "https://your-tenant.us.auth0.com/",
+        requiredScope: "mcp:tools:call",
+        header: { alg: "RS256", typ: "JWT", kid: "auth0-synth-2026-01" },
+        payload: {
+          iss: "https://your-tenant.us.auth0.com/",
+          sub: "auth0|synthetic-mcp-user",
+          aud: "https://mcp.example.com/mcp/",
+          iat: REF_IAT,
+          nbf: REF_IAT,
+          exp: REF_EXP,
+          scope: "openid profile mcp:tools:read mcp:tools:call"
+        }
+      },
+      wrong_aud_passthrough: {
+        label: "Token Passthrough Wrong aud",
+        resource: "https://mcp.example.com/mcp",
+        issuer: "https://your-tenant.us.auth0.com/",
+        requiredScope: "mcp:tools:call",
+        header: { alg: "RS256", typ: "JWT", kid: "auth0-synth-2026-01" },
+        payload: {
+          iss: "https://your-tenant.us.auth0.com/",
+          sub: "auth0|synthetic-mcp-user",
+          aud: "https://api.downstream.example.com/v1",
+          iat: REF_IAT,
+          nbf: REF_IAT,
+          exp: REF_EXP,
+          scope: "openid profile mcp:tools:read mcp:tools:call"
+        }
+      },
+      missing_scope: {
+        label: "Missing Scope",
+        resource: "https://mcp.example.com/mcp",
+        issuer: "https://your-tenant.us.auth0.com/",
+        requiredScope: "mcp:tools:call",
+        header: { alg: "RS256", typ: "JWT", kid: "auth0-synth-2026-01" },
+        payload: {
+          iss: "https://your-tenant.us.auth0.com/",
+          sub: "auth0|synthetic-readonly-user",
+          aud: "https://mcp.example.com/mcp",
+          iat: REF_IAT,
+          nbf: REF_IAT,
+          exp: REF_EXP,
+          scope: "openid profile mcp:tools:read"
+        }
+      },
+      valid_workos: {
+        label: "Valid WorkOS AuthKit",
+        resource: "https://mcp.example.com/mcp",
+        issuer: "https://your-app.authkit.app",
+        requiredScope: "mcp:tools:call",
+        header: { alg: "RS256", typ: "JWT", kid: "workos-synth-2026-01" },
+        payload: {
+          iss: "https://your-app.authkit.app",
+          sub: "user_01SYNTHETICWORKOS",
+          aud: ["https://mcp.example.com/mcp"],
+          iat: REF_IAT,
+          nbf: REF_IAT,
+          exp: REF_EXP,
+          sid: "session_synth_01",
+          scope: "openid profile mcp:tools:read mcp:tools:call"
+        }
+      }
+    };
+
+    var activePreset = "valid_auth0";
+    var clockMode = "ref"; // "ref" | "live"
+    var activeSnippet = "node";
+    var lastPayloadText = "";
+    var lastSnippetText = "";
+    var lastDerivedChallenge = "";
+
+    var elResource = document.getElementById("inp-resource");
+    var elIssuer = document.getElementById("inp-issuer");
+    var elScope = document.getElementById("inp-scope");
+    var elSkew = document.getElementById("inp-skew");
+    var elJwt = document.getElementById("inp-jwt");
+    var elClockHint = document.getElementById("clock-hint");
+    var btnClockRef = document.getElementById("btn-clock-ref");
+    var btnClockLive = document.getElementById("btn-clock-live");
+    var elBanner = document.getElementById("status-banner");
+    var elStatusTitle = document.getElementById("status-title");
+    var elStatusSub = document.getElementById("status-sub");
+    var elScoreNum = document.getElementById("score-num");
+    var elChecklist = document.getElementById("checklist");
+    var elDecodeMeta = document.getElementById("decode-meta");
+    var elOutHeader = document.getElementById("out-header");
+    var elOutPayload = document.getElementById("out-payload");
+    var elSigNote = document.getElementById("sig-note");
+    var elSnippetMeta = document.getElementById("snippet-meta");
+    var elOutSnippet = document.getElementById("out-snippet");
+
+    var elPkceVerifier = document.getElementById("inp-pkce-verifier");
+    var elPkceExpected = document.getElementById("inp-pkce-expected");
+    var elPkceVerifierMeta = document.getElementById("pkce-verifier-meta");
+    var elOutPkceChallenge = document.getElementById("out-pkce-challenge");
+    var elPkceStatus = document.getElementById("pkce-status");
+
+    function isoUtc(sec) {
+      return new Date(sec * 1000).toISOString().replace(".000Z", "Z");
+    }
+
+    function parseScopesFromPayload(payload) {
+      var list = [];
+      var seen = {};
+      function add(val) {
+        if (!val) return;
+        if (Array.isArray(val)) {
+          val.forEach(function (v) { add(String(v)); });
+          return;
+        }
+        String(val).split(/[\s,]+/).forEach(function (tok) {
+          var t = tok.trim();
+          if (t && !seen[t]) {
+            seen[t] = true;
+            list.push(t);
+          }
+        });
+      }
+      if (payload && typeof payload === "object") {
+        add(payload.scope);
+        add(payload.scp);
+        add(payload.permissions);
+      }
+      return list;
+    }
+
+    function buildNodeSnippet(resource, issuer, reqScopes) {
+      var jwksUrl = issuer.replace(/\/+$/, "") + "/.well-known/jwks.json";
+      var reqArr = reqScopes.length ? reqScopes : ["mcp:tools:call"];
+      return [
+        "// Node 22 — Strict MCP OAuth 2.1 JWT Verification (jose)",
+        "import { createRemoteJWKSet, jwtVerify } from \"jose\";",
+        "",
+        "const EXPECTED_ISS = " + JSON.stringify(issuer) + ";",
+        "const CANONICAL_RESOURCE = " + JSON.stringify(resource) + ";",
+        "const REQUIRED_SCOPES = " + JSON.stringify(reqArr) + ";",
+        "const JWKS = createRemoteJWKSet(new URL(" + JSON.stringify(jwksUrl) + "));",
+        "",
+        "export async function verifyMcpBearer(authHeader) {",
+        "  if (!authHeader || !authHeader.startsWith(\"Bearer \")) {",
+        "    throw new Error(\"missing_bearer_token\");",
+        "  }",
+        "  const token = authHeader.slice(7).trim();",
+        "  const { payload } = await jwtVerify(token, JWKS, {",
+        "    issuer: EXPECTED_ISS,",
+        "    audience: CANONICAL_RESOURCE, // exact RFC 8707 match (no trailing '/')",
+        "    algorithms: [\"RS256\", \"ES256\", \"PS256\", \"EdDSA\"],",
+        "    clockTolerance: 60,",
+        "  });",
+        "  const audList = Array.isArray(payload.aud) ? payload.aud : [payload.aud];",
+        "  if (!audList.includes(CANONICAL_RESOURCE)) {",
+        "    throw new Error(\"invalid_audience_exact_match\");",
+        "  }",
+        "  const scopes = new Set(String(payload.scope || \"\").split(/\\s+/).filter(Boolean));",
+        "  for (const needed of REQUIRED_SCOPES) {",
+        "    if (!scopes.has(needed)) throw new Error(\"insufficient_scope:\" + needed);",
+        "  }",
+        "  return payload;",
+        "}"
+      ].join("\n");
+    }
+
+    function buildFastApiSnippet(resource, issuer, reqScopes) {
+      var jwksUrl = issuer.replace(/\/+$/, "") + "/.well-known/jwks.json";
+      var reqArr = reqScopes.length ? reqScopes : ["mcp:tools:call"];
+      return [
+        "# Python FastAPI — Strict MCP OAuth 2.1 JWT Verification (PyJWT)",
+        "import jwt",
+        "from jwt import PyJWKClient",
+        "from fastapi import Header, HTTPException",
+        "",
+        "EXPECTED_ISS = " + JSON.stringify(issuer),
+        "CANONICAL_RESOURCE = " + JSON.stringify(resource),
+        "REQUIRED_SCOPES = " + JSON.stringify(reqArr),
+        "JWKS_CLIENT = PyJWKClient(" + JSON.stringify(jwksUrl) + ")",
+        "",
+        "def verify_mcp_bearer(authorization: str = Header(default=\"\")) -> dict:",
+        "    if not authorization.startswith(\"Bearer \"):",
+        "        raise HTTPException(status_code=401, detail=\"missing_bearer_token\")",
+        "    token = authorization[7:].strip()",
+        "    signing_key = JWKS_CLIENT.get_signing_key_from_jwt(token).key",
+        "    payload = jwt.decode(",
+        "        token,",
+        "        signing_key,",
+        "        algorithms=[\"RS256\", \"ES256\", \"PS256\", \"EdDSA\"],",
+        "        issuer=EXPECTED_ISS,",
+        "        audience=CANONICAL_RESOURCE,  # exact RFC 8707 match",
+        "        leeway=60,",
+        "        options={\"require\": [\"iss\", \"aud\", \"exp\"]},",
+        "    )",
+        "    aud_claim = payload.get(\"aud\")",
+        "    aud_list = aud_claim if isinstance(aud_claim, list) else [aud_claim]",
+        "    if CANONICAL_RESOURCE not in aud_list:",
+        "        raise HTTPException(status_code=403, detail=\"invalid_audience\")",
+        "    scopes = set(str(payload.get(\"scope\", \"\")).split())",
+        "    missing = [s for s in REQUIRED_SCOPES if s not in scopes]",
+        "    if missing:",
+        "        raise HTTPException(status_code=403, detail=f\"insufficient_scope:{','.join(missing)}\")",
+        "    return payload"
+      ].join("\n");
+    }
+
+    function renderChecks(checks) {
+      elChecklist.innerHTML = "";
+      checks.forEach(function (c) {
+        var li = document.createElement("li");
+        li.className = "chk-item " + c.status;
+        var badge = document.createElement("span");
+        badge.className = "pill " + (c.status === "pass" ? "pill-pass" : (c.status === "warn" ? "pill-warn" : "pill-fail"));
+        badge.textContent = c.status.toUpperCase();
+        var body = document.createElement("div");
+        body.className = "chk-body";
+        var st = document.createElement("strong");
+        st.textContent = c.label;
+        var sp = document.createElement("span");
+        sp.textContent = c.detail;
+        body.appendChild(st);
+        body.appendChild(sp);
+        li.appendChild(badge);
+        li.appendChild(body);
+        elChecklist.appendChild(li);
+      });
+    }
+
+    function evaluateJwt() {
+      var rawToken = (elJwt.value || "").trim().replace(/^Bearer\s+/i, "");
+      var resource = (elResource.value || "").trim();
+      var expectedIss = (elIssuer.value || "").trim();
+      var reqScopes = (elScope.value || "").split(/[\s,]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+      var skew = parseInt(elSkew.value, 10);
+      if (isNaN(skew) || skew < 0) skew = 0;
+      if (skew > 3600) skew = 3600;
+      var checkNow = clockMode === "ref" ? REF_NOW : Math.floor(Date.now() / 1000);
+
+      elClockHint.textContent = (clockMode === "ref"
+        ? "Evaluating against fixed reference: "
+        : "Evaluating against live system clock: ") + isoUtc(checkNow) + " (" + checkNow + "), skew +/-" + skew + "s.";
+
+      var parts = rawToken ? rawToken.split(".") : [];
+      var header = null;
+      var payload = null;
+      var decodeErr = null;
+      var segOk = parts.length === 3 && parts[0].length > 0 && parts[1].length > 0;
+
+      if (segOk) {
+        try {
+          header = JSON.parse(base64UrlToUtf8(parts[0]));
+          payload = JSON.parse(base64UrlToUtf8(parts[1]));
+          if (!header || typeof header !== "object" || Array.isArray(header)) {
+            throw new Error("JWT header must be a JSON object");
+          }
+          if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+            throw new Error("JWT payload must be a JSON object");
+          }
+        } catch (err) {
+          decodeErr = err && err.message ? err.message : "Failed to decode Base64URL JSON";
+        }
+      } else {
+        decodeErr = "Expected 3 dot-separated Base64URL segments (found " + parts.length + ").";
+      }
+
+      if (decodeErr) {
+        elOutHeader.textContent = "Decode error: " + decodeErr;
+        elOutPayload.textContent = "Provide a valid 3-segment synthetic JWT.";
+        lastPayloadText = "";
+        elDecodeMeta.textContent = "Decode failed · zero data transmitted";
+        elSigNote.textContent = "Waiting for valid 3-segment JWT.";
+      } else {
+        elOutHeader.textContent = JSON.stringify(header, null, 2);
+        lastPayloadText = JSON.stringify(payload, null, 2);
+        elOutPayload.textContent = lastPayloadText;
+        elDecodeMeta.textContent = "3 segments decoded locally · sig length " + (parts[2] ? parts[2].length : 0) + " chars (not verified offline)";
+        elSigNote.textContent = "Signature segment: " + (parts[2] ? parts[2].slice(0, 48) + (parts[2].length > 48 ? "..." : "") : "(empty — unsigned!)");
+      }
+
+      // 1. Structure & non-none alg
+      var alg = header && typeof header.alg === "string" ? header.alg.trim() : "";
+      var algNone = alg.toLowerCase() === "none";
+      var algCheck;
+      if (decodeErr) {
+        algCheck = { status: "fail", label: "1. JWT 3-segment structure & non-none alg", detail: decodeErr };
+      } else if (!alg || algNone) {
+        algCheck = { status: "fail", label: "1. JWT 3-segment structure & non-none alg", detail: algNone ? "Rejected: insecure alg='none' is forbidden in OAuth 2.1." : "Missing header.alg claim." };
+      } else if (/^HS/i.test(alg)) {
+        algCheck = { status: "warn", label: "1. JWT 3-segment structure & non-none alg", detail: "Valid 3 segments with symmetric alg='" + alg + "'. Prefer asymmetric RS256/ES256/EdDSA with JWKS." };
+      } else {
+        algCheck = { status: "pass", label: "1. JWT 3-segment structure & non-none alg", detail: "Valid 3 segments with asymmetric alg='" + alg + "'." };
+      }
+
+      // 2. aud exact match vs canonical MCP resource (RFC 8707)
+      var audCheck;
+      if (decodeErr) {
+        audCheck = { status: "fail", label: "2. RFC 8707 aud exact match vs canonical resource", detail: "Cannot evaluate aud before JWT decodes." };
+      } else {
+        var audRaw = payload.aud;
+        var audList = Array.isArray(audRaw) ? audRaw.map(String) : (typeof audRaw === "string" ? [audRaw] : []);
+        if (!resource) {
+          audCheck = { status: "fail", label: "2. RFC 8707 aud exact match vs canonical resource", detail: "Enter a canonical MCP resource URL." };
+        } else if (!audList.length) {
+          audCheck = { status: "fail", label: "2. RFC 8707 aud exact match vs canonical resource", detail: "Missing aud claim in token payload." };
+        } else if (audList.indexOf(resource) !== -1) {
+          audCheck = { status: "pass", label: "2. RFC 8707 aud exact match vs canonical resource", detail: "Exact match: " + JSON.stringify(audList) + " includes " + resource };
+        } else {
+          var normRes = resource.replace(/\/+$/, "");
+          var slashBug = audList.some(function (a) { return a.replace(/\/+$/, "") === normRes && a !== resource; });
+          if (slashBug) {
+            audCheck = { status: "fail", label: "2. RFC 8707 aud exact match vs canonical resource", detail: "Trailing-slash aud mismatch! Token aud=" + JSON.stringify(audList) + " vs canonical " + resource + "." };
+          } else {
+            audCheck = { status: "fail", label: "2. RFC 8707 aud exact match vs canonical resource", detail: "Wrong audience / token passthrough detected! Token aud=" + JSON.stringify(audList) + " does not match " + resource + "." };
+          }
+        }
+      }
+
+      // 3. iss exact match
+      var issCheck;
+      if (decodeErr) {
+        issCheck = { status: "fail", label: "3. Expected issuer (iss) exact match", detail: "Cannot evaluate iss before JWT decodes." };
+      } else {
+        var tokIss = typeof payload.iss === "string" ? payload.iss : "";
+        if (!expectedIss) {
+          issCheck = { status: "fail", label: "3. Expected issuer (iss) exact match", detail: "Enter an expected issuer URL." };
+        } else if (!tokIss) {
+          issCheck = { status: "fail", label: "3. Expected issuer (iss) exact match", detail: "Missing iss claim in token payload." };
+        } else if (tokIss === expectedIss) {
+          issCheck = { status: "pass", label: "3. Expected issuer (iss) exact match", detail: "Exact match: " + tokIss };
+        } else if (tokIss.replace(/\/+$/, "") === expectedIss.replace(/\/+$/, "")) {
+          issCheck = { status: "fail", label: "3. Expected issuer (iss) exact match", detail: "Issuer trailing-slash mismatch: token iss=" + tokIss + " vs expected " + expectedIss + "." };
+        } else {
+          issCheck = { status: "fail", label: "3. Expected issuer (iss) exact match", detail: "Issuer mismatch: token iss=" + tokIss + " vs expected " + expectedIss + "." };
+        }
+      }
+
+      // 4. exp not expired
+      var expCheck;
+      if (decodeErr) {
+        expCheck = { status: "fail", label: "4. exp expiration check (with skew)", detail: "Cannot evaluate exp before JWT decodes." };
+      } else if (typeof payload.exp !== "number" || !isFinite(payload.exp)) {
+        expCheck = { status: "fail", label: "4. exp expiration check (with skew)", detail: "Missing or non-numeric exp claim." };
+      } else {
+        var expDelta = payload.exp - checkNow;
+        if (payload.exp + skew >= checkNow) {
+          expCheck = { status: "pass", label: "4. exp expiration check (with skew)", detail: "Valid until " + isoUtc(payload.exp) + " (" + (expDelta >= 0 ? "+" + expDelta + "s remaining" : "within " + skew + "s skew") + ")." };
+        } else {
+          expCheck = { status: "fail", label: "4. exp expiration check (with skew)", detail: "Expired at " + isoUtc(payload.exp) + " (" + Math.abs(expDelta) + "s ago, skew " + skew + "s)." };
+        }
+      }
+
+      // 5. nbf valid
+      var nbfCheck;
+      if (decodeErr) {
+        nbfCheck = { status: "fail", label: "5. nbf not-before check (with skew)", detail: "Cannot evaluate nbf before JWT decodes." };
+      } else if (typeof payload.nbf === "undefined") {
+        nbfCheck = { status: "pass", label: "5. nbf not-before check (with skew)", detail: "nbf omitted (optional per RFC 7519)." };
+      } else if (typeof payload.nbf !== "number" || !isFinite(payload.nbf)) {
+        nbfCheck = { status: "fail", label: "5. nbf not-before check (with skew)", detail: "Invalid non-numeric nbf claim." };
+      } else if (payload.nbf - skew <= checkNow) {
+        nbfCheck = { status: "pass", label: "5. nbf not-before check (with skew)", detail: "Active since " + isoUtc(payload.nbf) + " (delta " + (checkNow - payload.nbf) + "s)." };
+      } else {
+        nbfCheck = { status: "fail", label: "5. nbf not-before check (with skew)", detail: "Not yet valid until " + isoUtc(payload.nbf) + " (" + (payload.nbf - checkNow) + "s ahead)." };
+      }
+
+      // 6. Required scope
+      var scopeCheck;
+      if (decodeErr) {
+        scopeCheck = { status: "fail", label: "6. Required OAuth scope present", detail: "Cannot evaluate scope before JWT decodes." };
+      } else if (!reqScopes.length) {
+        scopeCheck = { status: "warn", label: "6. Required OAuth scope present", detail: "No required scope configured; specify e.g. mcp:tools:call." };
+      } else {
+        var present = parseScopesFromPayload(payload);
+        var missing = reqScopes.filter(function (s) { return present.indexOf(s) === -1; });
+        if (missing.length === 0) {
+          scopeCheck = { status: "pass", label: "6. Required OAuth scope present", detail: "All required scope(s) present: " + reqScopes.join(" ") + " (token has: " + present.join(" ") + ")." };
+        } else {
+          scopeCheck = { status: "fail", label: "6. Required OAuth scope present", detail: "Missing required scope(s): " + missing.join(", ") + " (token has: " + (present.join(" ") || "none") + ")." };
+        }
+      }
+
+      var checks = [algCheck, audCheck, issCheck, expCheck, nbfCheck, scopeCheck];
+      renderChecks(checks);
+
+      var passCount = checks.filter(function (c) { return c.status === "pass"; }).length;
+      var hasFail = checks.some(function (c) { return c.status === "fail"; });
+      elScoreNum.textContent = passCount + "/6";
+      var presetLabel = activePreset && PRESETS[activePreset] ? PRESETS[activePreset].label : "Custom JWT";
+      if (passCount === 6) {
+        elBanner.className = "status-banner";
+        elStatusTitle.textContent = "All 6 RFC 8707 JWT Checks Passed";
+      } else if (hasFail) {
+        elBanner.className = "status-banner is-fail";
+        elStatusTitle.textContent = "Rejected — " + (6 - passCount) + " Check(s) Failed";
+      } else {
+        elBanner.className = "status-banner is-warn";
+        elStatusTitle.textContent = "Review Warning — " + (6 - passCount) + " Item(s) Flagged";
+      }
+      elStatusSub.textContent = "Mode: " + presetLabel + " · Clock: " + isoUtc(checkNow);
+
+      var safeRes = resource || "https://mcp.example.com/mcp";
+      var safeIss = expectedIss || "https://your-tenant.us.auth0.com/";
+      if (activeSnippet === "node") {
+        elSnippetMeta.textContent = "Node 22 (jose — jwt-verify-mcp.mjs)";
+        lastSnippetText = buildNodeSnippet(safeRes, safeIss, reqScopes);
+      } else {
+        elSnippetMeta.textContent = "Python FastAPI (PyJWT — jwt_verify_mcp.py)";
+        lastSnippetText = buildFastApiSnippet(safeRes, safeIss, reqScopes);
+      }
+      elOutSnippet.textContent = lastSnippetText;
+    }
+
+    function applyPreset(key) {
+      var p = PRESETS[key];
+      if (!p) return;
+      activePreset = key;
+      document.querySelectorAll("[data-preset]").forEach(function (btn) {
+        btn.classList.toggle("active", btn.getAttribute("data-preset") === key);
+      });
+      elResource.value = p.resource;
+      elIssuer.value = p.issuer;
+      elScope.value = p.requiredScope;
+      elJwt.value = makeSyntheticJwt(p.header, p.payload);
+      evaluateJwt();
+    }
+
+    function updatePkce() {
+      var verifier = (elPkceVerifier.value || "").trim();
+      var expected = (elPkceExpected.value || "").trim();
+      var validLen = verifier.length >= 43 && verifier.length <= 128;
+      var validChars = /^[A-Za-z0-9\-._~]+$/.test(verifier);
+
+      if (!verifier) {
+        elPkceVerifierMeta.textContent = "Enter a 43–128 char code_verifier or click Generate Random Verifier.";
+        elOutPkceChallenge.textContent = "";
+        lastDerivedChallenge = "";
+        elPkceStatus.className = "pkce-status warn";
+        elPkceStatus.textContent = "EMPTY — code_verifier required to derive S256 code_challenge.";
+        return;
+      }
+
+      elPkceVerifierMeta.textContent = "Length: " + verifier.length + " chars (" +
+        (validLen ? "RFC 7636 valid length" : "MUST be 43–128 chars") + ", " +
+        (validChars ? "valid unreserved charset" : "invalid characters detected") + ").";
+
+      if (!window.crypto || !window.crypto.subtle) {
+        elOutPkceChallenge.textContent = "Web Crypto API (crypto.subtle) requires HTTPS or localhost.";
+        elPkceStatus.className = "pkce-status warn";
+        elPkceStatus.textContent = "UNAVAILABLE — open over HTTPS or localhost.";
+        return;
+      }
+
+      var encoded = new TextEncoder().encode(verifier);
+      window.crypto.subtle.digest("SHA-256", encoded).then(function (buf) {
+        if ((elPkceVerifier.value || "").trim() !== verifier) return;
+        var derived = bytesToBase64Url(new Uint8Array(buf));
+        lastDerivedChallenge = derived;
+        elOutPkceChallenge.textContent = derived;
+        if (!expected) {
+          elPkceStatus.className = "pkce-status warn";
+          elPkceStatus.textContent = "DERIVED — Paste an expected code_challenge above to verify S256 match.";
+        } else if (!validLen || !validChars) {
+          elPkceStatus.className = "pkce-status warn";
+          elPkceStatus.textContent = "WARN — SHA-256 computed, but code_verifier violates RFC 7636 length/charset rules.";
+        } else if (derived === expected) {
+          elPkceStatus.className = "pkce-status match";
+          elPkceStatus.textContent = "MATCH (S256 VERIFIED) — SHA256(code_verifier) equals expected code_challenge.";
+        } else {
+          elPkceStatus.className = "pkce-status mismatch";
+          elPkceStatus.textContent = "MISMATCH — Derived challenge differs from expected code_challenge.";
+        }
+      }).catch(function () {
+        elPkceStatus.className = "pkce-status mismatch";
+        elPkceStatus.textContent = "ERROR — Web Crypto SHA-256 calculation failed.";
+      });
+    }
+
+    function flashCopy(btn, text, origLabel) {
+      function done() {
+        btn.classList.add("btn-copied");
+        btn.textContent = "Copied!";
+        setTimeout(function () {
+          btn.classList.remove("btn-copied");
+          btn.textContent = origLabel;
+        }, 1400);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch (_e) {}
+          document.body.removeChild(ta);
+          done();
+        });
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (_e) {}
+        document.body.removeChild(ta);
+        done();
+      }
+    }
+
+    document.querySelectorAll("[data-preset]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        applyPreset(btn.getAttribute("data-preset"));
+      });
+    });
+
+    document.querySelectorAll("[data-snippet]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        activeSnippet = btn.getAttribute("data-snippet");
+        document.querySelectorAll("[data-snippet]").forEach(function (b) {
+          b.classList.toggle("active", b === btn);
+        });
+        evaluateJwt();
+      });
+    });
+
+    btnClockRef.addEventListener("click", function () {
+      clockMode = "ref";
+      btnClockRef.classList.add("btn-primary");
+      btnClockLive.classList.remove("btn-primary");
+      evaluateJwt();
+    });
+    btnClockLive.addEventListener("click", function () {
+      clockMode = "live";
+      btnClockLive.classList.add("btn-primary");
+      btnClockRef.classList.remove("btn-primary");
+      evaluateJwt();
+    });
+
+    [elResource, elIssuer, elScope, elSkew].forEach(function (el) {
+      el.addEventListener("input", evaluateJwt);
+    });
+    elJwt.addEventListener("input", function () {
+      activePreset = null;
+      document.querySelectorAll("[data-preset]").forEach(function (b) { b.classList.remove("active"); });
+      evaluateJwt();
+    });
+
+    elPkceVerifier.addEventListener("input", updatePkce);
+    elPkceExpected.addEventListener("input", updatePkce);
+
+    document.getElementById("btn-gen-pkce").addEventListener("click", function () {
+      var rand = new Uint8Array(32);
+      window.crypto.getRandomValues(rand);
+      var v = bytesToBase64Url(rand);
+      elPkceVerifier.value = v;
+      window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)).then(function (buf) {
+        var c = bytesToBase64Url(new Uint8Array(buf));
+        elPkceExpected.value = c;
+        updatePkce();
+      });
+    });
+
+    document.getElementById("btn-sync-pkce").addEventListener("click", function () {
+      if (lastDerivedChallenge) {
+        elPkceExpected.value = lastDerivedChallenge;
+        updatePkce();
+      }
+    });
+
+    document.getElementById("btn-break-pkce").addEventListener("click", function () {
+      var cur = (elPkceExpected.value || "").trim();
+      elPkceExpected.value = cur ? cur.slice(0, -1) + (cur.slice(-1) === "A" ? "B" : "A") : "INVALID_CHALLENGE_TEST";
+      updatePkce();
+    });
+
+    document.getElementById("btn-copy-payload").addEventListener("click", function (e) {
+      flashCopy(e.currentTarget, lastPayloadText, "Copy Payload JSON");
+    });
+    document.getElementById("btn-copy-snippet").addEventListener("click", function (e) {
+      flashCopy(e.currentTarget, lastSnippetText, "Copy Snippet");
+    });
+    document.getElementById("btn-copy-challenge").addEventListener("click", function (e) {
+      flashCopy(e.currentTarget, lastDerivedChallenge, "Copy Challenge");
+    });
+
+    applyPreset("valid_auth0");
+    updatePkce();
+  })();
+  </script>
+</body>
+</html>

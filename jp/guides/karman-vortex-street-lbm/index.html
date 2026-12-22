@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>カルマン渦列 2D格子ボルツマン流体シミュレーション v6.5（モデル24） | Yibai Studio</title>
+  <meta name="description" content="無料24モデル60fpsブラウザ実験室/lab v6.5のモデル24解説：円柱後流のカルマン渦列（渦度ヒートマップ）、レイノルズ数Reスライダー、ストローハル数St表示、シアン/アンバー発散カラーマップ。Pack 01 v3.0・Bundle v5.0（約¥6,800）。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/guides/karman-vortex-street-lbm/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/guides/karman-vortex-street-lbm/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/guides/karman-vortex-street-lbm/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/guides/karman-vortex-street-lbm/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="カルマン渦列 2D渦度流体シミュレーション — 24モデル実験室 v6.5" />
+  <meta property="og:description" content="円柱後流の交互渦放出をレイノルズ数Reスライダーとストローハル数St表示で60fpsリアルタイム観察。WebM出力も無料。" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/guides/karman-vortex-street-lbm/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="24モデル /lab v6.5：カルマン渦列・2D流体CFD（日本語版） | Yibai Studio" />
+  <meta name="twitter:description" content="モデル24（?model=navier_stokes_karman_vortex）のRe/Stテレメトリ、D2Q9格子ボルツマン解説、Bundle v5.0（約¥6,800）。" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "カルマン渦列＆2D格子ボルツマン法（D2Q9 LBM）渦度シミュレーション（/lab v6.5）",
+    "description": "円柱後流におけるカルマン渦列の発生条件（レイノルズ数Re）、ストローハル数St = fD/U、2D渦度カラーマップを解説するモデル24（navier_stokes_karman_vortex）日本語ガイド。",
+    "url": "https://yibai2175-ai.github.io/jp/guides/karman-vortex-street-lbm/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/jp/guides/karman-vortex-street-lbm/",
+    "inLanguage": "ja",
+    "datePublished": "2026-12-22",
+    "dateModified": "2026-12-22",
+    "author": {
+      "@type": "Organization",
+      "name": "Yibai Studio",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "Karman Vortex Street",
+      "Lattice Boltzmann Method",
+      "Computational Fluid Dynamics",
+      "Strouhal Number",
+      "Reynolds Number"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "カルマン渦列はどのくらいのレイノルズ数から発生しますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Re < 5では対称なクリーピング流れ、5 < Re < 40では定常な双子渦が形成されます。Reが約47を超えるホップ分岐以降、上下から反対符号の渦が交互に周期放出されるカルマン渦列が現れます。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "ストローハル数 St = fD / U が約0.2になる理由は？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "円柱直径D、主流速度U、渦放出周波数fから定義される無次元数Stは、層流渦放出から亜臨界領域（Re ≈ 100〜10^5）にかけて約0.19〜0.21のほぼ一定値を保つことが実験・CFDの両面で知られています。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "シアンとアンバーの発散カラーマップは何を表していますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "2次元渦度 ω = ∂v/∂x - ∂u/∂y の符号と強さを表しています。シアンが負（時計回り）、アンバーが正（反時計回り）の渦コア、暗いスレート領域がほぼ無渦の主流を示します。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 22% 0%,#082238 0%,var(--bg) 52%); color:var(--text); line-height:1.7; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1060px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12.5px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.1em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(25px,4vw,38px); line-height:1.25; margin:8px 0 14px; max-width:900px; }
+    h2 { font-size:22px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:16.5px; max-width:820px; margin:0 0 22px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; line-height:1.55; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:13.8px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:12px; margin:14px 0 24px; }
+    table { width:100%; border-collapse:collapse; background:var(--panel); font-size:13.5px; }
+    th, td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel-alt); color:#e2e8f0; font-weight:700; }
+    tr:last-child td { border-bottom:none; }
+    .price { font-weight:800; color:#fff; font-size:17px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:12.5px; font-weight:600; display:block; margin-top:2px; }
+    .faq-item { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+    .faq-item p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/jp/">JPハブ</a>
+        <a href="/jp/tools/">無料ツール19種</a>
+        <a href="/jp/free-physics-lab/">24モデル実験室</a>
+        <a href="/jp/guides/foucault-pendulum-coriolis/">フーコーの振り子</a>
+        <a href="/jp/guides/mcp-schema-diff-bibtex-ci/">Schema/BibTeX CI</a>
+        <a href="/guides/karman-vortex-street-lbm/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / カルマン渦列・2D流体CFD v6.5</div>
+
+    <section>
+      <div class="kicker">TRACK B · /lab v6.5 モデル24 · 2D流体力学 / CFD</div>
+      <h1>カルマン渦列：2D格子ボルツマン渦度シミュレーション v6.5</h1>
+      <p class="lead">
+        全24モデルのブラウザ物理実験室<strong><code>/lab v6.5</code></strong>を締めくくるモデル24では、円柱後流の2D渦度場（シアン／アンバー発散カラーマップ）を60fpsで計算。<strong>レイノルズ数 <code>Re</code> スライダー</strong>で層流双子渦からカルマン渦列への遷移を起こし、<strong>ストローハル数 <code>St</code></strong> と放出周波数をリアルタイムに確認できます。
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=navier_stokes_karman_vortex">カルマン渦列を起動 →</a>
+        <a class="btn" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=navier_stokes_karman_vortex&amp;theme=paper">講義用Paperテーマ →</a>
+        <a class="btn btn-accent" href="/jp/guides/foucault-pendulum-coriolis/">モデル23：フーコーの振り子 →</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Bundle v5.0（約¥6,800）→</a>
+      </div>
+    </section>
+
+    <h2>ソルバー機能とテレメトリ</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag">MODEL 24 · 2D CFD / D2Q9 LBM</span>
+          <h3>シアン／アンバー渦度ヒートマップ</h3>
+          <p>円柱後方へ交互に流れ出る渦度 <code>ω = ∂v/∂x - ∂u/∂y</code> を連続可視化。負（時計回り）をシアン、正（反時計回り）をアンバーで鮮明に描き分けます。</p>
+          <p><strong>直リンク：</strong> <code>/lab?model=navier_stokes_karman_vortex</code></p>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=navier_stokes_karman_vortex">Dark Cinemaで開く →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag tag-amber">無次元パラメータ表示</span>
+          <h3>Re・Stリアルタイム読み出し</h3>
+          <p>レイノルズ数 <code>Re</code> を変化させ、渦放出周波数 <code>f</code> とストローハル数 <code>St = fD / U</code>（円柱では約 <code>0.19〜0.21</code>）の挙動を比較できます。</p>
+          <p><strong>エクスポート：</strong> ログイン不要で1080p PNG・5秒WebMループを書き出し可能。</p>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-accent" href="/lab/">全24モデルを開く →</a>
+        </div>
+      </div>
+    </div>
+
+    <h2>無次元数とD2Q9格子ボルツマン方程式</h2>
+    <div class="code-box"># レイノルズ数とストローハル数（円柱直径 D・主流速度 U・動粘度 nu）
+Re = U * D / nu
+St = f_shedding * D / U          (経験式: St ~ 0.198 * (1 - 19.7 / Re))
+
+# D2Q9 BGK 衝突・並進ステップ
+f_i(x + c_i dt, t + dt) = f_i(x, t) - (f_i - f_i^eq) / tau
+nu = c_s^2 * (tau - 0.5) * dt    (格子単位で c_s^2 = 1/3)
+
+# 2次元渦度場
+omega(x, y) = du_y/dx - du_x/dy</div>
+
+    <h2>円柱後流の流れ領域まとめ</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>レイノルズ数範囲</th>
+            <th>流れの特徴</th>
+            <th>ストローハル数 (St)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Re &lt; 5</code></td><td>円柱に沿う対称なストークス流れ（粘性支配）</td><td><code>0</code>（定常）</td></tr>
+          <tr><td><code>5 &lt; Re &lt; 40</code></td><td>円柱後方に安定した定常双子渦が形成</td><td><code>0</code>（定常）</td></tr>
+          <tr><td><code>47 &lt; Re &lt; 190</code></td><td>層流カルマン渦列（反対符号の渦が周期放出）</td><td><code>0.12〜0.195</code></td></tr>
+          <tr><td><code>Re ≈ 200〜10^5</code></td><td>3次元不安定・乱流後流（支配周波数は安定）</td><td><code>約 0.20</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Pack 01 v3.0 ＆ Mega-Bundle v5.0</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">PACK 01 · v3.0 · 10シーン両テーマ</span>
+          <h3>STEM Visual Explainer Kit v3.0</h3>
+          <p>TeXLive不要の純Python物理・数学アニメ10シーン（Dark / Paper・16:9 &amp; 9:16）＋検証済みColabノートブック。</p>
+          <div class="price">約¥2,900 ($19) <span>コード EARLY19（通常 $29 / 約¥4,400）</span></div>
+        </div>
+        <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/zndgil">Pack 01 v3.0を見る →</a>
+      </div>
+      <div class="card card-featured">
+        <div>
+          <span class="tag tag-amber">最推奨 · 全6パック収録</span>
+          <h3>All-Access Mega-Bundle v5.0</h3>
+          <p>Pack 01 v3.0・Pack 02 v3.0・Pack 03〜05 v2.0・<strong>Pack 06 v6.0（22 MCPテンプレート / 66ツール）</strong>を一括収録。USD決済。</p>
+          <div class="price">約¥6,800 ($45) <span>コード BUNDLE45（通常 $59 / 約¥9,000）</span></div>
+        </div>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">バンドルv5.0を入手 →</a>
+      </div>
+    </div>
+
+    <h2>よくある質問（FAQ）</h2>
+    <div class="faq-item">
+      <h3>モデル19（2D渦対）との違いは何ですか？</h3>
+      <p>モデル19（<code>/lab?model=navier_stokes_vortex</code>）はLamb-Oseen自由渦対の相互移流・拡散を扱います。モデル24は円柱境界層のはく離と周期的なカルマン渦放出を可視化します。</p>
+    </div>
+    <div class="faq-item">
+      <h3>動画・論文品質の検証も自動化できますか？</h3>
+      <p>はい。MITライセンスの <a href="https://github.com/yibai2175-ai/stem-animation-qa-cli">stem-animation-qa-cli</a> や、新公開の <a href="/jp/guides/mcp-schema-diff-bibtex-ci/">MCP Schema Diff ＆ BibTeX監査CIガイド</a> をご活用ください。</p>
+    </div>
+
+    <h2>関連ガイド・ツール</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/jp/guides/foucault-pendulum-coriolis/">モデル23：フーコーの振り子 →</a>
+      <a class="pill-link" href="/jp/quantum-tunneling-lab/">モデル19・20：渦対＆トンネル →</a>
+      <a class="pill-link" href="/jp/three-body-ising-lab/">モデル21・22：三体＆イジング →</a>
+      <a class="pill-link" href="/tools/">無料ツール全19種 →</a>
+      <a class="pill-link" href="/guides/karman-vortex-street-lbm/" hreflang="en" lang="en">English Guide →</a>
+    </div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>お問い合わせ: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/jp/">JPハブ</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MCP Schema Diff &amp; BibTeX Citation Auditor CI Guide | ActionBridge Labs</title>
+  <meta name="description" content="Catch breaking MCP tools/list changes, prompt-injection drift, and LLM-hallucinated DOIs in CI before production or arXiv submission. Explore Tools #18 &amp; #19 (/tools/mcp-schema-diff/, /tools/bibtex-citation-auditor/), MIT repos #17 &amp; #18, ActionBridge MCP v2.2.0 (12 tools), Pack 06 v6.0, Pack 02 v3.0, and Bundle v5.0." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/guides/mcp-schema-diff-bibtex-ci/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/guides/mcp-schema-diff-bibtex-ci/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/guides/mcp-schema-diff-bibtex-ci/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/guides/mcp-schema-diff-bibtex-ci/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="MCP Schema Diff &amp; BibTeX Citation Auditor — CI Guardrails Guide" />
+  <meta property="og:description" content="Deterministic CI gates for MCP tools/list breaking changes + prompt-injection drift and LLM-hallucinated BibTeX DOIs. Links 2 new free browser tools, Pack 06 v6.0, Pack 02 v3.0 &amp; Bundle v5.0." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/guides/mcp-schema-diff-bibtex-ci/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MCP Schema Diff &amp; BibTeX Citation Auditor CI Guide | ActionBridge Labs" />
+  <meta name="twitter:description" content="Free browser Tools #18 &amp; #19, MIT repos #17 &amp; #18, ActionBridge MCP v2.2.0 (12 live tools), Pack 06 v6.0 (22 templates / 66 tools) &amp; Bundle v5.0 ($45 w/ BUNDLE45)." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "MCP Schema Diff & BibTeX Citation Auditor: Deterministic CI Guardrails for Tools & Papers",
+    "description": "Engineering guide to catching breaking MCP tools/list schema changes, prompt-injection drift, duplicate/missing BibTeX fields, and hallucinated DOIs using Tools #18 & #19, ActionBridge MCP v2.2.0, Pack 06 v6.0, Pack 02 v3.0, and Bundle v5.0.",
+    "url": "https://yibai2175-ai.github.io/guides/mcp-schema-diff-bibtex-ci/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/guides/mcp-schema-diff-bibtex-ci/",
+    "datePublished": "2026-12-22",
+    "dateModified": "2026-12-22",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "Model Context Protocol",
+      "Schema Diff CI",
+      "Prompt Injection Detection",
+      "BibTeX Verification",
+      "arXiv Preflight",
+      "GitHub Actions"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What breaking changes and threats does mcp-schema-diff detect?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "mcp-schema-diff compares before/after MCP tools/list snapshots to flag removed tools, deleted parameters, newly required parameters, narrowed JSON Schema types or enums, and prompt-injection drift such as hidden instructions, <system> tags, exfiltration phrases, and zero-width or bidi unicode characters—returning a SemVer bump (MAJOR/MINOR/PATCH/NONE) and SECURITY_ALERT verdict."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How does bibtex-citation-auditor catch LLM-hallucinated DOIs?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "It validates DOI syntax against ^10.\\d{4,9}/\\S+$, flags placeholder prefixes (10.1234/, 10.0000/, 10.9999/, xxx, example), checks implausible or future publication years (>2026), detects duplicate keys, missing required fields, unescaped &, %, _ characters, unbalanced braces, and cross-checks \\cite{} keys against an optional .tex manuscript."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is included in Pack 06 v6.0 and Bundle v5.0?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Pack 06 v6.0 ($19 w/ MCP19, reg. $29) expands to 22 production OAuth 2.1 MCP server templates / 66 tools by adding 21_mcp_schema_diff_ci_guard and 22_bibtex_citation_auditor_mcp. All-Access Mega-Bundle v5.0 ($45 w/ BUNDLE45, reg. $59) combines Pack 01 v3.0, Pack 02 v3.0, Packs 03-05 v2.0, and Pack 06 v6.0."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 20% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.65; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(28px,4.4vw,42px); line-height:1.15; margin:8px 0 14px; max-width:880px; }
+    h2 { font-size:23px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:17px; max-width:810px; margin:0 0 22px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .callout { background:#081a30; border:1px solid rgba(56,189,248,0.4); border-left:4px solid var(--cyan); border-radius:12px; padding:14px 18px; margin:16px 0 26px; font-size:14.5px; color:#e0f2fe; }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; line-height:1.55; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(285px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-rose { background:#2c0d19; color:var(--rose); }
+    .price { font-weight:800; color:#fff; font-size:18px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .faq-item { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+    .faq-item p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/">Hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/tools/">19 Free Tools</a>
+        <a href="/tools/mcp-schema-diff/">Schema Diff</a>
+        <a href="/tools/bibtex-citation-auditor/">BibTeX Auditor</a>
+        <a href="/jp/guides/mcp-schema-diff-bibtex-ci/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / MCP Schema Diff &amp; BibTeX Citation CI</div>
+
+    <section>
+      <div class="kicker">Track A + Track B · Tools #18 &amp; #19 · ActionBridge MCP v2.2.0 · 18 MIT Repos</div>
+      <h1>Catch Breaking MCP Schemas, Prompt-Injection Drift &amp; Fake DOIs in CI</h1>
+      <p class="lead">
+        Two deterministic zero-dependency guards join our live <strong>12-tool MCP server (<code>v2.2.0</code>)</strong> and <strong>19 free browser tools Hub</strong>: <code>mcp-schema-diff</code> blocks silent breaking changes and tool-poisoning edits in <code>tools/list</code>, while <code>bibtex-citation-auditor</code> catches LLM-hallucinated DOIs and broken <code>\cite{}</code> references before arXiv submission.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/tools/mcp-schema-diff/">Open MCP Schema Diff Tool →</a>
+        <a class="btn btn-accent" href="/tools/bibtex-citation-auditor/">Open BibTeX Auditor Tool →</a>
+        <a class="btn" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp">Live /mcp v2.2.0 (12 Tools) →</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Bundle v5.0 ($45) →</a>
+      </div>
+    </section>
+
+    <div class="callout">
+      <strong>Zero-backend privacy + CI parity:</strong> Run both tools locally in your browser with zero login or data upload, call <code>diff_mcp_tool_schemas</code> and <code>audit_bibtex_citations</code> on our public zero-key <code>/mcp</code> endpoint, or drop the MIT GitHub Actions straight into pull requests.
+    </div>
+
+    <h2>Two New Browser Tools &amp; Live MCP v2.2.0 Guardrails</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag tag-rose">TOOL #18 · TRACK A · MCP CI</span>
+          <h3>MCP Schema Diff &amp; Injection Guard</h3>
+          <p>Paste Before / After MCP <code>tools/list</code> JSON snapshots to detect removed tools, deleted parameters, newly required fields, narrowed types/enums, and prompt-injection drift (<code>&lt;system&gt;</code>, <code>ignore previous</code>, zero-width unicode). Computes a live <strong>SemVer bump</strong> (<code>MAJOR</code>/<code>MINOR</code>/<code>PATCH</code>/<code>NONE</code>) and copyable Markdown PR report.</p>
+          <p><strong>Live MCP Tool:</strong> <code>diff_mcp_tool_schemas</code><br /><strong>CLI Repo:</strong> <a href="https://github.com/yibai2175-ai/mcp-schema-diff">yibai2175-ai/mcp-schema-diff</a></p>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="/tools/mcp-schema-diff/">Launch Schema Diff →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">TOOL #19 · TRACK B · ARXIV CI</span>
+          <h3>BibTeX Citation Auditor &amp; Auto-Fixer</h3>
+          <p>Validate <code>.bib</code> files and optional <code>.tex</code> snippets for duplicate keys, missing required fields, placeholder/hallucinated DOIs (<code>10.1234/</code>, <code>10.0000/</code>, <code>10.9999/</code>), future years (<code>&gt; 2026</code>), unescaped <code>&amp;</code>/<code>%</code>/<code>_</code>, unbalanced braces, and undefined <code>\cite{}</code> keys. Exports score (0–100) + auto-fixed <code>.bib</code>.</p>
+          <p><strong>Live MCP Tool:</strong> <code>audit_bibtex_citations</code><br /><strong>CLI Repo:</strong> <a href="https://github.com/yibai2175-ai/bibtex-citation-auditor">yibai2175-ai/bibtex-citation-auditor</a></p>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-accent" href="/tools/bibtex-citation-auditor/">Launch BibTeX Auditor →</a>
+        </div>
+      </div>
+    </div>
+
+    <h2>GitHub Actions Quickstart</h2>
+    <div class="code-box"># 1. MCP Schema Diff CI Gate (Node 22, zero dependencies)
+node bin/mcp-schema-diff.mjs --before baseline.tools.json --after current.tools.json --fail-on breaking
+
+# 2. BibTeX Citation &amp; arXiv Cross-Ref Audit (Python 3.10+ stdlib)
+python3 -m bibtex_auditor paper.bib --tex main.tex --autofix --output paper.fixed.bib --fail-on error
+
+# 3. Call both live via ActionBridge MCP v2.2.0 (zero API key)
+claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp</div>
+
+    <h2>Production Kits: Pack 06 v6.0, Pack 02 v3.0 &amp; Bundle v5.0</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag tag-amber">PACK 06 · v6.0 · 22 TEMPLATES / 66 TOOLS</span>
+          <h3>Production MCP OAuth 2.1 Server Kit v6.0</h3>
+          <p>Now <strong>22 templates / 66 tools</strong>—adding <code>21_mcp_schema_diff_ci_guard</code> and <code>22_bibtex_citation_auditor_mcp</code> with RFC 9728 metadata, PKCE <code>S256</code>, and Node 22 smoke tests.</p>
+          <div class="price">$19 <span>w/ MCP19 (reg. $29)</span></div>
+        </div>
+        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v6.0 →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">PACK 02 · v3.0 · 8 SYMPY</span>
+          <h3>AI Physics Referee SymPy Suite v3.0</h3>
+          <p>8 SymPy symbolic verifiers paired with offline 9-check LaTeX refereeing, arXiv preflight validation, and SI unit hygiene tooling for clean journal submissions.</p>
+          <div class="price">$24 <span>One-time</span></div>
+        </div>
+        <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/lekie">Get Pack 02 v3.0 →</a>
+      </div>
+
+      <div class="card card-featured">
+        <div>
+          <span class="tag tag-amber">BEST VALUE · ALL 6 PACKS</span>
+          <h3>All-Access Mega-Bundle v5.0</h3>
+          <p>Everything in one download: Pack 01 v3.0 (10 scenes), Pack 02 v3.0 (8 SymPy), Packs 03–05 v2.0, and <strong>Pack 06 v6.0 (22 MCP templates / 66 tools)</strong>.</p>
+          <div class="price">$45 <span>w/ BUNDLE45 (reg. $59)</span></div>
+        </div>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Get Bundle v5.0 →</a>
+      </div>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item">
+      <h3>Can I enforce both checks in pull requests without external SaaS services?</h3>
+      <p>Yes. Both <code>mcp-schema-diff</code> (Node 22 stdlib) and <code>bibtex-citation-auditor</code> (Python 3.10+ stdlib) are zero-dependency MIT tools with ready-to-use GitHub Actions workflows that exit non-zero on breaking schema changes, prompt-injection alerts, or critical citation errors.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Does Pack 06 v6.0 replace the free browser tools?</h3>
+      <p>No—all 19 browser tools remain free with zero login. Pack 06 v6.0 adds 22 production OAuth 2.1 Remote MCP server templates (66 tools) with RFC 9728, PKCE <code>S256</code>, Cloudflare Worker adapters, and smoke tests so teams can ship authenticated services immediately.</p>
+    </div>
+
+    <h2>Related Guides &amp; Tools</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/tools/">All 19 Free Browser Tools →</a>
+      <a class="pill-link" href="/mcp-server-benchmark-guide/">MCP Benchmark Guide →</a>
+      <a class="pill-link" href="/arxiv-latex-preflight-checklist/">arXiv Preflight Checklist →</a>
+      <a class="pill-link" href="/guides/foucault-pendulum-coriolis/">Lab v6.5: Foucault Pendulum →</a>
+      <a class="pill-link" href="/jp/guides/mcp-schema-diff-bibtex-ci/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;&#29256; →</a>
+    </div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/tools/">19 Free Tools</a> · <a href="/mcp/">MCP Workbench</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

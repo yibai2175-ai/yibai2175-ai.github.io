@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Karman Vortex Street 2D LBM CFD Lab v6.5 (Model 24) | Yibai Studio</title>
+  <meta name="description" content="Explore Model 24 in our 24-model 60fps browser lab v6.5: real-time 2D Karman Vortex Street vorticity shedding behind a cylinder, Reynolds number Re slider, Strouhal number St readout, cyan/amber diverging colormap, and Bundle v5.0 ($45 w/ BUNDLE45)." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/guides/karman-vortex-street-lbm/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/guides/karman-vortex-street-lbm/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/guides/karman-vortex-street-lbm/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/guides/karman-vortex-street-lbm/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:title" content="Karman Vortex Street 2D Vorticity Flow — 24-Model Lab v6.5" />
+  <meta property="og:description" content="Interactive 2D vortex shedding behind a cylindrical obstacle with Reynolds number slider, live Strouhal number St readout, and cyan/amber vorticity heatmap at 60fps." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/guides/karman-vortex-street-lbm/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="24-Model /lab v6.5: Karman Vortex Street LBM Guide | Yibai Studio" />
+  <meta name="twitter:description" content="Model 24 (?model=navier_stokes_karman_vortex) real-time CFD vorticity shedding, Re/St readouts, Pack 01 v3.0 &amp; Bundle v5.0." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Karman Vortex Street & 2D Lattice-Boltzmann Vorticity Shedding in /lab v6.5",
+    "description": "Fluid-dynamics guide covering the von Karman vortex street, Reynolds number regimes, Strouhal shedding law St = fD/U, D2Q9 LBM discretization, and interactive ?model=navier_stokes_karman_vortex deep links for Model 24 in /lab v6.5.",
+    "url": "https://yibai2175-ai.github.io/guides/karman-vortex-street-lbm/",
+    "mainEntityOfPage": "https://yibai2175-ai.github.io/guides/karman-vortex-street-lbm/",
+    "datePublished": "2026-12-22",
+    "dateModified": "2026-12-22",
+    "author": {
+      "@type": "Organization",
+      "name": "Yibai Studio",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "about": [
+      "Karman Vortex Street",
+      "Lattice Boltzmann Method",
+      "Computational Fluid Dynamics",
+      "Navier-Stokes Equations",
+      "Strouhal Number",
+      "Reynolds Number"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "At what Reynolds number does a Karman vortex street form behind a cylinder?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Below Re ~ 5 flow stays symmetric and laminar (creeping flow). Twin steady recirculation eddies form between Re ~ 5 and 40. Above the Hopf bifurcation near Re ~ 47, alternating opposite-sign vortices shed periodically into the classic von Karman vortex street."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is the Strouhal number and why is it approximately 0.2?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The dimensionless Strouhal number is St = f * D / U, where f is the vortex shedding frequency, D is cylinder diameter, and U is freestream velocity. Across a wide subcritical laminar-to-turbulent range (Re ~ 100 to 10^5), St for a circular cylinder remains remarkably close to 0.19-0.21."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What does the cyan/amber diverging colormap represent in Model 24?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The colormap renders signed 2D vorticity omega = dv/dx - du/dy. Cyan denotes negative (clockwise) spin shed from one flank of the cylinder, amber denotes positive (counter-clockwise) spin from the opposite flank, and dark slate represents irrotational freestream flow."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 22% 0%,#082238 0%,var(--bg) 52%); color:var(--text); line-height:1.65; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1040px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:32px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(28px,4.4vw,42px); line-height:1.15; margin:8px 0 14px; max-width:880px; }
+    h2 { font-size:23px; margin:40px 0 14px; color:#fff; }
+    h3 { font-size:17px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:17px; max-width:810px; margin:0 0 22px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 28px; }
+    .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .code-box { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:12px 0 20px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; color:#bae6fd; white-space:pre; line-height:1.55; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#132240 0%,#0b152a 100%); }
+    .card p { margin:0 0 12px; color:var(--muted); font-size:14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:12px; margin:14px 0 24px; }
+    table { width:100%; border-collapse:collapse; background:var(--panel); font-size:13.5px; }
+    th, td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:var(--panel-alt); color:#e2e8f0; font-weight:700; }
+    tr:last-child td { border-bottom:none; }
+    .price { font-weight:800; color:#fff; font-size:18px; margin:4px 0 8px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .faq-item { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:12px; }
+    .faq-item p { margin:6px 0 0; color:var(--muted); font-size:14px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 14px; font-size:13px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <nav>
+        <a href="/">Hub</a>
+        <a href="/guides/">Guides</a>
+        <a href="/lab/">24-Model Lab</a>
+        <a href="/guides/foucault-pendulum-coriolis/">Foucault Lab</a>
+        <a href="/tools/">19 Free Tools</a>
+        <a href="/jp/guides/karman-vortex-street-lbm/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / Karman Vortex Street LBM Lab v6.5</div>
+
+    <section>
+      <div class="kicker">Track B · Model 24 in /lab v6.5 · 2D Fluid Dynamics</div>
+      <h1>Karman Vortex Street: Real-Time 2D Vorticity Shedding &amp; LBM</h1>
+      <p class="lead">
+        Model 24 completes our <strong>24-model 60fps browser physics lab (<code>/lab v6.5</code>)</strong> with a real-time 2D cylinder wake simulator. Sweep the <strong>Reynolds number (<code>Re</code>)</strong> slider to trigger the Hopf bifurcation from symmetric eddies into an alternating <strong>von Karman vortex street</strong> rendered with a crisp cyan/amber vorticity field and live <strong>Strouhal number (<code>St</code>)</strong> telemetry.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=navier_stokes_karman_vortex">Launch Karman Vortex Lab →</a>
+        <a class="btn" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=navier_stokes_karman_vortex&amp;theme=paper">Lecture Paper Theme →</a>
+        <a class="btn btn-accent" href="/guides/foucault-pendulum-coriolis/">Model 23: Foucault Pendulum →</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Bundle v5.0 ($45) →</a>
+      </div>
+    </section>
+
+    <h2>Interactive Solver Features &amp; Wake Telemetry</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag">MODEL 24 · 2D CFD / D2Q9 LBM</span>
+          <h3>Signed Vorticity Heatmap</h3>
+          <p>Visualizes <code>omega = dv/dx - du/dy</code> continuously downstream of a cylindrical bluff body. Diverging cyan (negative/CW) and amber (positive/CCW) lobes reveal alternating vortex cores drifting at convection speed.</p>
+          <p><strong>Deep Link:</strong> <code>/lab?model=navier_stokes_karman_vortex</code></p>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab?model=navier_stokes_karman_vortex">Open Dark Cinema →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag tag-amber">LIVE DIMENSIONLESS METRICS</span>
+          <h3>Reynolds &amp; Strouhal Readouts</h3>
+          <p>Adjust <code>Re</code> interactively and track shedding frequency <code>f</code> alongside the dimensionless <strong>Strouhal number</strong> <code>St = fD / U</code> (converging near <code>0.19 - 0.21</code> in the subcritical vortex street regime).</p>
+          <p><strong>Export:</strong> Zero-login 1080p PNG stills &amp; 5-second WebM loops directly from the browser canvas.</p>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-accent" href="/lab/">Browse All 24 Models →</a>
+        </div>
+      </div>
+    </div>
+
+    <h2>Dimensionless Governing Equations (D2Q9 BGK)</h2>
+    <div class="code-box"># Reynolds and Strouhal Numbers for flow past a cylinder of diameter D
+Re = U * D / nu
+St = f_shedding * D / U          (empirical fit: St ~ 0.198 * (1 - 19.7 / Re))
+
+# D2Q9 Lattice-Boltzmann BGK Collision + Streaming
+f_i(x + c_i dt, t + dt) = f_i(x, t) - (f_i - f_i^eq) / tau
+nu = c_s^2 * (tau - 0.5) * dt    (with c_s^2 = 1/3 in lattice units)
+
+# Vorticity Field
+omega(x, y) = du_y/dx - du_x/dy</div>
+
+    <h2>Cylinder Wake Flow Regimes</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Reynolds Range</th>
+            <th>Wake Behavior</th>
+            <th>Strouhal Number (St)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>Re &lt; 5</code></td><td>Symmetric Stokes / creeping flow attached around cylinder</td><td><code>0</code> (steady)</td></tr>
+          <tr><td><code>5 &lt; Re &lt; 40</code></td><td>Steady twin Foppl counter-rotating recirculation eddies</td><td><code>0</code> (steady)</td></tr>
+          <tr><td><code>47 &lt; Re &lt; 190</code></td><td>Periodic laminar von Karman vortex street (alternating shedding)</td><td><code>0.12 - 0.195</code></td></tr>
+          <tr><td><code>Re ~ 200 - 10^5</code></td><td>3D wake instabilities / turbulent street with stable dominant frequency</td><td><code>~ 0.20</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Pair with Pack 01 v3.0 &amp; All-Access Bundle v5.0</h2>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">PACK 01 · v3.0 · 10 SCENES</span>
+          <h3>STEM Visual Explainer Kit v3.0</h3>
+          <p>10 pure-Python dual-theme physics &amp; math animation scenes (Dark &amp; Paper, 16:9 + 9:16) with zero TeXLive requirement and verified Google Colab notebooks.</p>
+          <div class="price">$19 <span>w/ EARLY19 (reg. $29)</span></div>
+        </div>
+        <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/zndgil">Get Pack 01 v3.0 →</a>
+      </div>
+      <div class="card card-featured">
+        <div>
+          <span class="tag tag-amber">BEST VALUE · BUNDLE v5.0</span>
+          <h3>All-Access Mega-Bundle v5.0</h3>
+          <p>Includes Pack 01 v3.0, Pack 02 v3.0 (8 SymPy verifiers), Packs 03–05 v2.0, and <strong>Pack 06 v6.0 (22 production MCP templates / 66 tools)</strong>.</p>
+          <div class="price">$45 <span>w/ BUNDLE45 (reg. $59)</span></div>
+        </div>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Get Bundle v5.0 →</a>
+      </div>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item">
+      <h3>At what Reynolds number does the Karman vortex street appear?</h3>
+      <p>Symmetric steady eddies form between roughly <code>Re = 5</code> and <code>Re = 40</code>. Beyond the Hopf bifurcation near <code>Re = 47</code>, the wake breaks symmetry and sheds alternating opposite-sign vortices periodically.</p>
+    </div>
+    <div class="faq-item">
+      <h3>How does Model 24 relate to Model 19 (2D Vortex Dipole)?</h3>
+      <p>Model 19 (<code>/lab?model=navier_stokes_vortex</code>) simulates free mutual advection and viscous diffusion of a Lamb-Oseen vortex pair, while Model 24 focuses on boundary-layer separation and periodic shedding behind a bluff cylinder.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Can I benchmark or automate STEM visual checks in CI?</h3>
+      <p>Yes. Check out our open-source MIT CLI <a href="https://github.com/yibai2175-ai/stem-animation-qa-cli">stem-animation-qa-cli</a> and our new <a href="/guides/mcp-schema-diff-bibtex-ci/">MCP Schema Diff &amp; BibTeX Citation CI guide</a>.</p>
+    </div>
+
+    <h2>Related Guides &amp; Tools</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/guides/foucault-pendulum-coriolis/">Model 23: Foucault Pendulum →</a>
+      <a class="pill-link" href="/quantum-tunneling-and-vortex-lab/">Models 19 &amp; 20: Tunneling &amp; Vortex Dipole →</a>
+      <a class="pill-link" href="/three-body-and-ising-phase-lab/">Models 21 &amp; 22: Three-Body &amp; Ising →</a>
+      <a class="pill-link" href="/tools/">19 Free Browser Tools →</a>
+      <a class="pill-link" href="/jp/guides/karman-vortex-street-lbm/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;&#29256; →</a>
+    </div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/lab/">24-Model Lab</a> · <a href="/tools/">19 Free Tools</a> · <a href="/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>

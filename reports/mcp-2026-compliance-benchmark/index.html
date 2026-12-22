@@ -3,35 +3,36 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>2026 State of Production MCP Compliance: 18-Server RFC 9728 &amp; Token Budget Benchmark | ActionBridge Labs</title>
-  <meta name="description" content="Independent read-only empirical benchmark of 18 live production MCP servers (8 OAuth RFC 9728 + 10 public Streamable HTTP) tested 2026-12-22 UTC: 3/18 (16.7%) pass 7/7 checks, 92/126 (73.0%) check pass rate, 55,767 schema tokens across 97 public tools, Top 5 failure modes with copy-paste fixes, and reproducible CLI commands." />
+  <title>2026 State of Production MCP Compliance: 40-Server RFC 9728 &amp; CORS Benchmark | ActionBridge Labs</title>
+  <meta name="description" content="Independent read-only empirical benchmark of 40 live production MCP servers (28 OAuth RFC 9728 + 12 public Streamable HTTP) tested 2026-12-22 UTC: 3/40 (7.5%) pass 7/7 checks, 182/286 (63.6%) check pass rate, 85.0% omit Mcp-Session-Id from CORS Expose-Headers (96.4% of OAuth servers), plus 10-public-server token budget subset (55,767 tokens, mean 66.2/100, median 72.0/100)." />
   <link rel="canonical" href="https://yibai2175-ai.github.io/reports/mcp-2026-compliance-benchmark/" />
   <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/reports/mcp-2026-compliance-benchmark/" />
   <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/reports/mcp-2026-compliance-benchmark/" />
   <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/reports/mcp-2026-compliance-benchmark/" />
   <meta property="og:site_name" content="Yibai Studio x ActionBridge Labs" />
-  <meta property="og:title" content="2026 State of Production MCP Compliance: 18-Server Benchmark Report" />
-  <meta property="og:description" content="18 live MCP servers probed read-only on 2026-12-22 UTC: 3/18 (16.7%) pass 7/7 checks (WorkOS, ActionBridge MCP, Firecrawl), 66.7% omit Mcp-Session-Id from CORS Expose-Headers, and 97 public tools consume 55,767 tokens (23.7% saveable bloat)." />
+  <meta property="og:title" content="2026 State of Production MCP Compliance: 40-Server Benchmark Report" />
+  <meta property="og:description" content="40 live MCP servers probed read-only on 2026-12-22 UTC: only 3/40 (7.5%) pass 7/7 checks (WorkOS, ActionBridge MCP, Firecrawl), 182/286 checks pass (63.6%), 34/40 (85.0%) omit Mcp-Session-Id from CORS Expose-Headers, and 27/28 OAuth servers fail that single header." />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://yibai2175-ai.github.io/reports/mcp-2026-compliance-benchmark/" />
-  <meta property="og:image" content="https://yibai2175-ai.github.io/assets/reports/bench_18_rfc9728_matrix.png" />
+  <meta property="og:image" content="https://yibai2175-ai.github.io/assets/reports/bench_40_rfc9728_matrix.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="18-Server Production MCP Benchmark (2026): RFC 9728, CORS &amp; Token Budget" />
-  <meta name="twitter:description" content="Live read-only audit of 18 production MCP servers: 3/18 score 7/7, 92/126 checks pass (73.0%), 55,767 tokens across 97 public tools, Top 5 failure modes + fixes." />
-  <meta name="twitter:image" content="https://yibai2175-ai.github.io/assets/reports/bench_18_rfc9728_matrix.png" />
+  <meta name="twitter:title" content="40-Server Production MCP Benchmark (2026): RFC 9728, CORS &amp; Token Budget" />
+  <meta name="twitter:description" content="Live read-only audit of 40 production MCP servers: 3/40 score 7/7, 182/286 checks pass (63.6%), 85.0% omit Mcp-Session-Id, plus interactive search &amp; middleware generator." />
+  <meta name="twitter:image" content="https://yibai2175-ai.github.io/assets/reports/bench_40_rfc9728_matrix.png" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "TechArticle",
-    "headline": "2026 State of Production MCP Compliance: 18-Server RFC 9728, CORS & Token Budget Benchmark",
-    "description": "Independent, strictly read-only empirical benchmark of 18 live production Streamable HTTP MCP servers (8 OAuth RFC 9728 and 10 public endpoints) measured 2026-12-22T02:26:19Z-02:54:29Z UTC using mcp-rfc9728-probe v1.0.0 and mcp-token-budget-guard v1.0.0.",
+    "headline": "2026 State of Production MCP Compliance: 40-Server RFC 9728, CORS & Token Budget Benchmark",
+    "description": "Independent, strictly read-only empirical benchmark of 40 live production Streamable HTTP MCP servers (28 OAuth RFC 9728 and 12 public endpoints) measured 2026-12-22T02:26:19Z-03:11:10Z UTC using mcp-rfc9728-probe v1.0.0 and mcp-token-budget-guard v1.0.0.",
     "url": "https://yibai2175-ai.github.io/reports/mcp-2026-compliance-benchmark/",
     "mainEntityOfPage": "https://yibai2175-ai.github.io/reports/mcp-2026-compliance-benchmark/",
     "inLanguage": "en",
     "image": [
-      "https://yibai2175-ai.github.io/assets/reports/bench_18_rfc9728_matrix.png",
-      "https://yibai2175-ai.github.io/assets/reports/bench_18_token_budget.png",
-      "https://yibai2175-ai.github.io/assets/reports/bench_18_failure_modes.png"
+      "https://yibai2175-ai.github.io/assets/reports/bench_40_rfc9728_matrix.png",
+      "https://yibai2175-ai.github.io/assets/reports/bench_40_oauth_vs_public.png",
+      "https://yibai2175-ai.github.io/assets/reports/bench_40_failure_modes.png",
+      "https://yibai2175-ai.github.io/assets/reports/bench_18_token_budget.png"
     ],
     "datePublished": "2026-12-22",
     "dateModified": "2026-12-22",
@@ -52,6 +53,7 @@
       "OAuth 2.1 PKCE S256",
       "Streamable HTTP",
       "CORS Mcp-Session-Id",
+      "HTTP 308 Canonical Redirect",
       "MCP Token Budget Optimization"
     ]
   }
@@ -60,12 +62,12 @@
   {
     "@context": "https://schema.org",
     "@type": "Dataset",
-    "name": "18-Server Production MCP RFC 9728 & Token Budget Benchmark Dataset (2026-12-22 UTC)",
-    "description": "Read-only compliance matrix (126 applicable checks across 18 live production MCP servers: 8 OAuth RFC 9728 + 10 public endpoints) and tools/list schema token-budget measurements (97 tools, 55,767 estimated tokens, 13,206 saveable bloat tokens across 10 unauthenticated endpoints) collected 2026-12-22T02:26:19Z to 02:54:29Z UTC.",
+    "name": "40-Server Production MCP RFC 9728, CORS & Streamable HTTP Benchmark Dataset (2026-12-22 UTC)",
+    "description": "Read-only compliance matrix (286 applicable checks across 40 live production MCP servers: 28 OAuth RFC 9728 + 12 public endpoints) collected 2026-12-22T02:26:19Z to 03:11:10Z UTC, plus tools/list token-budget subset (10 public endpoints, 97 tools, 55,767 estimated tokens, 13,206 saveable bloat tokens, mean 66.2/100, median 72.0/100).",
     "url": "https://yibai2175-ai.github.io/reports/mcp-2026-compliance-benchmark/",
     "inLanguage": "en",
     "datePublished": "2026-12-22",
-    "temporalCoverage": "2026-12-22T02:26:19Z/2026-12-22T02:54:29Z",
+    "temporalCoverage": "2026-12-22T02:26:19Z/2026-12-22T03:11:10Z",
     "isAccessibleForFree": true,
     "license": "https://opensource.org/licenses/MIT",
     "creator": {
@@ -96,7 +98,7 @@
     :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
     * { box-sizing:border-box; }
     html, body { max-width:100%; overflow-x:clip; }
-    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 20% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.65; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 20% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.65; }
     a { color:var(--cyan); text-decoration:none; }
     a:hover { text-decoration:underline; }
     code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.9em; color:#bae6fd; overflow-wrap:anywhere; }
@@ -106,10 +108,10 @@
     nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
     .breadcrumb { font-size:12.5px; color:var(--muted); margin-bottom:14px; overflow-wrap:anywhere; }
     .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--cyan); text-transform:uppercase; }
-    h1 { font-size:clamp(26px,4.3vw,42px); line-height:1.15; margin:8px 0 14px; max-width:940px; }
-    h2 { font-size:23px; margin:44px 0 14px; color:#fff; border-bottom:1px solid var(--border); padding-bottom:8px; }
+    h1 { font-size:clamp(26px,4.2vw,42px); line-height:1.18; margin:8px 0 14px; max-width:940px; }
+    h2 { font-size:22px; margin:44px 0 14px; color:#fff; border-bottom:1px solid var(--border); padding-bottom:8px; }
     h3 { font-size:17px; margin:0 0 8px; color:#fff; }
-    .lead { color:var(--muted); font-size:17px; max-width:860px; margin:0 0 22px; }
+    .lead { color:var(--muted); font-size:16.5px; max-width:860px; margin:0 0 22px; }
     .meta-strip { display:flex; flex-wrap:wrap; gap:10px 18px; font-size:12.5px; color:var(--muted); font-family:ui-monospace,SFMono-Regular,monospace; margin:0 0 22px; }
     .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:18px 0 28px; }
     .btn { display:inline-block; max-width:100%; padding:11px 18px; border-radius:10px; font-weight:700; font-size:14px; border:1px solid var(--border); color:#fff; background:var(--panel); }
@@ -119,7 +121,7 @@
     .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
     .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:14px; margin:18px 0 28px; }
     .kpi { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:14px; padding:18px; min-width:0; }
-    .kpi-val { font-size:28px; font-weight:800; color:#fff; line-height:1.15; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .kpi-val { font-size:26px; font-weight:800; color:#fff; line-height:1.15; font-family:ui-monospace,SFMono-Regular,monospace; }
     .kpi-val.cyan { color:var(--cyan); }
     .kpi-val.emerald { color:var(--emerald); }
     .kpi-val.amber { color:var(--amber); }
@@ -127,11 +129,12 @@
     .kpi-label { font-size:12.5px; color:var(--muted); margin-top:6px; }
     .callout { background:#081a30; border:1px solid rgba(56,189,248,0.4); border-left:4px solid var(--cyan); border-radius:12px; padding:14px 18px; margin:18px 0 26px; font-size:14px; color:#e0f2fe; overflow-wrap:anywhere; }
     .callout-emerald { background:#051e18; border-color:rgba(52,211,153,0.4); border-left-color:var(--emerald); color:#d1fae5; }
+    .callout-amber { background:#231807; border-color:rgba(245,158,11,0.4); border-left-color:var(--amber); color:#fef3c7; }
     .table-wrap { width:100%; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; margin:14px 0 26px; border:1px solid var(--border); border-radius:12px; background:var(--panel); }
-    table { width:100%; border-collapse:collapse; font-size:13.5px; min-width:720px; }
+    table { width:100%; border-collapse:collapse; font-size:13.2px; min-width:740px; }
     table.compact { min-width:600px; }
-    th, td { padding:10px 12px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; }
-    th { background:#0f203d; color:#e2e8f0; font-size:11.5px; text-transform:uppercase; letter-spacing:0.05em; white-space:nowrap; }
+    th, td { padding:9px 11px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; }
+    th { background:#0f203d; color:#e2e8f0; font-size:11.2px; text-transform:uppercase; letter-spacing:0.05em; white-space:nowrap; }
     tr:last-child td { border-bottom:none; }
     td.num, th.num { text-align:right; font-family:ui-monospace,SFMono-Regular,monospace; white-space:nowrap; }
     .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; white-space:nowrap; }
@@ -161,6 +164,10 @@
     .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
     .url-cell { font-family:ui-monospace,SFMono-Regular,monospace; font-size:11.5px; color:var(--muted); word-break:break-all; }
     .comp-panel { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; margin:16px 0 28px; min-width:0; max-width:100%; }
+    .comp-search-row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; min-width:0; }
+    .search-input { flex:1 1 220px; min-width:0; max-width:100%; background:#030a18; color:#f1f5f9; border:1px solid var(--border); border-radius:10px; padding:9px 13px; font-size:13.5px; }
+    .search-input:focus { outline:2px solid rgba(56,189,248,0.45); border-color:var(--cyan); }
+    .search-input::placeholder { color:#64748b; }
     .comp-controls { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px 14px; margin-bottom:12px; min-width:0; }
     .filter-group { display:flex; flex-wrap:wrap; align-items:center; gap:6px; min-width:0; max-width:100%; }
     .filter-label { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; margin-right:2px; }
@@ -169,8 +176,9 @@
     .f-btn.active { background:var(--cyan); color:#050814; border-color:var(--cyan); font-weight:700; }
     .sort-select { background:#030a18; color:#f1f5f9; border:1px solid var(--border); border-radius:8px; padding:6px 10px; font-size:12.5px; max-width:100%; min-width:0; }
     .comp-meta { font-size:12.5px; color:var(--muted); margin:0 0 10px; font-family:ui-monospace,SFMono-Regular,monospace; overflow-wrap:anywhere; }
-    .comp-table-wrap { margin:0; }
-    .comp-table { min-width:780px; }
+    .comp-table-wrap { margin:0; max-height:620px; overflow-y:auto; }
+    .comp-table { min-width:820px; }
+    .comp-table thead th { position:sticky; top:0; z-index:2; }
     .bar-track { width:100%; max-width:110px; height:6px; border-radius:999px; background:#1e293b; overflow:hidden; margin-top:4px; }
     .bar-fill { height:100%; border-radius:999px; }
     .bar-cyan { background:var(--cyan); }
@@ -199,7 +207,7 @@
       header { margin-bottom:22px; }
       .fix-card, .comp-panel { padding:14px; }
       .code-box { font-size:11.8px; padding:12px 14px; }
-      .kpi-val { font-size:24px; }
+      .kpi-val { font-size:22px; }
       .mini-val { font-size:18px; }
     }
   </style>
@@ -207,84 +215,90 @@
 <body>
   <div class="wrap">
     <header>
-      <a class="brand" href="/">Yibai Studio × ActionBridge Labs</a>
+      <a class="brand" href="/">Yibai Studio x ActionBridge Labs</a>
       <nav>
         <a href="/">Hub</a>
         <a href="/guides/">Guides</a>
-        <a href="/tools/">19 Free Tools</a>
+        <a href="/tools/">20 Free Tools</a>
+        <a href="/tools/mcp-cors-308-middleware-generator/">CORS/308 Generator</a>
         <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground">Live Playground</a>
-        <a href="/case-studies/stripe-gpt-to-mcp-48h/">Case Study</a>
         <a href="/jp/reports/mcp-2026-compliance-benchmark/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;</a>
       </nav>
     </header>
 
-    <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / Reports / 2026 MCP Compliance Benchmark (18 Servers)</div>
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / Reports / 2026 MCP Compliance Benchmark (40 Servers)</div>
 
     <section>
-      <div class="kicker">Empirical Research Report · Strictly Read-Only · 2026-12-22 UTC</div>
-      <h1>2026 State of Production MCP Compliance: 18 Live Servers Tested for RFC 9728, CORS &amp; Token Budget</h1>
+      <div class="kicker">Empirical Research Report · 40-Server Edition · Strictly Read-Only · 2026-12-22 UTC</div>
+      <h1>2026 State of Production MCP Compliance: 40 Live Servers Tested for RFC 9728, CORS &amp; Streamable HTTP</h1>
       <p class="lead">
-        We ran two open-source, zero-dependency MIT auditors (<code>mcp-rfc9728-probe v1.0.0</code> and <code>mcp-token-budget-guard v1.0.0</code>) against <strong>18 live production Streamable HTTP MCP endpoints</strong>—8 OAuth-protected (RFC 9728) and 10 unauthenticated public servers—to measure where real-world deployments pass cleanly and where subtle transport, CORS, error-code, and schema-bloat regressions still slip into production.
+        We expanded our strictly read-only benchmark from 18 to <strong>40 live production Streamable HTTP MCP endpoints</strong>—<strong>28 OAuth-protected (RFC 9728)</strong> and <strong>12 public unauthenticated servers</strong>, zero overlap—using <code>mcp-rfc9728-probe v1.0.0</code>. Search for <code>Linear</code>, <code>Supabase</code>, <code>Prisma</code>, <code>Sentry</code>, <code>Neon</code>, or any of the 40 endpoints below, and generate copy-paste middleware fixing the top 4 failures in seconds.
       </p>
       <div class="meta-strip">
-        <span>Window: 2026-12-22T02:26:19Z–02:54:29Z UTC</span>
-        <span>Checks: 126 applicable (7/server)</span>
-        <span>Audited tools/list: 97 tools (10 public)</span>
-        <span>Method: Read-only HTTP/JSON-RPC</span>
+        <span>Window: 2026-12-22T02:26Z–03:11Z UTC</span>
+        <span>Checks: 286 applicable (182 PASS / 104 FAIL)</span>
+        <span>Cohorts: 28 OAuth + 12 Public</span>
+        <span>Token subset: 10 public (97 tools)</span>
       </div>
       <div class="cta-row">
+        <a class="btn btn-primary" href="/tools/mcp-cors-308-middleware-generator/">Free CORS / HTTP 308 Middleware Generator →</a>
         <a class="btn btn-accent" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground">Try Live 12-Tool /playground →</a>
-        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v6.0 ($19 w/ MCP19) →</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 ($19 w/ MCP19) →</a>
         <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/tzjabr">Book $149 48h Sprint →</a>
       </div>
     </section>
 
     <div class="kpi-grid">
       <div class="kpi">
-        <div class="kpi-val emerald">3 / 18 (16.7%)</div>
-        <div class="kpi-label">Score <strong>7/7 PASS</strong> on all applicable checks (<strong>WorkOS</strong>, <strong>ActionBridge MCP</strong>, <strong>Firecrawl</strong>)</div>
+        <div class="kpi-val emerald">3 / 40 (7.5%)</div>
+        <div class="kpi-label">Pass <strong>7/7 applicable checks</strong> (<strong>WorkOS</strong>, <strong>ActionBridge MCP</strong>, <strong>Firecrawl</strong>) — only <strong>1/28 OAuth (3.6%)</strong></div>
       </div>
       <div class="kpi">
-        <div class="kpi-val cyan">92 / 126 (73.0%)</div>
-        <div class="kpi-label">Overall check pass rate · Mean <strong>5.11/7</strong> (OAuth 4.88/7 · Public 5.30/7)</div>
+        <div class="kpi-val cyan">182 / 286 (63.6%)</div>
+        <div class="kpi-label">Overall check pass rate · OAuth <strong>61.4%</strong> (124/202) · Public <strong>69.0%</strong> (58/84)</div>
       </div>
       <div class="kpi">
-        <div class="kpi-val rose">12 / 18 (66.7%)</div>
-        <div class="kpi-label">Omit <code>Mcp-Session-Id</code> from <code>Access-Control-Expose-Headers</code></div>
+        <div class="kpi-val rose">34 / 40 (85.0%)</div>
+        <div class="kpi-label">Omit <code>Mcp-Session-Id</code> from <code>Access-Control-Expose-Headers</code> (<strong>27/28 OAuth = 96.4%</strong>!)</div>
       </div>
       <div class="kpi">
-        <div class="kpi-val amber">55,767 tok</div>
-        <div class="kpi-label">Across 97 public tools (<strong>27.9%</strong> of 200k ctx) · <strong>13,206 tok (23.7%)</strong> saveable bloat</div>
+        <div class="kpi-val amber">23 &amp; 22 / 40</div>
+        <div class="kpi-label">Fail <code>OPTIONS</code> preflight (<strong>57.5%</strong>) and <code>POST /mcp/</code> trailing-slash safety (<strong>55.0%</strong>)</div>
       </div>
     </div>
 
     <div class="callout callout-emerald">
-      <strong>Disclosure &amp; fairness note:</strong> ActionBridge MCP is our own reference server and is included alongside 17 third-party production endpoints for direct reproducibility. We credit every team acing protocol fundamentals: <strong>WorkOS</strong> (7/7 OAuth), <strong>Firecrawl</strong> (7/7 Public), <strong>Console.dev</strong> (lightest schema at 534 tokens, 92/100 WARN), <strong>ReadMe</strong> and <strong>Upstash Context7</strong> (6/7), and the <strong>4 checks with 0% failure</strong> across the entire cohort. No write operations, auth bypasses, or invasive load tests were run.
+      <strong>Disclosure &amp; fairness note:</strong> ActionBridge MCP is our own reference server alongside 39 third-party production endpoints. We credit teams acing fundamentals: <strong>WorkOS</strong> (only OAuth 7/7), <strong>Firecrawl</strong> (Public 7/7), <strong>Console.dev</strong> (lightest schema: 534 tok, 92/100 WARN), <strong>ReadMe</strong> &amp; <strong>Upstash Context7</strong> (6/7), and the <strong>27/28 OAuth servers</strong> advertising valid PKCE <code>S256</code>. Note on <code>applicable</code> counts: 38 endpoints evaluate 7 checks (3 mode-gated skipped); <strong>Grafbase</strong> (<code>2/10</code>) and <strong>Zenable</strong> (<code>3/10</code>) returned HTTP <code>404</code> rather than <code>401</code> on unauthenticated <code>POST /mcp</code>, so the 3 JSON-RPC checks executed and failed (<code>38×7 + 2×10 = 286</code> total checks). Strictly read-only — zero writes, zero auth bypasses.
     </div>
 
     <section id="interactive-comparator" aria-labelledby="comp-heading">
-      <h2 id="comp-heading">Interactive 18-Server Comparator &amp; <code>tools/list</code> Analyzer</h2>
-      <p style="font-size:14px;color:var(--muted);margin-top:-6px;">Filter and sort the embedded 2026-12-22 UTC benchmark dataset locally (zero network calls), or paste your own <code>tools/list</code> JSON below to estimate token footprint, bloat %, and score against the 10-server public cohort (mean <strong>66.2/100</strong>, median <strong>72.0/100</strong>).</p>
+      <h2 id="comp-heading">Interactive 40-Server Comparator &amp; <code>tools/list</code> Analyzer</h2>
+      <p style="font-size:14px;color:var(--muted);margin-top:-6px;">Search, filter, and sort all <strong>40 real endpoints</strong> locally (zero external network calls). Try searching <code>Linear</code>, <code>Supabase</code>, <code>Prisma</code>, <code>Sentry</code>, or <code>Neon</code> — or paste your own <code>tools/list</code> JSON below to benchmark against the 10-public-server token subset (mean <strong>66.2/100</strong>, median <strong>72.0/100</strong>).</p>
 
       <div class="comp-panel">
+        <div class="comp-search-row">
+          <input type="search" id="comp-search" class="search-input" placeholder="Search server name, URL, or failed check (e.g. Linear, Supabase, Prisma, Sentry, Neon)..." aria-label="Search 40 MCP servers" />
+          <button type="button" class="btn btn-sm" id="comp-search-clear">Clear</button>
+        </div>
         <div class="comp-controls">
           <div class="filter-group" role="group" aria-label="Filter by auth type">
             <span class="filter-label">Auth:</span>
-            <button type="button" class="f-btn active" data-filter-auth="all">All (18)</button>
-            <button type="button" class="f-btn" data-filter-auth="oauth">OAuth (8)</button>
-            <button type="button" class="f-btn" data-filter-auth="public">Public (10)</button>
+            <button type="button" class="f-btn active" data-filter-auth="all">All (40)</button>
+            <button type="button" class="f-btn" data-filter-auth="oauth">OAuth (28)</button>
+            <button type="button" class="f-btn" data-filter-auth="public">Public (12)</button>
           </div>
           <div class="filter-group" role="group" aria-label="Filter by compliance status">
             <span class="filter-label">Status:</span>
             <button type="button" class="f-btn active" data-filter-status="all">All</button>
             <button type="button" class="f-btn" data-filter-status="perfect">7/7 Perfect (3)</button>
-            <button type="button" class="f-btn" data-filter-status="needs-fix">Needs Fix (15)</button>
+            <button type="button" class="f-btn" data-filter-status="needs-fix">Needs Fix (37)</button>
           </div>
           <div class="filter-group">
             <label class="filter-label" for="comp-sort">Sort:</label>
             <select id="comp-sort" class="sort-select">
-              <option value="rfc-desc">RFC 9728 Score (High → Low)</option>
-              <option value="rfc-asc">RFC 9728 Score (Low → High)</option>
+              <option value="score-pct-desc">Score % (High → Low)</option>
+              <option value="score-pct-asc">Score % (Low → High)</option>
+              <option value="name-asc">Server Name (A → Z)</option>
               <option value="tools-desc">Tool Count (High → Low)</option>
               <option value="tokens-desc">Est. Tokens (High → Low)</option>
               <option value="savings-desc">Saveable Bloat Tokens (High → Low)</option>
@@ -292,7 +306,7 @@
             </select>
           </div>
         </div>
-        <p class="comp-meta" id="comp-summary">Showing 18 of 18 servers · 100% client-side data</p>
+        <p class="comp-meta" id="comp-summary">Showing 40 of 40 servers · 100% client-side data</p>
         <div class="table-wrap comp-table-wrap">
           <table class="comp-table">
             <thead>
@@ -314,7 +328,7 @@
 
       <div class="comp-panel" id="tools-analyzer">
         <h3>Test Your Own <code>tools/list</code> JSON</h3>
-        <p style="font-size:13.5px;color:var(--muted);margin:4px 0 8px;">Runs 100% in your browser (nothing leaves your device). Accepts a standard <code>{ "tools": [...] }</code> payload, a full JSON-RPC <code>{ "result": { "tools": [...] } }</code> response, a raw tool array <code>[...]</code>, or a single tool object. Estimates tokens as <code>Math.ceil(JSON.stringify(tool).length / 4)</code> and flags descriptions &gt; 180 chars, verbose schemas (&gt; 1,200 chars), unbounded fields, and missing safety hints.</p>
+        <p style="font-size:13.5px;color:var(--muted);margin:4px 0 8px;">Runs 100% in your browser (nothing leaves your device). Accepts <code>{ "tools": [...] }</code>, <code>{ "result": { "tools": [...] } }</code>, a raw array <code>[...]</code>, or a single tool object. Estimates tokens as <code>Math.ceil(JSON.stringify(tool).length / 4)</code> and compares against the <strong>10-public-server subset</strong> (mean <strong>66.2/100</strong>, median <strong>72.0/100</strong>).</p>
         <div class="analyzer-actions">
           <button type="button" class="btn btn-primary btn-sm" id="btn-analyze-json">Analyze Payload</button>
           <button type="button" class="btn btn-sm" id="btn-load-sample">Load Sample Bloated Payload</button>
@@ -348,29 +362,9 @@
     (function () {
       "use strict";
 
-      var BENCHMARK_DATA = [
-        {"id":1,"name":"ActionBridge MCP","mode":"public","url":"https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp","passed":7,"applicable":7,"scorePct":100.0,"allPassed":true,"failedChecks":[],"tools":12,"tokens":2916,"ctxPct":1.5,"savings":331,"savingsPct":11.4,"guardScore":72,"guardVerdict":"FAIL","guardChecks":["VERBOSE_DESCRIPTION","UNBOUNDED_FIELDS"]},
-        {"id":2,"name":"WorkOS","mode":"oauth","url":"https://mcp.workos.com/mcp","passed":7,"applicable":7,"scorePct":100.0,"allPassed":true,"failedChecks":[],"tools":null,"tokens":null,"ctxPct":null,"savings":null,"savingsPct":null,"guardScore":null,"guardVerdict":null,"guardChecks":[]},
-        {"id":3,"name":"Firecrawl","mode":"public","url":"https://mcp.firecrawl.dev/mcp","passed":7,"applicable":7,"scorePct":100.0,"allPassed":true,"failedChecks":[],"tools":3,"tokens":5324,"ctxPct":2.7,"savings":2776,"savingsPct":52.1,"guardScore":64,"guardVerdict":"FAIL","guardChecks":["VERBOSE_DESCRIPTION","OVERSIZED_SCHEMA","UNBOUNDED_FIELDS"]},
-        {"id":4,"name":"Upstash Context7","mode":"public","url":"https://mcp.context7.com/mcp","passed":6,"applicable":7,"scorePct":85.7,"allPassed":false,"failedChecks":["trailing-slash-safety"],"tools":2,"tokens":1473,"ctxPct":0.7,"savings":660,"savingsPct":44.8,"guardScore":83,"guardVerdict":"FAIL","guardChecks":["VERBOSE_DESCRIPTION","MISSING_PAGINATION","UNBOUNDED_FIELDS"]},
-        {"id":5,"name":"Console.dev","mode":"public","url":"https://console.dev/mcp","passed":6,"applicable":7,"scorePct":85.7,"allPassed":false,"failedChecks":["cors-preflight-options"],"tools":3,"tokens":534,"ctxPct":0.3,"savings":59,"savingsPct":11,"guardScore":92,"guardVerdict":"WARN","guardChecks":["VERBOSE_DESCRIPTION","UNBOUNDED_FIELDS"]},
-        {"id":6,"name":"Semgrep","mode":"oauth","url":"https://mcp.semgrep.ai/mcp","passed":3,"applicable":7,"scorePct":42.9,"allPassed":false,"failedChecks":["protected-resource-metadata","cors-preflight-options","cors-expose-mcp-session-id","trailing-slash-safety"],"tools":null,"tokens":null,"ctxPct":null,"savings":null,"savingsPct":null,"guardScore":null,"guardVerdict":null,"guardChecks":[]},
-        {"id":7,"name":"SUGUKURU","mode":"public","url":"https://houjin.mcp.sugu-kuru.co.jp/mcp","passed":5,"applicable":7,"scorePct":71.4,"allPassed":false,"failedChecks":["invalid-jsonrpc-32600","trailing-slash-safety"],"tools":7,"tokens":10257,"ctxPct":5.1,"savings":925,"savingsPct":9,"guardScore":72,"guardVerdict":"FAIL","guardChecks":["VERBOSE_DESCRIPTION","UNBOUNDED_FIELDS"]},
-        {"id":8,"name":"OpenAlex","mode":"oauth","url":"https://mcp.openalex.org/mcp","passed":5,"applicable":7,"scorePct":71.4,"allPassed":false,"failedChecks":["cors-expose-mcp-session-id","trailing-slash-safety"],"tools":null,"tokens":null,"ctxPct":null,"savings":null,"savingsPct":null,"guardScore":null,"guardVerdict":null,"guardChecks":[]},
-        {"id":9,"name":"Stytch","mode":"oauth","url":"https://mcp.stytch.dev/mcp","passed":5,"applicable":7,"scorePct":71.4,"allPassed":false,"failedChecks":["protected-resource-metadata","cors-expose-mcp-session-id"],"tools":null,"tokens":null,"ctxPct":null,"savings":null,"savingsPct":null,"guardScore":null,"guardVerdict":null,"guardChecks":[]},
-        {"id":10,"name":"Render","mode":"oauth","url":"https://mcp.render.com/mcp","passed":5,"applicable":7,"scorePct":71.4,"allPassed":false,"failedChecks":["cors-preflight-options","cors-expose-mcp-session-id"],"tools":null,"tokens":null,"ctxPct":null,"savings":null,"savingsPct":null,"guardScore":null,"guardVerdict":null,"guardChecks":[]},
-        {"id":11,"name":"ReadMe","mode":"public","url":"https://docs.readme.com/mcp","passed":6,"applicable":7,"scorePct":85.7,"allPassed":false,"failedChecks":["cors-expose-mcp-session-id"],"tools":8,"tokens":2104,"ctxPct":1.1,"savings":455,"savingsPct":21.6,"guardScore":59,"guardVerdict":"FAIL","guardChecks":["VERBOSE_DESCRIPTION","OVERSIZED_SCHEMA","MISSING_PAGINATION","UNBOUNDED_FIELDS"]},
-        {"id":12,"name":"Langfuse","mode":"public","url":"https://langfuse.com/api/mcp","passed":4,"applicable":7,"scorePct":57.1,"allPassed":false,"failedChecks":["cors-preflight-options","cors-expose-mcp-session-id","tools-list-schema-annotations"],"tools":4,"tokens":957,"ctxPct":0.5,"savings":347,"savingsPct":36.3,"guardScore":75,"guardVerdict":"FAIL","guardChecks":["VERBOSE_DESCRIPTION","MISSING_PAGINATION","UNBOUNDED_FIELDS"]},
-        {"id":13,"name":"Clerk","mode":"public","url":"https://mcp.clerk.com/mcp","passed":4,"applicable":7,"scorePct":57.1,"allPassed":false,"failedChecks":["cors-preflight-options","cors-expose-mcp-session-id","invalid-jsonrpc-32600"],"tools":51,"tokens":29470,"ctxPct":14.7,"savings":6357,"savingsPct":21.6,"guardScore":2,"guardVerdict":"FAIL","guardChecks":["CONTEXT_BUDGET_EXCEEDED","VERBOSE_DESCRIPTION","OVERSIZED_SCHEMA","MISSING_PAGINATION","UNBOUNDED_FIELDS","REDUNDANT_BLOAT","MULTI_SERVER_OVERLOAD"]},
-        {"id":14,"name":"Turso","mode":"oauth","url":"https://mcp.turso.ai/mcp","passed":4,"applicable":7,"scorePct":57.1,"allPassed":false,"failedChecks":["cors-preflight-options","cors-expose-mcp-session-id","trailing-slash-safety"],"tools":null,"tokens":null,"ctxPct":null,"savings":null,"savingsPct":null,"guardScore":null,"guardVerdict":null,"guardChecks":[]},
-        {"id":15,"name":"Railway","mode":"oauth","url":"https://mcp.railway.com/mcp","passed":5,"applicable":7,"scorePct":71.4,"allPassed":false,"failedChecks":["cors-expose-mcp-session-id","trailing-slash-safety"],"tools":null,"tokens":null,"ctxPct":null,"savings":null,"savingsPct":null,"guardScore":null,"guardVerdict":null,"guardChecks":[]},
-        {"id":16,"name":"Sourcegraph","mode":"oauth","url":"https://sourcegraph.com/.api/mcp","passed":5,"applicable":7,"scorePct":71.4,"allPassed":false,"failedChecks":["cors-expose-mcp-session-id","trailing-slash-safety"],"tools":null,"tokens":null,"ctxPct":null,"savings":null,"savingsPct":null,"guardScore":null,"guardVerdict":null,"guardChecks":[]},
-        {"id":17,"name":"Mintlify","mode":"public","url":"https://www.mintlify.com/docs/mcp","passed":5,"applicable":7,"scorePct":71.4,"allPassed":false,"failedChecks":["cors-preflight-options","cors-expose-mcp-session-id"],"tools":3,"tokens":1434,"ctxPct":0.7,"savings":896,"savingsPct":62.5,"guardScore":72,"guardVerdict":"FAIL","guardChecks":["VERBOSE_DESCRIPTION","MISSING_PAGINATION","UNBOUNDED_FIELDS"]},
-        {"id":18,"name":"GitBook","mode":"public","url":"https://gitbook.com/docs/~gitbook/mcp","passed":3,"applicable":7,"scorePct":42.9,"allPassed":false,"failedChecks":["cors-preflight-options","cors-expose-mcp-session-id","invalid-jsonrpc-32600","trailing-slash-safety"],"tools":4,"tokens":1298,"ctxPct":0.6,"savings":400,"savingsPct":30.8,"guardScore":71,"guardVerdict":"FAIL","guardChecks":["VERBOSE_DESCRIPTION","MISSING_PAGINATION","UNBOUNDED_FIELDS"]}
-      ];
-
+      var BENCHMARK_DATA = [{"id": 1, "name": "WorkOS", "slug": "workos", "mode": "oauth", "url": "https://mcp.workos.com/mcp", "passed": 7, "applicable": 7, "scorePct": 100.0, "allPassed": true, "failedChecks": [], "quirks": "None - all 7 applicable checks passed", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}, {"id": 2, "name": "ActionBridge MCP", "slug": "actionbridge", "mode": "public", "url": "https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp", "passed": 7, "applicable": 7, "scorePct": 100.0, "allPassed": true, "failedChecks": [], "quirks": "None - all 7 applicable checks passed", "tools": 12, "tokens": 2916, "ctxPct": 1.5, "savings": 331, "savingsPct": 11.4, "guardScore": 72, "guardVerdict": "FAIL"}, {"id": 3, "name": "Firecrawl", "slug": "firecrawl", "mode": "public", "url": "https://mcp.firecrawl.dev/mcp", "passed": 7, "applicable": 7, "scorePct": 100.0, "allPassed": true, "failedChecks": [], "quirks": "None - all 7 applicable checks passed", "tools": 3, "tokens": 5324, "ctxPct": 2.7, "savings": 2776, "savingsPct": 52.1, "guardScore": 64, "guardVerdict": "FAIL"}, {"id": 4, "name": "Console.dev", "slug": "console_dev", "mode": "public", "url": "https://console.dev/mcp", "passed": 6, "applicable": 7, "scorePct": 85.7, "allPassed": false, "failedChecks": ["cors-preflight-options"], "quirks": "cors-preflight-options: OPTIONS returned HTTP 403 (expected 200 or 204)", "tools": 3, "tokens": 534, "ctxPct": 0.3, "savings": 59, "savingsPct": 11, "guardScore": 92, "guardVerdict": "WARN"}, {"id": 5, "name": "ReadMe", "slug": "readme", "mode": "public", "url": "https://docs.readme.com/mcp", "passed": 6, "applicable": 7, "scorePct": 85.7, "allPassed": false, "failedChecks": ["cors-expose-mcp-session-id"], "quirks": "cors-expose-mcp-session-id: Mcp-Session-Id missing from Access-Control-Expose-Headers (OPTIONS: \"none\", POST: \"none\").", "tools": 8, "tokens": 2104, "ctxPct": 1.1, "savings": 455, "savingsPct": 21.6, "guardScore": 59, "guardVerdict": "FAIL"}, {"id": 6, "name": "Upstash Context7", "slug": "context7", "mode": "public", "url": "https://mcp.context7.com/mcp", "passed": 6, "applicable": 7, "scorePct": 85.7, "allPassed": false, "failedChecks": ["trailing-slash-safety"], "quirks": "trailing-slash-safety: Trailing-slash POST /mcp/ returned HTTP 200, serving a duplicate non-canonical endpoint.", "tools": 2, "tokens": 1473, "ctxPct": 0.7, "savings": 660, "savingsPct": 44.8, "guardScore": 83, "guardVerdict": "FAIL"}, {"id": 7, "name": "Attio", "slug": "attio", "mode": "oauth", "url": "https://mcp.attio.com/mcp", "passed": 5, "applicable": 7, "scorePct": 71.4, "allPassed": false, "failedChecks": ["cors-expose-mcp-session-id", "trailing-slash-safety"], "quirks": "Expose-Headers omits Mcp-Session-Id; Trailing / HTTP 401", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}, {"id": 8, "name": "Buildkite", "slug": "buildkite", "mode": "oauth", "url": "https://mcp.buildkite.com/mcp", "passed": 5, "applicable": 7, "scorePct": 71.4, "allPassed": false, "failedChecks": ["cors-expose-mcp-session-id", "trailing-slash-safety"], "quirks": "Expose-Headers omits Mcp-Session-Id (none); Trailing / HTTP 401", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}, {"id": 9, "name": "Globalping", "slug": "globalping", "mode": "oauth", "url": "https://mcp.globalping.dev/mcp", "passed": 5, "applicable": 7, "scorePct": 71.4, "allPassed": false, "failedChecks": ["cors-expose-mcp-session-id", "trailing-slash-safety"], "quirks": "Expose-Headers omits Mcp-Session-Id; Trailing / HTTP 401", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}, {"id": 10, "name": "Jam.dev", "slug": "jam", "mode": "oauth", "url": "https://mcp.jam.dev/mcp", "passed": 5, "applicable": 7, "scorePct": 71.4, "allPassed": false, "failedChecks": ["cors-preflight-options", "cors-expose-mcp-session-id"], "quirks": "OPTIONS missing ACAO; Expose-Headers omits Mcp-Session-Id (none)", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}, {"id": 11, "name": "Linear", "slug": "linear", "mode": "oauth", "url": "https://mcp.linear.app/mcp", "passed": 5, "applicable": 7, "scorePct": 71.4, "allPassed": false, "failedChecks": ["cors-expose-mcp-session-id", "trailing-slash-safety"], "quirks": "Expose-Headers omits Mcp-Session-Id; Trailing / HTTP 401", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}, {"id": 12, "name": "Neon", "slug": "neon", "mode": "oauth", "url": "https://mcp.neon.tech/mcp", "passed": 5, "applicable": 7, "scorePct": 71.4, "allPassed": false, "failedChecks": ["cors-preflight-options", "cors-expose-mcp-session-id"], "quirks": "OPTIONS missing ACAO; Expose-Headers omits Mcp-Session-Id (none)", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}, {"id": 13, "name": "Netlify", "slug": "netlify", "mode": "oauth", "url": "https://netlify-mcp.netlify.app/mcp", "passed": 5, "applicable": 7, "scorePct": 71.4, "allPassed": false, "failedChecks": ["cors-expose-mcp-session-id", "trailing-slash-safety"], "quirks": "Expose-Headers omits Mcp-Session-Id (none); Trailing / HTTP 401", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}, {"id": 14, "name": "OpenAlex", "slug": "openalex", "mode": "oauth", "url": "https://mcp.openalex.org/mcp", "passed": 5, "applicable": 7, "scorePct": 71.4, "allPassed": false, "failedChecks": ["cors-expose-mcp-session-id", "trailing-slash-safety"], "quirks": "cors-expose-mcp-session-id: Mcp-Session-Id missing from Access-Control-Expose-Headers (OPTIONS: \"WWW-Authenticate, Retry-After\", POST: \"none\"). | trailing-slash-safety: Unexpected HTTP 401 on trailing-slash POST /mcp/ (expected 404/400/405/421 or 308 to canonical URI).", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}, {"id": 15, "name": "Prisma", "slug": "prisma", "mode": "oauth", "url": "https://mcp.prisma.io/mcp", "passed": 5, "applicable": 7, "scorePct": 71.4, "allPassed": false, "failedChecks": ["cors-preflight-options", "cors-expose-mcp-session-id"], "quirks": "OPTIONS HTTP 401; Expose-Headers omits Mcp-Session-Id (none)", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}, {"id": 16, "name": "Railway", "slug": "railway_mcp_path", "mode": "oauth", "url": "https://mcp.railway.com/mcp", "passed": 5, "applicable": 7, "scorePct": 71.4, "allPassed": false, "failedChecks": ["cors-expose-mcp-session-id", "trailing-slash-safety"], "quirks": "cors-expose-mcp-session-id: Mcp-Session-Id missing from Access-Control-Expose-Headers (OPTIONS: \"none\", POST: \"none\"). | trailing-slash-safety: Unexpected HTTP 401 on trailing-slash POST /mcp/ (expected 404/400/405/421 or 308 to canonical URI).", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}, {"id": 17, "name": "Render", "slug": "render", "mode": "oauth", "url": "https://mcp.render.com/mcp", "passed": 5, "applicable": 7, "scorePct": 71.4, "allPassed": false, "failedChecks": ["cors-preflight-options", "cors-expose-mcp-session-id"], "quirks": "cors-preflight-options: OPTIONS returned HTTP 401 (expected 200 or 204); Missing Access-Control-Allow-Origin header; Access-Control-Allow-Methods missing POST (got \"none\"); Access-Control-Allow-Headers missing Content-Type (got \"none\"); Access-Control-Allow-Headers missing Authorization (got \"none\") | cors-expose-mcp-session-id: Mcp-Session-Id missing from Access-Control-Expose-Headers (OPTIONS: \"none\", POST: \"none\").", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}, {"id": 18, "name": "SimpleScraper", "slug": "simplescraper", "mode": "oauth", "url": "https://mcp.simplescraper.io/mcp", "passed": 5, "applicable": 7, "scorePct": 71.4, "allPassed": false, "failedChecks": ["cors-expose-mcp-session-id", "trailing-slash-safety"], "quirks": "Expose-Headers omits Mcp-Session-Id; Trailing / HTTP 401", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}, {"id": 19, "name": "Sourcegraph", "slug": "sourcegraph", "mode": "oauth", "url": "https://sourcegraph.com/.api/mcp", "passed": 5, "applicable": 7, "scorePct": 71.4, "allPassed": false, "failedChecks": ["cors-expose-mcp-session-id", "trailing-slash-safety"], "quirks": "cors-expose-mcp-session-id: Mcp-Session-Id missing from Access-Control-Expose-Headers (OPTIONS: \"none\", POST: \"none\"). | trailing-slash-safety: Unexpected HTTP 401 on trailing-slash POST /.api/mcp/ (expected 404/400/405/421 or 308 to canonical URI).", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}, {"id": 20, "name": "Stytch", "slug": "stytch", "mode": "oauth", "url": "https://mcp.stytch.dev/mcp", "passed": 5, "applicable": 7, "scorePct": 71.4, "allPassed": false, "failedChecks": ["protected-resource-metadata", "cors-expose-mcp-session-id"], "quirks": "protected-resource-metadata: \"resource\" (\"https://mcp.stytch.dev\") does not exactly match canonical URI (\"https://mcp.stytch.dev/mcp\") | cors-expose-mcp-session-id: Mcp-Session-Id missing from Access-Control-Expose-Headers (OPTIONS: \"none\", POST: \"none\").", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}, {"id": 21, "name": "Supabase", "slug": "supabase", "mode": "oauth", "url": "https://mcp.supabase.com/mcp", "passed": 5, "applicable": 7, "scorePct": 71.4, "allPassed": false, "failedChecks": ["cors-preflight-options", "cors-expose-mcp-session-id"], "quirks": "OPTIONS missing ACAO; Expose-Headers omits Mcp-Session-Id", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}, {"id": 22, "name": "Mintlify", "slug": "mintlify", "mode": "public", "url": "https://www.mintlify.com/docs/mcp", "passed": 5, "applicable": 7, "scorePct": 71.4, "allPassed": false, "failedChecks": ["cors-preflight-options", "cors-expose-mcp-session-id"], "quirks": "cors-preflight-options: OPTIONS returned HTTP 404 (expected 200 or 204); Missing Access-Control-Allow-Origin header; Access-Control-Allow-Methods missing POST (got \"none\"); Access-Control-Allow-Headers missing Content-Type (got \"none\") | cors-expose-mcp-session-id: Mcp-Session-Id missing from Access-Control-Expose-Headers (OPTIONS: \"none\", POST: \"none\").", "tools": 3, "tokens": 1434, "ctxPct": 0.7, "savings": 896, "savingsPct": 62.5, "guardScore": 72, "guardVerdict": "FAIL"}, {"id": 23, "name": "SUGUKURU", "slug": "sugukuru", "mode": "public", "url": "https://houjin.mcp.sugu-kuru.co.jp/mcp", "passed": 5, "applicable": 7, "scorePct": 71.4, "allPassed": false, "failedChecks": ["invalid-jsonrpc-32600", "trailing-slash-safety"], "quirks": "invalid-jsonrpc-32600: Expected error.code=-32600 (Invalid Request), got -32700 | trailing-slash-safety: Trailing-slash POST /mcp/ returned HTTP 200, serving a duplicate non-canonical endpoint.", "tools": 7, "tokens": 10257, "ctxPct": 5.1, "savings": 925, "savingsPct": 9, "guardScore": 72, "guardVerdict": "FAIL"}, {"id": 24, "name": "Close CRM", "slug": "close", "mode": "oauth", "url": "https://mcp.close.com/mcp", "passed": 4, "applicable": 7, "scorePct": 57.1, "allPassed": false, "failedChecks": ["cors-preflight-options", "cors-expose-mcp-session-id", "trailing-slash-safety"], "quirks": "OPTIONS HTTP 401; Expose-Headers omits Mcp-Session-Id (none); Trailing / HTTP 307 redirect", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}, {"id": 25, "name": "Cortex", "slug": "cortex", "mode": "oauth", "url": "https://mcp.cortex.io/mcp", "passed": 4, "applicable": 7, "scorePct": 57.1, "allPassed": false, "failedChecks": ["cors-preflight-options", "cors-expose-mcp-session-id", "trailing-slash-safety"], "quirks": "OPTIONS HTTP 405; Expose-Headers omits Mcp-Session-Id (none); Trailing / HTTP 307 redirect", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}, {"id": 26, "name": "InstantDB", "slug": "instantdb", "mode": "oauth", "url": "https://mcp.instantdb.com/mcp", "passed": 4, "applicable": 7, "scorePct": 57.1, "allPassed": false, "failedChecks": ["cors-preflight-options", "cors-expose-mcp-session-id", "trailing-slash-safety"], "quirks": "OPTIONS missing ACAO; Expose-Headers omits Mcp-Session-Id (none); Trailing / HTTP 401", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}, {"id": 27, "name": "Parallel Search", "slug": "parallel_search", "mode": "oauth", "url": "https://search-mcp.parallel.ai/mcp", "passed": 4, "applicable": 7, "scorePct": 57.1, "allPassed": false, "failedChecks": ["www-authenticate-challenge", "cors-preflight-options", "cors-expose-mcp-session-id"], "quirks": "WWW-Auth challenge fail; OPTIONS HTTP 401; Expose-Headers omits Mcp-Session-Id (none)", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}, {"id": 28, "name": "Sentry", "slug": "sentry", "mode": "oauth", "url": "https://mcp.sentry.dev/mcp", "passed": 4, "applicable": 7, "scorePct": 57.1, "allPassed": false, "failedChecks": ["cors-preflight-options", "cors-expose-mcp-session-id", "trailing-slash-safety"], "quirks": "OPTIONS missing ACAO; Expose-Headers omits Mcp-Session-Id (none); Trailing / HTTP 401", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}, {"id": 29, "name": "Turso", "slug": "turso", "mode": "oauth", "url": "https://mcp.turso.ai/mcp", "passed": 4, "applicable": 7, "scorePct": 57.1, "allPassed": false, "failedChecks": ["cors-preflight-options", "cors-expose-mcp-session-id", "trailing-slash-safety"], "quirks": "cors-preflight-options: OPTIONS returned HTTP 404 (expected 200 or 204); Missing Access-Control-Allow-Origin header; Access-Control-Allow-Methods missing POST (got \"none\"); Access-Control-Allow-Headers missing Content-Type (got \"none\"); Access-Control-Allow-Headers missing Authorization (got \"none\") | cors-expose-mcp-session-id: Mcp-Session-Id missing from Access-Control-Expose-Headers (OPTIONS: \"none\", POST: \"none\"). | trailing-slash-safety: Unsafe HTTP 307 redirect on POST /mcp/ (Location: \"/mcp\"). Temporary 307 redirect is ambiguous for canonical resource identity.", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}, {"id": 30, "name": "Webflow", "slug": "webflow", "mode": "oauth", "url": "https://mcp.webflow.com/mcp", "passed": 4, "applicable": 7, "scorePct": 57.1, "allPassed": false, "failedChecks": ["cors-preflight-options", "cors-expose-mcp-session-id", "trailing-slash-safety"], "quirks": "OPTIONS missing ACAO; Expose-Headers omits Mcp-Session-Id (none); Trailing / HTTP 401", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}, {"id": 31, "name": "Clerk", "slug": "clerk", "mode": "public", "url": "https://mcp.clerk.com/mcp", "passed": 4, "applicable": 7, "scorePct": 57.1, "allPassed": false, "failedChecks": ["cors-preflight-options", "cors-expose-mcp-session-id", "invalid-jsonrpc-32600"], "quirks": "cors-preflight-options: OPTIONS returned HTTP 403 (expected 200 or 204); Missing Access-Control-Allow-Origin header; Access-Control-Allow-Methods missing POST (got \"none\"); Access-Control-Allow-Headers missing Content-Type (got \"none\") | cors-expose-mcp-session-id: Mcp-Session-Id missing from Access-Control-Expose-Headers (OPTIONS: \"none\", POST: \"Content-Type,Authorization,WWW-Authenticate\"). | invalid-jsonrpc-32600: Expected HTTP 400 (or 200) with JSON-RPC error, got HTTP 401; Expected jsonrpc=\"2.0\", got undefined; Missing \"error\" object for invalid JSON-RPC payload", "tools": 51, "tokens": 29470, "ctxPct": 14.7, "savings": 6357, "savingsPct": 21.6, "guardScore": 2, "guardVerdict": "FAIL"}, {"id": 32, "name": "Langfuse", "slug": "langfuse", "mode": "public", "url": "https://langfuse.com/api/mcp", "passed": 4, "applicable": 7, "scorePct": 57.1, "allPassed": false, "failedChecks": ["cors-preflight-options", "cors-expose-mcp-session-id", "tools-list-schema-annotations"], "quirks": "cors-preflight-options: Missing Access-Control-Allow-Origin header; Access-Control-Allow-Methods missing POST (got \"none\"); Access-Control-Allow-Headers missing Content-Type (got \"none\") | cors-expose-mcp-session-id: Mcp-Session-Id missing from Access-Control-Expose-Headers (OPTIONS: \"none\", POST: \"none\"). | tools-list-schema-annotations: \"submitFeedback\": missing annotations object (readOnlyHint, destructiveHint); \"searchLangfuseDocs\": missing boolean annotations.destructiveHint; \"getLangfuseDocsPage\": missing boolean annotations.destructiveHint; \"getLangfuseOverview\": missing boolean annotations.destructiveHint", "tools": 4, "tokens": 957, "ctxPct": 0.5, "savings": 347, "savingsPct": 36.3, "guardScore": 75, "guardVerdict": "FAIL"}, {"id": 33, "name": "Cloudinary", "slug": "cloudinary", "mode": "oauth", "url": "https://asset-management.mcp.cloudinary.com/mcp", "passed": 3, "applicable": 7, "scorePct": 42.9, "allPassed": false, "failedChecks": ["protected-resource-metadata", "cors-preflight-options", "cors-expose-mcp-session-id", "trailing-slash-safety"], "quirks": "RFC 9728 resource URI mismatch; OPTIONS HTTP 404; Expose-Headers omits Mcp-Session-Id (none); Trailing / HTTP 401", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}, {"id": 34, "name": "Port.io", "slug": "port", "mode": "oauth", "url": "https://mcp.port.io/v1", "passed": 3, "applicable": 7, "scorePct": 42.9, "allPassed": false, "failedChecks": ["canonical-https-uri", "www-authenticate-challenge", "cors-expose-mcp-session-id", "trailing-slash-safety"], "quirks": "Non-/mcp path (/v1); 401 missing resource_metadata param; Expose-Headers omits Mcp-Session-Id (none); Trailing / HTTP 401", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}, {"id": 35, "name": "Semgrep", "slug": "semgrep", "mode": "oauth", "url": "https://mcp.semgrep.ai/mcp", "passed": 3, "applicable": 7, "scorePct": 42.9, "allPassed": false, "failedChecks": ["protected-resource-metadata", "cors-preflight-options", "cors-expose-mcp-session-id", "trailing-slash-safety"], "quirks": "protected-resource-metadata: \"resource\" (\"https://mcp.semgrep.ai/\") does not exactly match canonical URI (\"https://mcp.semgrep.ai/mcp\") | cors-preflight-options: OPTIONS returned HTTP 401 (expected 200 or 204); Missing Access-Control-Allow-Origin header; Access-Control-Allow-Methods missing POST (got \"none\"); Access-Control-Allow-Headers missing Content-Type (got \"none\"); Access-Control-Allow-Headers missing Authorization (got \"none\") | cors-expose-mcp-session-id: Mcp-Session-Id missing from Access-Control-Expose-Headers (OPTIONS: \"none\", POST: \"none\"). | trailing-slash-safety: Unsafe HTTP 307 redirect on POST /mcp/ (Location: \"https://mcp.semgrep.ai/mcp\"). Temporary 307 redirect is ambiguous for canonical resource identity.", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}, {"id": 36, "name": "FindADomain", "slug": "findadomain", "mode": "public", "url": "https://api.findadomain.dev/mcp", "passed": 3, "applicable": 7, "scorePct": 42.9, "allPassed": false, "failedChecks": ["cors-preflight-options", "cors-expose-mcp-session-id", "tools-list-schema-annotations", "invalid-jsonrpc-32600"], "quirks": "OPTIONS missing ACAO; Expose-Headers omits Mcp-Session-Id (none); Missing tool safety hints; Bad JSON-RPC non-JSON body", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}, {"id": 37, "name": "GitBook", "slug": "gitbook", "mode": "public", "url": "https://gitbook.com/docs/~gitbook/mcp", "passed": 3, "applicable": 7, "scorePct": 42.9, "allPassed": false, "failedChecks": ["cors-preflight-options", "cors-expose-mcp-session-id", "invalid-jsonrpc-32600", "trailing-slash-safety"], "quirks": "cors-preflight-options: Missing Access-Control-Allow-Origin header; Access-Control-Allow-Methods missing POST (got \"none\"); Access-Control-Allow-Headers missing Content-Type (got \"none\") | cors-expose-mcp-session-id: Mcp-Session-Id missing from Access-Control-Expose-Headers (OPTIONS: \"none\", POST: \"none\"). | invalid-jsonrpc-32600: Expected error.code=-32600 (Invalid Request), got -32700 | trailing-slash-safety: Trailing-slash POST /docs/~gitbook/mcp/ returned HTTP 200, serving a duplicate non-canonical endpoint.", "tools": 4, "tokens": 1298, "ctxPct": 0.6, "savings": 400, "savingsPct": 30.8, "guardScore": 71, "guardVerdict": "FAIL"}, {"id": 38, "name": "Zenable", "slug": "zenable", "mode": "oauth", "url": "https://mcp.zenable.app/mcp", "passed": 3, "applicable": 10, "scorePct": 30.0, "allPassed": false, "failedChecks": ["www-authenticate-challenge", "protected-resource-metadata", "cors-preflight-options", "cors-expose-mcp-session-id", "jsonrpc-initialize", "tools-list-schema-annotations", "invalid-jsonrpc-32600"], "quirks": "POST /mcp HTTP 404 (no 401 challenge); RFC 9728 resource URI mismatch; OPTIONS HTTP 404; Expose-Headers omits Mcp-Session-Id (none); initialize HTTP 404; tools/list HTTP 404; Bad JSON-RPC HTTP 404", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}, {"id": 39, "name": "BGPT", "slug": "bgpt", "mode": "public", "url": "https://bgpt.pro/mcp/mcp", "passed": 2, "applicable": 7, "scorePct": 28.6, "allPassed": false, "failedChecks": ["cors-preflight-options", "cors-expose-mcp-session-id", "tools-list-schema-annotations", "invalid-jsonrpc-32600", "trailing-slash-safety"], "quirks": "OPTIONS HTTP 405; Expose-Headers omits Mcp-Session-Id (none); Missing tool safety hints; Bad JSON-RPC returned -32602; Trailing / HTTP 200 duplicate", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}, {"id": 40, "name": "Grafbase", "slug": "grafbase", "mode": "oauth", "url": "https://api.grafbase.com/mcp", "passed": 2, "applicable": 10, "scorePct": 20.0, "allPassed": false, "failedChecks": ["www-authenticate-challenge", "protected-resource-metadata", "authorization-server-pkce-s256", "cors-preflight-options", "cors-expose-mcp-session-id", "jsonrpc-initialize", "tools-list-schema-annotations", "invalid-jsonrpc-32600"], "quirks": "POST /mcp HTTP 404 (no 401 challenge); Missing RFC 9728 metadata JSON; Auth server PKCE S256 unreachable; OPTIONS HTTP 404; Expose-Headers omits Mcp-Session-Id (none); initialize HTTP 404; tools/list HTTP 404; Bad JSON-RPC HTTP 404", "tools": null, "tokens": null, "ctxPct": null, "savings": null, "savingsPct": null, "guardScore": null, "guardVerdict": null}];
+      var I18N = {"showing": "Showing ", "of": " of ", "servers": " servers", "tokLabel": "public token-audited", "noTokLabel": "No public token-audited servers in selection", "noMatch": "No servers match the selected search or filters.", "authGated": "Auth-gated", "none77": "None (7/7)", "emptyErr": "Paste a tools/list JSON payload or click \"Load Sample Bloated Payload\".", "invalidJson": "Invalid JSON: ", "badShape": "Expected a non-empty array under \"tools\", \"result.tools\", or a top-level array of tool objects.", "noValidTools": "No valid tool objects found in the payload.", "toolsWord": " tools (", "saveableLbl": "~", "saveableTail": " saveable bloat tokens", "vsMean": "vs mean 66.2: ", "medianLbl": " | median 72.0", "cleanSchema": "CLEAN SCHEMA", "recHigh": "<strong>Above cohort average!</strong> Your schema is leaner than most of the 10 audited public servers (mean 66.2/100, median 72.0/100). Generate CORS <code>Mcp-Session-Id</code> and HTTP 308 middleware below.", "recMid": "<strong>Near the 10-public-server baseline (mean 66.2 / median 72.0).</strong> Trim descriptions under 180 chars, add <code>maxLength</code>/<code>maxItems</code> bounds, and declare <code>readOnlyHint</code>/<code>destructiveHint</code> to reclaim ~", "recMidTail": " tokens/turn.", "recLow": "<strong>Heavy context tax detected (~", "recLowTail": "% saveable bloat).</strong> Connecting this server alongside others eats your 200k window quickly. Start from slim RFC 9728 templates or hand it off for a 48h sprint.", "btnGen": "Generate CORS/308 Middleware →", "btnPlay": "Audit Live in /playground →", "btnPack": "Pack 06 ($19 w/ MCP19) →", "btnSprint": "48h MCP Sprint ($149) →", "genHref": "/tools/mcp-cors-308-middleware-generator/"};
       var BENCH_MEAN_SCORE = 66.2;
-      var BENCH_MEDIAN_SCORE = 72.0;
 
       var SAMPLE_BLOATED = {
         tools: [
@@ -429,7 +423,7 @@
         ]
       };
 
-      var state = { auth: "all", status: "all", sort: "rfc-desc" };
+      var state = { query: "", auth: "all", status: "all", sort: "score-pct-desc" };
 
       function esc(str) {
         return String(str)
@@ -449,39 +443,47 @@
         var summary = document.getElementById("comp-summary");
         if (!tbody || !summary) return;
 
+        var q = state.query.trim().toLowerCase();
         var rows = BENCHMARK_DATA.filter(function (r) {
           if (state.auth !== "all" && r.mode !== state.auth) return false;
           if (state.status === "perfect" && !r.allPassed) return false;
           if (state.status === "needs-fix" && r.allPassed) return false;
+          if (q) {
+            var hay = (r.name + " " + r.slug + " " + r.url + " " + r.quirks + " " + r.failedChecks.join(" ")).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
           return true;
         });
 
         rows.sort(function (a, b) {
-          if (state.sort === "rfc-desc") return (b.passed - a.passed) || (a.id - b.id);
-          if (state.sort === "rfc-asc") return (a.passed - b.passed) || (a.id - b.id);
-          if (state.sort === "tools-desc") return numVal(b.tools, -1) - numVal(a.tools, -1);
-          if (state.sort === "tokens-desc") return numVal(b.tokens, -1) - numVal(a.tokens, -1);
-          if (state.sort === "savings-desc") return numVal(b.savings, -1) - numVal(a.savings, -1);
-          if (state.sort === "savings-pct-desc") return numVal(b.savingsPct, -1) - numVal(a.savingsPct, -1);
+          if (state.sort === "score-pct-desc") return (b.scorePct - a.scorePct) || (b.passed - a.passed) || a.name.localeCompare(b.name);
+          if (state.sort === "score-pct-asc") return (a.scorePct - b.scorePct) || (a.passed - b.passed) || a.name.localeCompare(b.name);
+          if (state.sort === "name-asc") return a.name.localeCompare(b.name);
+          if (state.sort === "tools-desc") return numVal(b.tools, -1) - numVal(a.tools, -1) || a.name.localeCompare(b.name);
+          if (state.sort === "tokens-desc") return numVal(b.tokens, -1) - numVal(a.tokens, -1) || a.name.localeCompare(b.name);
+          if (state.sort === "savings-desc") return numVal(b.savings, -1) - numVal(a.savings, -1) || a.name.localeCompare(b.name);
+          if (state.sort === "savings-pct-desc") return numVal(b.savingsPct, -1) - numVal(a.savingsPct, -1) || a.name.localeCompare(b.name);
           return a.id - b.id;
         });
 
         var auditedInView = rows.filter(function (r) { return r.tokens !== null; });
         var totTokens = auditedInView.reduce(function (acc, r) { return acc + r.tokens; }, 0);
-        summary.textContent = "Showing " + rows.length + " of " + BENCHMARK_DATA.length + " servers" +
-          (auditedInView.length ? " | " + auditedInView.length + " public token-audited (" + totTokens.toLocaleString() + " tok)" : " | No public token-audited servers in selection");
+        summary.textContent = I18N.showing + rows.length + I18N.of + BENCHMARK_DATA.length + I18N.servers +
+          (auditedInView.length
+            ? " | " + auditedInView.length + " " + I18N.tokLabel + " (" + totTokens.toLocaleString() + " tok)"
+            : " | " + I18N.noTokLabel);
 
         if (!rows.length) {
-          tbody.innerHTML = '<tr><td colspan="8" class="muted-cell">No servers match the selected filters.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="8" class="muted-cell">' + esc(I18N.noMatch) + "</td></tr>";
           return;
         }
 
         tbody.innerHTML = rows.map(function (r) {
-          var scoreCls = r.passed === 7 ? "b-pass" : (r.passed >= 5 ? "b-warn" : "b-fail");
+          var scoreCls = r.allPassed ? "b-pass" : (r.scorePct >= 70 ? "b-warn" : "b-fail");
           var modeBadge = r.mode === "oauth"
             ? '<span class="badge b-oauth">OAUTH</span>'
             : '<span class="badge b-pub">PUBLIC</span>';
-          var toolsCell = r.tools !== null ? String(r.tools) : '<span class="muted-cell">Auth-gated</span>';
+          var toolsCell = r.tools !== null ? String(r.tools) : '<span class="muted-cell">' + esc(I18N.authGated) + "</span>";
           var tokensCell = r.tokens !== null
             ? r.tokens.toLocaleString() + ' <span class="muted-cell">(' + r.ctxPct + '%)</span>'
             : '<span class="muted-cell">-</span>';
@@ -502,12 +504,12 @@
           }
           var failCell = r.failedChecks.length
             ? r.failedChecks.map(function (c) { return "<code>" + esc(c) + "</code>"; }).join(", ")
-            : '<span class="badge b-pass">None (7/7)</span>';
+            : '<span class="badge b-pass">' + esc(I18N.none77) + "</span>";
 
           return "<tr>" +
             '<td><strong>' + esc(r.name) + '</strong><br><span class="url-cell">' + esc(r.url) + "</span></td>" +
             "<td>" + modeBadge + "</td>" +
-            '<td class="num"><span class="badge ' + scoreCls + '">' + r.passed + "/" + r.applicable + "</span></td>" +
+            '<td class="num"><span class="badge ' + scoreCls + '">' + r.passed + "/" + r.applicable + '</span><br><span class="muted-cell">' + r.scorePct.toFixed(1) + "%</span></td>" +
             '<td class="num">' + toolsCell + "</td>" +
             '<td class="num">' + tokensCell + "</td>" +
             '<td class="num">' + bloatCell + "</td>" +
@@ -560,7 +562,7 @@
         outEl.classList.add("hidden");
 
         if (!raw) {
-          errEl.textContent = "Paste a tools/list JSON payload or click \"Load Sample Bloated Payload\".";
+          errEl.textContent = I18N.emptyErr;
           errEl.classList.remove("hidden");
           return;
         }
@@ -569,14 +571,14 @@
         try {
           parsed = JSON.parse(raw);
         } catch (e) {
-          errEl.textContent = "Invalid JSON: " + e.message;
+          errEl.textContent = I18N.invalidJson + e.message;
           errEl.classList.remove("hidden");
           return;
         }
 
         var tools = extractTools(parsed);
         if (!tools || !tools.length) {
-          errEl.textContent = "Expected a non-empty array under \"tools\", \"result.tools\", or a top-level array of tool objects.";
+          errEl.textContent = I18N.badShape;
           errEl.classList.remove("hidden");
           return;
         }
@@ -620,7 +622,7 @@
         });
 
         if (!perToolRows.length) {
-          errEl.textContent = "No valid tool objects found in the payload.";
+          errEl.textContent = I18N.noValidTools;
           errEl.classList.remove("hidden");
           return;
         }
@@ -642,19 +644,19 @@
         var verdict = score >= 95 ? "PASS" : (score >= 80 ? "WARN" : "FAIL");
         var verdictColor = score >= 95 ? "var(--emerald)" : (score >= 80 ? "var(--amber)" : "var(--rose)");
         var diffMean = Math.round((score - BENCH_MEAN_SCORE) * 10) / 10;
-        var diffLabel = (diffMean >= 0 ? "+" : "") + diffMean + " vs mean (66.2)";
+        var diffLabel = I18N.vsMean + (diffMean >= 0 ? "+" : "") + diffMean + I18N.medianLbl;
 
         document.getElementById("analyzer-kpis").innerHTML =
-          '<div class="mini-kpi"><div class="mini-val" style="color:var(--cyan);">' + totalTokens.toLocaleString() + ' tok</div><div class="mini-lbl">' + perToolRows.length + ' tools (' + ctxPct + '% of 200k ctx)</div></div>' +
-          '<div class="mini-kpi"><div class="mini-val" style="color:' + (bloatPct >= 25 ? "var(--rose)" : "var(--amber)") + ';">' + bloatPct + '%</div><div class="mini-lbl">~' + totalSaveable.toLocaleString() + ' saveable bloat tokens</div></div>' +
-          '<div class="mini-kpi"><div class="mini-val" style="color:' + verdictColor + ';">' + score + '/100 (' + verdict + ')</div><div class="mini-lbl">' + diffLabel + ' | median 72.0</div></div>';
+          '<div class="mini-kpi"><div class="mini-val" style="color:var(--cyan);">' + totalTokens.toLocaleString() + ' tok</div><div class="mini-lbl">' + perToolRows.length + I18N.toolsWord + ctxPct + '%)</div></div>' +
+          '<div class="mini-kpi"><div class="mini-val" style="color:' + (bloatPct >= 25 ? "var(--rose)" : "var(--amber)") + ';">' + bloatPct + '%</div><div class="mini-lbl">' + I18N.saveableLbl + totalSaveable.toLocaleString() + I18N.saveableTail + '</div></div>' +
+          '<div class="mini-kpi"><div class="mini-val" style="color:' + verdictColor + ';">' + score + '/100 (' + verdict + ')</div><div class="mini-lbl">' + diffLabel + '</div></div>';
 
         var flags = [];
-        if (verboseCount) flags.push('<span class="badge b-warn">VERBOSE_DESCRIPTION ×' + verboseCount + "</span>");
-        if (oversizedCount) flags.push('<span class="badge b-fail">OVERSIZED_SCHEMA ×' + oversizedCount + "</span>");
-        if (unboundedTotal) flags.push('<span class="badge b-warn">UNBOUNDED_FIELDS ×' + unboundedTotal + "</span>");
-        if (missingAnnCount) flags.push('<span class="badge b-fail">MISSING_ANNOTATIONS ×' + missingAnnCount + "</span>");
-        if (!flags.length) flags.push('<span class="badge b-pass">CLEAN SCHEMA</span>');
+        if (verboseCount) flags.push('<span class="badge b-warn">VERBOSE_DESCRIPTION x' + verboseCount + "</span>");
+        if (oversizedCount) flags.push('<span class="badge b-fail">OVERSIZED_SCHEMA x' + oversizedCount + "</span>");
+        if (unboundedTotal) flags.push('<span class="badge b-warn">UNBOUNDED_FIELDS x' + unboundedTotal + "</span>");
+        if (missingAnnCount) flags.push('<span class="badge b-fail">MISSING_ANNOTATIONS x' + missingAnnCount + "</span>");
+        if (!flags.length) flags.push('<span class="badge b-pass">' + esc(I18N.cleanSchema) + "</span>");
         document.getElementById("analyzer-flags").innerHTML = flags.join("");
 
         document.getElementById("analyzer-tbody").innerHTML = perToolRows.map(function (t) {
@@ -672,22 +674,41 @@
 
         var recText;
         if (score >= 85) {
-          recText = "<strong>Above cohort average!</strong> Your schema is leaner than most of the 10 audited public servers (mean 66.2/100, median 72.0/100). Double-check CORS <code>Mcp-Session-Id</code> and RFC 9728 headers in our live playground.";
+          recText = I18N.recHigh;
         } else if (score >= 60) {
-          recText = "<strong>Close to the 10-server benchmark range (66.2 mean / 72.0 median).</strong> Trim descriptions under 180 chars, add <code>maxLength</code>/<code>maxItems</code> bounds, and declare <code>readOnlyHint</code>/<code>destructiveHint</code> to reclaim ~" + totalSaveable.toLocaleString() + " tokens/turn.";
+          recText = I18N.recMid + totalSaveable.toLocaleString() + I18N.recMidTail;
         } else {
-          recText = "<strong>Heavy context tax detected (~" + bloatPct + "% saveable bloat).</strong> Connecting this server alongside others can eat your 200k window fast. Start from slim RFC 9728 templates or hand it off for a 48h compliance + schema-trimming sprint.";
+          recText = I18N.recLow + bloatPct + I18N.recLowTail;
         }
 
         document.getElementById("analyzer-remediation").innerHTML =
           "<p>" + recText + "</p>" +
           '<div class="remed-links">' +
-            '<a class="btn btn-accent btn-sm" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground">Audit Live in /playground →</a>' +
-            '<a class="btn btn-primary btn-sm" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v6.0 ($19 w/ MCP19) →</a>' +
-            '<a class="btn btn-amber btn-sm" href="https://yibai4.gumroad.com/l/tzjabr">48h MCP Migration Sprint ($149) →</a>' +
+            '<a class="btn btn-primary btn-sm" href="' + I18N.genHref + '">' + esc(I18N.btnGen) + '</a>' +
+            '<a class="btn btn-accent btn-sm" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground">' + esc(I18N.btnPlay) + '</a>' +
+            '<a class="btn btn-sm" href="https://yibai4.gumroad.com/l/wzhtph">' + esc(I18N.btnPack) + '</a>' +
+            '<a class="btn btn-amber btn-sm" href="https://yibai4.gumroad.com/l/tzjabr">' + esc(I18N.btnSprint) + '</a>' +
           "</div>";
 
         outEl.classList.remove("hidden");
+      }
+
+      var searchEl = document.getElementById("comp-search");
+      if (searchEl) {
+        searchEl.addEventListener("input", function () {
+          state.query = searchEl.value || "";
+          renderComparator();
+        });
+      }
+
+      var clearSearchBtn = document.getElementById("comp-search-clear");
+      if (clearSearchBtn && searchEl) {
+        clearSearchBtn.addEventListener("click", function () {
+          searchEl.value = "";
+          state.query = "";
+          renderComparator();
+          searchEl.focus();
+        });
       }
 
       document.querySelectorAll("[data-filter-auth]").forEach(function (btn) {
@@ -746,15 +767,20 @@
     })();
     </script>
 
-    <h2>1. RFC 9728 &amp; Streamable HTTP Compliance Matrix (18 Servers)</h2>
-    <p>Each server was evaluated on <strong>7 applicable checks</strong> out of 10 in <code>mcp-rfc9728-probe v1.0.0</code>, with 3 mode-gated checks skipped per server (OAuth discovery checks skipped on public endpoints; authenticated JSON-RPC checks skipped on OAuth endpoints where no bearer token was supplied). That yields <code>18 × 7 = 126</code> applicable checks: <strong>92 PASS</strong>, <strong>34 FAIL</strong>.</p>
+    <h2>1. RFC 9728 &amp; Streamable HTTP Compliance Matrix (All 40 Servers)</h2>
+    <p>Merging our initial 18-server wave (<code>02:26Z–02:54Z UTC</code>) with 22 newly probed zero-overlap production servers (<code>03:11Z UTC</code>) reveals a consistent industry pattern: OAuth 2.1 cryptography is largely solved, while HTTP gateway ergonomics (CORS exposed headers, unauthenticated <code>OPTIONS</code> preflight, and canonical <code>/mcp/</code> redirects) fail on a majority of deployments.</p>
 
     <figure>
-      <img src="/assets/reports/bench_18_rfc9728_matrix.png" width="1200" height="675" loading="eager" alt="18 Production MCP Servers RFC 9728 and Streamable HTTP compliance matrix showing 3 of 18 passing 7/7 checks, 92 of 126 total checks passing, and failure rates per check" />
-      <figcaption><strong>Figure 1:</strong> Full compliance matrix across 18 live production MCP servers (probed 2026-12-22T02:26Z–02:54Z UTC via <code>mcp-rfc9728-probe v1.0.0</code>). Four foundational checks achieve <strong>0% failure</strong>: <code>canonical-https-uri</code> (18/18), <code>www-authenticate-challenge</code> (8/8), <code>authorization-server-pkce-s256</code> (8/8), and <code>jsonrpc-initialize</code> (10/10).</figcaption>
+      <img src="/assets/reports/bench_40_rfc9728_matrix.png" width="1200" height="675" loading="eager" alt="40 Production MCP Servers RFC 9728 and Streamable HTTP compliance matrix in two columns showing 3 of 40 passing 7/7 checks, 182 of 286 checks passing (63.6%), and exact per-check status for every server" />
+      <figcaption><strong>Figure 1:</strong> Full 40-server × 10-check compliance matrix (<code>2026-12-22T02:26Z–03:11Z UTC</code>, <code>mcp-rfc9728-probe v1.0.0</code>). Column fail counts: <code>URI 1/40</code> · <code>401 4/28</code> · <code>PRM 5/28</code> · <code>S256 1/28</code> · <code>OPT 23/40</code> · <code>EXP 34/40</code> · <code>INIT 2/14</code> · <code>HINT 5/14</code> · <code>3260 7/14</code> · <code>SLSH 22/40</code>.</figcaption>
     </figure>
 
-    <p>Score distribution across all 18 endpoints: <strong>7/7</strong> (3 servers: WorkOS, ActionBridge MCP, Firecrawl) · <strong>6/7</strong> (3: Console.dev, ReadMe, Upstash Context7) · <strong>5/7</strong> (7: OpenAlex, Railway, Render, Sourcegraph, Stytch, Mintlify, SUGUKURU) · <strong>4/7</strong> (3: Turso, Clerk, Langfuse) · <strong>3/7</strong> (2: Semgrep, GitBook).</p>
+    <figure>
+      <img src="/assets/reports/bench_40_oauth_vs_public.png" width="1200" height="675" loading="lazy" alt="OAuth (n=28) versus Public (n=12) MCP score distribution and cross-mode check pass rate comparison highlighting 15/28 OAuth servers clustering at 5/7 and 96.4% omitting Mcp-Session-Id" />
+      <figcaption><strong>Figure 2:</strong> Auth-mode stratification. While <strong>27/28 OAuth servers</strong> advertise valid PKCE <code>S256</code> and <strong>24/28</strong> emit proper <code>401 WWW-Authenticate</code> challenges, <strong>15/28 cluster at 5/7</strong> because <strong>27/28 (96.4%)</strong> omit <code>Mcp-Session-Id</code> from <code>Access-Control-Expose-Headers</code> and <strong>18/28 (64.3%)</strong> fail trailing-slash safety. *Grafbase (<code>2/10</code>) &amp; Zenable (<code>3/10</code>) returned HTTP <code>404</code> on <code>POST /mcp</code>.</figcaption>
+    </figure>
+
+    <p>Score distribution — <strong>OAuth (n=28):</strong> <code>7/7</code> (1: WorkOS) · <code>5/7</code> (15) · <code>4/7</code> (7) · <code>3/7</code> (3) · <code>3/10</code> (1: Zenable) · <code>2/10</code> (1: Grafbase). <strong>Public (n=12):</strong> <code>7/7</code> (2: ActionBridge MCP, Firecrawl) · <code>6/7</code> (3: Console.dev, ReadMe, Upstash Context7) · <code>5/7</code> (2) · <code>4/7</code> (2) · <code>3/7</code> (2) · <code>2/7</code> (1: BGPT).</p>
 
     <div class="table-wrap">
       <table>
@@ -764,39 +790,124 @@
             <th>Server</th>
             <th>Mode</th>
             <th class="num">Score</th>
-            <th>Endpoint URL</th>
-            <th>Failed Check(s) / Key Observation</th>
+            <th>Canonical Endpoint URL</th>
+            <th>Failed Check(s)</th>
           </tr>
         </thead>
         <tbody>
-          <tr><td class="num">1</td><td><strong>WorkOS</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-pass">7/7</span></td><td class="url-cell">https://mcp.workos.com/mcp</td><td>None — aces all 7 applicable RFC 9728, PKCE, CORS, and trailing-slash checks.</td></tr>
-          <tr><td class="num">2</td><td><strong>ActionBridge MCP</strong></td><td><span class="badge b-pub">PUBLIC</span></td><td class="num"><span class="badge b-pass">7/7</span></td><td class="url-cell">https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp</td><td>None — our reference endpoint (12 tools, 2,916 tokens; 72/100 token-guard FAIL on verbose descriptions/unbounded fields).</td></tr>
-          <tr><td class="num">3</td><td><strong>Firecrawl</strong></td><td><span class="badge b-pub">PUBLIC</span></td><td class="num"><span class="badge b-pass">7/7</span></td><td class="url-cell">https://mcp.firecrawl.dev/mcp</td><td>None — aces all 7 HTTP/CORS/JSON-RPC checks (5,324 tokens across 3 rich scraping tools).</td></tr>
-          <tr><td class="num">4</td><td><strong>Console.dev</strong></td><td><span class="badge b-pub">PUBLIC</span></td><td class="num"><span class="badge b-warn">6/7</span></td><td class="url-cell">https://console.dev/mcp</td><td><code>cors-preflight-options</code> (OPTIONS HTTP 403). Lightest schema in cohort (534 tok, 92/100 WARN).</td></tr>
-          <tr><td class="num">5</td><td><strong>ReadMe</strong></td><td><span class="badge b-pub">PUBLIC</span></td><td class="num"><span class="badge b-warn">6/7</span></td><td class="url-cell">https://docs.readme.com/mcp</td><td><code>cors-expose-mcp-session-id</code> (no Expose-Headers).</td></tr>
-          <tr><td class="num">6</td><td><strong>Upstash Context7</strong></td><td><span class="badge b-pub">PUBLIC</span></td><td class="num"><span class="badge b-warn">6/7</span></td><td class="url-cell">https://mcp.context7.com/mcp</td><td><code>trailing-slash-safety</code> (POST <code>/mcp/</code> returns HTTP 200 duplicate).</td></tr>
-          <tr><td class="num">7</td><td><strong>OpenAlex</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-warn">5/7</span></td><td class="url-cell">https://mcp.openalex.org/mcp</td><td><code>cors-expose-mcp-session-id</code> (exposes <code>WWW-Authenticate, Retry-After</code>, omits <code>Mcp-Session-Id</code>); <code>trailing-slash-safety</code> (HTTP 401 on <code>/mcp/</code>).</td></tr>
-          <tr><td class="num">8</td><td><strong>Railway</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-warn">5/7</span></td><td class="url-cell">https://mcp.railway.com/mcp</td><td><code>cors-expose-mcp-session-id</code>; <code>trailing-slash-safety</code> (HTTP 401 on <code>/mcp/</code>). Direct probe matches earlier root run.</td></tr>
-          <tr><td class="num">9</td><td><strong>Render</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-warn">5/7</span></td><td class="url-cell">https://mcp.render.com/mcp</td><td><code>cors-preflight-options</code> (OPTIONS HTTP 401); <code>cors-expose-mcp-session-id</code>.</td></tr>
-          <tr><td class="num">10</td><td><strong>Sourcegraph</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-warn">5/7</span></td><td class="url-cell">https://sourcegraph.com/.api/mcp</td><td><code>cors-expose-mcp-session-id</code>; <code>trailing-slash-safety</code> (HTTP 401 on <code>/.api/mcp/</code>).</td></tr>
-          <tr><td class="num">11</td><td><strong>Stytch</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-warn">5/7</span></td><td class="url-cell">https://mcp.stytch.dev/mcp</td><td><code>protected-resource-metadata</code> (<code>resource</code> is <code>https://mcp.stytch.dev</code>, missing <code>/mcp</code>); <code>cors-expose-mcp-session-id</code>.</td></tr>
-          <tr><td class="num">12</td><td><strong>Mintlify</strong></td><td><span class="badge b-pub">PUBLIC</span></td><td class="num"><span class="badge b-warn">5/7</span></td><td class="url-cell">https://www.mintlify.com/docs/mcp</td><td><code>cors-preflight-options</code> (OPTIONS HTTP 404); <code>cors-expose-mcp-session-id</code>. Passes trailing-slash via HTTP 308.</td></tr>
-          <tr><td class="num">13</td><td><strong>SUGUKURU</strong></td><td><span class="badge b-pub">PUBLIC</span></td><td class="num"><span class="badge b-warn">5/7</span></td><td class="url-cell">https://houjin.mcp.sugu-kuru.co.jp/mcp</td><td><code>invalid-jsonrpc-32600</code> (returned <code>-32700</code>); <code>trailing-slash-safety</code> (HTTP 200 duplicate). Clean CORS + Japanese descriptions.</td></tr>
-          <tr><td class="num">14</td><td><strong>Turso</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-fail">4/7</span></td><td class="url-cell">https://mcp.turso.ai/mcp</td><td><code>cors-preflight-options</code> (OPTIONS HTTP 404); <code>cors-expose-mcp-session-id</code>; <code>trailing-slash-safety</code> (HTTP 307 redirect).</td></tr>
-          <tr><td class="num">15</td><td><strong>Clerk</strong></td><td><span class="badge b-pub">PUBLIC</span></td><td class="num"><span class="badge b-fail">4/7</span></td><td class="url-cell">https://mcp.clerk.com/mcp</td><td><code>cors-preflight-options</code> (OPTIONS HTTP 403); <code>cors-expose-mcp-session-id</code> (omits <code>Mcp-Session-Id</code>); <code>invalid-jsonrpc-32600</code> (HTTP 401).</td></tr>
-          <tr><td class="num">16</td><td><strong>Langfuse</strong></td><td><span class="badge b-pub">PUBLIC</span></td><td class="num"><span class="badge b-fail">4/7</span></td><td class="url-cell">https://langfuse.com/api/mcp</td><td><code>cors-preflight-options</code> (missing ACAO/headers); <code>cors-expose-mcp-session-id</code>; <code>tools-list-schema-annotations</code> (missing hints).</td></tr>
-          <tr><td class="num">17</td><td><strong>Semgrep</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-fail">3/7</span></td><td class="url-cell">https://mcp.semgrep.ai/mcp</td><td><code>protected-resource-metadata</code> (<code>https://mcp.semgrep.ai/</code> mismatch); <code>cors-preflight-options</code> (HTTP 401); <code>cors-expose-mcp-session-id</code>; <code>trailing-slash-safety</code> (HTTP 307).</td></tr>
-          <tr><td class="num">18</td><td><strong>GitBook</strong></td><td><span class="badge b-pub">PUBLIC</span></td><td class="num"><span class="badge b-fail">3/7</span></td><td class="url-cell">https://gitbook.com/docs/~gitbook/mcp</td><td><code>cors-preflight-options</code> (missing ACAO); <code>cors-expose-mcp-session-id</code>; <code>invalid-jsonrpc-32600</code> (<code>-32700</code>); <code>trailing-slash-safety</code> (HTTP 200 duplicate).</td></tr>
+          <tr><td class="num">1</td><td><strong>WorkOS</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-pass">7/7</span></td><td class="url-cell">https://mcp.workos.com/mcp</td><td>All 7 applicable checks passed</td></tr>
+          <tr><td class="num">2</td><td><strong>ActionBridge MCP</strong></td><td><span class="badge b-pub">PUBLIC</span></td><td class="num"><span class="badge b-pass">7/7</span></td><td class="url-cell">https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp</td><td>All 7 applicable checks passed</td></tr>
+          <tr><td class="num">3</td><td><strong>Firecrawl</strong></td><td><span class="badge b-pub">PUBLIC</span></td><td class="num"><span class="badge b-pass">7/7</span></td><td class="url-cell">https://mcp.firecrawl.dev/mcp</td><td>All 7 applicable checks passed</td></tr>
+          <tr><td class="num">4</td><td><strong>Console.dev</strong></td><td><span class="badge b-pub">PUBLIC</span></td><td class="num"><span class="badge b-warn">6/7</span></td><td class="url-cell">https://console.dev/mcp</td><td><code>cors-preflight-options</code></td></tr>
+          <tr><td class="num">5</td><td><strong>ReadMe</strong></td><td><span class="badge b-pub">PUBLIC</span></td><td class="num"><span class="badge b-warn">6/7</span></td><td class="url-cell">https://docs.readme.com/mcp</td><td><code>cors-expose-mcp-session-id</code></td></tr>
+          <tr><td class="num">6</td><td><strong>Upstash Context7</strong></td><td><span class="badge b-pub">PUBLIC</span></td><td class="num"><span class="badge b-warn">6/7</span></td><td class="url-cell">https://mcp.context7.com/mcp</td><td><code>trailing-slash-safety</code></td></tr>
+          <tr><td class="num">7</td><td><strong>Attio</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-warn">5/7</span></td><td class="url-cell">https://mcp.attio.com/mcp</td><td><code>cors-expose-mcp-session-id</code>, <code>trailing-slash-safety</code></td></tr>
+          <tr><td class="num">8</td><td><strong>Buildkite</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-warn">5/7</span></td><td class="url-cell">https://mcp.buildkite.com/mcp</td><td><code>cors-expose-mcp-session-id</code>, <code>trailing-slash-safety</code></td></tr>
+          <tr><td class="num">9</td><td><strong>Globalping</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-warn">5/7</span></td><td class="url-cell">https://mcp.globalping.dev/mcp</td><td><code>cors-expose-mcp-session-id</code>, <code>trailing-slash-safety</code></td></tr>
+          <tr><td class="num">10</td><td><strong>Jam.dev</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-warn">5/7</span></td><td class="url-cell">https://mcp.jam.dev/mcp</td><td><code>cors-preflight-options</code>, <code>cors-expose-mcp-session-id</code></td></tr>
+          <tr><td class="num">11</td><td><strong>Linear</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-warn">5/7</span></td><td class="url-cell">https://mcp.linear.app/mcp</td><td><code>cors-expose-mcp-session-id</code>, <code>trailing-slash-safety</code></td></tr>
+          <tr><td class="num">12</td><td><strong>Neon</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-warn">5/7</span></td><td class="url-cell">https://mcp.neon.tech/mcp</td><td><code>cors-preflight-options</code>, <code>cors-expose-mcp-session-id</code></td></tr>
+          <tr><td class="num">13</td><td><strong>Netlify</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-warn">5/7</span></td><td class="url-cell">https://netlify-mcp.netlify.app/mcp</td><td><code>cors-expose-mcp-session-id</code>, <code>trailing-slash-safety</code></td></tr>
+          <tr><td class="num">14</td><td><strong>OpenAlex</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-warn">5/7</span></td><td class="url-cell">https://mcp.openalex.org/mcp</td><td><code>cors-expose-mcp-session-id</code>, <code>trailing-slash-safety</code></td></tr>
+          <tr><td class="num">15</td><td><strong>Prisma</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-warn">5/7</span></td><td class="url-cell">https://mcp.prisma.io/mcp</td><td><code>cors-preflight-options</code>, <code>cors-expose-mcp-session-id</code></td></tr>
+          <tr><td class="num">16</td><td><strong>Railway</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-warn">5/7</span></td><td class="url-cell">https://mcp.railway.com/mcp</td><td><code>cors-expose-mcp-session-id</code>, <code>trailing-slash-safety</code></td></tr>
+          <tr><td class="num">17</td><td><strong>Render</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-warn">5/7</span></td><td class="url-cell">https://mcp.render.com/mcp</td><td><code>cors-preflight-options</code>, <code>cors-expose-mcp-session-id</code></td></tr>
+          <tr><td class="num">18</td><td><strong>SimpleScraper</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-warn">5/7</span></td><td class="url-cell">https://mcp.simplescraper.io/mcp</td><td><code>cors-expose-mcp-session-id</code>, <code>trailing-slash-safety</code></td></tr>
+          <tr><td class="num">19</td><td><strong>Sourcegraph</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-warn">5/7</span></td><td class="url-cell">https://sourcegraph.com/.api/mcp</td><td><code>cors-expose-mcp-session-id</code>, <code>trailing-slash-safety</code></td></tr>
+          <tr><td class="num">20</td><td><strong>Stytch</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-warn">5/7</span></td><td class="url-cell">https://mcp.stytch.dev/mcp</td><td><code>protected-resource-metadata</code>, <code>cors-expose-mcp-session-id</code></td></tr>
+          <tr><td class="num">21</td><td><strong>Supabase</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-warn">5/7</span></td><td class="url-cell">https://mcp.supabase.com/mcp</td><td><code>cors-preflight-options</code>, <code>cors-expose-mcp-session-id</code></td></tr>
+          <tr><td class="num">22</td><td><strong>Mintlify</strong></td><td><span class="badge b-pub">PUBLIC</span></td><td class="num"><span class="badge b-warn">5/7</span></td><td class="url-cell">https://www.mintlify.com/docs/mcp</td><td><code>cors-preflight-options</code>, <code>cors-expose-mcp-session-id</code></td></tr>
+          <tr><td class="num">23</td><td><strong>SUGUKURU</strong></td><td><span class="badge b-pub">PUBLIC</span></td><td class="num"><span class="badge b-warn">5/7</span></td><td class="url-cell">https://houjin.mcp.sugu-kuru.co.jp/mcp</td><td><code>invalid-jsonrpc-32600</code>, <code>trailing-slash-safety</code></td></tr>
+          <tr><td class="num">24</td><td><strong>Close CRM</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-fail">4/7</span></td><td class="url-cell">https://mcp.close.com/mcp</td><td><code>cors-preflight-options</code>, <code>cors-expose-mcp-session-id</code>, <code>trailing-slash-safety</code></td></tr>
+          <tr><td class="num">25</td><td><strong>Cortex</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-fail">4/7</span></td><td class="url-cell">https://mcp.cortex.io/mcp</td><td><code>cors-preflight-options</code>, <code>cors-expose-mcp-session-id</code>, <code>trailing-slash-safety</code></td></tr>
+          <tr><td class="num">26</td><td><strong>InstantDB</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-fail">4/7</span></td><td class="url-cell">https://mcp.instantdb.com/mcp</td><td><code>cors-preflight-options</code>, <code>cors-expose-mcp-session-id</code>, <code>trailing-slash-safety</code></td></tr>
+          <tr><td class="num">27</td><td><strong>Parallel Search</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-fail">4/7</span></td><td class="url-cell">https://search-mcp.parallel.ai/mcp</td><td><code>www-authenticate-challenge</code>, <code>cors-preflight-options</code>, <code>cors-expose-mcp-session-id</code></td></tr>
+          <tr><td class="num">28</td><td><strong>Sentry</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-fail">4/7</span></td><td class="url-cell">https://mcp.sentry.dev/mcp</td><td><code>cors-preflight-options</code>, <code>cors-expose-mcp-session-id</code>, <code>trailing-slash-safety</code></td></tr>
+          <tr><td class="num">29</td><td><strong>Turso</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-fail">4/7</span></td><td class="url-cell">https://mcp.turso.ai/mcp</td><td><code>cors-preflight-options</code>, <code>cors-expose-mcp-session-id</code>, <code>trailing-slash-safety</code></td></tr>
+          <tr><td class="num">30</td><td><strong>Webflow</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-fail">4/7</span></td><td class="url-cell">https://mcp.webflow.com/mcp</td><td><code>cors-preflight-options</code>, <code>cors-expose-mcp-session-id</code>, <code>trailing-slash-safety</code></td></tr>
+          <tr><td class="num">31</td><td><strong>Clerk</strong></td><td><span class="badge b-pub">PUBLIC</span></td><td class="num"><span class="badge b-fail">4/7</span></td><td class="url-cell">https://mcp.clerk.com/mcp</td><td><code>cors-preflight-options</code>, <code>cors-expose-mcp-session-id</code>, <code>invalid-jsonrpc-32600</code></td></tr>
+          <tr><td class="num">32</td><td><strong>Langfuse</strong></td><td><span class="badge b-pub">PUBLIC</span></td><td class="num"><span class="badge b-fail">4/7</span></td><td class="url-cell">https://langfuse.com/api/mcp</td><td><code>cors-preflight-options</code>, <code>cors-expose-mcp-session-id</code>, <code>tools-list-schema-annotations</code></td></tr>
+          <tr><td class="num">33</td><td><strong>Cloudinary</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-fail">3/7</span></td><td class="url-cell">https://asset-management.mcp.cloudinary.com/mcp</td><td><code>protected-resource-metadata</code>, <code>cors-preflight-options</code>, <code>cors-expose-mcp-session-id</code>, <code>trailing-slash-safety</code></td></tr>
+          <tr><td class="num">34</td><td><strong>Port.io</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-fail">3/7</span></td><td class="url-cell">https://mcp.port.io/v1</td><td><code>canonical-https-uri</code>, <code>www-authenticate-challenge</code>, <code>cors-expose-mcp-session-id</code>, <code>trailing-slash-safety</code></td></tr>
+          <tr><td class="num">35</td><td><strong>Semgrep</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-fail">3/7</span></td><td class="url-cell">https://mcp.semgrep.ai/mcp</td><td><code>protected-resource-metadata</code>, <code>cors-preflight-options</code>, <code>cors-expose-mcp-session-id</code>, <code>trailing-slash-safety</code></td></tr>
+          <tr><td class="num">36</td><td><strong>FindADomain</strong></td><td><span class="badge b-pub">PUBLIC</span></td><td class="num"><span class="badge b-fail">3/7</span></td><td class="url-cell">https://api.findadomain.dev/mcp</td><td><code>cors-preflight-options</code>, <code>cors-expose-mcp-session-id</code>, <code>tools-list-schema-annotations</code>, <code>invalid-jsonrpc-32600</code></td></tr>
+          <tr><td class="num">37</td><td><strong>GitBook</strong></td><td><span class="badge b-pub">PUBLIC</span></td><td class="num"><span class="badge b-fail">3/7</span></td><td class="url-cell">https://gitbook.com/docs/~gitbook/mcp</td><td><code>cors-preflight-options</code>, <code>cors-expose-mcp-session-id</code>, <code>invalid-jsonrpc-32600</code>, <code>trailing-slash-safety</code></td></tr>
+          <tr><td class="num">38</td><td><strong>Zenable</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-fail">3/10</span></td><td class="url-cell">https://mcp.zenable.app/mcp</td><td><code>www-authenticate-challenge</code>, <code>protected-resource-metadata</code>, <code>cors-preflight-options</code>, <code>cors-expose-mcp-session-id</code>, <code>jsonrpc-initialize</code>, <code>tools-list-schema-annotations</code>, <code>invalid-jsonrpc-32600</code> (HTTP 404 on POST /mcp)</td></tr>
+          <tr><td class="num">39</td><td><strong>BGPT</strong></td><td><span class="badge b-pub">PUBLIC</span></td><td class="num"><span class="badge b-fail">2/7</span></td><td class="url-cell">https://bgpt.pro/mcp/mcp</td><td><code>cors-preflight-options</code>, <code>cors-expose-mcp-session-id</code>, <code>tools-list-schema-annotations</code>, <code>invalid-jsonrpc-32600</code>, <code>trailing-slash-safety</code></td></tr>
+          <tr><td class="num">40</td><td><strong>Grafbase</strong></td><td><span class="badge b-oauth">OAUTH</span></td><td class="num"><span class="badge b-fail">2/10</span></td><td class="url-cell">https://api.grafbase.com/mcp</td><td><code>www-authenticate-challenge</code>, <code>protected-resource-metadata</code>, <code>authorization-server-pkce-s256</code>, <code>cors-preflight-options</code>, <code>cors-expose-mcp-session-id</code>, <code>jsonrpc-initialize</code>, <code>tools-list-schema-annotations</code>, <code>invalid-jsonrpc-32600</code> (HTTP 404 on POST /mcp)</td></tr>
         </tbody>
       </table>
     </div>
 
-    <h2>2. Schema Token Budget Audit (10 Public MCP Endpoints, 97 Tools)</h2>
-    <p>Every connected MCP server injects its full <code>tools/list</code> schema into the model's context window on every conversation turn. Using <code>mcp-token-budget-guard v1.0.0</code> against a standard <strong>200,000-token baseline</strong>, we audited all 10 unauthenticated public endpoints (the 8 OAuth servers were skipped because unauthenticated <code>tools/list</code> is properly gated behind login).</p>
+    <h2>2. Top Failure Modes Across 40 Endpoints &amp; Instant Fixes</h2>
+    <p>Across <code>286</code> applicable checks, <strong>104 failures</strong> are overwhelmingly concentrated in three gateway middleware bugs — plus JSON-RPC error shape and RFC 9728 metadata precision. Skip manual boilerplate with our new free <a href="/tools/mcp-cors-308-middleware-generator/"><strong>CORS / HTTP 308 Middleware Generator →</strong></a> (Express / Node 22, Cloudflare Worker TS, FastAPI Python).</p>
+
+    <figure>
+      <img src="/assets/reports/bench_40_failure_modes.png" width="1200" height="675" loading="lazy" alt="Horizontal bar chart of all 10 compliance check failure rates across 40 live MCP endpoints: Expose Mcp-Session-Id 85.0%, CORS Preflight 57.5%, Trailing Slash 55.0%, Invalid JSON-RPC 50.0%, Tool Safety Hints 35.7%, RFC 9728 PRM 17.9%" />
+      <figcaption><strong>Figure 3:</strong> All 10 compliance checks ranked by failure rate (% of applicable endpoints: <code>n=40</code> all-mode, <code>n=28</code> OAuth, <code>n=14</code> JSON-RPC executable). Notice that the top 3 failures alone account for <strong>79 of 104 total failures (76.0%)</strong>.</figcaption>
+    </figure>
+
+    <div class="fix-card">
+      <div class="fix-head">
+        <h3>#1 Missing <code>Mcp-Session-Id</code> in <code>Access-Control-Expose-Headers</code></h3>
+        <span class="badge b-fail">34 / 40 (85.0%) · OAuth 27/28 (96.4%)</span>
+      </div>
+      <p><strong>Measured impact:</strong> <code>27</code> endpoints expose no headers at all on both <code>OPTIONS</code> and <code>POST</code>; <code>7</code> expose headers like <code>WWW-Authenticate, Retry-After</code> while omitting <code>Mcp-Session-Id</code>. Browser-based MCP clients (Claude web, custom playgrounds) cannot read session IDs across origins without it.</p>
+      <div class="code-box">Access-Control-Expose-Headers: Mcp-Session-Id, WWW-Authenticate, Retry-After</div>
+    </div>
+
+    <div class="fix-card">
+      <div class="fix-head">
+        <h3>#2 Broken CORS Preflight (<code>OPTIONS /mcp</code>)</h3>
+        <span class="badge b-fail">23 / 40 (57.5%)</span>
+      </div>
+      <p><strong>Measured sub-causes:</strong> <code>9×</code> missing <code>Access-Control-Allow-Origin</code>/methods · <code>5×</code> HTTP <code>401</code> · <code>5×</code> HTTP <code>404</code> · <code>2×</code> HTTP <code>403</code> · <code>2×</code> HTTP <code>405</code>. Always handle <code>OPTIONS</code> <em>before</em> bearer auth middleware and return HTTP <code>204</code>.</p>
+      <div class="code-box">if (req.method === "OPTIONS") {
+  res.writeHead(204, {
+    "Access-Control-Allow-Origin": "https://claude.ai",
+    "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version",
+    "Access-Control-Expose-Headers": "Mcp-Session-Id, WWW-Authenticate, Retry-After",
+    "Access-Control-Max-Age": "86400"
+  });
+  return res.end();
+}</div>
+    </div>
+
+    <div class="fix-card">
+      <div class="fix-head">
+        <h3>#3 Unsafe Trailing-Slash Handling (<code>POST /mcp/</code>)</h3>
+        <span class="badge b-fail">22 / 40 (55.0%)</span>
+      </div>
+      <p><strong>Measured sub-causes:</strong> <code>14×</code> unexpected HTTP <code>401</code> · <code>4×</code> HTTP <code>200</code> duplicate non-canonical endpoint (Upstash Context7, SUGUKURU, GitBook, BGPT) · <code>4×</code> HTTP <code>307</code> temporary redirect (Semgrep, Turso, Close CRM, Cortex). Return <code>HTTP 308 Permanent Redirect</code> to the exact canonical URI <em>before</em> auth runs (preserving POST method and body).</p>
+      <div class="code-box">if (url.pathname === "/mcp/") {
+  res.writeHead(308, { Location: "https://mcp.example.com/mcp" });
+  return res.end();
+}</div>
+    </div>
+
+    <div class="fix-card">
+      <div class="fix-head">
+        <h3>#4 Wrong JSON-RPC Error Code (<code>-32600</code>) &amp; #5–#6 Schema / RFC 9728 Precision</h3>
+        <span class="badge b-warn">7/14 (50.0%) · 5/14 (35.7%) · 5/28 (17.9%)</span>
+      </div>
+      <p><strong>JSON-RPC <code>-32600</code> (7/14 fail):</strong> 2× <code>-32700</code> (SUGUKURU, GitBook), 1× <code>-32602</code> (BGPT), 1× non-JSON body (FindADomain), 1× HTTP <code>401</code> (Clerk), 2× HTTP <code>404</code> (Grafbase, Zenable).<br />
+      <strong>Tool safety hints (5/14 fail):</strong> Langfuse, BGPT, and FindADomain omit boolean <code>readOnlyHint</code>/<code>destructiveHint</code>; Grafbase &amp; Zenable returned <code>404</code>.<br />
+      <strong>RFC 9728 metadata (5/28 fail):</strong> Semgrep, Stytch, Cloudinary, and Zenable mismatch the exact canonical <code>resource</code> string; Grafbase returns no metadata doc.<br />
+      <strong>401 challenge (4/28 fail):</strong> Parallel Search omits <code>WWW-Authenticate</code>; Port.io omits <code>resource_metadata</code> (and serves <code>/v1</code>); Grafbase &amp; Zenable return <code>404</code>.</p>
+      <div class="cta-row" style="margin:12px 0 0;">
+        <a class="btn btn-primary btn-sm" href="/tools/mcp-cors-308-middleware-generator/">Generate Complete Express / CF Worker / FastAPI Fix →</a>
+      </div>
+    </div>
+
+    <h2>3. Schema Token Budget Subset (10 Public Servers, 97 Tools)</h2>
+    <div class="callout callout-amber">
+      <strong>Subset scope note:</strong> Token-budget auditing requires unauthenticated <code>tools/list</code> access. This section preserves the verified <strong>10-public-server subset</strong> from our initial 18-server wave (excludes all 28 OAuth endpoints and the 2 newly added public endpoints, BGPT and FindADomain). Guard score stats across these 10 servers: <strong>mean 66.2/100</strong>, <strong>median 72.0/100</strong> (<code>0 PASS · 1 WARN · 9 FAIL</code>).
+    </div>
 
     <figure>
       <img src="/assets/reports/bench_18_token_budget.png" width="1200" height="675" loading="lazy" alt="10 Public MCP Servers measured schema token footprint and saveable bloat totaling 55,767 tokens (27.9% of a 200k window) with 13,206 tokens (23.7%) saveable bloat" />
-      <figcaption><strong>Figure 2:</strong> Measured <code>tools/list</code> footprint across 10 public MCP servers (<code>97</code> tools total, <code>55,767</code> estimated tokens = <code>27.9%</code> of a 200k context window; <code>13,206</code> saveable bloat tokens = <code>23.7%</code>). Aggregate verdicts: <strong>0 PASS</strong>, <strong>1 WARN</strong> (Console.dev, 92/100), <strong>9 FAIL</strong> (mean score <code>66.2/100</code>).</figcaption>
+      <figcaption><strong>Figure 4:</strong> Measured <code>tools/list</code> footprint across the 10-public-server subset (<code>97</code> tools, <code>55,767</code> est. tokens = <code>27.9%</code> of 200k ctx, <code>13,206</code> saveable = <code>23.7%</code>). <code>mcp-token-budget-guard v1.0.0</code> scores: <strong>mean 66.2/100</strong>, <strong>median 72.0/100</strong>.</figcaption>
     </figure>
 
     <div class="table-wrap">
@@ -814,8 +925,8 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><strong>Clerk</strong></td><td class="num">51</td><td class="num">29,470</td><td class="num">14.7%</td><td class="num">6,357 (21.6%)</td><td class="num">2/100</td><td><span class="badge b-fail">FAIL</span></td><td>7 checks (incl. <code>CONTEXT_BUDGET_EXCEEDED</code>, <code>REDUNDANT_BLOAT</code>, <code>MULTI_SERVER_OVERLOAD</code>)</td></tr>
-          <tr><td><strong>SUGUKURU</strong>*</td><td class="num">7</td><td class="num">10,257</td><td class="num">5.1%</td><td class="num">925 (9.0%)</td><td class="num">72/100</td><td><span class="badge b-fail">FAIL</span></td><td><code>VERBOSE_DESCRIPTION</code>, <code>UNBOUNDED_FIELDS</code></td></tr>
+          <tr><td><strong>Clerk</strong></td><td class="num">51</td><td class="num">29,470</td><td class="num">14.7%</td><td class="num">6,357 (21.6%)</td><td class="num">2/100</td><td><span class="badge b-fail">FAIL</span></td><td><code>CONTEXT_BUDGET_EXCEEDED</code>, <code>VERBOSE_DESCRIPTION</code>, <code>OVERSIZED_SCHEMA</code>, <code>MISSING_PAGINATION</code>, <code>UNBOUNDED_FIELDS</code>, <code>REDUNDANT_BLOAT</code>, <code>MULTI_SERVER_OVERLOAD</code></td></tr>
+          <tr><td><strong>SUGUKURU*</strong></td><td class="num">7</td><td class="num">10,257</td><td class="num">5.1%</td><td class="num">925 (9.0%)</td><td class="num">72/100</td><td><span class="badge b-fail">FAIL</span></td><td><code>VERBOSE_DESCRIPTION</code>, <code>UNBOUNDED_FIELDS</code></td></tr>
           <tr><td><strong>Firecrawl</strong></td><td class="num">3</td><td class="num">5,324</td><td class="num">2.7%</td><td class="num">2,776 (52.1%)</td><td class="num">64/100</td><td><span class="badge b-fail">FAIL</span></td><td><code>VERBOSE_DESCRIPTION</code>, <code>OVERSIZED_SCHEMA</code>, <code>UNBOUNDED_FIELDS</code></td></tr>
           <tr><td><strong>ActionBridge MCP</strong></td><td class="num">12</td><td class="num">2,916</td><td class="num">1.5%</td><td class="num">331 (11.4%)</td><td class="num">72/100</td><td><span class="badge b-fail">FAIL</span></td><td><code>VERBOSE_DESCRIPTION</code>, <code>UNBOUNDED_FIELDS</code></td></tr>
           <tr><td><strong>ReadMe</strong></td><td class="num">8</td><td class="num">2,104</td><td class="num">1.1%</td><td class="num">455 (21.6%)</td><td class="num">59/100</td><td><span class="badge b-fail">FAIL</span></td><td><code>VERBOSE_DESCRIPTION</code>, <code>OVERSIZED_SCHEMA</code>, <code>MISSING_PAGINATION</code>, <code>UNBOUNDED_FIELDS</code></td></tr>
@@ -823,101 +934,13 @@
           <tr><td><strong>Mintlify</strong></td><td class="num">3</td><td class="num">1,434</td><td class="num">0.7%</td><td class="num">896 (62.5%)</td><td class="num">72/100</td><td><span class="badge b-fail">FAIL</span></td><td><code>VERBOSE_DESCRIPTION</code>, <code>MISSING_PAGINATION</code>, <code>UNBOUNDED_FIELDS</code></td></tr>
           <tr><td><strong>GitBook</strong></td><td class="num">4</td><td class="num">1,298</td><td class="num">0.6%</td><td class="num">400 (30.8%)</td><td class="num">71/100</td><td><span class="badge b-fail">FAIL</span></td><td><code>VERBOSE_DESCRIPTION</code>, <code>MISSING_PAGINATION</code>, <code>UNBOUNDED_FIELDS</code></td></tr>
           <tr><td><strong>Langfuse</strong></td><td class="num">4</td><td class="num">957</td><td class="num">0.5%</td><td class="num">347 (36.3%)</td><td class="num">75/100</td><td><span class="badge b-fail">FAIL</span></td><td><code>VERBOSE_DESCRIPTION</code>, <code>MISSING_PAGINATION</code>, <code>UNBOUNDED_FIELDS</code></td></tr>
-          <tr><td><strong>Console.dev</strong></td><td class="num">3</td><td class="num">534</td><td class="num">0.3%</td><td class="num">59 (11.0%)</td><td class="num">92/100</td><td><span class="badge b-warn">WARN</span></td><td><code>VERBOSE_DESCRIPTION</code>, <code>UNBOUNDED_FIELDS</code> (lightest payload)</td></tr>
+          <tr><td><strong>Console.dev</strong></td><td class="num">3</td><td class="num">534</td><td class="num">0.3%</td><td class="num">59 (11.0%)</td><td class="num">92/100</td><td><span class="badge b-warn">WARN</span></td><td><code>VERBOSE_DESCRIPTION</code>, <code>UNBOUNDED_FIELDS</code></td></tr>
         </tbody>
       </table>
     </div>
-    <p style="font-size:13px;color:var(--muted);margin-top:-14px;">*Note: SUGUKURU's public tool schemas contain Japanese descriptions; token counts were measured directly on raw UTF-8 JSON without alteration. Even the single-server <strong>Clerk</strong> payload (51 tools, 29,470 tokens) consumes 14.7% of a 200k context window before a user sends a single prompt—and connecting all 10 public servers at once consumes <strong>27.9%</strong> (55,767 tokens). <strong>Highest relative bloat:</strong> Mintlify (62.5%), Firecrawl (52.1%), and Upstash Context7 (44.8%). <strong>Cleanest baseline:</strong> Console.dev (534 tokens, 92/100 WARN).</p>
-
-    <h2>3. Top 5 Failure Modes &amp; Copy-Paste Fixes</h2>
-    <p>Across 126 applicable checks, <strong>34 failures</strong> cluster tightly into 5 primary patterns—plus 1 schema-annotation edge case (<code>tools-list-schema-annotations</code>, 1/10 = 10.0%). Notice the encouraging baseline: <code>canonical-https-uri</code> (18/18), <code>www-authenticate-challenge</code> (8/8), <code>authorization-server-pkce-s256</code> (8/8), and <code>jsonrpc-initialize</code> (10/10) all hit <strong>0% failure</strong>. Most teams already nailed OAuth 2.1 crypto—the remaining bugs are HTTP gateway and Express/Edge middleware details.</p>
-
-    <figure>
-      <img src="/assets/reports/bench_18_failure_modes.png" width="1200" height="675" loading="lazy" alt="Horizontal bar chart of failure rates across 18 live production MCP endpoints: Missing Mcp-Session-Id 66.7%, Unsafe Trailing-Slash 44.4%, Broken CORS Preflight 44.4%, Wrong JSON-RPC Error 30.0%, RFC 9728 URI Mismatch 25.0%, Missing Tool Safety Annotations 10.0%" />
-      <figcaption><strong>Figure 3:</strong> Normalized failure frequency (% of applicable servers) across all 34 observed failures. Bottom green band highlights the 4 checks with <strong>0% failure</strong> across the entire cohort.</figcaption>
-    </figure>
-
-    <div class="fix-card">
-      <div class="fix-head">
-        <h3>#1 Missing <code>Mcp-Session-Id</code> in <code>Access-Control-Expose-Headers</code></h3>
-        <span class="badge b-fail">12 / 18 (66.7%)</span>
-      </div>
-      <p><strong>Impact:</strong> Browser-based MCP clients and web playgrounds cannot read the <code>Mcp-Session-Id</code> response header across origins unless it is explicitly exposed. Ten servers omit <code>Access-Control-Expose-Headers</code> entirely; <strong>OpenAlex</strong> (<code>WWW-Authenticate, Retry-After</code>) and <strong>Clerk</strong> (<code>Content-Type,Authorization,WWW-Authenticate</code>) send the header but omit <code>Mcp-Session-Id</code>.</p>
-      <div class="code-box">// Express / Node 22 HTTP / Cloudflare Worker response headers
-res.setHeader(
-  "Access-Control-Expose-Headers",
-  "Mcp-Session-Id, WWW-Authenticate, Retry-After"
-);</div>
-    </div>
-
-    <div class="fix-card">
-      <div class="fix-head">
-        <h3>#2 Unsafe Trailing-Slash Handling (<code>POST /mcp/</code>)</h3>
-        <span class="badge b-fail">8 / 18 (44.4%)</span>
-      </div>
-      <p><strong>Impact:</strong> Split into three distinct failure shapes: <strong>3× HTTP 200 duplicate</strong> non-canonical endpoints (Upstash Context7, SUGUKURU, GitBook), <strong>3× unexpected HTTP 401</strong> (OpenAlex, Railway, Sourcegraph), and <strong>2× HTTP 307 temporary redirects</strong> (Semgrep, Turso). RFC 9728 resource identity should resolve unambiguously—return <code>308 Permanent Redirect</code> to the exact canonical URI (as Mintlify does) or <code>404</code>.</p>
-      <div class="code-box">// Reject or permanently redirect trailing-slash variant BEFORE auth middleware
-if (req.url === "/mcp/") {
-  res.writeHead(308, { Location: "https://mcp.example.com/mcp" });
-  return res.end();
-}</div>
-    </div>
-
-    <div class="fix-card">
-      <div class="fix-head">
-        <h3>#3 Broken CORS Preflight (<code>OPTIONS /mcp</code>)</h3>
-        <span class="badge b-fail">8 / 18 (44.4%)</span>
-      </div>
-      <p><strong>Impact:</strong> <strong>2× HTTP 401</strong> (Semgrep, Render), <strong>2× HTTP 403</strong> (Console.dev, Clerk), <strong>2× HTTP 404</strong> (Turso, Mintlify), and <strong>2× missing ACAO/allow headers</strong> (Langfuse, GitBook). Auth middleware must run <em>after</em> preflight handling because browsers never attach <code>Authorization</code> headers to <code>OPTIONS</code> requests.</p>
-      <div class="code-box">// Handle OPTIONS before auth guard (return 204 No Content)
-if (req.method === "OPTIONS") {
-  res.writeHead(204, {
-    "Access-Control-Allow-Origin": "*", // or validated origin allowlist
-    "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
-    "Access-Control-Allow-Headers":
-      "Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version",
-    "Access-Control-Expose-Headers": "Mcp-Session-Id, WWW-Authenticate",
-    "Access-Control-Max-Age": "86400"
-  });
-  return res.end();
-}</div>
-    </div>
-
-    <div class="fix-card">
-      <div class="fix-head">
-        <h3>#4 Wrong JSON-RPC Error Code on Invalid Request (Expected <code>-32600</code>)</h3>
-        <span class="badge b-fail">3 / 10 (30.0%)</span>
-      </div>
-      <p><strong>Impact:</strong> Valid JSON missing required JSON-RPC 2.0 fields is an <em>Invalid Request</em> (<code>-32600</code>), not a <em>Parse Error</em> (<code>-32700</code>) or an auth error. <strong>SUGUKURU</strong> and <strong>GitBook</strong> returned <code>-32700</code>; <strong>Clerk</strong> returned HTTP <code>401</code> without a JSON-RPC error object.</p>
-      <div class="code-box">// Distinguish malformed JSON (-32700) from invalid JSON-RPC shape (-32600)
-if (!body || body.jsonrpc !== "2.0" || typeof body.method !== "string") {
-  return res.status(400).json({
-    jsonrpc: "2.0",
-    id: body?.id ?? null,
-    error: { code: -32600, message: "Invalid Request" }
-  });
-}</div>
-    </div>
-
-    <div class="fix-card">
-      <div class="fix-head">
-        <h3>#5 RFC 9728 Protected Resource Metadata URI Mismatch</h3>
-        <span class="badge b-fail">2 / 8 (25.0%)</span>
-      </div>
-      <p><strong>Impact:</strong> Exact string equality matters for RFC 9728 clients. <strong>Semgrep</strong> advertised <code>"resource": "https://mcp.semgrep.ai/"</code> (trailing slash instead of <code>/mcp</code>) and <strong>Stytch</strong> advertised <code>"resource": "https://mcp.stytch.dev"</code> (omitting <code>/mcp</code>).</p>
-      <div class="code-box">// /.well-known/oauth-protected-resource
-{
-  "resource": "https://mcp.example.com/mcp",
-  "authorization_servers": ["https://auth.example.com"],
-  "bearer_methods_supported": ["header"],
-  "scopes_supported": ["mcp:tools"]
-}</div>
-    </div>
-
-    <p style="font-size:13.5px;color:var(--muted);"><strong>Honorable mention (#6, 1/10 = 10.0%):</strong> <code>tools-list-schema-annotations</code> failed only on <strong>Langfuse</strong>, where tools omitted boolean <code>readOnlyHint</code> / <code>destructiveHint</code> annotations. Adding explicit <code>annotations: { readOnlyHint: true, destructiveHint: false }</code> on read-only tools prevents unnecessary client confirmation prompts.</p>
+    <p style="font-size:13px;color:var(--muted);margin-top:-14px;">*SUGUKURU's public schemas include Japanese descriptions measured directly on UTF-8 JSON without alteration. Lightest schema: <strong>Console.dev</strong> (534 tok, 92/100 WARN). Highest relative bloat: <strong>Mintlify</strong> (62.5%), <strong>Firecrawl</strong> (52.1%), and <strong>Upstash Context7</strong> (44.8%).</p>
 
     <h2>4. Reproduce &amp; Re-Test Your Own Server (Zero API Key)</h2>
-    <p>Any maintainer named in this report—or any team shipping a Streamable HTTP MCP server—can reproduce every check locally in under 5 seconds using Node.js 22+ and zero npm dependencies.</p>
     <div class="code-box"># 1. Probe an OAuth-protected (RFC 9728) MCP server
 npx github:yibai2175-ai/mcp-rfc9728-probe https://mcp.your-domain.com/mcp --markdown
 
@@ -925,26 +948,32 @@ npx github:yibai2175-ai/mcp-rfc9728-probe https://mcp.your-domain.com/mcp --mark
 npx github:yibai2175-ai/mcp-rfc9728-probe https://mcp.your-domain.com/mcp --public-mcp --json
 
 # 3. Audit a tools/list JSON payload for context-window bloat
-cat tools.json | npx github:yibai2175-ai/mcp-token-budget-guard - --context-window 200000 --format markdown
-
-# 4. Run as a GitHub Action on every pull request
-# - uses: yibai2175-ai/mcp-rfc9728-probe@v1.0.0
-#   with:
-#     url: https://mcp.your-domain.com/mcp</div>
+cat tools.json | npx github:yibai2175-ai/mcp-token-budget-guard - --context-window 200000 --format markdown</div>
 
     <h2>5. Methodology &amp; Reproducibility Notes</h2>
     <div class="callout">
-      <strong>Probe window:</strong> <code>2026-12-22T02:26:19.201Z</code> – <code>2026-12-22T02:54:29.536Z UTC</code>. Six probes from the initial <code>02:26Z</code> pass (WorkOS, Clerk, Turso, Sourcegraph, Mintlify, GitBook) plus 3 matching token-guard audits were reused alongside 12 fresh <code>mcp-rfc9728-probe v1.0.0</code> runs (15s timeout) and 7 fresh unauthenticated <code>tools/list</code> + <code>mcp-token-budget-guard v1.0.0</code> runs. <code>https://mcp.railway.com/mcp</code> was probed directly and matched the earlier root run (<code>oauth 5/7</code>).<br />
-      <strong>Safety:</strong> Strictly read-only <code>OPTIONS</code>, <code>GET</code> (metadata), <code>POST initialize</code>, <code>POST tools/list</code>, and one invalid JSON-RPC payload check. No mutations, no credential stuffing, no rate-limit probing. If a maintainer ships fixes and wants a re-test, email <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a>.
+      <strong>Probe window:</strong> <code>2026-12-22T02:26:19.201Z</code> – <code>2026-12-22T03:11:10.447Z UTC</code> across two zero-overlap batches (18 initial endpoints + 22 newly probed production endpoints).<br />
+      <strong>Applicable checks:</strong> 38 endpoints evaluate 7 checks (3 mode-gated skipped); 2 OAuth-mode endpoints (<strong>Grafbase</strong>, <strong>Zenable</strong>) returned HTTP <code>404</code> on unauthenticated <code>POST /mcp</code> rather than HTTP <code>401</code>, causing all 10 checks to execute (<code>286</code> total applicable checks: <code>182 PASS / 104 FAIL</code>).<br />
+      <strong>Safety:</strong> Strictly read-only <code>OPTIONS</code>, <code>GET</code> (well-known metadata), <code>POST initialize</code>, <code>POST tools/list</code>, and one invalid JSON-RPC payload check. Maintainers wanting a re-test after shipping fixes can email <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a>.
     </div>
 
     <h2>6. Fix Your MCP Server Faster</h2>
     <div class="grid">
       <div class="card card-featured">
         <div>
-          <span class="tag tag-emerald">LIVE &amp; FREE · ZERO LOGIN</span>
+          <span class="tag tag-emerald">FREE · ZERO LOGIN · 3 STACKS</span>
+          <h3>CORS / HTTP 308 Middleware Generator</h3>
+          <p>Paste your canonical MCP URL, OAuth issuer, and allowed origins to generate copy-paste middleware for <strong>Express (Node 22)</strong>, <strong>Cloudflare Worker TS</strong>, and <strong>FastAPI / Starlette Python</strong> plus verification <code>curl</code> commands.</p>
+          <div class="price">$0 <span>100% browser-side</span></div>
+        </div>
+        <a class="btn btn-primary" href="/tools/mcp-cors-308-middleware-generator/">Open Middleware Generator →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="tag tag-emerald">LIVE &amp; FREE · 7/7 REFERENCE</span>
           <h3>Live 12-Tool /playground</h3>
-          <p>Run <code>audit_rfc9728_config</code>, <code>audit_mcp_token_budget</code>, <code>audit_mcp_tool_security</code>, and 9 more live JSON-RPC 2.0 tools directly against our 7/7-passing <code>/mcp</code> endpoint with 1-click presets.</p>
+          <p>Run <code>audit_rfc9728_config</code>, <code>audit_mcp_token_budget</code>, <code>audit_mcp_tool_security</code>, and 9 more live JSON-RPC 2.0 tools against our 7/7-passing reference server.</p>
           <div class="price">$0 <span>Public endpoint</span></div>
         </div>
         <a class="btn btn-accent" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground">Open Live /playground →</a>
@@ -952,19 +981,19 @@ cat tools.json | npx github:yibai2175-ai/mcp-token-budget-guard - --context-wind
 
       <div class="card">
         <div>
-          <span class="tag">SELF-SERVE · v6.0 · 22 TEMPLATES</span>
-          <h3>Pack 06 v6.0 — Production MCP Kit</h3>
-          <p>Start from <strong>22 OAuth 2.1 Streamable HTTP MCP templates (66 tools)</strong> pre-wired with RFC 9728 metadata, CORS <code>Mcp-Session-Id</code> headers, canonical <code>308</code> redirects, and slim schemas.</p>
+          <span class="tag">SELF-SERVE · PACK 06</span>
+          <h3>Pack 06 — Production MCP Kit</h3>
+          <p>Pre-wired OAuth 2.1 Streamable HTTP templates with RFC 9728 metadata, CORS <code>Mcp-Session-Id</code> headers, canonical <code>308</code> redirects, and slim schemas.</p>
           <div class="price">$19 <span>w/ MCP19 (reg. $29)</span></div>
         </div>
-        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v6.0 →</a>
+        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 →</a>
       </div>
 
       <div class="card">
         <div>
           <span class="tag tag-amber">DONE-FOR-YOU · 48H DELIVERY</span>
           <h3>$149 48h MCP Migration Sprint</h3>
-          <p>Hand us your Custom GPT, Gemini Gem, or existing MCP server URL. Receive a verified 7/7 RFC 9728 + CORS + schema-trimmed OAuth 2.1 repository and CI reports within 48 hours.</p>
+          <p>Hand us your Custom GPT, Gemini Gem, or failing MCP URL. Receive a verified 7/7 RFC 9728 + CORS + HTTP 308 + schema-trimmed OAuth 2.1 repo and CI report in 48 hours.</p>
           <div class="price">$149 <span>Fixed one-time</span></div>
         </div>
         <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/tzjabr">Book $149 48h Sprint →</a>
@@ -973,11 +1002,13 @@ cat tools.json | npx github:yibai2175-ai/mcp-token-budget-guard - --context-wind
 
     <h2>Related Tools &amp; Guides</h2>
     <div class="cross-links">
+      <a class="pill-link" href="/tools/mcp-cors-308-middleware-generator/">CORS / HTTP 308 Middleware Generator →</a>
       <a class="pill-link" href="/tools/rfc9728-generator/">RFC 9728 Generator →</a>
       <a class="pill-link" href="/tools/mcp-token-budget-calculator/">Token Budget Calculator →</a>
       <a class="pill-link" href="/tools/mcp-security-scanner/">MCP Security Scanner →</a>
       <a class="pill-link" href="/mcp-compliance-checklist/">2026 Compliance Checklist →</a>
       <a class="pill-link" href="/case-studies/stripe-gpt-to-mcp-48h/">48h Stripe GPT→MCP Case Study →</a>
+      <a class="pill-link" href="https://yibai4.gumroad.com/l/hrtmnw">All-Access Bundle →</a>
       <a class="pill-link" href="https://github.com/yibai2175-ai/mcp-rfc9728-probe">MIT: mcp-rfc9728-probe →</a>
       <a class="pill-link" href="https://github.com/yibai2175-ai/mcp-token-budget-guard">MIT: mcp-token-budget-guard →</a>
       <a class="pill-link" href="/jp/reports/mcp-2026-compliance-benchmark/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;&#29256;&#12524;&#12509;&#12540;&#12488; →</a>
@@ -985,7 +1016,7 @@ cat tools.json | npx github:yibai2175-ai/mcp-token-budget-guard - --context-wind
 
     <footer>
       <span>© 2026 Yibai Studio × ActionBridge Labs</span>
-      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/guides/">Guides</a> · <a href="/tools/">19 Free Tools</a> · <a href="/llms.txt">llms.txt</a></span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/guides/">Guides</a> · <a href="/tools/">20 Free Tools</a> · <a href="/llms.txt">llms.txt</a></span>
     </footer>
   </div>
 </body>

@@ -22,15 +22,18 @@ from pathlib import Path
 BASE_URL = "https://yibai2175-ai.github.io"
 ROOT = Path(__file__).resolve().parent.parent
 
-EXPECTED_HTML_COUNT = 86
-EXPECTED_SITEMAP_COUNT = 88
-EXPECTED_RECIPROCAL_HREFLANG = 27
-EXPECTED_TOOL_PAGES = 19
+EXPECTED_HTML_COUNT = 88
+EXPECTED_SITEMAP_COUNT = 90
+EXPECTED_RECIPROCAL_HREFLANG = 28
+EXPECTED_TOOL_PAGES = 20
 MIN_DEVTO_PNG_COUNT = 44
 EXPECTED_REPORT_PNGS = (
     "bench_18_rfc9728_matrix.png",
     "bench_18_token_budget.png",
     "bench_18_failure_modes.png",
+    "bench_40_rfc9728_matrix.png",
+    "bench_40_failure_modes.png",
+    "bench_40_oauth_vs_public.png",
 )
 
 REDIRECT_STUBS = {
@@ -111,6 +114,7 @@ RAW_MINMAX_RE = re.compile(r"minmax\(\s*(\d{3,})px\b", re.IGNORECASE)
 REPORT_SCRIPT_PAGES = (
     "reports/mcp-2026-compliance-benchmark/index.html",
     "jp/reports/mcp-2026-compliance-benchmark/index.html",
+    "jp/tools/mcp-cors-308-middleware-generator/index.html",
 )
 LOCAL_IMG_RE = re.compile(
     r'<img\b[^>]*\bsrc=["\']((?:https://yibai2175-ai\.github\.io)?/assets/[^"\']+)["\']',

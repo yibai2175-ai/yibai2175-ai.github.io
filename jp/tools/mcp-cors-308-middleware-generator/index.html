@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>無料 MCP CORS・HTTP 308・RFC 9728 ミドルウェア生成ツール | ActionBridge Labs</title>
+  <meta name="description" content="本番MCPサーバー40社の実測で見つかった上位4大失敗（Mcp-Session-Id欠落 85.0%、OPTIONS失敗 57.5%、末尾スラッシュ /mcp/ 55.0%、RFC 9728不一致）を即解消するExpress / Cloudflare Worker / FastAPI用ミドルウェアと検証curlをブラウザ上で自動生成。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/tools/mcp-cors-308-middleware-generator/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/tools/mcp-cors-308-middleware-generator/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/tools/mcp-cors-308-middleware-generator/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/tools/mcp-cors-308-middleware-generator/" />
+  <meta property="og:site_name" content="Yibai Studio x ActionBridge Labs" />
+  <meta property="og:title" content="MCP CORS・HTTP 308・RFC 9728 ミドルウェア生成ツール（無料）" />
+  <meta property="og:description" content="40社実測で85.0%が落としたMcp-Session-Id公開ヘッダー・OPTIONS 204・HTTP 308・RFC 9728をExpress / Cloudflare Worker / FastAPIで一発修正。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/tools/mcp-cors-308-middleware-generator/" />
+  <meta property="og:image" content="https://yibai2175-ai.github.io/assets/reports/bench_40_failure_modes.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "MCP CORS・HTTP 308・RFC 9728 ミドルウェア生成ツール",
+    "url": "https://yibai2175-ai.github.io/jp/tools/mcp-cors-308-middleware-generator/",
+    "inLanguage": "ja",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web Browser",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Express (Node 22)・Cloudflare Worker TypeScript・FastAPI/Starlette Python向けにMCP準拠ミドルウェアと検証curlコマンドを生成する無料クライアントサイドツール。",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    html, body { max-width:100%; overflow-x:clip; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 20% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.6; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.9em; color:#bae6fd; overflow-wrap:anywhere; }
+    .wrap { max-width:1100px; margin:0 auto; padding:32px 20px 68px; min-width:0; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:26px; border-bottom:1px solid var(--border); padding-bottom:14px; }
+    .brand { font-weight:800; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12.5px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--emerald); text-transform:uppercase; }
+    h1 { font-size:clamp(25px,4vw,38px); line-height:1.18; margin:8px 0 12px; max-width:920px; }
+    h2 { font-size:21px; margin:34px 0 12px; color:#fff; border-bottom:1px solid var(--border); padding-bottom:7px; }
+    h3 { font-size:16px; margin:0 0 8px; color:#fff; }
+    .lead { color:var(--muted); font-size:16px; max-width:860px; margin:0 0 18px; }
+    .badge-row { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 22px; }
+    .badge { display:inline-block; padding:3px 9px; border-radius:999px; font-size:11.5px; font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .b-fail { background:#2c0d19; color:var(--rose); border:1px solid rgba(251,113,133,0.35); }
+    .b-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.35); }
+    .b-cyan { background:#0e2545; color:var(--cyan); border:1px solid rgba(56,189,248,0.35); }
+    .panel { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:22px; min-width:0; max-width:100%; }
+    .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px, 100%),1fr)); gap:14px; }
+    .field { display:flex; flex-direction:column; gap:6px; min-width:0; }
+    .field label { font-size:12.5px; font-weight:700; color:#e2e8f0; }
+    .field input[type="text"], .field input[type="url"], .field textarea { width:100%; max-width:100%; min-width:0; background:#030a18; color:#f1f5f9; border:1px solid var(--border); border-radius:9px; padding:10px 12px; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; }
+    .field textarea { min-height:74px; resize:vertical; }
+    .field input:focus, .field textarea:focus { outline:2px solid rgba(56,189,248,0.45); border-color:var(--cyan); }
+    .hint { font-size:11.5px; color:var(--muted); }
+    .toggle-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-top:14px; font-size:13.5px; color:#e2e8f0; }
+    .toggle-row label { display:inline-flex; align-items:center; gap:7px; cursor:pointer; }
+    .tabs { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 10px; }
+    .tab-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:9px; padding:9px 14px; font-size:13px; font-weight:700; cursor:pointer; max-width:100%; }
+    .tab-btn:hover { border-color:var(--cyan); color:#fff; }
+    .tab-btn.active { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .code-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+    .code-box { max-width:100%; background:#030a18; border:1px solid var(--border); border-radius:12px; padding:15px 16px; margin:0; overflow-x:auto; -webkit-overflow-scrolling:touch; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12.3px; color:#bae6fd; white-space:pre; line-height:1.52; }
+    .btn { display:inline-block; max-width:100%; padding:10px 16px; border-radius:9px; font-weight:700; font-size:13.5px; border:1px solid var(--border); color:#fff; background:var(--panel-alt); cursor:pointer; }
+    .btn:hover { border-color:var(--cyan); text-decoration:none; }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-sm { padding:6px 12px; font-size:12px; border-radius:8px; }
+    .warn-box { background:#2c0d19; border:1px solid rgba(251,113,133,0.4); color:#fecdd3; border-radius:10px; padding:10px 14px; font-size:13px; margin-top:12px; overflow-wrap:anywhere; }
+    .checklist { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(240px, 100%),1fr)); gap:12px; margin:16px 0 8px; }
+    .chk-card { background:var(--panel-alt); border:1px solid var(--border); border-radius:12px; padding:14px; min-width:0; }
+    .chk-card strong { color:#fff; font-size:13.5px; }
+    .chk-card p { margin:5px 0 0; font-size:12.5px; color:var(--muted); }
+    .cta-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px, 100%),1fr)); gap:14px; margin-top:14px; }
+    .cta-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; min-width:0; overflow-wrap:anywhere; }
+    .cta-card p { margin:6px 0 14px; font-size:13.5px; color:var(--muted); }
+    .cross-links { display:flex; flex-wrap:wrap; gap:9px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 13px; font-size:12.5px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    .hidden { display:none !important; }
+    footer { margin-top:46px; padding-top:18px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:600px) {
+      .wrap { padding:20px 14px 48px; }
+      .panel { padding:14px; }
+      .code-box { font-size:11.6px; padding:12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio x ActionBridge Labs</a>
+      <nav>
+        <a href="/jp/">ホーム</a>
+        <a href="/jp/tools/">無料ツール20種</a>
+        <a href="/jp/reports/mcp-2026-compliance-benchmark/">40社ベンチマーク</a>
+        <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground">実機Playground</a>
+        <a href="/tools/mcp-cors-308-middleware-generator/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">ホーム</a> / <a href="/jp/tools/">無料ツール</a> / MCP CORS・HTTP 308・RFC 9728 ミドルウェア生成</div>
+
+    <div class="kicker">無料ブラウザツール · ログイン不要 · 外部送信ゼロ</div>
+    <h1>MCP CORS・HTTP 308・RFC 9728 ミドルウェア生成ツール</h1>
+    <p class="lead">
+      <a href="/jp/reports/mcp-2026-compliance-benchmark/"><strong>本番MCPサーバー40社の実測調査</strong></a>では、7/7完全合格はわずか<strong>3/40（7.5%）</strong>で、<strong>全失敗の76.0%</strong>がゲートウェイ設定3点に集中していました。正規URL・OAuth Issuer・許可Originを入力すると、<strong>Express / Node 22</strong>・<strong>Cloudflare Worker TS</strong>・<strong>FastAPI / Starlette Python</strong>用の修正コードと検証<code>curl</code>を即出力します。
+    </p>
+    <div class="badge-row">
+      <span class="badge b-fail">85.0% Mcp-Session-Id 欠落</span>
+      <span class="badge b-fail">57.5% OPTIONS 204 失敗</span>
+      <span class="badge b-fail">55.0% /mcp/ 不安全処理</span>
+      <span class="badge b-cyan">17.9% RFC 9728 不一致</span>
+    </div>
+
+    <div class="panel">
+      <h3>1. MCPエンドポイント設定</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label for="inp-mcp-url">正規MCP URL</label>
+          <input id="inp-mcp-url" type="url" value="https://mcp.example.com/mcp" placeholder="https://mcp.example.com/mcp" />
+          <span class="hint">末尾スラッシュは自動除去し、RFC 9728の完全一致を保証します。</span>
+        </div>
+        <div class="field" id="issuer-wrap">
+          <label for="inp-issuer">OAuth Issuer URL（RFC 9728）</label>
+          <input id="inp-issuer" type="url" value="https://auth.example.com" placeholder="https://auth.example.com" />
+          <span class="hint"><code>/.well-known/oauth-protected-resource</code> の <code>authorization_servers</code> に出力されます。</span>
+        </div>
+        <div class="field">
+          <label for="inp-origins">許可Origin（カンマまたは改行区切り）</label>
+          <textarea id="inp-origins" placeholder="https://claude.ai">https://claude.ai, https://yibai2175-ai.github.io</textarea>
+          <span class="hint">認証不要の公開サーバーでは <code>*</code> も利用可能です。</span>
+        </div>
+        <div class="field" id="scopes-wrap">
+          <label for="inp-scopes">対応OAuthスコープ</label>
+          <input id="inp-scopes" type="text" value="mcp:tools" placeholder="mcp:tools mcp:read" />
+          <span class="hint">スペースまたはカンマ区切りで指定してください。</span>
+        </div>
+      </div>
+      <div class="toggle-row">
+        <label><input type="checkbox" id="inp-oauth" checked /> OAuth保護モード（RFC 9728メタデータ ＆ <code>401</code> チャレンジを含む）</label>
+        <label><input type="checkbox" id="inp-creds" /> <code>Access-Control-Allow-Credentials: true</code> を付与（個別Origin指定時のみ）</label>
+      </div>
+      <div id="gen-error" class="warn-box hidden" role="alert"></div>
+    </div>
+
+    <div class="panel">
+      <h3>2. スタックを選択してコードをコピー</h3>
+      <div class="tabs" role="tablist" aria-label="出力スタック選択">
+        <button type="button" class="tab-btn active" data-stack="express">Express / Node 22</button>
+        <button type="button" class="tab-btn" data-stack="worker">Cloudflare Worker (TS)</button>
+        <button type="button" class="tab-btn" data-stack="fastapi">FastAPI / Starlette (Python)</button>
+      </div>
+      <div class="code-head">
+        <code id="code-title">Express / Node 22 (express_mcp_middleware.mjs)</code>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-copy-code">コードをコピー</button>
+      </div>
+      <pre class="code-box" id="code-output"></pre>
+    </div>
+
+    <div class="panel">
+      <div class="code-head">
+        <h3 style="margin:0;">3. コピペ検証用 <code>curl</code> コマンド</h3>
+        <button type="button" class="btn btn-sm" id="btn-copy-curl">curl をコピー</button>
+      </div>
+      <pre class="code-box" id="curl-output"></pre>
+    </div>
+
+    <h2>このツールで解消できる4大失敗（40社実測データ）</h2>
+    <div class="checklist">
+      <div class="chk-card">
+        <strong>1. <code>Mcp-Session-Id</code> 公開</strong>
+        <p><strong>34/40（85.0%）</strong>、OAuth勢では<strong>27/28（96.4%）</strong>が落としたヘッダー。ブラウザクライアントがセッションIDを読めるようになります。</p>
+      </div>
+      <div class="chk-card">
+        <strong>2. 未認証 <code>OPTIONS 204</code></strong>
+        <p><strong>23/40（57.5%）</strong>が失敗。認証ガードより前段で<code>204</code>を返すことで401/403/404を防止します。</p>
+      </div>
+      <div class="chk-card">
+        <strong>3. <code>HTTP 308</code> 正規リダイレクト</strong>
+        <p><strong>22/40（55.0%）</strong>が失敗。POSTメソッドとボディを保持したまま<code>/mcp/</code> → <code>/mcp</code>へ恒久転送します。</p>
+      </div>
+      <div class="chk-card">
+        <strong>4. RFC 9728 メタデータ厳密一致</strong>
+        <p><code>protected-resource-metadata</code>（5/28失敗）と<code>WWW-Authenticate</code>（4/28失敗）の完全一致を一発で保証します。</p>
+      </div>
+    </div>
+
+    <h2>次のステップ：実機検証・テンプレート導入</h2>
+    <div class="cta-grid">
+      <div class="cta-card">
+        <div>
+          <span class="badge b-pass">無料・7/7合格リファレンス</span>
+          <h3>実機 /playground で試す</h3>
+          <p>7/7合格の公開MCPサーバー上で<code>audit_rfc9728_config</code>など12個のライブツールを検証できます。</p>
+        </div>
+        <a class="btn btn-accent" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground">Playgroundを開く →</a>
+      </div>
+      <div class="cta-card">
+        <div>
+          <span class="badge b-cyan">セルフサーブ・PACK 06</span>
+          <h3>Pack 06 — 本番MCP OAuth 2.1キット</h3>
+          <p>RFC 9728・CORS・HTTP 308・自動テスト・Playgroundスターターを同梱した本番テンプレート集。</p>
+        </div>
+        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06を見る（MCP19で$19）→</a>
+      </div>
+      <div class="cta-card">
+        <div>
+          <span class="badge b-fail">伴走・48時間納品</span>
+          <h3>48h MCP準拠スプリント</h3>
+          <p>既存MCP URLをお預かりし、48時間以内に7/7合格リポジトリ＋CI検証レポートを納品します。</p>
+        </div>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/tzjabr">$149 48hスプリントを予約 →</a>
+      </div>
+    </div>
+
+    <div class="cross-links">
+      <a class="pill-link" href="/jp/reports/mcp-2026-compliance-benchmark/">40社ベンチマークレポート →</a>
+      <a class="pill-link" href="/tools/rfc9728-generator/">RFC 9728 JSON生成（EN）→</a>
+      <a class="pill-link" href="/tools/mcp-token-budget-calculator/">トークン予算計算機（EN）→</a>
+      <a class="pill-link" href="/jp/tools/">無料ツール一覧 →</a>
+      <a class="pill-link" href="/tools/mcp-cors-308-middleware-generator/" hreflang="en" lang="en">English Version →</a>
+    </div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span><a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · 入力データは外部へ送信されません</span>
+    </footer>
+  </div>
+  <script>
+  (function () {
+    "use strict";
+    var I18N = {"copied": "コピー済!", "copyCode": "コードをコピー", "copyCurl": "curl をコピー", "badUrl": "有効な https:// 正規MCP URL（末尾スラッシュなし推奨）を入力してください。", "badIssuer": "有効な https:// OAuth Issuer URLを入力してください。", "stackExpress": "Express / Node 22 (express_mcp_middleware.mjs)", "stackWorker": "Cloudflare Worker TypeScript (worker.ts)", "stackFastapi": "FastAPI / Starlette Pure ASGI (mcp_cors_308.py)"};
+    var activeStack = "express";
+
+    function normalizeUrl(raw) {
+      var s = (raw || "").trim();
+      if (!s) return "";
+      try {
+        var u = new URL(s);
+        if (u.protocol !== "https:" && u.protocol !== "http:") return "";
+        return u.toString();
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function parseOrigins(raw) {
+      var items = (raw || "")
+        .split(/[\n,]+/)
+        .map(function (x) { return x.trim().replace(/\/+$/, ""); })
+        .filter(Boolean);
+      if (!items.length) return ["https://claude.ai"];
+      return items;
+    }
+
+    function jsArray(arr) {
+      return JSON.stringify(arr);
+    }
+
+    function genExpress(cfg) {
+      var metaUrl = cfg.origin + "/.well-known/oauth-protected-resource";
+      var wellKnownRoute = cfg.oauthMode
+        ? [
+            '  // Fix #4: Exact RFC 9728 Protected Resource Metadata',
+            '  if (req.method === "GET" && (url.pathname === "/.well-known/oauth-protected-resource" || url.pathname === "/.well-known/oauth-protected-resource" + CANONICAL_PATH)) {',
+            '    res.writeHead(200, {',
+            '      "Content-Type": "application/json; charset=utf-8",',
+            '      "Cache-Control": "public, max-age=300",',
+            '      ...corsHeaders',
+            '    });',
+            '    return res.end(JSON.stringify({',
+            '      resource: CANONICAL_MCP_URL,',
+            '      authorization_servers: [OAUTH_ISSUER],',
+            '      bearer_methods_supported: ["header"],',
+            '      scopes_supported: SCOPES',
+            '    }, null, 2));',
+            '  }',
+            ''
+          ].join("\n")
+        : "";
+      var challengeSnippet = cfg.oauthMode
+        ? [
+            '',
+            'export function sendMcp401(res, req) {',
+            '  const hdrs = buildCorsHeaders(req.headers.origin);',
+            '  for (const [k, v] of Object.entries(hdrs)) res.setHeader(k, v);',
+            '  res.setHeader(',
+            '    "WWW-Authenticate",',
+            '    `Bearer realm="mcp", resource_metadata="${RESOURCE_METADATA_URL}"`',
+            '  );',
+            '  res.status(401).json({ error: "unauthorized" });',
+            '}'
+          ].join("\n")
+        : "";
+
+      return [
+        '// Express / Node.js 22+ middleware — zero dependencies',
+        '// Generated from 40-server live MCP benchmark (2026-12-22 UTC)',
+        'const CANONICAL_MCP_URL = ' + JSON.stringify(cfg.canonicalUrl) + ';',
+        'const CANONICAL_PATH = ' + JSON.stringify(cfg.path) + ';',
+        'const OAUTH_ISSUER = ' + JSON.stringify(cfg.issuer) + ';',
+        'const RESOURCE_METADATA_URL = ' + JSON.stringify(metaUrl) + ';',
+        'const SCOPES = ' + jsArray(cfg.scopes) + ';',
+        'const ALLOWED_ORIGINS = ' + (cfg.wildcard ? '"*"' : 'new Set(' + jsArray(cfg.origins) + ')') + ';',
+        'const ALLOW_CREDENTIALS = ' + (cfg.allowCredentials && !cfg.wildcard ? "true" : "false") + ';',
+        '',
+        'function buildCorsHeaders(reqOrigin) {',
+        '  const headers = {',
+        '    "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",',
+        '    "Access-Control-Allow-Headers": "Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version",',
+        '    // Fix #1 (85.0% fail, 96.4% OAuth fail): expose Mcp-Session-Id',
+        '    "Access-Control-Expose-Headers": "Mcp-Session-Id, WWW-Authenticate, Retry-After",',
+        '    "Access-Control-Max-Age": "86400",',
+        '    "Vary": "Origin"',
+        '  };',
+        cfg.wildcard
+          ? '  headers["Access-Control-Allow-Origin"] = "*";'
+          : '  if (reqOrigin && ALLOWED_ORIGINS.has(reqOrigin)) {\n    headers["Access-Control-Allow-Origin"] = reqOrigin;\n    if (ALLOW_CREDENTIALS) headers["Access-Control-Allow-Credentials"] = "true";\n  }',
+        '  return headers;',
+        '}',
+        '',
+        'export function mcpComplianceMiddleware(req, res, next) {',
+        '  const url = new URL(req.originalUrl || req.url, CANONICAL_MCP_URL);',
+        '  const corsHeaders = buildCorsHeaders(req.headers.origin);',
+        '  for (const [k, v] of Object.entries(corsHeaders)) res.setHeader(k, v);',
+        '',
+        '  // Fix #3 (55.0% fail): canonical HTTP 308 BEFORE auth middleware',
+        '  if (url.pathname === CANONICAL_PATH + "/") {',
+        '    res.writeHead(308, { Location: CANONICAL_MCP_URL + url.search, ...corsHeaders });',
+        '    return res.end();',
+        '  }',
+        '',
+        '  // Fix #2 (57.5% fail): unauthenticated OPTIONS 204 preflight BEFORE auth',
+        '  if (req.method === "OPTIONS") {',
+        '    res.writeHead(204, corsHeaders);',
+        '    return res.end();',
+        '  }',
+        '',
+        wellKnownRoute + '  next();',
+        '}',
+        '',
+        '// Bonus: strict JSON-RPC 2.0 invalid-request error (-32600, 50.0% fail)',
+        'export function validateJsonRpcShape(body, res) {',
+        '  if (!body || typeof body !== "object" || body.jsonrpc !== "2.0" || typeof body.method !== "string") {',
+        '    res.status(400).json({',
+        '      jsonrpc: "2.0",',
+        '      id: body && body.id !== undefined ? body.id : null,',
+        '      error: { code: -32600, message: "Invalid Request" }',
+        '    });',
+        '    return false;',
+        '  }',
+        '  return true;',
+        '}' + challengeSnippet
+      ].join("\n");
+    }
+
+    function genWorker(cfg) {
+      var metaUrl = cfg.origin + "/.well-known/oauth-protected-resource";
+      var wellKnown = cfg.oauthMode
+        ? [
+            '    // Fix #4: Exact RFC 9728 Protected Resource Metadata',
+            '    if (request.method === "GET" && (url.pathname === "/.well-known/oauth-protected-resource" || url.pathname === "/.well-known/oauth-protected-resource" + CANONICAL_PATH)) {',
+            '      return new Response(JSON.stringify({',
+            '        resource: CANONICAL_MCP_URL,',
+            '        authorization_servers: [OAUTH_ISSUER],',
+            '        bearer_methods_supported: ["header"],',
+            '        scopes_supported: SCOPES',
+            '      }, null, 2), {',
+            '        status: 200,',
+            '        headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300", ...cors }',
+            '      });',
+            '    }',
+            ''
+          ].join("\n")
+        : "";
+      var authBlock = cfg.oauthMode
+        ? [
+            '    // Example bearer gate with RFC 9728 WWW-Authenticate challenge',
+            '    const auth = request.headers.get("Authorization");',
+            '    if (url.pathname === CANONICAL_PATH && (!auth || !auth.startsWith("Bearer "))) {',
+            '      return new Response(JSON.stringify({ error: "unauthorized" }), {',
+            '        status: 401,',
+            '        headers: {',
+            '          "Content-Type": "application/json",',
+            '          "WWW-Authenticate": `Bearer realm="mcp", resource_metadata="${RESOURCE_METADATA_URL}"`,',
+            '          ...cors',
+            '        }',
+            '      });',
+            '    }',
+            ''
+          ].join("\n")
+        : "";
+
+      return [
+        '// Cloudflare Worker (TypeScript) — zero dependencies',
+        '// Fixes Top 4 MCP compliance failures before forwarding to your handler',
+        'const CANONICAL_MCP_URL = ' + JSON.stringify(cfg.canonicalUrl) + ';',
+        'const CANONICAL_PATH = ' + JSON.stringify(cfg.path) + ';',
+        'const OAUTH_ISSUER = ' + JSON.stringify(cfg.issuer) + ';',
+        'const RESOURCE_METADATA_URL = ' + JSON.stringify(metaUrl) + ';',
+        'const SCOPES = ' + jsArray(cfg.scopes) + ';',
+        'const ALLOWED_ORIGINS = ' + (cfg.wildcard ? '"*"' : 'new Set<string>(' + jsArray(cfg.origins) + ')') + ';',
+        'const ALLOW_CREDENTIALS = ' + (cfg.allowCredentials && !cfg.wildcard ? "true" : "false") + ';',
+        '',
+        'function corsHeaders(reqOrigin: string | null): Record<string, string> {',
+        '  const h: Record<string, string> = {',
+        '    "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",',
+        '    "Access-Control-Allow-Headers": "Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version",',
+        '    // Fix #1 (85.0% fail, 96.4% OAuth fail)',
+        '    "Access-Control-Expose-Headers": "Mcp-Session-Id, WWW-Authenticate, Retry-After",',
+        '    "Access-Control-Max-Age": "86400",',
+        '    "Vary": "Origin"',
+        '  };',
+        cfg.wildcard
+          ? '  h["Access-Control-Allow-Origin"] = "*";'
+          : '  if (reqOrigin && ALLOWED_ORIGINS.has(reqOrigin)) {\n    h["Access-Control-Allow-Origin"] = reqOrigin;\n    if (ALLOW_CREDENTIALS) h["Access-Control-Allow-Credentials"] = "true";\n  }',
+        '  return h;',
+        '}',
+        '',
+        'export default {',
+        '  async fetch(request: Request): Promise<Response> {',
+        '    const url = new URL(request.url);',
+        '    const cors = corsHeaders(request.headers.get("Origin"));',
+        '',
+        '    // Fix #3 (55.0% fail): canonical HTTP 308 preserving POST method + body',
+        '    if (url.pathname === CANONICAL_PATH + "/") {',
+        '      return new Response(null, { status: 308, headers: { Location: CANONICAL_MCP_URL + url.search, ...cors } });',
+        '    }',
+        '',
+        '    // Fix #2 (57.5% fail): unauthenticated OPTIONS 204 preflight',
+        '    if (request.method === "OPTIONS") {',
+        '      return new Response(null, { status: 204, headers: cors });',
+        '    }',
+        '',
+        wellKnown + authBlock + '    // Forward to your MCP server handler and merge `cors` into its response headers',
+        '    const upstream = await handleMcp(request);',
+        '    const merged = new Headers(upstream.headers);',
+        '    for (const [k, v] of Object.entries(cors)) merged.set(k, v);',
+        '    return new Response(upstream.body, { status: upstream.status, headers: merged });',
+        '  }',
+        '};',
+        '',
+        'async function handleMcp(_request: Request): Promise<Response> {',
+        '  return new Response(JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid Request" } }), {',
+        '    status: 400,',
+        '    headers: { "Content-Type": "application/json" }',
+        '  });',
+        '}'
+      ].join("\n");
+    }
+
+    function genFastapi(cfg) {
+      var metaUrl = cfg.origin + "/.well-known/oauth-protected-resource";
+      var originsPy = cfg.wildcard
+        ? 'ALLOWED_ORIGINS = "*"'
+        : 'ALLOWED_ORIGINS = ' + JSON.stringify(cfg.origins).replace(/"/g, '"');
+      var allowCredPy = (cfg.allowCredentials && !cfg.wildcard) ? "True" : "False";
+      var wkBlock = cfg.oauthMode
+        ? [
+            '        # Fix #4: Exact RFC 9728 Protected Resource Metadata',
+            '        if method == "GET" and path in (',
+            '            "/.well-known/oauth-protected-resource",',
+            '            f"/.well-known/oauth-protected-resource{CANONICAL_PATH}",',
+            '        ):',
+            '            body = json.dumps({',
+            '                "resource": CANONICAL_MCP_URL,',
+            '                "authorization_servers": [OAUTH_ISSUER],',
+            '                "bearer_methods_supported": ["header"],',
+            '                "scopes_supported": SCOPES,',
+            '            }).encode("utf-8")',
+            '            hdrs = [(b"content-type", b"application/json; charset=utf-8"), (b"cache-control", b"public, max-age=300")] + cors_pairs',
+            '            await send({"type": "http.response.start", "status": 200, "headers": hdrs})',
+            '            await send({"type": "http.response.body", "body": body})',
+            '            return',
+            ''
+          ].join("\n")
+        : "";
+
+      return [
+        '# FastAPI / Starlette pure ASGI middleware — zero extra dependencies',
+        '# Register FIRST (outermost) so OPTIONS 204 & HTTP 308 execute BEFORE auth guards',
+        'import json',
+        'from typing import Any',
+        '',
+        'CANONICAL_MCP_URL = ' + JSON.stringify(cfg.canonicalUrl),
+        'CANONICAL_PATH = ' + JSON.stringify(cfg.path),
+        'OAUTH_ISSUER = ' + JSON.stringify(cfg.issuer),
+        'RESOURCE_METADATA_URL = ' + JSON.stringify(metaUrl),
+        'SCOPES = ' + JSON.stringify(cfg.scopes),
+        originsPy,
+        'ALLOW_CREDENTIALS = ' + allowCredPy,
+        '',
+        'def _cors_header_pairs(origin: str) -> list[tuple[bytes, bytes]]:',
+        '    pairs: list[tuple[bytes, bytes]] = [',
+        '        (b"access-control-allow-methods", b"GET, POST, DELETE, OPTIONS"),',
+        '        (b"access-control-allow-headers", b"Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version"),',
+        '        # Fix #1 (85.0% fail, 96.4% OAuth fail): expose Mcp-Session-Id',
+        '        (b"access-control-expose-headers", b"Mcp-Session-Id, WWW-Authenticate, Retry-After"),',
+        '        (b"access-control-max-age", b"86400"),',
+        '        (b"vary", b"Origin"),',
+        '    ]',
+        cfg.wildcard
+          ? '    pairs.append((b"access-control-allow-origin", b"*"))'
+          : '    if origin in ALLOWED_ORIGINS:\n        pairs.append((b"access-control-allow-origin", origin.encode("latin-1")))\n        if ALLOW_CREDENTIALS:\n            pairs.append((b"access-control-allow-credentials", b"true"))',
+        '    return pairs',
+        '',
+        'class McpComplianceMiddleware:',
+        '    def __init__(self, app: Any) -> None:',
+        '        self.app = app',
+        '',
+        '    async def __call__(self, scope: dict[str, Any], receive: Any, send: Any) -> None:',
+        '        if scope["type"] != "http":',
+        '            await self.app(scope, receive, send)',
+        '            return',
+        '        method = scope.get("method", "GET")',
+        '        path = scope.get("path", "/")',
+        '        raw_headers = dict(scope.get("headers", []))',
+        '        origin = raw_headers.get(b"origin", b"").decode("latin-1")',
+        '        cors_pairs = _cors_header_pairs(origin)',
+        '',
+        '        # Fix #3 (55.0% fail): canonical HTTP 308 BEFORE auth',
+        '        if path == CANONICAL_PATH + "/":',
+        '            qs = scope.get("query_string", b"").decode("latin-1")',
+        '            location = CANONICAL_MCP_URL + (f"?{qs}" if qs else "")',
+        '            hdrs = [(b"location", location.encode("latin-1"))] + cors_pairs',
+        '            await send({"type": "http.response.start", "status": 308, "headers": hdrs})',
+        '            await send({"type": "http.response.body", "body": b""})',
+        '            return',
+        '',
+        '        # Fix #2 (57.5% fail): unauthenticated OPTIONS 204 preflight',
+        '        if method == "OPTIONS":',
+        '            await send({"type": "http.response.start", "status": 204, "headers": cors_pairs})',
+        '            await send({"type": "http.response.body", "body": b""})',
+        '            return',
+        '',
+        wkBlock + '        async def send_with_cors(message: dict[str, Any]) -> None:',
+        '            if message["type"] == "http.response.start":',
+        '                existing = list(message.get("headers", []))',
+        '                keys = {k.lower() for k, _ in existing}',
+        '                for k, v in cors_pairs:',
+        '                    if k.lower() not in keys:',
+        '                        existing.append((k, v))',
+        '                message = {**message, "headers": existing}',
+        '            await send(message)',
+        '',
+        '        await self.app(scope, receive, send_with_cors)',
+        '',
+        '# In app.py:',
+        '# app.add_middleware(McpComplianceMiddleware)'
+      ].join("\n");
+    }
+
+    function genCurl(cfg) {
+      var testOrigin = cfg.wildcard ? "https://claude.ai" : cfg.origins[0];
+      var lines = [
+        '# 1. Verify OPTIONS 204 preflight + Expose-Headers: Mcp-Session-Id',
+        'curl -i -X OPTIONS "' + cfg.canonicalUrl + '" \\',
+        '  -H "Origin: ' + testOrigin + '" \\',
+        '  -H "Access-Control-Request-Method: POST" \\',
+        '  -H "Access-Control-Request-Headers: Content-Type, Authorization, Mcp-Session-Id"',
+        '',
+        '# 2. Verify canonical HTTP 308 Permanent Redirect on trailing slash /mcp/',
+        'curl -i -X POST "' + cfg.canonicalUrl + '/" \\',
+        '  -H "Content-Type: application/json" \\',
+        "  -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}'"
+      ];
+      if (cfg.oauthMode) {
+        lines.push(
+          '',
+          '# 3. Verify HTTP 401 WWW-Authenticate resource_metadata challenge',
+          'curl -i -X POST "' + cfg.canonicalUrl + '" \\',
+          '  -H "Content-Type: application/json" \\',
+          "  -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}'",
+          '',
+          '# 4. Verify exact RFC 9728 Protected Resource Metadata document',
+          'curl -i "' + cfg.origin + '/.well-known/oauth-protected-resource"'
+        );
+      }
+      lines.push(
+        '',
+        '# 5. Re-run the full 10-check read-only benchmark auditor (Node 22+, zero install)',
+        'npx github:yibai2175-ai/mcp-rfc9728-probe "' + cfg.canonicalUrl + '"' + (cfg.oauthMode ? "" : " --public-mcp") + ' --markdown'
+      );
+      return lines.join("\n");
+    }
+
+    function readConfig() {
+      var rawUrl = document.getElementById("inp-mcp-url").value;
+      var rawIssuer = document.getElementById("inp-issuer").value;
+      var rawOrigins = document.getElementById("inp-origins").value;
+      var rawScopes = document.getElementById("inp-scopes").value;
+      var oauthMode = document.getElementById("inp-oauth").checked;
+      var allowCredentials = document.getElementById("inp-creds").checked;
+      var errEl = document.getElementById("gen-error");
+
+      var normUrl = normalizeUrl(rawUrl);
+      if (!normUrl) {
+        errEl.textContent = I18N.badUrl;
+        errEl.classList.remove("hidden");
+        return null;
+      }
+      var parsed = new URL(normUrl);
+      var cleanPath = parsed.pathname.replace(/\/+$/, "") || "/mcp";
+      var canonicalUrl = parsed.origin + cleanPath;
+
+      var normIssuer = oauthMode ? normalizeUrl(rawIssuer) : "https://auth.example.com";
+      if (oauthMode && !normIssuer) {
+        errEl.textContent = I18N.badIssuer;
+        errEl.classList.remove("hidden");
+        return null;
+      }
+      errEl.classList.add("hidden");
+
+      var origins = parseOrigins(rawOrigins);
+      var wildcard = origins.indexOf("*") !== -1;
+      var scopes = (rawScopes || "mcp:tools").split(/[\s,]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+      if (!scopes.length) scopes = ["mcp:tools"];
+
+      return {
+        canonicalUrl: canonicalUrl,
+        origin: parsed.origin,
+        path: cleanPath,
+        issuer: normIssuer.replace(/\/+$/, ""),
+        origins: origins,
+        wildcard: wildcard,
+        scopes: scopes,
+        oauthMode: oauthMode,
+        allowCredentials: allowCredentials
+      };
+    }
+
+    function render() {
+      var cfg = readConfig();
+      if (!cfg) return;
+      var issuerWrap = document.getElementById("issuer-wrap");
+      var scopesWrap = document.getElementById("scopes-wrap");
+      if (issuerWrap) issuerWrap.style.opacity = cfg.oauthMode ? "1" : "0.45";
+      if (scopesWrap) scopesWrap.style.opacity = cfg.oauthMode ? "1" : "0.45";
+
+      var codeOut = document.getElementById("code-output");
+      var codeTitle = document.getElementById("code-title");
+      var curlOut = document.getElementById("curl-output");
+      if (activeStack === "express") {
+        codeOut.textContent = genExpress(cfg);
+        codeTitle.textContent = I18N.stackExpress;
+      } else if (activeStack === "worker") {
+        codeOut.textContent = genWorker(cfg);
+        codeTitle.textContent = I18N.stackWorker;
+      } else {
+        codeOut.textContent = genFastapi(cfg);
+        codeTitle.textContent = I18N.stackFastapi;
+      }
+      curlOut.textContent = genCurl(cfg);
+    }
+
+    function copyText(text, btn, defaultLabel) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          btn.textContent = I18N.copied;
+          setTimeout(function () { btn.textContent = defaultLabel; }, 1400);
+        }).catch(function () {});
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        btn.textContent = I18N.copied;
+        setTimeout(function () { btn.textContent = defaultLabel; }, 1400);
+      }
+    }
+
+    document.querySelectorAll("[data-stack]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        activeStack = btn.getAttribute("data-stack");
+        document.querySelectorAll("[data-stack]").forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        render();
+      });
+    });
+
+    ["inp-mcp-url", "inp-issuer", "inp-origins", "inp-scopes", "inp-oauth", "inp-creds"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("input", render);
+        el.addEventListener("change", render);
+      }
+    });
+
+    document.getElementById("btn-copy-code").addEventListener("click", function () {
+      copyText(document.getElementById("code-output").textContent, this, I18N.copyCode);
+    });
+    document.getElementById("btn-copy-curl").addEventListener("click", function () {
+      copyText(document.getElementById("curl-output").textContent, this, I18N.copyCurl);
+    });
+
+    render();
+  })();
+  </script>
+</body>
+</html>

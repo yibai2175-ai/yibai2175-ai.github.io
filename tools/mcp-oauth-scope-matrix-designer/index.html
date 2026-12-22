@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MCP OAuth 2.1 Least-Privilege Scope &amp; Step-Up Auth Designer (403 insufficient_scope) | ActionBridge Labs</title>
+  <meta name="description" content="100% client-side offline designer for MCP OAuth 2.1 least-privilege scope matrices, readOnlyHint vs destructiveHint linting, RFC 9728 scopes_supported PRM JSON, comma-bug-free HTTP 403 WWW-Authenticate insufficient_scope step-up headers, and copyable Express/Node 22, Cloudflare Worker TS, and FastAPI/Python enforcement snippets." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/tools/mcp-oauth-scope-matrix-designer/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/tools/mcp-oauth-scope-matrix-designer/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/tools/mcp-oauth-scope-matrix-designer/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/tools/mcp-oauth-scope-matrix-designer/" />
+  <meta property="og:site_name" content="Yibai Studio x ActionBridge Labs" />
+  <meta property="og:title" content="MCP OAuth 2.1 Least-Privilege Scope &amp; Step-Up Auth Designer (403 insufficient_scope)" />
+  <meta property="og:description" content="Design least-privilege MCP tool-to-scope matrices offline. Catch wildcard *, admin:all, shared read/write scopes, and missing step-up auth. Export RFC 9728 PRM JSON, HTTP 403 WWW-Authenticate headers, and Express/Worker/FastAPI code." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/tools/mcp-oauth-scope-matrix-designer/" />
+  <meta property="og:image" content="https://yibai2175-ai.github.io/assets/og/og-tools-en.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MCP OAuth 2.1 Least-Privilege Scope &amp; Step-Up Auth Designer | ActionBridge Labs" />
+  <meta name="twitter:description" content="Free offline designer for MCP readOnlyHint/destructiveHint scopes, RFC 9728 scopes_supported, 403 insufficient_scope headers, and Express/Worker/FastAPI enforcement." />
+  <meta name="twitter:image" content="https://yibai2175-ai.github.io/assets/og/og-tools-en.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "MCP OAuth 2.1 Least-Privilege Scope & Step-Up Auth Designer (403 insufficient_scope)",
+    "url": "https://yibai2175-ai.github.io/tools/mcp-oauth-scope-matrix-designer/",
+    "inLanguage": "en",
+    "applicationCategory": "SecurityApplication",
+    "operatingSystem": "Web Browser",
+    "browserRequirements": "Requires JavaScript",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "100% client-side offline designer for MCP OAuth 2.1 least-privilege tool-to-scope matrices. Lints readOnlyHint vs destructiveHint against wildcard *, admin:all, shared read/write scopes, and missing step-up authorization, and outputs RFC 9728 scopes_supported PRM JSON, comma-bug-free HTTP 403 WWW-Authenticate insufficient_scope headers, and Express/Node 22, Cloudflare Worker TS, and FastAPI/Python enforcement snippets.",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio x ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "featureList": [
+      "5 realistic MCP scope presets: SaaS Billing MCP, GitHub/Repo Ops MCP, Database Read/Write MCP, Healthcare/PII Audit MCP, and Multi-Tenant Admin MCP",
+      "Interactive tool-to-scope matrix with editable tool names, readOnlyHint, destructiveHint, step-up auth flags, and space-delimited OAuth scopes",
+      "Least-privilege linter catching wildcard *, admin:all, shared read/write scopes, contradictory hints, empty scopes, and missing step-up auth with a 0-100 score and 1-click Auto-Fix",
+      "Live RFC 9728 scopes_supported Protected Resource Metadata JSON and comma-bug-free HTTP 403 WWW-Authenticate insufficient_scope challenge header",
+      "3 copyable server enforcement snippets: Express / Node 22, Cloudflare Worker TypeScript, and FastAPI / Python"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Why should MCP servers use HTTP 403 insufficient_scope instead of requesting admin:all upfront?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Requesting broad upfront scopes like * or admin:all violates least privilege and expands blast radius if an agent is prompt-injected. Returning HTTP 403 with a WWW-Authenticate: Bearer error=\"insufficient_scope\", scope=\"...\", resource_metadata=\"...\" header lets OAuth 2.1 MCP clients start with read-only scopes and trigger incremental step-up consent only when a user invokes a privileged or destructive tool."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is the WWW-Authenticate Bearer comma bug in RFC 6750 / RFC 9728 challenges?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "RFC 6750 defines auth-params after Bearer using a single space, not a comma. Emitting WWW-Authenticate: Bearer, error=\"insufficient_scope\" breaks strict OAuth 2.1 MCP parsers. Always emit Bearer error=\"insufficient_scope\", scope=\"...\", resource_metadata=\"...\" with a space after Bearer and commas only between key-value parameters."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do readOnlyHint and destructiveHint map to OAuth 2.1 scopes?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Tools marked readOnlyHint: true should require dedicated :read scopes and never share a scope string with write or destructive tools. Tools marked destructiveHint: true should use narrow action scopes (such as refunds:execute or tenants:delete) and enforce step-up authentication with short max_age or acr_values requirements."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does this scope designer send my internal tool names, OAuth issuers, or scopes to any server?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Every preset, matrix edit, least-privilege lint rule, RFC 9728 JSON output, 403 header preview, and Express/Cloudflare Worker/FastAPI snippet runs 100% locally in browser memory with zero outbound requests and zero telemetry."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    html, body { max-width:100%; overflow-x:clip; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.58; min-height:100vh; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code, pre { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; overflow-wrap:anywhere; }
+    code { font-size:0.9em; color:#bae6fd; }
+    .wrap { max-width:1180px; margin:0 auto; padding:32px 20px 68px; min-width:0; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:26px; border-bottom:1px solid var(--border); padding-bottom:14px; }
+    .brand { font-weight:800; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12.5px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.11em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(24px,3.8vw,38px); line-height:1.18; margin:8px 0 12px; max-width:980px; color:#fff; }
+    h2 { font-size:20px; margin:34px 0 12px; color:#fff; border-bottom:1px solid var(--border); padding-bottom:7px; }
+    h3 { font-size:15.5px; margin:0 0 4px; color:#fff; }
+    .lead { color:var(--muted); font-size:15.5px; max-width:920px; margin:0 0 16px; }
+    .badge-row { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px; }
+    .badge { display:inline-block; padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .b-emerald { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.38); }
+    .b-amber { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.45); }
+    .b-cyan { background:#0e2545; color:var(--cyan); border:1px solid rgba(56,189,248,0.38); }
+    .b-rose { background:#2e0f1c; color:#fda4af; border:1px solid rgba(251,113,133,0.48); }
+    .safety-note { background:#211706; border:1px solid rgba(245,158,11,0.48); border-left:4px solid var(--amber); border-radius:11px; padding:11px 14px; font-size:12.8px; color:#fde68a; margin:0 0 22px; overflow-wrap:anywhere; }
+    .tool-layout { display:grid; grid-template-columns:minmax(min(220px, 100%), 380px) minmax(0, 1fr); gap:20px; align-items:start; }
+    @media (max-width:980px) { .tool-layout { grid-template-columns:minmax(0, 1fr); } }
+    .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:14px; padding:20px; min-width:0; max-width:100%; }
+    .panel-sticky { position:sticky; top:16px; }
+    @media (max-width:980px) { .panel-sticky { position:static; } }
+    .section-lbl { font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.09em; text-transform:uppercase; color:var(--muted); margin:0 0 8px; display:block; }
+    .preset-grid { display:grid; grid-template-columns:minmax(0, 1fr); gap:7px; margin:0 0 14px; }
+    .preset-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:9px; padding:8px 11px; font-size:12px; font-weight:700; cursor:pointer; font-family:inherit; max-width:100%; overflow-wrap:anywhere; text-align:left; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .preset-btn:hover { border-color:var(--cyan); color:#fff; }
+    .preset-btn.active { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .preset-btn .sc-tag { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10px; padding:2px 6px; border-radius:5px; background:rgba(255,255,255,0.08); flex-shrink:0; }
+    .preset-btn.active .sc-tag { background:rgba(5,8,20,0.18); color:#050814; }
+    .field { margin-bottom:12px; min-width:0; }
+    .field label { display:block; font-size:12.2px; font-weight:700; color:#e2e8f0; margin-bottom:5px; }
+    .field-row-2 { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(130px, 100%), 1fr)); gap:10px; }
+    input[type="text"], input[type="url"], input[type="number"], select { width:100%; max-width:100%; min-width:0; padding:8px 10px; border-radius:9px; border:1px solid var(--border); background:#030a18; color:#f8fafc; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.6px; outline:none; }
+    input:focus, select:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(56,189,248,0.16); }
+    .field-hint { font-size:11.4px; color:var(--muted); margin-top:4px; line-height:1.45; overflow-wrap:anywhere; }
+    .btn-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; max-width:100%; min-width:0; padding:8px 13px; border-radius:9px; font-weight:700; font-size:12.3px; border:1px solid var(--border); color:#fff; background:var(--panel-alt); cursor:pointer; font-family:inherit; text-decoration:none; text-align:center; overflow-wrap:anywhere; }
+    .btn:hover { border-color:var(--cyan); text-decoration:none; }
+    .btn-sm { padding:6px 10px; font-size:11.4px; border-radius:8px; }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-emerald { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-rose { background:#2e0f1c; color:#fda4af; border-color:rgba(251,113,133,0.48); }
+    .btn-copied { background:#06281e; color:var(--emerald); border-color:var(--emerald); }
+    .outputs { display:grid; gap:16px; min-width:0; }
+    .status-banner { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-top:3px solid var(--emerald); border-radius:14px; padding:16px 18px; min-width:0; }
+    .status-banner.is-warn { border-top-color:var(--amber); }
+    .status-banner.is-fail { border-top-color:var(--rose); }
+    .score-num { font-size:26px; font-weight:900; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--emerald); line-height:1.1; }
+    .status-banner.is-warn .score-num { color:var(--amber); }
+    .status-banner.is-fail .score-num { color:var(--rose); }
+    .status-text { min-width:0; flex:1 1 180px; }
+    .status-title { font-size:15px; font-weight:800; color:#fff; overflow-wrap:anywhere; }
+    .status-sub { font-size:12px; color:var(--muted); margin-top:2px; overflow-wrap:anywhere; }
+    .stat-row { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(115px, 100%), 1fr)); gap:10px; min-width:0; }
+    .stat-box { background:#030a18; border:1px solid var(--border); border-radius:10px; padding:10px 12px; min-width:0; }
+    .stat-val { font-size:17px; font-weight:800; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:#fff; line-height:1.2; overflow-wrap:anywhere; }
+    .stat-val.rose { color:var(--rose); }
+    .stat-val.amber { color:var(--amber); }
+    .stat-val.emerald { color:var(--emerald); }
+    .stat-val.cyan { color:var(--cyan); }
+    .stat-lbl { font-size:11px; color:var(--muted); margin-top:2px; }
+    .out-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; min-width:0; max-width:100%; }
+    .out-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
+    .out-meta { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--muted); overflow-wrap:anywhere; margin-top:2px; }
+    .table-wrap { width:100%; max-width:100%; overflow-x:auto; border:1px solid var(--border); border-radius:10px; background:#030a18; }
+    table.matrix-tbl { width:100%; border-collapse:collapse; font-size:11.8px; text-align:left; }
+    table.matrix-tbl th, table.matrix-tbl td { padding:8px 9px; border-bottom:1px solid rgba(30,51,87,0.7); vertical-align:middle; min-width:0; }
+    table.matrix-tbl th { font-size:10.3px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); background:#071226; }
+    table.matrix-tbl tr:last-child td { border-bottom:none; }
+    .chk-wrap { display:inline-flex; align-items:center; gap:5px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10.8px; color:#cbd5e1; cursor:pointer; white-space:nowrap; }
+    .chk-wrap input[type="checkbox"] { accent-color:var(--cyan); width:14px; height:14px; cursor:pointer; }
+    .row-flags { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; }
+    .code-box { margin:0; max-width:100%; background:#030a18; border:1px solid var(--border); border-radius:10px; padding:12px 14px; font-size:11.5px; line-height:1.5; color:#bae6fd; white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word; max-height:430px; overflow-y:auto; }
+    .code-box.emerald-box { color:#6ee7b7; border-color:rgba(52,211,153,0.4); }
+    .code-box.amber-box { color:#fde68a; border-color:rgba(245,158,11,0.45); }
+    .tabs { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px; }
+    .tab-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:9px; padding:7px 11px; font-size:11.8px; font-weight:700; cursor:pointer; font-family:inherit; max-width:100%; overflow-wrap:anywhere; }
+    .tab-btn:hover { border-color:var(--cyan); color:#fff; }
+    .tab-btn.active { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .chk-list { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+    .chk-item { display:flex; align-items:flex-start; gap:9px; background:#030a18; border:1px solid var(--border); border-radius:9px; padding:9px 11px; min-width:0; overflow-wrap:anywhere; font-size:12.4px; }
+    .chk-item.pass { border-color:rgba(52,211,153,0.35); }
+    .chk-item.warn { border-color:rgba(245,158,11,0.45); background:#1a1306; }
+    .chk-item.fail { border-color:rgba(251,113,133,0.5); background:#1d0b14; }
+    .pill { flex-shrink:0; display:inline-block; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10px; font-weight:700; padding:2px 7px; border-radius:6px; min-width:56px; text-align:center; }
+    .pill-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.45); }
+    .pill-warn { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.5); }
+    .pill-fail { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.55); }
+    .chk-body { min-width:0; flex:1 1 auto; }
+    .chk-body strong { color:#fff; display:block; font-size:12.4px; overflow-wrap:anywhere; }
+    .chk-body span { color:var(--muted); font-size:11.6px; overflow-wrap:anywhere; }
+    .cta-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap:14px; margin-top:14px; }
+    .cta-card { background:linear-gradient(160deg,#12203f 0%,#0b152a 100%); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; min-width:0; overflow-wrap:anywhere; }
+    .cta-card.featured { border-color:rgba(245,158,11,0.6); }
+    .cta-card p { margin:5px 0 0; font-size:13px; color:var(--muted); }
+    .tag { display:inline-block; font-size:10.5px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:7px; }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    details.faq { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin-bottom:10px; }
+    details.faq summary { font-weight:700; color:#fff; cursor:pointer; font-size:14.5px; }
+    details.faq p { margin:8px 0 0; color:var(--muted); font-size:13.5px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:9px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 13px; font-size:12.5px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:46px; padding-top:18px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:680px) {
+      .wrap { padding:20px 12px 48px; }
+      .panel, .out-card, .status-banner, .cta-card { padding:13px; }
+      .code-box { font-size:10.6px; padding:10px 11px; }
+      .chk-item { flex-wrap:wrap; }
+      .table-wrap { border:none; background:transparent; overflow-x:visible; }
+      table.matrix-tbl thead { display:none; }
+      table.matrix-tbl, table.matrix-tbl tbody, table.matrix-tbl tr, table.matrix-tbl td { display:block; width:100%; }
+      table.matrix-tbl tr { background:#030a18; border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:9px; }
+      table.matrix-tbl td { padding:5px 0; border-bottom:1px dashed rgba(30,51,87,0.6); }
+      table.matrix-tbl td:last-child { border-bottom:none; padding-bottom:0; }
+      table.matrix-tbl td::before { content:attr(data-label); display:block; font-size:9.8px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; text-transform:uppercase; color:var(--muted); margin-bottom:3px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio x ActionBridge Labs</a>
+      <nav aria-label="Primary navigation">
+        <a href="/">Hub</a>
+        <a href="/tools/">28 Free Tools</a>
+        <a href="/tools/rfc9728-prm-json-generator/">Tool #23 PRM</a>
+        <a href="/tools/mcp-jwt-aud-pkce-inspector/">Tool #24 JWT</a>
+        <a href="/tools/mcp-sse-to-streamable-http-migrator/">Tool #27 SSE</a>
+        <a href="/jp/tools/mcp-oauth-scope-matrix-designer/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/tools/">Tools</a> / MCP OAuth 2.1 Least-Privilege Scope &amp; Step-Up Auth Designer</div>
+
+    <div class="kicker">Tool #28 · 28/28 EN/JP Parity · 56 Localized Tool Pages · Zero Backend</div>
+    <h1>MCP OAuth 2.1 Least-Privilege Scope &amp; Step-Up Auth Designer (<code>403 insufficient_scope</code>)</h1>
+    <p class="lead">
+      Map MCP tools to narrow OAuth 2.1 scopes, lint <code>readOnlyHint</code> vs <code>destructiveHint</code> against wildcard <code>*</code>, <code>admin:all</code>, shared read/write scopes, and missing step-up auth, and export RFC 9728 <code>scopes_supported</code> PRM JSON, comma-bug-free <code>HTTP 403 WWW-Authenticate</code> headers, and Express, Cloudflare Worker, or FastAPI enforcement code.
+    </p>
+    <div class="badge-row">
+      <span class="badge b-emerald">100% Client-Side · Zero Network Calls</span>
+      <span class="badge b-cyan">5 Presets · 3 Enforcement Stacks</span>
+      <span class="badge b-amber">RFC 9728 · RFC 6750 · Step-Up Auth</span>
+    </div>
+    <div class="safety-note" role="note">
+      <strong>Offline Authorization Designer:</strong> Tool matrices, lint scoring, RFC 9728 PRM fragments, <code>403 insufficient_scope</code> headers, and server middleware run strictly inside browser memory with <strong>zero outbound requests</strong>. Replace example issuers and resource URIs with your production values before deploying.
+    </div>
+
+    <main class="tool-layout">
+      <section class="panel panel-sticky" aria-label="Scope preset and resource controls">
+        <span class="section-lbl">1. Load MCP Domain Preset (5 Scenarios)</span>
+        <div class="preset-grid" role="group" aria-label="MCP OAuth scope matrix presets">
+          <button type="button" class="preset-btn active" data-preset="saas_billing"><span>1. SaaS Billing MCP</span><span class="sc-tag">CLEAN</span></button>
+          <button type="button" class="preset-btn" data-preset="github_ops"><span>2. GitHub / Repo Ops MCP</span><span class="sc-tag">WARN</span></button>
+          <button type="button" class="preset-btn" data-preset="db_rw"><span>3. Database Read/Write MCP</span><span class="sc-tag">SHARED</span></button>
+          <button type="button" class="preset-btn" data-preset="healthcare_pii"><span>4. Healthcare / PII Audit MCP</span><span class="sc-tag">STEP-UP</span></button>
+          <button type="button" class="preset-btn" data-preset="multitenant_admin"><span>5. Multi-Tenant Admin MCP</span><span class="sc-tag">WILDCARD</span></button>
+        </div>
+
+        <span class="section-lbl">2. RFC 9728 Resource &amp; Step-Up Settings</span>
+        <div class="field">
+          <label for="inp-resource">Canonical MCP Resource URI</label>
+          <input type="url" id="inp-resource" value="https://mcp.example.com/mcp" spellcheck="false" />
+        </div>
+        <div class="field">
+          <label for="inp-issuer">Authorization Server (Issuer)</label>
+          <input type="url" id="inp-issuer" value="https://auth.example.com" spellcheck="false" />
+        </div>
+        <div class="field-row-2">
+          <div class="field">
+            <label for="inp-acr">Step-Up <code>acr_values</code></label>
+            <input type="text" id="inp-acr" value="phr" spellcheck="false" />
+          </div>
+          <div class="field">
+            <label for="inp-max-age">Step-Up <code>max_age</code> (sec)</label>
+            <input type="number" id="inp-max-age" value="300" min="0" max="86400" step="30" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="inp-challenge-tool">Preview <code>403 insufficient_scope</code> for Tool</label>
+          <select id="inp-challenge-tool" aria-label="Target tool for 403 challenge preview"></select>
+          <div class="field-hint">Select any tool from the matrix to emit its exact step-up <code>WWW-Authenticate</code> header.</div>
+        </div>
+        <div class="field">
+          <label for="inp-held-scopes">Simulated Token Scopes (optional)</label>
+          <input type="text" id="inp-held-scopes" value="billing:read invoices:read" spellcheck="false" />
+          <div class="field-hint">Used to show which missing scopes trigger the incremental <code>403</code> step-up challenge.</div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-emerald btn-sm" id="btn-autofix">Auto-Fix Least Privilege</button>
+          <button type="button" class="btn btn-rose btn-sm" id="btn-inject-wildcard">Test Wildcard <code>*</code></button>
+          <button type="button" class="btn btn-sm" id="btn-reset">Reset Preset</button>
+          <button type="button" class="btn btn-sm" id="btn-copy-md">Copy Policy MD</button>
+        </div>
+      </section>
+
+      <div class="outputs">
+        <div class="status-banner" id="status-banner">
+          <div class="status-text">
+            <div class="status-title" id="status-title">Evaluating least-privilege posture...</div>
+            <div class="status-sub" id="status-sub">Linting readOnlyHint vs destructiveHint scope isolation and step-up auth coverage.</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="score-num" id="score-num">100/100</div>
+            <span class="badge b-emerald" id="score-badge">STRONG</span>
+          </div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-box">
+            <div class="stat-val cyan" id="stat-tools">0</div>
+            <div class="stat-lbl">Tools Mapped</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val emerald" id="stat-scopes">0</div>
+            <div class="stat-lbl">Unique Scopes</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val rose" id="stat-fails">0</div>
+            <div class="stat-lbl">Critical Issues</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val amber" id="stat-warns">0</div>
+            <div class="stat-lbl">Warnings</div>
+          </div>
+        </div>
+
+        <section class="out-card" aria-label="Interactive tool-to-scope matrix">
+          <div class="out-head">
+            <div>
+              <h3>1. Interactive Tool-to-Scope Matrix</h3>
+              <div class="out-meta">Edit tool names, hint flags, step-up requirements, and space-separated scopes live.</div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-add-tool">+ Add Tool</button>
+          </div>
+          <div class="table-wrap">
+            <table class="matrix-tbl" aria-label="Tool to OAuth scope matrix">
+              <thead>
+                <tr>
+                  <th>Tool Name</th>
+                  <th>Safety Hints &amp; Step-Up</th>
+                  <th>Required Scopes (space-separated)</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="matrix-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="out-card" aria-label="Least-privilege lint findings">
+          <div class="out-head">
+            <div>
+              <h3>2. Least-Privilege Linter Findings</h3>
+              <div class="out-meta" id="lint-meta">Detects wildcard *, admin:all, shared read/write scopes, missing step-up auth &amp; scope sprawl</div>
+            </div>
+          </div>
+          <ul class="chk-list" id="lint-list"></ul>
+        </section>
+
+        <section class="out-card" aria-label="HTTP 403 insufficient_scope header">
+          <div class="out-head">
+            <div>
+              <h3>3. Comma-Bug-Free <code>HTTP 403</code> Step-Up Header</h3>
+              <div class="out-meta" id="hdr-meta">RFC 6750 / RFC 9728 space-separated Bearer auth-params</div>
+            </div>
+            <button type="button" class="btn btn-amber btn-sm" id="btn-copy-hdr">Copy 403 Header</button>
+          </div>
+          <pre class="code-box amber-box" id="out-hdr"></pre>
+        </section>
+
+        <section class="out-card" aria-label="RFC 9728 scopes_supported PRM JSON">
+          <div class="out-head">
+            <div>
+              <h3>4. RFC 9728 <code>scopes_supported</code> PRM JSON</h3>
+              <div class="out-meta" id="prm-meta">/.well-known/oauth-protected-resource/mcp</div>
+            </div>
+            <button type="button" class="btn btn-emerald btn-sm" id="btn-copy-prm">Copy PRM JSON</button>
+          </div>
+          <pre class="code-box emerald-box" id="out-prm"></pre>
+        </section>
+
+        <section class="out-card" aria-label="Server enforcement code snippets">
+          <div class="out-head">
+            <div>
+              <h3>5. Server Enforcement Snippets (3 Stacks)</h3>
+              <div class="out-meta" id="code-meta">Express / Node 22 · scopeGuard.mjs</div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-copy-code">Copy Code</button>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Server enforcement stack tabs">
+            <button type="button" class="tab-btn active" data-tab="express">Express / Node 22</button>
+            <button type="button" class="tab-btn" data-tab="worker">Cloudflare Worker TS</button>
+            <button type="button" class="tab-btn" data-tab="fastapi">FastAPI / Python</button>
+          </div>
+          <pre class="code-box" id="out-code"></pre>
+        </section>
+
+        <section class="out-card" aria-label="curl verification probe">
+          <div class="out-head">
+            <div>
+              <h3>6. Verify Step-Up &amp; PRM with <code>curl -i</code></h3>
+              <div class="out-meta">Tests PRM scopes_supported, 403 insufficient_scope header &amp; CORS expose headers</div>
+            </div>
+            <button type="button" class="btn btn-sm" id="btn-copy-curl">Copy curl</button>
+          </div>
+          <pre class="code-box" id="out-curl"></pre>
+        </section>
+      </div>
+    </main>
+
+    <h2>Next Steps: Validate PRM, Inspect JWTs, or Ship in 48 Hours</h2>
+    <div class="cta-grid">
+      <div class="cta-card">
+        <div>
+          <span class="tag">TOOL #23 · #24 · #27 SUITE</span>
+          <h3>Companion OAuth &amp; Migration Tools</h3>
+          <p>Chain this scope matrix with Tool #23 (RFC 9728 PRM Generator), Tool #24 (JWT <code>aud</code>/<code>iss</code>/<code>scope</code> &amp; PKCE <code>S256</code> Inspector), and Tool #27 (Legacy HTTP+SSE Migrator).</p>
+        </div>
+        <div class="btn-row" style="margin-top:0;">
+          <a class="btn btn-primary btn-sm" href="/tools/rfc9728-prm-json-generator/">#23 PRM &rarr;</a>
+          <a class="btn btn-sm" href="/tools/mcp-jwt-aud-pkce-inspector/">#24 JWT &rarr;</a>
+          <a class="btn btn-sm" href="/tools/mcp-sse-to-streamable-http-migrator/">#27 SSE &rarr;</a>
+        </div>
+      </div>
+      <div class="cta-card">
+        <div>
+          <span class="tag tag-emerald">LIVE WORKBENCH · SPRINT TAB</span>
+          <h3>Sprint Readiness Workbench</h3>
+          <p>Score your full MCP OAuth 2.1, scope matrix, CORS, HTTP <code>308</code>, and security posture inside <code>/playground?tab=sprint</code>.</p>
+        </div>
+        <a class="btn btn-emerald btn-sm" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=sprint">Open ?tab=sprint &rarr;</a>
+      </div>
+      <div class="cta-card featured">
+        <div>
+          <span class="tag tag-amber">PACK 06 v6.0 · PROMO: MCP19</span>
+          <h3>22 Production MCP OAuth 2.1 Templates</h3>
+          <p>Audited Node 22 + Cloudflare Worker starters with RFC 9728 PRM, PKCE <code>S256</code>, least-privilege scope guards, and <code>Mcp-Session-Id</code> CORS (<strong>$19 w/ MCP19</strong>, reg. $29).</p>
+        </div>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 ($19 w/ MCP19) &rarr;</a>
+      </div>
+      <div class="cta-card">
+        <div>
+          <span class="tag tag-emerald">DONE-FOR-YOU · 48H SPRINT</span>
+          <h3>$149 48h MCP Compliance Sprint</h3>
+          <p>Share your staging URL or MCP repo. Receive a least-privilege OAuth 2.1 + Streamable HTTP implementation passing <code>7/7</code> RFC 9728, CORS, and redirect checks in 48 hours.</p>
+        </div>
+        <a class="btn" href="https://yibai4.gumroad.com/l/tzjabr">Book $149 48h Sprint &rarr;</a>
+      </div>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    <details class="faq" open>
+      <summary>Why should MCP servers use HTTP <code>403 insufficient_scope</code> instead of requesting <code>admin:all</code> upfront?</summary>
+      <p>Requesting broad upfront scopes like <code>*</code> or <code>admin:all</code> violates least privilege and expands blast radius if an agent is prompt-injected. Returning HTTP <code>403</code> with a <code>WWW-Authenticate: Bearer error="insufficient_scope", scope="...", resource_metadata="..."</code> header lets OAuth 2.1 MCP clients start with read-only scopes and trigger incremental step-up consent only when a user invokes a privileged or destructive tool.</p>
+    </details>
+    <details class="faq">
+      <summary>What is the <code>WWW-Authenticate</code> Bearer comma bug in RFC 6750 / RFC 9728 challenges?</summary>
+      <p>RFC 6750 defines auth-params after <code>Bearer</code> using a single space, not a comma. Emitting <code>WWW-Authenticate: Bearer, error="insufficient_scope"</code> breaks strict OAuth 2.1 MCP parsers. Always emit <code>Bearer error="insufficient_scope", scope="...", resource_metadata="..."</code> with a space after <code>Bearer</code> and commas only between key-value parameters.</p>
+    </details>
+    <details class="faq">
+      <summary>How do <code>readOnlyHint</code> and <code>destructiveHint</code> map to OAuth 2.1 scopes?</summary>
+      <p>Tools marked <code>readOnlyHint: true</code> should require dedicated <code>:read</code> scopes and never share a scope string with write or destructive tools. Tools marked <code>destructiveHint: true</code> should use narrow action scopes (such as <code>refunds:execute</code> or <code>tenants:delete</code>) and enforce step-up authentication with short <code>max_age</code> or <code>acr_values</code> requirements.</p>
+    </details>
+    <details class="faq">
+      <summary>Does this scope designer send my internal tool names, OAuth issuers, or scopes to any server?</summary>
+      <p>No. Every preset, matrix edit, least-privilege lint rule, RFC 9728 JSON output, <code>403</code> header preview, and Express/Cloudflare Worker/FastAPI snippet runs 100% locally in browser memory with zero outbound requests and zero telemetry.</p>
+    </details>
+
+    <h2>Related Tools &amp; Guides</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/tools/rfc9728-prm-json-generator/">Tool #23: RFC 9728 PRM Generator &rarr;</a>
+      <a class="pill-link" href="/tools/mcp-jwt-aud-pkce-inspector/">Tool #24: JWT aud/iss/scope &amp; PKCE &rarr;</a>
+      <a class="pill-link" href="/tools/mcp-sse-to-streamable-http-migrator/">Tool #27: SSE &rarr; HTTP Migrator &rarr;</a>
+      <a class="pill-link" href="/guides/fix-mcp-session-id-cors-308/">Fix Mcp-Session-Id &amp; 308 Guide &rarr;</a>
+      <a class="pill-link" href="/tools/">All 28 Free Tools &rarr;</a>
+      <a class="pill-link" href="/jp/tools/mcp-oauth-scope-matrix-designer/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;&#29256; &rarr;</a>
+    </div>
+
+    <footer>
+      <span>&copy; 2026 Yibai Studio x ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · 100% Client-Side · Zero Network Calls</span>
+    </footer>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    var PRESETS = {
+      saas_billing: {
+        resource: "https://billing-mcp.example.com/mcp",
+        issuer: "https://auth.example.com",
+        acr: "phr",
+        maxAge: 300,
+        heldScopes: "billing:read invoices:read",
+        challengeTool: "issue_refund",
+        tools: [
+          { name: "list_invoices", readOnly: true, destructive: false, stepUp: false, scopes: "invoices:read" },
+          { name: "get_subscription", readOnly: true, destructive: false, stepUp: false, scopes: "billing:read" },
+          { name: "update_billing_email", readOnly: false, destructive: false, stepUp: false, scopes: "billing:write" },
+          { name: "issue_refund", readOnly: false, destructive: true, stepUp: true, scopes: "refunds:execute" },
+          { name: "cancel_subscription", readOnly: false, destructive: true, stepUp: true, scopes: "subscriptions:cancel" }
+        ]
+      },
+      github_ops: {
+        resource: "https://repo-mcp.example.com/mcp",
+        issuer: "https://github.example.com/login/oauth",
+        acr: "urn:mfa:webauthn",
+        maxAge: 600,
+        heldScopes: "repo:read issues:write",
+        challengeTool: "delete_branch",
+        tools: [
+          { name: "search_repositories", readOnly: true, destructive: false, stepUp: false, scopes: "repo:read" },
+          { name: "create_issue_comment", readOnly: false, destructive: false, stepUp: false, scopes: "issues:write" },
+          { name: "merge_pull_request", readOnly: false, destructive: false, stepUp: false, scopes: "pull_requests:write" },
+          { name: "trigger_deploy_workflow", readOnly: false, destructive: true, stepUp: false, scopes: "repo:admin" },
+          { name: "delete_branch", readOnly: false, destructive: true, stepUp: false, scopes: "repo:admin" }
+        ]
+      },
+      db_rw: {
+        resource: "https://sql-mcp.example.com/mcp",
+        issuer: "https://idp.example.com/oauth2/default",
+        acr: "phr",
+        maxAge: 180,
+        heldScopes: "db:rw",
+        challengeTool: "drop_staging_table",
+        tools: [
+          { name: "describe_schema", readOnly: true, destructive: false, stepUp: false, scopes: "db:rw" },
+          { name: "run_select_query", readOnly: true, destructive: false, stepUp: false, scopes: "db:rw" },
+          { name: "insert_audit_note", readOnly: false, destructive: false, stepUp: false, scopes: "db:rows:write" },
+          { name: "apply_ddl_migration", readOnly: false, destructive: true, stepUp: false, scopes: "db:rw" },
+          { name: "drop_staging_table", readOnly: false, destructive: true, stepUp: true, scopes: "db:ddl:delete" }
+        ]
+      },
+      healthcare_pii: {
+        resource: "https://health-mcp.example.com/mcp",
+        issuer: "https://sso.health.example.com",
+        acr: "ial2_aal2",
+        maxAge: 120,
+        heldScopes: "records:summary:read",
+        challengeTool: "export_decrypted_pii",
+        tools: [
+          { name: "get_deidentified_summary", readOnly: true, destructive: false, stepUp: false, scopes: "records:summary:read" },
+          { name: "list_consent_events", readOnly: true, destructive: false, stepUp: false, scopes: "consent:read" },
+          { name: "export_decrypted_pii", readOnly: true, destructive: false, stepUp: true, scopes: "pii:decrypt audit:export" },
+          { name: "revoke_patient_consent", readOnly: false, destructive: true, stepUp: false, scopes: "consent:revoke" },
+          { name: "purge_archived_record", readOnly: false, destructive: true, stepUp: true, scopes: "records:purge" }
+        ]
+      },
+      multitenant_admin: {
+        resource: "https://admin-mcp.example.com/mcp",
+        issuer: "https://auth.enterprise.example.com",
+        acr: "phrh",
+        maxAge: 120,
+        heldScopes: "tenants:read",
+        challengeTool: "delete_tenant",
+        tools: [
+          { name: "list_tenants", readOnly: true, destructive: false, stepUp: false, scopes: "tenants:read" },
+          { name: "invite_workspace_user", readOnly: false, destructive: false, stepUp: false, scopes: "users:invite" },
+          { name: "assign_org_role", readOnly: false, destructive: false, stepUp: false, scopes: "admin:all" },
+          { name: "impersonate_tenant_user", readOnly: false, destructive: true, stepUp: false, scopes: "*" },
+          { name: "delete_tenant", readOnly: false, destructive: true, stepUp: false, scopes: "admin:all" }
+        ]
+      }
+    };
+
+    var TAB_META = {
+      express: "Express / Node 22 · scopeGuard.mjs",
+      worker: "Cloudflare Worker TS · worker.ts",
+      fastapi: "FastAPI / Python · scope_guard.py"
+    };
+
+    var state = {
+      preset: "saas_billing",
+      tab: "express",
+      tools: []
+    };
+
+    var els = {
+      resource: document.getElementById("inp-resource"),
+      issuer: document.getElementById("inp-issuer"),
+      acr: document.getElementById("inp-acr"),
+      maxAge: document.getElementById("inp-max-age"),
+      challengeTool: document.getElementById("inp-challenge-tool"),
+      heldScopes: document.getElementById("inp-held-scopes"),
+      banner: document.getElementById("status-banner"),
+      statusTitle: document.getElementById("status-title"),
+      statusSub: document.getElementById("status-sub"),
+      scoreNum: document.getElementById("score-num"),
+      scoreBadge: document.getElementById("score-badge"),
+      statTools: document.getElementById("stat-tools"),
+      statScopes: document.getElementById("stat-scopes"),
+      statFails: document.getElementById("stat-fails"),
+      statWarns: document.getElementById("stat-warns"),
+      matrixTbody: document.getElementById("matrix-tbody"),
+      lintList: document.getElementById("lint-list"),
+      hdrMeta: document.getElementById("hdr-meta"),
+      outHdr: document.getElementById("out-hdr"),
+      prmMeta: document.getElementById("prm-meta"),
+      outPrm: document.getElementById("out-prm"),
+      codeMeta: document.getElementById("code-meta"),
+      outCode: document.getElementById("out-code"),
+      outCurl: document.getElementById("out-curl"),
+      btnAddTool: document.getElementById("btn-add-tool"),
+      btnAutofix: document.getElementById("btn-autofix"),
+      btnInjectWildcard: document.getElementById("btn-inject-wildcard"),
+      btnReset: document.getElementById("btn-reset"),
+      btnCopyMd: document.getElementById("btn-copy-md"),
+      btnCopyHdr: document.getElementById("btn-copy-hdr"),
+      btnCopyPrm: document.getElementById("btn-copy-prm"),
+      btnCopyCode: document.getElementById("btn-copy-code"),
+      btnCopyCurl: document.getElementById("btn-copy-curl")
+    };
+
+    function safeUrl(raw, fallback) {
+      try {
+        var u = new URL((raw || "").trim() || fallback);
+        if (u.protocol !== "https:" && u.protocol !== "http:") return new URL(fallback);
+        return u;
+      } catch (_e) {
+        return new URL(fallback);
+      }
+    }
+
+    function parseScopes(str) {
+      var seen = {};
+      var out = [];
+      (str || "").split(/[\s,]+/).forEach(function (tok) {
+        var s = tok.trim();
+        if (s && !seen[s]) {
+          seen[s] = true;
+          out.push(s);
+        }
+      });
+      return out;
+    }
+
+    function isWildcard(s) {
+      return s === "*" || s === "all" || s === "full" || s.indexOf("*") !== -1;
+    }
+
+    function isAdminAll(s) {
+      return /^(admin|root|superuser|superadmin|admin:all|all:admin|.*:admin|.*:superuser)$/i.test(s);
+    }
+
+    function isWriteNamedScope(s) {
+      return /(:rw|:readwrite|:write|:delete|:cancel|:execute|:admin|:purge|:revoke)$/i.test(s);
+    }
+
+    function copyText(text, btn, defaultLabel) {
+      function markCopied() {
+        btn.classList.add("btn-copied");
+        btn.textContent = "Copied!";
+        window.setTimeout(function () {
+          btn.classList.remove("btn-copied");
+          btn.textContent = defaultLabel;
+        }, 1500);
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(markCopied).catch(function () {
+          fallbackCopy(text, markCopied);
+        });
+      } else {
+        fallbackCopy(text, markCopied);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (_e) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    function slugifyTool(name) {
+      return (name || "tool").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "tool";
+    }
+
+    function analyze() {
+      var resUrlObj = safeUrl(els.resource.value, "https://mcp.example.com/mcp");
+      var epPath = resUrlObj.pathname.replace(/\/+$/, "") || "/mcp";
+      var canonical = resUrlObj.origin + epPath;
+      var prmUrl = resUrlObj.origin + "/.well-known/oauth-protected-resource" + epPath;
+      var issuer = safeUrl(els.issuer.value, "https://auth.example.com").origin + safeUrl(els.issuer.value, "https://auth.example.com").pathname.replace(/\/+$/, "");
+      var acr = (els.acr.value || "").trim().replace(/"/g, "");
+      var maxAgeNum = Math.max(0, Math.min(86400, parseInt(els.maxAge.value, 10) || 0));
+      var heldScopes = parseScopes(els.heldScopes.value);
+      var heldSet = {};
+      heldScopes.forEach(function (s) { heldSet[s] = true; });
+
+      var findings = [];
+      var score = 100;
+      var uniqueScopeSet = {};
+      var readScopeMap = {};
+      var writeScopeMap = {};
+      var wildcardFound = [];
+      var adminFound = [];
+      var missingStepUp = [];
+      var emptyScopeTools = [];
+      var contradictionTools = [];
+      var writeNameOnRead = [];
+      var nonNamespaced = [];
+      var oversizedTools = [];
+
+      state.tools.forEach(function (t) {
+        var name = (t.name || "unnamed_tool").trim();
+        var scopes = parseScopes(t.scopes);
+        if (!scopes.length) emptyScopeTools.push(name);
+        if (t.readOnly && t.destructive) contradictionTools.push(name);
+        if (t.destructive && !t.stepUp) missingStepUp.push(name);
+        if (scopes.length > 3) oversizedTools.push(name + " (" + scopes.length + ")");
+
+        scopes.forEach(function (s) {
+          uniqueScopeSet[s] = true;
+          if (isWildcard(s)) wildcardFound.push(name + " -> " + s);
+          else if (isAdminAll(s)) adminFound.push(name + " -> " + s);
+          if (!isWildcard(s) && s.indexOf(":") === -1 && s.indexOf(".") === -1 && s.indexOf("/") === -1) {
+            nonNamespaced.push(s);
+          }
+          if (t.readOnly && !t.destructive) {
+            if (!readScopeMap[s]) readScopeMap[s] = [];
+            readScopeMap[s].push(name);
+            if (isWriteNamedScope(s) || isAdminAll(s)) {
+              writeNameOnRead.push(name + " -> " + s);
+            }
+          } else {
+            if (!writeScopeMap[s]) writeScopeMap[s] = [];
+            writeScopeMap[s].push(name);
+          }
+        });
+      });
+
+      var uniqueScopes = Object.keys(uniqueScopeSet).sort();
+      var sharedScopes = [];
+      uniqueScopes.forEach(function (s) {
+        if (readScopeMap[s] && writeScopeMap[s]) {
+          sharedScopes.push(s + " (read: " + readScopeMap[s].join(", ") + " | write: " + writeScopeMap[s].join(", ") + ")");
+        }
+      });
+
+      if (wildcardFound.length) {
+        score -= 35;
+        findings.push({ level: "fail", title: "Wildcard scope detected (*)", detail: "Remove wildcard grants immediately (" + wildcardFound.join("; ") + "). Wildcard scopes bypass RFC 9728 least privilege and grant full blast radius on prompt injection." });
+      }
+      if (adminFound.length) {
+        score -= 22;
+        findings.push({ level: "fail", title: "Overbroad admin scope detected", detail: "Replace coarse admin grants (" + adminFound.join("; ") + ") with narrow resource:action scopes (e.g., roles:assign, deploy:trigger)." });
+      }
+      if (emptyScopeTools.length) {
+        score -= 18;
+        findings.push({ level: "fail", title: "Tool missing required OAuth scope", detail: "Assign at least one explicit scope to: " + emptyScopeTools.join(", ") + "." });
+      }
+      if (contradictionTools.length) {
+        score -= 15;
+        findings.push({ level: "fail", title: "Contradictory tool hints (readOnlyHint + destructiveHint)", detail: "A tool cannot be both read-only and destructive: " + contradictionTools.join(", ") + "." });
+      }
+      if (sharedScopes.length) {
+        var ded = Math.min(24, sharedScopes.length * 14);
+        score -= ded;
+        findings.push({ level: "fail", title: "Shared scope across read-only and write/destructive tools", detail: "Split read vs write scopes so read tokens cannot mutate state: " + sharedScopes.join("; ") + "." });
+      }
+      if (missingStepUp.length) {
+        var suDed = Math.min(20, missingStepUp.length * 10);
+        score -= suDed;
+        findings.push({ level: "warn", title: "Destructive tool missing step-up authentication", detail: "Enable step-up auth (acr_values / max_age) on destructiveHint tools: " + missingStepUp.join(", ") + "." });
+      }
+      if (writeNameOnRead.length) {
+        score -= 10;
+        findings.push({ level: "warn", title: "Write/rw-named scope on readOnlyHint tool", detail: "Avoid misleading scope grants on read-only tools: " + writeNameOnRead.join("; ") + "." });
+      }
+      if (nonNamespaced.length) {
+        score -= 5;
+        findings.push({ level: "warn", title: "Unnamespaced scope token", detail: "Prefer domain:action naming (e.g., billing:read) for: " + Array.from(new Set(nonNamespaced)).join(", ") + "." });
+      }
+      if (uniqueScopes.length > 12 || oversizedTools.length) {
+        score -= 6;
+        findings.push({ level: "warn", title: "Scope sprawl warning", detail: uniqueScopes.length + " unique scopes mapped" + (oversizedTools.length ? "; tools requiring >3 scopes: " + oversizedTools.join(", ") : "") + ". Keep scopes concise for consent UX." });
+      }
+      if (resUrlObj.protocol !== "https:") {
+        score -= 10;
+        findings.push({ level: "warn", title: "Non-HTTPS resource URI", detail: "Production RFC 9728 / OAuth 2.1 MCP endpoints must use https:// (found " + resUrlObj.protocol + ")." });
+      }
+
+      if (!findings.length) {
+        findings.push({ level: "pass", title: "Strict least-privilege matrix passed", detail: "All " + state.tools.length + " tools have isolated, namespaced scopes with zero wildcards, zero shared read/write scopes, and step-up auth on every destructive tool." });
+      } else {
+        var hasFail = findings.some(function (f) { return f.level === "fail"; });
+        if (!hasFail) {
+          findings.push({ level: "pass", title: "Zero critical wildcard or shared-scope violations", detail: "No *, admin:all, empty-scope, or read/write overlap defects found. Resolve the remaining warnings for a 100/100 score." });
+        }
+      }
+
+      score = Math.max(0, Math.min(100, score));
+      var fails = findings.filter(function (f) { return f.level === "fail"; }).length;
+      var warns = findings.filter(function (f) { return f.level === "warn"; }).length;
+      var tier = score >= 90 ? "STRONG" : (score >= 70 ? "MODERATE" : (score >= 45 ? "WEAK" : "CRITICAL"));
+
+      var selectedToolName = els.challengeTool.value;
+      var targetTool = state.tools.find(function (t) { return t.name === selectedToolName; }) || state.tools[0] || { name: "example_tool", scopes: "resource:write", stepUp: true, destructive: true };
+      var targetScopes = parseScopes(targetTool.scopes);
+      var challengeScopeList = targetScopes.length ? targetScopes : ["resource:write"];
+      var missingFromHeld = challengeScopeList.filter(function (s) { return !heldSet[s]; });
+      var errorDesc = targetTool.stepUp
+        ? "Step-up authentication required to invoke " + targetTool.name
+        : "Additional scope required to invoke " + targetTool.name;
+
+      var wwwParts = [
+        'error="insufficient_scope"',
+        'error_description="' + errorDesc + '"',
+        'scope="' + challengeScopeList.join(" ") + '"',
+        'resource_metadata="' + prmUrl + '"'
+      ];
+      if (targetTool.stepUp && acr) wwwParts.push('acr_values="' + acr + '"');
+      if (targetTool.stepUp && maxAgeNum > 0) wwwParts.push("max_age=" + maxAgeNum);
+      var wwwHeader = "WWW-Authenticate: Bearer " + wwwParts.join(", ");
+
+      var http403 = [
+        "HTTP/1.1 403 Forbidden",
+        "Content-Type: application/json",
+        wwwHeader,
+        'Access-Control-Expose-Headers: WWW-Authenticate, Mcp-Session-Id, MCP-Protocol-Version',
+        "Cache-Control: no-store",
+        "",
+        JSON.stringify({
+          error: "insufficient_scope",
+          error_description: errorDesc,
+          tool: targetTool.name,
+          required_scopes: challengeScopeList,
+          missing_scopes: missingFromHeld,
+          step_up_required: Boolean(targetTool.stepUp)
+        }, null, 2)
+      ].join("\n");
+
+      var prmJson = {
+        resource: canonical,
+        authorization_servers: [issuer],
+        bearer_methods_supported: ["header"],
+        scopes_supported: uniqueScopes.filter(function (s) { return !isWildcard(s); }),
+        resource_documentation: canonical.replace(/\/mcp$/, "") + "/docs/mcp-scopes"
+      };
+      if (wildcardFound.length) {
+        prmJson._lint_warning = "Wildcard scope omitted from PRM scopes_supported; fix matrix before publishing.";
+      }
+
+      return {
+        canonical: canonical,
+        epPath: epPath,
+        prmUrl: prmUrl,
+        issuer: issuer,
+        acr: acr,
+        maxAge: maxAgeNum,
+        heldScopes: heldScopes,
+        score: score,
+        tier: tier,
+        fails: fails,
+        warns: warns,
+        uniqueScopes: uniqueScopes,
+        findings: findings,
+        targetTool: targetTool,
+        challengeScopeList: challengeScopeList,
+        wwwHeader: wwwHeader,
+        wwwValue: "Bearer " + wwwParts.join(", "),
+        http403: http403,
+        prmJson: prmJson
+      };
+    }
+
+    function buildPolicyMap() {
+      var map = {};
+      state.tools.forEach(function (t) {
+        var name = (t.name || "unnamed_tool").trim();
+        map[name] = {
+          scopes: parseScopes(t.scopes),
+          stepUp: Boolean(t.stepUp),
+          destructive: Boolean(t.destructive)
+        };
+      });
+      return map;
+    }
+
+    function buildExpressCode(r) {
+      var mapStr = JSON.stringify(buildPolicyMap(), null, 2).replace(/\n/g, "\n");
+      return [
+        "// scopeGuard.mjs — Express / Node 22 (zero-comma-bug RFC 6750 + RFC 9728)",
+        "const RESOURCE_METADATA = " + JSON.stringify(r.prmUrl) + ";",
+        "const STEP_UP_ACR = " + JSON.stringify(r.acr || "") + ";",
+        "const STEP_UP_MAX_AGE = " + r.maxAge + ";",
+        "",
+        "export const TOOL_SCOPE_POLICY = " + mapStr + ";",
+        "",
+        "export function buildInsufficientScopeHeader({ scopes, description, stepUp }) {",
+        "  const params = [",
+        "    'error=\"insufficient_scope\"',",
+        "    `error_description=\"${description}\"`,",
+        "    `scope=\"${scopes.join(\" \")}\"`,",
+        "    `resource_metadata=\"${RESOURCE_METADATA}\"`",
+        "  ];",
+        "  if (stepUp && STEP_UP_ACR) params.push(`acr_values=\"${STEP_UP_ACR}\"`);",
+        "  if (stepUp && STEP_UP_MAX_AGE > 0) params.push(`max_age=${STEP_UP_MAX_AGE}`);",
+        "  // Space after Bearer — NEVER emit 'Bearer,'",
+        '  return `Bearer ${params.join(", ")}`;',
+        "}",
+        "",
+        "export function enforceToolScope(req, res, toolName) {",
+        "  const policy = TOOL_SCOPE_POLICY[toolName];",
+        "  if (!policy) return res.status(404).json({ error: \"unknown_tool\" });",
+        "  const claims = req.authClaims || {};",
+        "  const tokenScopes = new Set(String(claims.scope || \"\").split(/\\s+/).filter(Boolean));",
+        "  const missing = policy.scopes.filter((s) => !tokenScopes.has(s));",
+        "  const authAge = claims.auth_time ? Math.floor(Date.now() / 1000) - claims.auth_time : Infinity;",
+        "  const stepUpStale = policy.stepUp && STEP_UP_MAX_AGE > 0 && authAge > STEP_UP_MAX_AGE;",
+        "  const acrMismatch = policy.stepUp && STEP_UP_ACR && claims.acr !== STEP_UP_ACR;",
+        "  if (missing.length > 0 || stepUpStale || acrMismatch) {",
+        "    const desc = policy.stepUp ? `Step-up auth required for ${toolName}` : `Missing scope for ${toolName}`;",
+        '    res.setHeader("Access-Control-Expose-Headers", "WWW-Authenticate, Mcp-Session-Id, MCP-Protocol-Version");',
+        '    res.setHeader("WWW-Authenticate", buildInsufficientScopeHeader({ scopes: policy.scopes, description: desc, stepUp: policy.stepUp }));',
+        '    res.setHeader("Cache-Control", "no-store");',
+        "    res.status(403).json({ error: \"insufficient_scope\", tool: toolName, missing_scopes: missing, step_up_required: policy.stepUp });",
+        "    return false;",
+        "  }",
+        "  return true;",
+        "}",
+        "",
+        "// RFC 9728 Protected Resource Metadata endpoint",
+        'app.get("/.well-known/oauth-protected-resource' + r.epPath + '", (_req, res) => {',
+        "  res.json(" + JSON.stringify(r.prmJson, null, 2).replace(/\n/g, "\n  ") + ");",
+        "});"
+      ].join("\n");
+    }
+
+    function buildWorkerCode(r) {
+      var mapStr = JSON.stringify(buildPolicyMap(), null, 2);
+      return [
+        "// worker.ts — Cloudflare Worker TypeScript (RFC 9728 + 403 insufficient_scope)",
+        "interface ToolPolicy { scopes: string[]; stepUp: boolean; destructive: boolean; }",
+        "interface JwtClaims { scope?: string; acr?: string; auth_time?: number; aud?: string | string[]; }",
+        "",
+        "const RESOURCE_METADATA = " + JSON.stringify(r.prmUrl) + ";",
+        "const STEP_UP_ACR = " + JSON.stringify(r.acr || "") + ";",
+        "const STEP_UP_MAX_AGE = " + r.maxAge + ";",
+        "const TOOL_SCOPE_POLICY: Record<string, ToolPolicy> = " + mapStr + ";",
+        "",
+        "export function insufficientScopeResponse(toolName: string, policy: ToolPolicy, missing: string[]): Response {",
+        "  const desc = policy.stepUp ? `Step-up auth required for ${toolName}` : `Additional scope required for ${toolName}`;",
+        "  const params = [",
+        "    'error=\"insufficient_scope\"',",
+        "    `error_description=\"${desc}\"`,",
+        "    `scope=\"${policy.scopes.join(\" \")}\"`,",
+        "    `resource_metadata=\"${RESOURCE_METADATA}\"`",
+        "  ];",
+        "  if (policy.stepUp && STEP_UP_ACR) params.push(`acr_values=\"${STEP_UP_ACR}\"`);",
+        "  if (policy.stepUp && STEP_UP_MAX_AGE > 0) params.push(`max_age=${STEP_UP_MAX_AGE}`);",
+        "  return new Response(",
+        "    JSON.stringify({ error: \"insufficient_scope\", tool: toolName, missing_scopes: missing, step_up_required: policy.stepUp }),",
+        "    {",
+        "      status: 403,",
+        "      headers: {",
+        '        "Content-Type": "application/json",',
+        '        "WWW-Authenticate": `Bearer ${params.join(", ")}`,',
+        '        "Access-Control-Expose-Headers": "WWW-Authenticate, Mcp-Session-Id, MCP-Protocol-Version",',
+        '        "Cache-Control": "no-store"',
+        "      }",
+        "    }",
+        "  );",
+        "}",
+        "",
+        "export function checkToolScopes(toolName: string, claims: JwtClaims): Response | null {",
+        "  const policy = TOOL_SCOPE_POLICY[toolName];",
+        '  if (!policy) return new Response(JSON.stringify({ error: "unknown_tool" }), { status: 404 });',
+        "  const granted = new Set((claims.scope ?? \"\").split(/\\s+/).filter(Boolean));",
+        "  const missing = policy.scopes.filter((s) => !granted.has(s));",
+        "  const age = claims.auth_time ? Math.floor(Date.now() / 1000) - claims.auth_time : Infinity;",
+        "  const stale = policy.stepUp && STEP_UP_MAX_AGE > 0 && age > STEP_UP_MAX_AGE;",
+        "  const badAcr = policy.stepUp && Boolean(STEP_UP_ACR) && claims.acr !== STEP_UP_ACR;",
+        "  return (missing.length > 0 || stale || badAcr) ? insufficientScopeResponse(toolName, policy, missing) : null;",
+        "}"
+      ].join("\n");
+    }
+
+    function buildFastApiCode(r) {
+      var policyLines = [];
+      state.tools.forEach(function (t) {
+        var name = (t.name || "unnamed_tool").trim();
+        var scopes = parseScopes(t.scopes);
+        policyLines.push(
+          "    " + JSON.stringify(name) + ': {"scopes": ' + JSON.stringify(scopes) +
+          ', "step_up": ' + (t.stepUp ? "True" : "False") +
+          ', "destructive": ' + (t.destructive ? "True" : "False") + "},"
+        );
+      });
+      return [
+        "# scope_guard.py — FastAPI / Python 3.12 (RFC 9728 + 403 insufficient_scope)",
+        "import time",
+        "from fastapi import FastAPI",
+        "from fastapi.responses import JSONResponse",
+        "",
+        "app = FastAPI()",
+        "RESOURCE_METADATA = " + JSON.stringify(r.prmUrl),
+        "STEP_UP_ACR = " + JSON.stringify(r.acr || ""),
+        "STEP_UP_MAX_AGE = " + r.maxAge,
+        "",
+        "TOOL_SCOPE_POLICY = {",
+        policyLines.join("\n"),
+        "}",
+        "",
+        "def build_www_authenticate(scopes: list[str], desc: str, step_up: bool) -> str:",
+        "    params = [",
+        "        'error=\"insufficient_scope\"',",
+        "        f'error_description=\"{desc}\"',",
+        "        f'scope=\"{\" \".join(scopes)}\"',",
+        "        f'resource_metadata=\"{RESOURCE_METADATA}\"',",
+        "    ]",
+        "    if step_up and STEP_UP_ACR:",
+        "        params.append(f'acr_values=\"{STEP_UP_ACR}\"')",
+        "    if step_up and STEP_UP_MAX_AGE > 0:",
+        "        params.append(f\"max_age={STEP_UP_MAX_AGE}\")",
+        "    # Space after Bearer — NEVER emit 'Bearer,'",
+        '    return "Bearer " + ", ".join(params)',
+        "",
+        "def enforce_tool_scope(tool_name: str, claims: dict) -> JSONResponse | None:",
+        "    policy = TOOL_SCOPE_POLICY.get(tool_name)",
+        "    if not policy:",
+        '        return JSONResponse({"error": "unknown_tool"}, status_code=404)',
+        '    granted = set(str(claims.get("scope", "")).split())',
+        '    missing = [s for s in policy["scopes"] if s not in granted]',
+        '    auth_time = int(claims.get("auth_time", 0))',
+        "    age = int(time.time()) - auth_time if auth_time else 10**9",
+        '    step_up = bool(policy["step_up"])',
+        "    stale = step_up and STEP_UP_MAX_AGE > 0 and age > STEP_UP_MAX_AGE",
+        '    bad_acr = step_up and bool(STEP_UP_ACR) and claims.get("acr") != STEP_UP_ACR',
+        "    if missing or stale or bad_acr:",
+        '        desc = f"Step-up auth required for {tool_name}" if step_up else f"Additional scope required for {tool_name}"',
+        '        hdr = build_www_authenticate(policy["scopes"], desc, step_up)',
+        "        return JSONResponse(",
+        '            {"error": "insufficient_scope", "tool": tool_name, "missing_scopes": missing, "step_up_required": step_up},',
+        "            status_code=403,",
+        "            headers={",
+        '                "WWW-Authenticate": hdr,',
+        '                "Access-Control-Expose-Headers": "WWW-Authenticate, Mcp-Session-Id, MCP-Protocol-Version",',
+        '                "Cache-Control": "no-store",',
+        "            },",
+        "        )",
+        "    return None"
+      ].join("\n");
+    }
+
+    function buildCurl(r) {
+      return [
+        "# 1. Fetch RFC 9728 Protected Resource Metadata (verify scopes_supported)",
+        'curl -i "' + r.prmUrl + '"',
+        "",
+        "# 2. Call privileged tool with read-only token (expect HTTP 403 + WWW-Authenticate)",
+        'curl -i -X POST "' + r.canonical + '" \\',
+        '  -H "Authorization: Bearer REPLACE_READ_ONLY_JWT" \\',
+        '  -H "Accept: application/json, text/event-stream" \\',
+        '  -H "Content-Type: application/json" \\',
+        "  -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"" + r.targetTool.name + "\",\"arguments\":{}}}'",
+        "",
+        "# 3. Verify CORS exposes WWW-Authenticate and Mcp-Session-Id",
+        'curl -i -X OPTIONS "' + r.canonical + '" \\',
+        '  -H "Origin: https://app.example.com" \\',
+        '  -H "Access-Control-Request-Method: POST" \\',
+        '  -H "Access-Control-Request-Headers: Authorization, Content-Type, Mcp-Session-Id"'
+      ].join("\n");
+    }
+
+    function buildMarkdown(r) {
+      var lines = [
+        "# MCP OAuth 2.1 Least-Privilege Scope Matrix",
+        "",
+        "- **Resource:** `" + r.canonical + "`",
+        "- **Issuer:** `" + r.issuer + "`",
+        "- **Score:** **" + r.score + "/100 (" + r.tier + ")**",
+        "- **Unique Scopes (`scopes_supported`):** `" + r.uniqueScopes.join(" ") + "`",
+        "",
+        "| Tool | readOnlyHint | destructiveHint | stepUp | Required Scopes |",
+        "| --- | :---: | :---: | :---: | --- |"
+      ];
+      state.tools.forEach(function (t) {
+        lines.push("| `" + t.name + "` | " + (t.readOnly ? "true" : "false") + " | " + (t.destructive ? "true" : "false") + " | " + (t.stepUp ? "yes" : "no") + " | `" + (t.scopes || "-") + "` |");
+      });
+      lines.push("", "## Sample `403 insufficient_scope` Header", "", "```http", r.wwwHeader, "```");
+      return lines.join("\n");
+    }
+
+    function syncChallengeSelect() {
+      var prev = els.challengeTool.value;
+      while (els.challengeTool.firstChild) els.challengeTool.removeChild(els.challengeTool.firstChild);
+      state.tools.forEach(function (t) {
+        var opt = document.createElement("option");
+        opt.value = t.name;
+        opt.textContent = t.name + (t.stepUp ? " (step-up)" : (t.readOnly ? " (readOnly)" : ""));
+        els.challengeTool.appendChild(opt);
+      });
+      if (state.tools.some(function (t) { return t.name === prev; })) {
+        els.challengeTool.value = prev;
+      } else if (state.tools.length) {
+        els.challengeTool.value = state.tools[state.tools.length - 1].name;
+      }
+    }
+
+    function renderMatrixRows() {
+      while (els.matrixTbody.firstChild) els.matrixTbody.removeChild(els.matrixTbody.firstChild);
+      state.tools.forEach(function (t, idx) {
+        var tr = document.createElement("tr");
+
+        var tdName = document.createElement("td");
+        tdName.setAttribute("data-label", "Tool Name");
+        var inpName = document.createElement("input");
+        inpName.type = "text";
+        inpName.value = t.name;
+        inpName.spellcheck = false;
+        inpName.setAttribute("aria-label", "Tool name row " + (idx + 1));
+        inpName.addEventListener("input", function () {
+          state.tools[idx].name = inpName.value;
+          syncChallengeSelect();
+          renderOutputs();
+        });
+        tdName.appendChild(inpName);
+        tr.appendChild(tdName);
+
+        var tdFlags = document.createElement("td");
+        tdFlags.setAttribute("data-label", "Safety Hints & Step-Up");
+        var flagsDiv = document.createElement("div");
+        flagsDiv.className = "row-flags";
+
+        [
+          { key: "readOnly", label: "readOnly" },
+          { key: "destructive", label: "destructive" },
+          { key: "stepUp", label: "stepUp" }
+        ].forEach(function (cfg) {
+          var lbl = document.createElement("label");
+          lbl.className = "chk-wrap";
+          var cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = Boolean(t[cfg.key]);
+          cb.addEventListener("change", function () {
+            state.tools[idx][cfg.key] = cb.checked;
+            syncChallengeSelect();
+            renderOutputs();
+          });
+          lbl.appendChild(cb);
+          lbl.appendChild(document.createTextNode(cfg.label));
+          flagsDiv.appendChild(lbl);
+        });
+        tdFlags.appendChild(flagsDiv);
+        tr.appendChild(tdFlags);
+
+        var tdScopes = document.createElement("td");
+        tdScopes.setAttribute("data-label", "Required Scopes");
+        var inpScopes = document.createElement("input");
+        inpScopes.type = "text";
+        inpScopes.value = t.scopes;
+        inpScopes.spellcheck = false;
+        inpScopes.setAttribute("aria-label", "Scopes row " + (idx + 1));
+        inpScopes.addEventListener("input", function () {
+          state.tools[idx].scopes = inpScopes.value;
+          renderOutputs();
+        });
+        tdScopes.appendChild(inpScopes);
+        tr.appendChild(tdScopes);
+
+        var tdAct = document.createElement("td");
+        tdAct.setAttribute("data-label", "Action");
+        var rmBtn = document.createElement("button");
+        rmBtn.type = "button";
+        rmBtn.className = "btn btn-sm";
+        rmBtn.textContent = "Remove";
+        rmBtn.disabled = state.tools.length <= 1;
+        rmBtn.addEventListener("click", function () {
+          if (state.tools.length <= 1) return;
+          state.tools.splice(idx, 1);
+          syncChallengeSelect();
+          renderMatrixRows();
+          renderOutputs();
+        });
+        tdAct.appendChild(rmBtn);
+        tr.appendChild(tdAct);
+
+        els.matrixTbody.appendChild(tr);
+      });
+    }
+
+    function renderOutputs() {
+      var r = analyze();
+      els.banner.classList.remove("is-warn", "is-fail");
+      els.scoreBadge.classList.remove("b-emerald", "b-amber", "b-rose");
+
+      if (r.score >= 90) {
+        els.scoreBadge.classList.add("b-emerald");
+        els.statusTitle.textContent = "Least-Privilege Scope Matrix Ready for Production";
+      } else if (r.score >= 70) {
+        els.banner.classList.add("is-warn");
+        els.scoreBadge.classList.add("b-amber");
+        els.statusTitle.textContent = "Moderate Scope Gaps — Add Step-Up Auth or Tighten Naming";
+      } else {
+        els.banner.classList.add("is-fail");
+        els.scoreBadge.classList.add("b-rose");
+        els.statusTitle.textContent = "Overbroad or Unsafe Scopes Detected — Action Required";
+      }
+      els.statusSub.textContent = r.fails + " critical issues · " + r.warns + " warnings · " + r.uniqueScopes.length + " unique scopes across " + state.tools.length + " tools.";
+      els.scoreNum.textContent = r.score + "/100";
+      els.scoreBadge.textContent = r.tier;
+
+      els.statTools.textContent = String(state.tools.length);
+      els.statScopes.textContent = String(r.uniqueScopes.length);
+      els.statFails.textContent = String(r.fails);
+      els.statWarns.textContent = String(r.warns);
+
+      while (els.lintList.firstChild) els.lintList.removeChild(els.lintList.firstChild);
+      r.findings.forEach(function (f) {
+        var li = document.createElement("li");
+        li.className = "chk-item " + f.level;
+        var pill = document.createElement("span");
+        pill.className = "pill pill-" + f.level;
+        pill.textContent = f.level === "fail" ? "CRITICAL" : (f.level === "warn" ? "WARN" : "PASS");
+        var body = document.createElement("div");
+        body.className = "chk-body";
+        var strong = document.createElement("strong");
+        strong.textContent = f.title;
+        var span = document.createElement("span");
+        span.textContent = f.detail;
+        body.appendChild(strong);
+        body.appendChild(span);
+        li.appendChild(pill);
+        li.appendChild(body);
+        els.lintList.appendChild(li);
+      });
+
+      els.hdrMeta.textContent = "Target tool: " + r.targetTool.name + " · RFC 6750 space-separated Bearer params";
+      els.outHdr.textContent = r.http403;
+
+      els.prmMeta.textContent = r.prmUrl;
+      els.outPrm.textContent = JSON.stringify(r.prmJson, null, 2);
+
+      els.codeMeta.textContent = TAB_META[state.tab];
+      if (state.tab === "express") els.outCode.textContent = buildExpressCode(r);
+      else if (state.tab === "worker") els.outCode.textContent = buildWorkerCode(r);
+      else els.outCode.textContent = buildFastApiCode(r);
+
+      els.outCurl.textContent = buildCurl(r);
+      return r;
+    }
+
+    function autoFixMatrix() {
+      var readUsed = {};
+      state.tools.forEach(function (t) {
+        if (t.readOnly && t.destructive) t.readOnly = false;
+        var cleanName = slugifyTool(t.name);
+        var scopes = parseScopes(t.scopes).filter(function (s) {
+          return !isWildcard(s) && !isAdminAll(s);
+        });
+        if (t.readOnly) {
+          scopes = scopes.filter(function (s) { return !isWriteNamedScope(s); });
+          if (!scopes.length) scopes = [cleanName + ":read"];
+          scopes = scopes.map(function (s) { return s.indexOf(":") === -1 ? s + ":read" : s; });
+          scopes.forEach(function (s) { readUsed[s] = true; });
+        } else {
+          if (!scopes.length) scopes = [cleanName + (t.destructive ? ":execute" : ":write")];
+          scopes = scopes.map(function (s) {
+            if (readUsed[s] || /:read$/i.test(s)) return s.replace(/:read$/i, "") + (t.destructive ? ":execute" : ":write");
+            if (s.indexOf(":") === -1) return s + (t.destructive ? ":execute" : ":write");
+            return s;
+          });
+          if (t.destructive) t.stepUp = true;
+        }
+        t.scopes = Array.from(new Set(scopes)).join(" ");
+      });
+      renderMatrixRows();
+      syncChallengeSelect();
+      renderOutputs();
+    }
+
+    function applyPreset(key) {
+      var p = PRESETS[key];
+      if (!p) return;
+      state.preset = key;
+      els.resource.value = p.resource;
+      els.issuer.value = p.issuer;
+      els.acr.value = p.acr;
+      els.maxAge.value = String(p.maxAge);
+      els.heldScopes.value = p.heldScopes;
+      state.tools = p.tools.map(function (t) {
+        return { name: t.name, readOnly: t.readOnly, destructive: t.destructive, stepUp: t.stepUp, scopes: t.scopes };
+      });
+      document.querySelectorAll(".preset-btn").forEach(function (btn) {
+        btn.classList.toggle("active", btn.getAttribute("data-preset") === key);
+      });
+      syncChallengeSelect();
+      if (state.tools.some(function (t) { return t.name === p.challengeTool; })) {
+        els.challengeTool.value = p.challengeTool;
+      }
+      renderMatrixRows();
+      renderOutputs();
+    }
+
+    document.querySelectorAll(".preset-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () { applyPreset(btn.getAttribute("data-preset")); });
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.tab = btn.getAttribute("data-tab");
+        document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.toggle("active", b === btn); });
+        renderOutputs();
+      });
+    });
+
+    [els.resource, els.issuer, els.acr, els.maxAge, els.challengeTool, els.heldScopes].forEach(function (el) {
+      el.addEventListener("input", renderOutputs);
+      el.addEventListener("change", renderOutputs);
+    });
+
+    els.btnAddTool.addEventListener("click", function () {
+      state.tools.push({ name: "custom_action_" + (state.tools.length + 1), readOnly: false, destructive: true, stepUp: false, scopes: "resource:write" });
+      syncChallengeSelect();
+      renderMatrixRows();
+      renderOutputs();
+    });
+
+    els.btnAutofix.addEventListener("click", autoFixMatrix);
+    els.btnInjectWildcard.addEventListener("click", function () {
+      if (state.tools.length) {
+        state.tools[state.tools.length - 1].scopes = "*";
+        state.tools[state.tools.length - 1].stepUp = false;
+        renderMatrixRows();
+        renderOutputs();
+      }
+    });
+    els.btnReset.addEventListener("click", function () { applyPreset(state.preset); });
+    els.btnCopyHdr.addEventListener("click", function () { copyText(els.outHdr.textContent, els.btnCopyHdr, "Copy 403 Header"); });
+    els.btnCopyPrm.addEventListener("click", function () { copyText(els.outPrm.textContent, els.btnCopyPrm, "Copy PRM JSON"); });
+    els.btnCopyCode.addEventListener("click", function () { copyText(els.outCode.textContent, els.btnCopyCode, "Copy Code"); });
+    els.btnCopyCurl.addEventListener("click", function () { copyText(els.outCurl.textContent, els.btnCopyCurl, "Copy curl"); });
+    els.btnCopyMd.addEventListener("click", function () { copyText(buildMarkdown(analyze()), els.btnCopyMd, "Copy Policy MD"); });
+
+    applyPreset("saas_billing");
+  })();
+  </script>
+</body>
+</html>

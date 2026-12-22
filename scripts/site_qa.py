@@ -22,9 +22,9 @@ from pathlib import Path
 BASE_URL = "https://yibai2175-ai.github.io"
 ROOT = Path(__file__).resolve().parent.parent
 
-EXPECTED_HTML_COUNT = 92
-EXPECTED_SITEMAP_COUNT = 94
-EXPECTED_RECIPROCAL_HREFLANG = 32
+EXPECTED_HTML_COUNT = 96
+EXPECTED_SITEMAP_COUNT = 98
+EXPECTED_RECIPROCAL_HREFLANG = 36
 EXPECTED_TOOL_PAGES = 20
 MIN_DEVTO_PNG_COUNT = 44
 EXPECTED_REPORT_PNGS = (
@@ -34,6 +34,9 @@ EXPECTED_REPORT_PNGS = (
     "bench_40_rfc9728_matrix.png",
     "bench_40_failure_modes.png",
     "bench_40_oauth_vs_public.png",
+    "bench_52_rfc9728_matrix.png",
+    "bench_52_failure_modes.png",
+    "bench_52_oauth_vs_public.png",
 )
 
 REDIRECT_STUBS = {
@@ -119,6 +122,10 @@ REPORT_SCRIPT_PAGES = (
     "jp/tools/rfc9728-generator/index.html",
     "jp/tools/claude-cursor-mcp-config-builder/index.html",
     "jp/tools/si-units-latex-checker/index.html",
+    "jp/tools/mcp-security-scanner/index.html",
+    "jp/tools/mcp-schema-diff/index.html",
+    "jp/tools/bibtex-citation-auditor/index.html",
+    "jp/tools/migration-roi-calculator/index.html",
 )
 LOCAL_IMG_RE = re.compile(
     r'<img\b[^>]*\bsrc=["\']((?:https://yibai2175-ai\.github\.io)?/assets/[^"\']+)["\']',

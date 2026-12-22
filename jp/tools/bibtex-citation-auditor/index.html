@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BibTeX引用監査＆ハルシネーションDOIチェッカー | Yibai Studio</title>
+  <meta name="description" content="完全ローカル実行・外部送信ゼロのBibTeX引用監査＆1クリック構文自動修復ツール。LLMハルシネーションDOI、重複キー、必須項目漏れ、未来年、未エスケープ&amp;/%/_、中括弧不均衡、.texの\cite{}未定義を即検出し0-100点採点。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/tools/bibtex-citation-auditor/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/tools/bibtex-citation-auditor/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/tools/bibtex-citation-auditor/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/tools/bibtex-citation-auditor/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="BibTeX引用監査＆ハルシネーションDOIチェッカー（日本語UI）" />
+  <meta property="og:description" content=".bibと.texをブラウザ内だけで照合。偽DOI検出・0-100スコア・1クリック自動修正.bib・Markdownレポート対応。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/tools/bibtex-citation-auditor/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="BibTeX引用監査＆ハルシネーションDOIチェッカー" />
+  <meta name="twitter:description" content="投稿前に偽DOI・重複キー・\cite{}未定義・エスケープ漏れをブラウザ完結で一括チェック。" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "BibTeX引用監査＆ハルシネーションDOIチェッカー",
+  "url": "https://yibai2175-ai.github.io/jp/tools/bibtex-citation-auditor/",
+  "inLanguage": "ja",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Any (client-side web browser)",
+  "browserRequirements": "Requires JavaScript",
+  "isAccessibleForFree": true,
+  "description": "arXiv・論文投稿前に.bib文献リストと.tex原稿を照合し、LLMハルシネーションDOI、重複キー、必須項目漏れ、未エスケープ記号、\\cite{}未定義を検出＆1クリック自動修正する無料ブラウザツール。",
+  "author": {
+    "@type": "Organization",
+    "name": "Yibai Studio",
+    "url": "https://yibai2175-ai.github.io/",
+    "email": "yibai2175@gmail.com"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Yibai Studio x ActionBridge Labs",
+    "url": "https://yibai2175-ai.github.io/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.55; min-height:100vh; overflow-x:clip; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code { font-family:ui-monospace,SFMono-Regular,monospace; font-size:0.92em; color:#bae6fd; }
+    .wrap { max-width:1200px; margin:0 auto; padding:36px 20px 72px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:28px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.12em; color:var(--violet); text-transform:uppercase; }
+    h1 { font-size:clamp(26px,4.2vw,40px); line-height:1.15; margin:8px 0 12px; max-width:900px; color:#fff; }
+    h2 { font-size:20px; margin:0 0 10px; color:#fff; }
+    h3 { font-size:15px; margin:0; color:#fff; }
+    .lead { color:var(--muted); font-size:16px; max-width:820px; margin:0 0 20px; }
+    .privacy-pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; padding:4px 10px; border-radius:999px; background:#06281e; border:1px solid rgba(52,211,153,0.35); color:var(--emerald); margin-bottom:18px; }
+    .tool-layout { display:grid; grid-template-columns:minmax(min(320px, 100%),460px) 1fr; gap:20px; align-items:start; margin-top:10px; }
+    .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:16px; padding:20px; min-width:0; }
+    .panel-sticky { position:sticky; top:18px; }
+    .presets { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+    .preset-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:999px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; transition:border-color 0.15s ease, background 0.15s ease, color 0.15s ease; }
+    .preset-btn:hover { border-color:var(--cyan); color:#fff; }
+    .preset-btn.active { background:#102546; border-color:var(--cyan); color:#fff; }
+    .preset-btn[data-preset="hallucinated-bugs"].active { background:#2e0f1c; border-color:var(--rose); color:#ffe4e6; }
+    .field { margin-bottom:12px; }
+    .field label { display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:700; color:#e2e8f0; margin-bottom:6px; }
+    .field-sub { font-size:11px; font-weight:400; font-family:ui-monospace,SFMono-Regular,monospace; color:var(--muted); }
+    .field-hint { font-size:11.5px; color:var(--muted); margin-top:5px; line-height:1.4; }
+    textarea { width:100%; padding:12px; border-radius:10px; border:1px solid var(--border); background:#030a18; color:#e2e8f0; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; line-height:1.48; outline:none; resize:vertical; transition:border-color 0.15s ease, box-shadow 0.15s ease; }
+    textarea#bib-input { min-height:270px; }
+    textarea#tex-input { min-height:110px; }
+    textarea:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(56,189,248,0.16); }
+    .input-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; }
+    .fix-banner { display:none; margin-top:10px; padding:9px 12px; border-radius:9px; font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; background:#06281e; border:1px solid rgba(52,211,153,0.45); color:var(--emerald); }
+    .fix-banner.visible { display:block; }
+    .outputs { display:grid; gap:16px; min-width:0; }
+    .score-banner { display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:center; background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:14px; padding:18px; }
+    .score-banner.is-pass { border-top:3px solid var(--emerald); }
+    .score-banner.is-warn { border-top:3px solid var(--amber); }
+    .score-banner.is-fail { border-top:3px solid var(--rose); }
+    .score-ring { width:88px; height:88px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#030a18; position:relative; flex-shrink:0; border:5px solid var(--emerald); }
+    .score-ring.warn { border-color:var(--amber); }
+    .score-ring.fail { border-color:var(--rose); }
+    .score-num { font-size:26px; font-weight:800; line-height:1; color:#fff; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .score-denom { font-size:10.5px; color:var(--muted); font-family:ui-monospace,SFMono-Regular,monospace; margin-top:2px; }
+    .verdict-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:6px; }
+    .verdict-badge { font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; font-weight:800; padding:3px 10px; border-radius:999px; letter-spacing:0.06em; }
+    .verdict-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.45); }
+    .verdict-warn { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.45); }
+    .verdict-fail { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.55); }
+    .sev-grid { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+    .sev-pill { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 9px; border-radius:8px; border:1px solid var(--border); background:#030a18; color:#cbd5e1; }
+    .sev-pill strong { color:#fff; }
+    .sev-crit { border-color:rgba(251,113,133,0.5); color:#fecdd3; }
+    .sev-warn { border-color:rgba(245,158,11,0.45); color:#fde68a; }
+    .sev-info { border-color:rgba(56,189,248,0.4); color:#bae6fd; }
+    .out-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; min-width:0; }
+    .out-card-accent { border-top:3px solid var(--cyan); }
+    .out-card-emerald { border-top:3px solid var(--emerald); }
+    .out-card-violet { border-top:3px solid var(--violet); }
+    .out-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+    .out-meta { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; color:var(--muted); }
+    .filter-row { display:flex; flex-wrap:wrap; gap:6px; }
+    .filter-btn { background:#030a18; border:1px solid var(--border); color:#cbd5e1; border-radius:999px; padding:4px 10px; font-size:11.5px; font-weight:700; cursor:pointer; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .filter-btn:hover { border-color:var(--cyan); color:#fff; }
+    .filter-btn.active { background:#102546; border-color:var(--cyan); color:#fff; }
+    .findings-list { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+    .finding-item { padding:11px 13px; border-radius:10px; background:#030a18; border:1px solid var(--border); border-left:4px solid var(--cyan); display:grid; gap:3px; }
+    .finding-item.sev-critical { border-left-color:var(--rose); background:#170a14; }
+    .finding-item.sev-warning { border-left-color:var(--amber); background:#171207; }
+    .finding-item.sev-info { border-left-color:var(--cyan); }
+    .finding-item.sev-clean { border-left-color:var(--emerald); background:#06281e; border-color:rgba(52,211,153,0.35); color:#a7f3d0; }
+    .finding-top { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .badge { display:inline-block; font-family:ui-monospace,SFMono-Regular,monospace; font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:6px; white-space:nowrap; }
+    .badge-critical { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.45); }
+    .badge-warning { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.45); }
+    .badge-info { background:#0d223f; color:var(--cyan); border:1px solid rgba(56,189,248,0.4); }
+    .badge-cat { background:#1e1640; color:#ddd6fe; border:1px solid rgba(167,139,250,0.4); }
+    .finding-key { font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; color:#e2e8f0; font-weight:700; overflow-wrap:anywhere; }
+    .finding-code { font-family:ui-monospace,SFMono-Regular,monospace; font-size:10.5px; color:#93c5fd; margin-left:auto; }
+    .finding-msg { font-size:13px; color:#cbd5e1; overflow-wrap:anywhere; }
+    .finding-detail { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; color:#94a3b8; overflow-wrap:anywhere; }
+    .changes-list { list-style:none; margin:0 0 12px; padding:0; display:grid; gap:6px; font-size:12px; color:#cbd5e1; }
+    .changes-list li { padding:6px 10px; background:#030a18; border:1px solid var(--border); border-radius:8px; overflow-wrap:anywhere; }
+    .changes-list li.is-clean { border-color:rgba(52,211,153,0.35); color:#a7f3d0; background:#06281e; }
+    .code-box { margin:0; background:#030a18; border:1px solid var(--border); border-radius:10px; padding:14px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; line-height:1.48; color:#bae6fd; white-space:pre-wrap; word-break:break-word; max-height:320px; overflow-y:auto; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 13px; border-radius:9px; font-weight:700; font-size:12.5px; border:1px solid var(--border); color:#fff; background:var(--panel-alt); cursor:pointer; font-family:inherit; text-decoration:none; transition:border-color 0.15s ease, background 0.15s ease; }
+    .btn:hover:not(:disabled) { text-decoration:none; border-color:var(--cyan); }
+    .btn:disabled { opacity:0.45; cursor:not-allowed; }
+    .btn-lg { padding:11px 18px; font-size:14px; border-radius:10px; }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-primary:hover:not(:disabled) { background:#7dd3fc; border-color:#7dd3fc; }
+    .btn-emerald { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-emerald:hover:not(:disabled) { background:#6ee7b7; border-color:#6ee7b7; }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-amber:hover:not(:disabled) { background:#fbbf24; border-color:#fbbf24; }
+    .btn-violet { background:var(--violet); color:#050814; border-color:var(--violet); }
+    .btn-violet:hover:not(:disabled) { background:#c4b5fd; border-color:#c4b5fd; }
+    .btn-copied { background:#06281e; border-color:var(--emerald); color:var(--emerald); }
+    .cta-band { margin-top:34px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+    .cta-card { background:linear-gradient(160deg,#12203f 0%,#0b152a 100%); border:1px solid var(--border); border-radius:16px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; }
+    .cta-card-featured { border-color:rgba(245,158,11,0.65); }
+    .cta-card p { color:var(--muted); font-size:14px; margin:6px 0 14px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-violet { background:#1e1640; color:var(--violet); }
+    .price { font-weight:800; color:#fff; font-size:22px; margin:2px 0 4px; }
+    .price span { color:var(--amber); font-size:13px; font-weight:600; }
+    .cta-btns { display:flex; flex-wrap:wrap; gap:10px; }
+    .faq-section { margin-top:34px; background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:24px; }
+    .faq-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:14px; }
+    .faq-item { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:14px 16px; }
+    .faq-item h3 { font-size:14px; color:#f8fafc; margin:0 0 6px; }
+    .faq-item p { font-size:13px; color:var(--muted); margin:0; line-height:1.5; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:960px) {
+      .tool-layout { grid-template-columns:1fr; }
+      .panel-sticky { position:static; }
+      .cta-band { grid-template-columns:1fr; }
+    }
+    @media (max-width:600px) {
+      .wrap { padding:24px 14px 56px; }
+      .panel, .out-card, .cta-card, .score-banner, .faq-section { padding:14px; }
+      .score-banner { grid-template-columns:1fr; }
+      .score-ring { width:100%; height:64px; border-radius:14px; flex-direction:row; gap:8px; }
+      .faq-grid { grid-template-columns:1fr; }
+      .code-box { font-size:11.5px; padding:10px; }
+      .btn-lg { width:100%; }
+      .finding-code { margin-left:0; }
+    }
+  
+    html, body { max-width:100%; overflow-x:clip; }
+    .booth-note { margin-top:20px; background:#081a30; border:1px solid rgba(56,189,248,0.38); border-left:4px solid var(--cyan); border-radius:12px; padding:14px 16px; font-size:13.5px; color:#e0f2fe; overflow-wrap:anywhere; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
+      <nav aria-label="主要ナビゲーション">
+        <a href="/jp/">JPハブ</a>
+        <a href="/jp/tools/">日本語ツール9種</a>
+        <a href="/jp/tools/si-units-latex-checker/">SI単位修復</a>
+        <a href="/jp/arxiv-latex-preflight/">arXiv検査</a>
+        <a href="/tools/bibtex-citation-auditor/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / <a href="/jp/tools/">無料ツール</a> / BibTeX引用監査</div>
+
+    <section>
+      <div class="kicker">arXiv・査読投稿前チェック · ハルシネーションDOI検出 · 1クリック自動修復</div>
+      <h1>BibTeX引用監査＆ハルシネーションDOIチェッカー</h1>
+      <p class="lead">
+        LLM生成の偽DOI、重複キー、必須項目漏れ、未来年、未エスケープの<code>&amp;</code>/<code>%</code>/<code>_</code>、不正な著者リスト、中括弧不均衡、<code>.tex</code>内の未定義<code>\cite{}</code>キーを投稿前に一括検証・自動修復できます。
+      </p>
+      <div class="privacy-pill">100%ブラウザ内実行 · バックエンド保存ゼロ · 未発表原稿の外部送信ゼロ</div>
+    </section>
+
+    <main class="tool-layout">
+      <section class="panel panel-sticky" aria-label="BibTeXおよびLaTeX入力">
+        <h2>文献リスト入力</h2>
+        <div class="presets" role="group" aria-label="サンプルプリセット">
+          <button type="button" class="preset-btn active" data-preset="clean-paper">クリーンな論文</button>
+          <button type="button" class="preset-btn" data-preset="hallucinated-bugs">偽DOI＆構文バグ例</button>
+        </div>
+
+        <div class="field">
+          <label for="bib-input">
+            <span>BibTeX文献ファイル（<code>.bib</code>）</span>
+            <span class="field-sub" id="bib-entry-badge">0 件</span>
+          </label>
+          <textarea id="bib-input" spellcheck="false" autocomplete="off" aria-label="BibTeXファイル内容"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="tex-input">
+            <span>任意：LaTeX本文スニペット（<code>.tex</code>）</span>
+            <span class="field-sub" id="tex-cite-badge">0 citeキー</span>
+          </label>
+          <textarea id="tex-input" spellcheck="false" autocomplete="off" aria-label="cite照合用LaTeXスニペット" placeholder="任意：\cite{key1,key2} や \citep{...} を含むLaTeX本文を貼り付け"></textarea>
+          <div class="field-hint">未定義<code>\cite{}</code>キーをCRITICAL、未引用<code>.bib</code>項目をINFOとして検出します（<code>%</code>コメントは除外）。</div>
+        </div>
+
+        <div class="input-actions">
+          <button type="button" id="btn-audit" class="btn btn-primary">監査を実行</button>
+          <button type="button" id="btn-autofix" class="btn btn-emerald">自動修復を適用</button>
+          <button type="button" id="btn-undo" class="btn" disabled>元に戻す</button>
+          <button type="button" id="btn-clear" class="btn">クリア</button>
+        </div>
+        <div id="fix-banner" class="fix-banner" role="status"></div>
+      </section>
+
+      <section class="outputs" aria-label="BibTeX監査結果">
+        <div id="score-banner" class="score-banner is-pass" aria-live="polite">
+          <div id="score-ring" class="score-ring">
+            <span id="score-num" class="score-num">100</span>
+            <span class="score-denom">/100</span>
+          </div>
+          <div>
+            <div class="verdict-row">
+              <span id="verdict-badge" class="verdict-badge verdict-pass">PASS</span>
+              <span id="verdict-summary" style="font-size:14.5px;font-weight:700;color:#fff;">文献リストのチェックに合格しました</span>
+            </div>
+            <div id="scan-stats" class="out-meta">解析完了: 0件 · \cite{}キー 0個照合</div>
+            <div class="sev-grid">
+              <span class="sev-pill sev-crit">Critical: <strong id="count-critical">0</strong></span>
+              <span class="sev-pill sev-warn">Warning: <strong id="count-warning">0</strong></span>
+              <span class="sev-pill sev-info">Info: <strong id="count-info">0</strong></span>
+              <span class="sev-pill">文献数: <strong id="count-entries">0</strong></span>
+              <span class="sev-pill">修復候補: <strong id="count-fixes">0</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <article class="out-card out-card-accent">
+          <div class="out-head">
+            <div>
+              <h3>1. カテゴリ別 検出結果</h3>
+              <div class="out-meta">100点満点減点方式 · PASS 85点以上かつCritical 0 · WARN 60–84点 · FAIL 60点未満またはCritical有</div>
+            </div>
+            <div class="filter-row" role="group" aria-label="検出結果フィルタ">
+              <button type="button" class="filter-btn active" data-filter="all">すべて</button>
+              <button type="button" class="filter-btn" data-filter="critical">Critical</button>
+              <button type="button" class="filter-btn" data-filter="warning">Warning</button>
+              <button type="button" class="filter-btn" data-filter="info">Info</button>
+              <button type="button" class="filter-btn" data-filter="cross-ref">相互参照</button>
+            </div>
+          </div>
+          <ul id="findings-list" class="findings-list"></ul>
+        </article>
+
+        <article class="out-card out-card-emerald">
+          <div class="out-head">
+            <div>
+              <h3>2. 自動修復済み <code>.bib</code> プレビュー</h3>
+              <div class="out-meta" id="autofix-meta">自動修正不要 — 構文はクリーンです</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="btn-copy-bib" class="btn btn-emerald">修復済.bibコピー</button>
+              <button type="button" id="btn-download-bib" class="btn">.bib保存</button>
+            </div>
+          </div>
+          <ul id="changes-list" class="changes-list"></ul>
+          <pre id="bib-preview" class="code-box"></pre>
+        </article>
+
+        <article class="out-card out-card-violet">
+          <div class="out-head">
+            <div>
+              <h3>3. Markdown監査レポート</h3>
+              <div class="out-meta">PRレビュー・指導教員確認・投稿ログにそのまま利用可能</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="btn-copy-md" class="btn btn-primary">Markdownコピー</button>
+              <button type="button" id="btn-download-md" class="btn">.md保存</button>
+              <button type="button" id="btn-download-json" class="btn">.json保存</button>
+            </div>
+          </div>
+          <pre id="md-preview" class="code-box"></pre>
+        </article>
+      </section>
+    </main>
+
+    
+    <div class="booth-note">
+      <strong>日本円目安・BOOTH案内（国内チーム向け）：</strong>
+      GumroadはUSD即時決済に対応しています —
+      <a href="https://yibai4.gumroad.com/l/wzhtph">Pack 06</a>（<code>$19 w/ MCP19</code>・通常<code>$29</code>）、
+      <a href="https://yibai4.gumroad.com/l/tzjabr">48h移行スプリント</a>（<code>$149</code>）、
+      <a href="https://yibai4.gumroad.com/l/hrtmnw">All-Accessバンドル</a>（<code>$45 w/ BUNDLE45</code>・通常<code>$59</code>）、
+      <a href="https://yibai4.gumroad.com/l/lekie">Pack 02</a>（<code>$24</code>）、
+      <a href="https://yibai4.gumroad.com/l/evgdqu">Pack 04</a>（<code>$14 w/ CALC14</code>・通常<code>$19</code>）。
+      BOOTH円建て展開（<strong>¥2,980〜¥59,800</strong>）の請求書・見積相談は <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> までお気軽にご連絡ください。
+    </div>
+
+
+    <section class="cta-band" aria-label="関連CLIと物理研究キット">
+      <div class="cta-card">
+        <div>
+          <span class="tag tag-emerald">OSS CLI · MIT</span>
+          <h2>CIで <code>bibtex-citation-auditor</code> を実行</h2>
+          <div class="price">¥0 <span>GitHub · Python 3.10+</span></div>
+          <p>依存ゼロのPython CLI＆GitHub Action。<code>--tex</code>照合と<code>--autofix</code>でarXiv投稿前の引用事故を防止します。</p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-emerald" href="https://github.com/yibai2175-ai/bibtex-citation-auditor">GitHubリポジトリを見る →</a>
+        </div>
+      </div>
+
+      <div class="cta-card">
+        <div>
+          <span class="tag tag-violet">PACK 02 · 8 SymPy検証スイート</span>
+          <h2>AI物理レフェリー＆SymPyキット</h2>
+          <div class="price">$24 <span>Pack 02（BOOTH目安 ¥3,680）</span></div>
+          <p>8種のSymPy記号計算検証スイート＋9項目LaTeXレフェリー＆10項目arXiv投稿前チェッカーをオフライン同梱。</p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-violet" href="https://yibai4.gumroad.com/l/lekie">Pack 02を入手 →</a>
+        </div>
+      </div>
+
+      <div class="cta-card cta-card-featured">
+        <div>
+          <span class="tag tag-amber">ALL-ACCESS BUNDLE · 最得セット</span>
+          <h2>All-Access メガバンドル</h2>
+          <div class="price">$45 <span>コード BUNDLE45（通常 $59 / BOOTH目安 ¥6,800）</span></div>
+          <p>Pack 01〜06（STEM教材・SymPy・物理シミュレーター・MCP OAuth 2.1テンプレート集）をまとめて収録。</p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">バンドルを見る →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq-section" aria-label="よくある質問">
+      <h2>よくある質問（FAQ）</h2>
+      <div class="faq-grid">
+        <div class="faq-item">
+          <h3>オフラインでどうやって偽DOIを判定しますか？</h3>
+          <p><code>10.XXXX/suffix</code>の正規形式、プレースホルダ接頭辞（<code>10.1234/</code>・<code>10.0000/</code>・<code>10.9999/</code>）、ダミー語（<code>example</code>・<code>xxx</code>・<code>fake</code>・<code>todo</code>）や連続桁パターンを検出します。投稿前には<code>doi.org</code>での実在確認も推奨します。</p>
+        </div>
+        <div class="faq-item">
+          <h3>対応している<code>\cite</code>コマンドは？</h3>
+          <p><code>\cite</code>・<code>\citep</code>・<code>\citet</code>・<code>\citeauthor</code>・<code>\citeyear</code>・<code>\citealp</code>・<code>\citealt</code>・<code>\nocite</code>に対応しています。</p>
+        </div>
+        <div class="faq-item">
+          <h3>自動修復は何を安全に修正しますか？</h3>
+          <p>テキスト項目内の未エスケープ<code>&amp;</code>/<code>%</code>/<code>_</code>の修正（数式・URL除く）、<code>https://doi.org/</code>接頭辞の削除、著者欄の余分な<code>and</code>整理、連続空白の正規化を行います。</p>
+        </div>
+        <div class="faq-item">
+          <h3>未発表論文や<code>.bib</code>は送信されますか？</h3>
+          <p>いいえ。解析・採点・自動修復・ダウンロードまですべてブラウザ内だけで完結し、外部サーバーへの送信は一切ありません。</p>
+        </div>
+      </div>
+    </section>
+
+    <div id="copy-live" class="sr-only" aria-live="polite"></div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>連絡先: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/jp/tools/">日本語ツール9種</a> · <a href="/tools/bibtex-citation-auditor/" hreflang="en" lang="en">English Version</a></span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var MAX_YEAR = 2026;
+      var MIN_YEAR = 1600;
+
+      var PRESETS = {
+        "clean-paper": {
+          bib: [
+            "@article{vaswani2017attention,",
+            "  author  = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and Uszkoreit, Jakob},",
+            "  title   = {Attention Is All You Need},",
+            "  journal = {Advances in Neural Information Processing Systems},",
+            "  volume  = {30},",
+            "  year    = {2017},",
+            "  url     = {https://arxiv.org/abs/1706.03762}",
+            "}",
+            "",
+            "@article{feynman1948space,",
+            "  author  = {Feynman, Richard P.},",
+            "  title   = {Space-Time Approach to Non-Relativistic Quantum Mechanics},",
+            "  journal = {Reviews of Modern Physics},",
+            "  volume  = {20},",
+            "  pages   = {367--387},",
+            "  year    = {1948},",
+            "  doi     = {10.1103/RevModPhys.20.367}",
+            "}",
+            "",
+            "@book{griffiths2018quantum,",
+            "  author    = {Griffiths, David J. and Schroeter, Darrell F.},",
+            "  title     = {Introduction to Quantum Mechanics},",
+            "  publisher = {Cambridge University Press},",
+            "  year      = {2018},",
+            "  doi       = {10.1017/9781316995433}",
+            "}"
+          ].join("\n"),
+          tex: [
+            "% Sample physics + ML paper excerpt",
+            "Path-integral formulations follow \\citet{feynman1948space} and modern",
+            "pedagogical treatments \\citep{griffiths2018quantum}. Sequence models",
+            "leverage self-attention \\cite{vaswani2017attention}.",
+            "% \\cite{commented_out_key} should be ignored"
+          ].join("\n")
+        },
+        "hallucinated-bugs": {
+          bib: [
+            "@article{smith2029quantum,",
+            "  author  = {Smith, J., Jones, A., Lee, K., Patel, R. and},",
+            "  title   = {Quantum Error Correction & 99% Fidelity in lab_run_3},",
+            "  journal = {Journal of Fake & Unverified Physics},",
+            "  year    = {2029},",
+            "  doi     = {https://doi.org/10.1234/example.999999}",
+            "}",
+            "",
+            "@inproceedings{smith2029quantum,",
+            "  author = {Doe, Jane},",
+            "  title  = {Duplicate Key Missing Booktitle and Year},",
+            "  doi    = {not-a-valid-doi}",
+            "}",
+            "",
+            "@article{orphan2024noise,",
+            "  author  = {Chen, Wei and Brown, Emily},",
+            "  title   = {Thermal Noise Floor at 100% Gain},",
+            "  journal = {Applied Optics Letters},",
+            "  year    = {2024},",
+            "  doi     = {10.0000/placeholder.xxx}",
+            "}",
+            "",
+            "@misc{brokenbrace2025,",
+            "  author = {Kim, Min},",
+            "  title  = {Unbalanced brace example {missing close},",
+            "  year   = {2025}",
+            "}"
+          ].join("\n"),
+          tex: [
+            "We compare against \\cite{smith2029quantum} and \\citep{ghost_llm_ref2025,brokenbrace2025}.",
+            "% Ignored comment: \\cite{should_not_trigger}"
+          ].join("\n")
+        }
+      };
+
+      var SKIP_TYPES = { comment: true, preamble: true, string: true };
+      var REQUIRED_FIELDS = {
+        article: ["author", "title", "journal", "year"],
+        inproceedings: ["author", "title", "booktitle", "year"],
+        conference: ["author", "title", "booktitle", "year"],
+        book: ["author", "title", "publisher", "year"],
+        phdthesis: ["author", "title", "school", "year"],
+        mastersthesis: ["author", "title", "school", "year"],
+        misc: ["author", "title", "year"]
+      };
+      var TEXT_FIELDS = { title: true, booktitle: true, journal: true, abstract: true };
+
+      function countLine(text, index) {
+        var line = 1;
+        for (var i = 0; i < index && i < text.length; i++) {
+          if (text.charCodeAt(i) === 10) line++;
+        }
+        return line;
+      }
+
+      function stripOuterDelims(raw) {
+        var s = raw.trim();
+        if (s.length >= 2 && s[0] === "{" && s[s.length - 1] === "}") {
+          return { inner: s.slice(1, -1), delim: "brace" };
+        }
+        if (s.length >= 2 && s[0] === "\"" && s[s.length - 1] === "\"") {
+          return { inner: s.slice(1, -1), delim: "quote" };
+        }
+        return { inner: s, delim: "bare" };
+      }
+
+      function parseBibtex(input) {
+        var entries = [];
+        var structuralErrors = [];
+        var i = 0;
+        var n = input.length;
+
+        while (i < n) {
+          var at = input.indexOf("@", i);
+          if (at === -1) break;
+          var startLine = countLine(input, at);
+          var j = at + 1;
+          while (j < n && /[A-Za-z]/.test(input[j])) j++;
+          var type = input.slice(at + 1, j).toLowerCase();
+          while (j < n && /\s/.test(input[j])) j++;
+          if (!type || (input[j] !== "{" && input[j] !== "(")) {
+            i = at + 1;
+            continue;
+          }
+          var openChar = input[j];
+          var closeChar = openChar === "{" ? "}" : ")";
+          var depth = 1;
+          var k = j + 1;
+          var inQuote = false;
+          while (k < n && depth > 0) {
+            var ch = input[k];
+            if (ch === "\\" && k + 1 < n) {
+              k += 2;
+              continue;
+            }
+            if (ch === "\"" && openChar === "{" && depth === 1) {
+              inQuote = !inQuote;
+            } else if (!inQuote) {
+              if (ch === openChar) depth++;
+              else if (ch === closeChar) depth--;
+            }
+            k++;
+          }
+          var body = input.slice(j + 1, depth === 0 ? k - 1 : n);
+          var unbalanced = depth !== 0;
+
+          if (SKIP_TYPES[type]) {
+            i = k;
+            continue;
+          }
+
+          var comma = body.indexOf(",");
+          var key = "";
+          var fieldsBody = "";
+          if (comma !== -1) {
+            key = body.slice(0, comma).trim();
+            fieldsBody = body.slice(comma + 1);
+          } else {
+            key = body.trim();
+          }
+
+          if (unbalanced) {
+            structuralErrors.push({
+              key: key || "(unknown)",
+              line: startLine,
+              message: "Unbalanced braces detected in @" + type + "{" + (key || "?") + "}.",
+              detail: "Missing closing \"" + closeChar + "\" before end of file (depth=" + depth + ")."
+            });
+          }
+
+          // Parse key = value pairs inside fieldsBody
+          var fields = {};
+          var p = 0;
+          var m = fieldsBody.length;
+          while (p < m) {
+            while (p < m && /[\s,]/.test(fieldsBody[p])) p++;
+            if (p >= m) break;
+            var fnStart = p;
+            while (p < m && /[A-Za-z0-9_:-]/.test(fieldsBody[p])) p++;
+            var fieldName = fieldsBody.slice(fnStart, p).toLowerCase();
+            while (p < m && /\s/.test(fieldsBody[p])) p++;
+            if (!fieldName || fieldsBody[p] !== "=") {
+              var nextComma = fieldsBody.indexOf(",", p);
+              if (nextComma === -1) break;
+              p = nextComma + 1;
+              continue;
+            }
+            p++; // skip '='
+            while (p < m && /\s/.test(fieldsBody[p])) p++;
+            var valStart = p;
+            if (fieldsBody[p] === "{") {
+              var fd = 1;
+              p++;
+              while (p < m && fd > 0) {
+                if (fieldsBody[p] === "\\" && p + 1 < m) { p += 2; continue; }
+                if (fieldsBody[p] === "{") fd++;
+                else if (fieldsBody[p] === "}") fd--;
+                p++;
+              }
+              if (fd !== 0 && !unbalanced) {
+                structuralErrors.push({
+                  key: key || "(unknown)",
+                  line: startLine,
+                  message: "Unbalanced braces in field \"" + fieldName + "\".",
+                  detail: "Entry @" + type + "{" + key + "} field did not close."
+                });
+              }
+            } else if (fieldsBody[p] === "\"") {
+              p++;
+              var qd = 0;
+              while (p < m) {
+                if (fieldsBody[p] === "\\" && p + 1 < m) { p += 2; continue; }
+                if (fieldsBody[p] === "{") qd++;
+                else if (fieldsBody[p] === "}" && qd > 0) qd--;
+                else if (fieldsBody[p] === "\"" && qd === 0) { p++; break; }
+                p++;
+              }
+            } else {
+              while (p < m && fieldsBody[p] !== "," && fieldsBody[p] !== "\n") p++;
+            }
+            var rawVal = fieldsBody.slice(valStart, p).trim();
+            var stripped = stripOuterDelims(rawVal);
+            fields[fieldName] = stripped.inner.trim();
+          }
+
+          entries.push({
+            type: type,
+            key: key,
+            line: startLine,
+            fields: fields,
+            unbalanced: unbalanced
+          });
+          i = k;
+        }
+
+        return { entries: entries, structuralErrors: structuralErrors };
+      }
+
+      function stripTexComments(tex) {
+        return tex.split(/\r?\n/).map(function (line) {
+          var out = "";
+          for (var i = 0; i < line.length; i++) {
+            if (line[i] === "\\" && i + 1 < line.length) {
+              out += line[i] + line[i + 1];
+              i++;
+              continue;
+            }
+            if (line[i] === "%") break;
+            out += line[i];
+          }
+          return out;
+        }).join("\n");
+      }
+
+      function extractCiteKeys(texText) {
+        if (!texText || !texText.trim()) return [];
+        var clean = stripTexComments(texText);
+        var re = /\\(?:cite|citep|citet|citeauthor|citeyear|citealp|citealt|nocite)\*?(?:\[[^\]]*\]){0,2}\{([^}]+)\}/g;
+        var keys = [];
+        var seen = Object.create(null);
+        var match;
+        while ((match = re.exec(clean)) !== null) {
+          var parts = match[1].split(",");
+          for (var i = 0; i < parts.length; i++) {
+            var k = parts[i].trim();
+            if (k && k !== "*" && !seen[k]) {
+              seen[k] = true;
+              keys.push(k);
+            }
+          }
+        }
+        return keys;
+      }
+
+      function findUnescapedSpecials(text) {
+        var hits = [];
+        var inMath = false;
+        for (var i = 0; i < text.length; i++) {
+          var ch = text[i];
+          if (ch === "\\" && i + 1 < text.length) {
+            if (text.slice(i, i + 5) === "\\url{" || text.slice(i, i + 6) === "\\href{") {
+              var braceStart = text.indexOf("{", i);
+              var depth = 1;
+              var q = braceStart + 1;
+              while (q < text.length && depth > 0) {
+                if (text[q] === "{") depth++;
+                else if (text[q] === "}") depth--;
+                q++;
+              }
+              i = q - 1;
+              continue;
+            }
+            i++;
+            continue;
+          }
+          if (ch === "$") {
+            inMath = !inMath;
+            continue;
+          }
+          if (!inMath && (ch === "&" || ch === "%" || ch === "_")) {
+            hits.push(ch);
+          }
+        }
+        return Array.from(new Set(hits));
+      }
+
+      function escapeSpecialsInText(text) {
+        var out = "";
+        var changed = 0;
+        var inMath = false;
+        for (var i = 0; i < text.length; i++) {
+          var ch = text[i];
+          if (ch === "\\" && i + 1 < text.length) {
+            if (text.slice(i, i + 5) === "\\url{" || text.slice(i, i + 6) === "\\href{") {
+              var braceStart = text.indexOf("{", i);
+              var depth = 1;
+              var q = braceStart + 1;
+              while (q < text.length && depth > 0) {
+                if (text[q] === "{") depth++;
+                else if (text[q] === "}") depth--;
+                q++;
+              }
+              out += text.slice(i, q);
+              i = q - 1;
+              continue;
+            }
+            out += ch + text[i + 1];
+            i++;
+            continue;
+          }
+          if (ch === "$") {
+            inMath = !inMath;
+            out += ch;
+            continue;
+          }
+          if (!inMath && (ch === "&" || ch === "%" || ch === "_")) {
+            out += "\\" + ch;
+            changed++;
+            continue;
+          }
+          out += ch;
+        }
+        return { text: out, changed: changed };
+      }
+
+      function checkSuspiciousDoi(rawDoi) {
+        var normalized = rawDoi.trim().replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, "").replace(/^doi:\s*/i, "");
+        if (!/^10\.\d{4,9}\/\S+$/.test(normalized)) {
+          return { bad: true, reason: "Malformed DOI syntax (expected 10.XXXX/suffix)." };
+        }
+        if (/^10\.(1234|0000|9999)\//i.test(normalized)) {
+          return { bad: true, reason: "Known placeholder/hallucinated DOI prefix (" + normalized.split("/")[0] + "/)." };
+        }
+        if (/(?:example|placeholder|fake|dummy|\bxxx\b|\btodo\b|\btbd\b)/i.test(normalized)) {
+          return { bad: true, reason: "Placeholder keyword detected in DOI." };
+        }
+        if (/(\d)\1{4,}|123456/.test(normalized.split("/").slice(1).join("/"))) {
+          return { bad: true, reason: "Suspicious repeated/sequential dummy digits in DOI suffix." };
+        }
+        return { bad: false, normalized: normalized };
+      }
+
+      function auditBibtex(bibText, texText) {
+        var parsed = parseBibtex(bibText || "");
+        var entries = parsed.entries;
+        var findings = [];
+        var penalty = 0;
+
+        parsed.structuralErrors.forEach(function (err) {
+          penalty += 20;
+          findings.push({
+            severity: "critical",
+            category: "syntax",
+            code: "UNBALANCED_BRACES",
+            key: err.key,
+            line: err.line,
+            message: err.message,
+            detail: err.detail
+          });
+        });
+
+        var seenKeys = Object.create(null);
+        var bibKeySet = Object.create(null);
+
+        entries.forEach(function (entry) {
+          var key = entry.key || "(missing-key)";
+          if (!entry.key) {
+            penalty += 15;
+            findings.push({
+              severity: "critical",
+              category: "syntax",
+              code: "MISSING_KEY",
+              key: key,
+              line: entry.line,
+              message: "Entry @" + entry.type + " is missing a citation key.",
+              detail: "Add a unique alphanumeric key after the opening brace."
+            });
+          } else if (seenKeys[entry.key]) {
+            penalty += 15;
+            findings.push({
+              severity: "critical",
+              category: "structure",
+              code: "DUPLICATE_KEY",
+              key: entry.key,
+              line: entry.line,
+              message: "Duplicate citation key \"" + entry.key + "\".",
+              detail: "Previously declared on line " + seenKeys[entry.key] + "."
+            });
+          } else {
+            seenKeys[entry.key] = entry.line;
+            bibKeySet[entry.key] = true;
+          }
+
+          // Required fields
+          var req = REQUIRED_FIELDS[entry.type] || ["author", "title", "year"];
+          req.forEach(function (rf) {
+            if (!entry.fields[rf] || !entry.fields[rf].trim()) {
+              penalty += 8;
+              findings.push({
+                severity: "warning",
+                category: "completeness",
+                code: "MISSING_REQUIRED_FIELD",
+                key: key,
+                line: entry.line,
+                message: "Missing required field \"" + rf + "\" for @" + entry.type + ".",
+                detail: "Standard BibTeX/arXiv styles expect \"" + rf + "\"."
+              });
+            }
+          });
+
+          // Identifier recommendation
+          if (!entry.fields.doi && !entry.fields.eprint && !entry.fields.url) {
+            penalty += 3;
+            findings.push({
+              severity: "info",
+              category: "completeness",
+              code: "MISSING_IDENTIFIER",
+              key: key,
+              line: entry.line,
+              message: "No doi, eprint, or url field provided.",
+              detail: "Adding a DOI or arXiv eprint improves verifiability."
+            });
+          }
+
+          // DOI validation
+          if (entry.fields.doi) {
+            var doiCheck = checkSuspiciousDoi(entry.fields.doi);
+            if (doiCheck.bad) {
+              penalty += 18;
+              findings.push({
+                severity: "critical",
+                category: "doi",
+                code: "SUSPICIOUS_DOI",
+                key: key,
+                line: entry.line,
+                message: "Suspicious or hallucinated DOI detected.",
+                detail: doiCheck.reason + " Value: \"" + entry.fields.doi + "\""
+              });
+            } else if (/^https?:\/\/|^doi:/i.test(entry.fields.doi)) {
+              penalty += 2;
+              findings.push({
+                severity: "info",
+                category: "doi",
+                code: "DOI_URL_PREFIX",
+                key: key,
+                line: entry.line,
+                message: "DOI contains URL/label prefix.",
+                detail: "Auto-fix normalizes \"" + entry.fields.doi + "\" -> \"" + doiCheck.normalized + "\"."
+              });
+            }
+          }
+
+          // Year validation
+          if (entry.fields.year) {
+            var yearRaw = entry.fields.year.trim();
+            var yearNum = /^\d{4}$/.test(yearRaw) ? parseInt(yearRaw, 10) : NaN;
+            if (isNaN(yearNum)) {
+              penalty += 10;
+              findings.push({
+                severity: "critical",
+                category: "metadata",
+                code: "INVALID_YEAR",
+                key: key,
+                line: entry.line,
+                message: "Non-numeric year value \"" + yearRaw + "\".",
+                detail: "Expected a 4-digit publication year."
+              });
+            } else if (yearNum > MAX_YEAR) {
+              penalty += 12;
+              findings.push({
+                severity: "critical",
+                category: "metadata",
+                code: "FUTURE_YEAR",
+                key: key,
+                line: entry.line,
+                message: "Future publication year " + yearNum + " (> " + MAX_YEAR + ").",
+                detail: "Common sign of an LLM-hallucinated citation."
+              });
+            } else if (yearNum < MIN_YEAR) {
+              penalty += 12;
+              findings.push({
+                severity: "critical",
+                category: "metadata",
+                code: "IMPLAUSIBLE_YEAR",
+                key: key,
+                line: entry.line,
+                message: "Implausible publication year " + yearNum + " (< " + MIN_YEAR + ").",
+                detail: "Verify source publication date."
+              });
+            }
+          }
+
+          // Author separator check
+          if (entry.fields.author) {
+            var auth = entry.fields.author.trim();
+            var commaCount = (auth.match(/,/g) || []).length;
+            var hasAnd = /\band\b/i.test(auth);
+            if (/\band\s*$/i.test(auth) || /^\s*and\b/i.test(auth) || /\band\s+and\b/i.test(auth)) {
+              penalty += 6;
+              findings.push({
+                severity: "warning",
+                category: "syntax",
+                code: "INVALID_AUTHOR_SEPARATOR",
+                key: key,
+                line: entry.line,
+                message: "Stray leading, trailing, or duplicated \"and\" in author field.",
+                detail: "Author: \"" + auth.slice(0, 80) + "\""
+              });
+            } else if (commaCount >= 3 && !hasAnd) {
+              penalty += 6;
+              findings.push({
+                severity: "warning",
+                category: "syntax",
+                code: "SUSPICIOUS_AUTHOR_LIST",
+                key: key,
+                line: entry.line,
+                message: "Author list has " + commaCount + " commas with no \"and\" separator.",
+                detail: "BibTeX requires \"and\" between authors, e.g. \"Smith, J. and Jones, A.\"."
+              });
+            } else if (auth.indexOf(";") !== -1) {
+              penalty += 6;
+              findings.push({
+                severity: "warning",
+                category: "syntax",
+                code: "SEMICOLON_AUTHOR_LIST",
+                key: key,
+                line: entry.line,
+                message: "Semicolon used inside author field.",
+                detail: "Replace \";\" with \" and \" for BibTeX compatibility."
+              });
+            }
+          }
+
+          // Unescaped LaTeX specials
+          Object.keys(TEXT_FIELDS).forEach(function (tf) {
+            if (!entry.fields[tf]) return;
+            var hits = findUnescapedSpecials(entry.fields[tf]);
+            if (hits.length > 0) {
+              penalty += 5;
+              findings.push({
+                severity: "warning",
+                category: "syntax",
+                code: "UNESCAPED_SPECIAL_CHAR",
+                key: key,
+                line: entry.line,
+                message: "Unescaped special character(s) " + hits.join(" ") + " in \"" + tf + "\".",
+                detail: "Will break or distort LaTeX compilation unless escaped as \\&, \\%, \\_."
+              });
+            }
+          });
+        });
+
+        // Cross-reference checks when .tex provided
+        var citeKeys = extractCiteKeys(texText || "");
+        if (citeKeys.length > 0) {
+          citeKeys.forEach(function (ck) {
+            if (!bibKeySet[ck]) {
+              penalty += 15;
+              findings.push({
+                severity: "critical",
+                category: "cross-ref",
+                code: "UNDEFINED_CITE_KEY",
+                key: ck,
+                line: null,
+                message: "Undefined \\cite{" + ck + "} key not found in .bib library.",
+                detail: "LaTeX/BibTeX will render [?] in the compiled PDF."
+              });
+            }
+          });
+
+          var uncitedPenalty = 0;
+          var citeSet = Object.create(null);
+          citeKeys.forEach(function (k) { citeSet[k] = true; });
+          Object.keys(bibKeySet).forEach(function (bk) {
+            if (!citeSet[bk]) {
+              if (uncitedPenalty < 5) {
+                penalty += 1;
+                uncitedPenalty += 1;
+              }
+              findings.push({
+                severity: "info",
+                category: "cross-ref",
+                code: "UNCITED_BIB_KEY",
+                key: bk,
+                line: seenKeys[bk],
+                message: "Entry \"" + bk + "\" is never cited in the provided .tex snippet.",
+                detail: "Optional cleanup before arXiv submission."
+              });
+            }
+          });
+        }
+
+        var score = Math.max(0, Math.min(100, 100 - penalty));
+        var criticalCount = findings.filter(function (f) { return f.severity === "critical"; }).length;
+        var warningCount = findings.filter(function (f) { return f.severity === "warning"; }).length;
+        var infoCount = findings.filter(function (f) { return f.severity === "info"; }).length;
+
+        var verdict = "PASS";
+        if (score < 60 || criticalCount > 0) verdict = "FAIL";
+        else if (score < 85 || warningCount > 0) verdict = "WARN";
+
+        var fixRes = autofixBibtex(bibText || "");
+        return {
+          score: score,
+          verdict: verdict,
+          entriesCount: entries.length,
+          citeKeysCount: citeKeys.length,
+          counts: {
+            critical: criticalCount,
+            warning: warningCount,
+            info: infoCount
+          },
+          findings: findings,
+          autofixedBib: fixRes.fixed,
+          changes: fixRes.changes
+        };
+      }
+
+      function autofixBibtex(bibText) {
+        var changes = [];
+        var lines = bibText.split(/\r?\n/);
+        var fixedLines = lines.map(function (line, idx) {
+          var fieldMatch = line.match(/^(\s*)([A-Za-z0-9_:-]+)(\s*=\s*)(\{)(.*)(\}\s*,?\s*)$/);
+          if (!fieldMatch) return line;
+          var indent = fieldMatch[1];
+          var name = fieldMatch[2];
+          var lower = name.toLowerCase();
+          var eq = fieldMatch[3];
+          var openB = fieldMatch[4];
+          var val = fieldMatch[5];
+          var tail = fieldMatch[6];
+          var updated = val;
+
+          // Normalize whitespace
+          var collapsed = updated.replace(/[ \t]{2,}/g, " ").trim();
+          if (collapsed !== updated) {
+            changes.push("Line " + (idx + 1) + " (" + lower + "): collapsed extra whitespace.");
+            updated = collapsed;
+          }
+
+          // Strip DOI URL prefix
+          if (lower === "doi" && /^https?:\/\/(?:dx\.)?doi\.org\/|^doi:\s*/i.test(updated)) {
+            var cleanDoi = updated.replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, "").replace(/^doi:\s*/i, "").trim();
+            changes.push("Line " + (idx + 1) + " (doi): stripped URL/label prefix -> " + cleanDoi);
+            updated = cleanDoi;
+          }
+
+          // Clean author stray 'and'
+          if (lower === "author") {
+            var authFixed = updated
+              .replace(/^\s*and\s+/i, "")
+              .replace(/\s+and\s*$/i, "")
+              .replace(/\band\s+and\b/gi, "and")
+              .replace(/\s*;\s*/g, " and ");
+            if (authFixed !== updated) {
+              changes.push("Line " + (idx + 1) + " (author): normalized \"and\" separator(s).");
+              updated = authFixed;
+            }
+          }
+
+          // Escape specials in text fields
+          if (TEXT_FIELDS[lower]) {
+            var esc = escapeSpecialsInText(updated);
+            if (esc.changed > 0) {
+              changes.push("Line " + (idx + 1) + " (" + lower + "): escaped " + esc.changed + " special char(s) (&, %, _).");
+              updated = esc.text;
+            }
+          }
+
+          return indent + name + eq + openB + updated + tail;
+        });
+
+        return { fixed: fixedLines.join("\n"), changes: changes };
+      }
+
+      function buildMarkdownReport(res) {
+        var lines = [];
+        lines.push("## BibTeX Citation Audit Report");
+        lines.push("");
+        lines.push("- **Score:** `" + res.score + "/100`");
+        lines.push("- **Verdict:** `" + res.verdict + "`");
+        lines.push("- **Entries Parsed:** " + res.entriesCount);
+        lines.push("- **LaTeX Cite Keys Checked:** " + res.citeKeysCount);
+        lines.push("- **Counts:** " + res.counts.critical + " critical | " + res.counts.warning + " warnings | " + res.counts.info + " info | " + res.changes.length + " auto-fixes ready");
+        lines.push("");
+
+        if (res.findings.length > 0) {
+          lines.push("### Findings");
+          lines.push("");
+          lines.push("| Severity | Category | Code | Key | Details |");
+          lines.push("| --- | --- | --- | --- | --- |");
+          res.findings.forEach(function (f) {
+            var safe = (f.message + " " + f.detail).replace(/\|/g, "\\|").replace(/\n/g, " ");
+            lines.push("| `" + f.severity.toUpperCase() + "` | `" + f.category + "` | `" + f.code + "` | `" + f.key + "` | " + safe + " |");
+          });
+          lines.push("");
+        } else {
+          lines.push("_Zero issues found — bibliography is clean._");
+          lines.push("");
+        }
+
+        lines.push("Generated locally with [BibTeX Citation Auditor](https://yibai2175-ai.github.io/tools/bibtex-citation-auditor/) by Yibai Studio.");
+        return lines.join("\n");
+      }
+
+      if (typeof module !== "undefined" && module.exports) {
+        module.exports = { PRESETS: PRESETS, parseBibtex: parseBibtex, auditBibtex: auditBibtex, autofixBibtex: autofixBibtex, buildMarkdownReport: buildMarkdownReport };
+        return;
+      }
+
+      var elBib = document.getElementById("bib-input");
+      var elTex = document.getElementById("tex-input");
+      var elBibBadge = document.getElementById("bib-entry-badge");
+      var elTexBadge = document.getElementById("tex-cite-badge");
+      var elFixBanner = document.getElementById("fix-banner");
+      var elBtnUndo = document.getElementById("btn-undo");
+      var elScoreBanner = document.getElementById("score-banner");
+      var elScoreRing = document.getElementById("score-ring");
+      var elScoreNum = document.getElementById("score-num");
+      var elVerdictBadge = document.getElementById("verdict-badge");
+      var elVerdictSummary = document.getElementById("verdict-summary");
+      var elScanStats = document.getElementById("scan-stats");
+      var elCountCrit = document.getElementById("count-critical");
+      var elCountWarn = document.getElementById("count-warning");
+      var elCountInfo = document.getElementById("count-info");
+      var elCountEntries = document.getElementById("count-entries");
+      var elCountFixes = document.getElementById("count-fixes");
+      var elFindings = document.getElementById("findings-list");
+      var elAutofixMeta = document.getElementById("autofix-meta");
+      var elChanges = document.getElementById("changes-list");
+      var elBibPreview = document.getElementById("bib-preview");
+      var elMdPreview = document.getElementById("md-preview");
+      var elCopyLive = document.getElementById("copy-live");
+
+      var undoStack = [];
+      var activeFilter = "all";
+      var lastResult = null;
+      var lastMarkdown = "";
+
+      function escapeHtml(str) {
+        return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function renderFindings(findings) {
+        var filtered = findings.filter(function (f) {
+          if (activeFilter === "all") return true;
+          if (activeFilter === "cross-ref") return f.category === "cross-ref";
+          return f.severity === activeFilter;
+        });
+        if (filtered.length === 0) {
+          var msg = findings.length === 0
+            ? "Clean bibliography — zero issues found across syntax, DOI, metadata, and cross-reference checks."
+            : "No findings match the \"" + activeFilter + "\" filter.";
+          elFindings.innerHTML = "<li class=\"finding-item sev-clean\">" + escapeHtml(msg) + "</li>";
+          return;
+        }
+        elFindings.innerHTML = filtered.map(function (f) {
+          var loc = f.line ? ("line " + f.line) : "cross-ref";
+          return (
+            "<li class=\"finding-item sev-" + escapeHtml(f.severity) + "\">" +
+              "<div class=\"finding-top\">" +
+                "<span class=\"badge badge-" + escapeHtml(f.severity) + "\">" + escapeHtml(f.severity.toUpperCase()) + "</span>" +
+                "<span class=\"badge badge-cat\">" + escapeHtml(f.category) + "</span>" +
+                "<span class=\"finding-key\">" + escapeHtml(f.key) + " <span style=\"color:#64748b;font-weight:400;\">(" + escapeHtml(loc) + ")</span></span>" +
+                "<span class=\"finding-code\">" + escapeHtml(f.code) + "</span>" +
+              "</div>" +
+              "<div class=\"finding-msg\">" + escapeHtml(f.message) + "</div>" +
+              "<div class=\"finding-detail\">" + escapeHtml(f.detail) + "</div>" +
+            "</li>"
+          );
+        }).join("");
+      }
+
+      function runAudit() {
+        var res = auditBibtex(elBib.value, elTex.value);
+        lastResult = res;
+        lastMarkdown = buildMarkdownReport(res);
+
+        elBibBadge.textContent = res.entriesCount + " 件";
+        elTexBadge.textContent = res.citeKeysCount + " citeキー";
+
+        var vLower = res.verdict.toLowerCase();
+        elScoreBanner.className = "score-banner is-" + vLower;
+        elScoreRing.className = "score-ring" + (vLower === "pass" ? "" : " " + vLower);
+        elScoreNum.textContent = String(res.score);
+        elVerdictBadge.className = "verdict-badge verdict-" + vLower;
+        elVerdictBadge.textContent = res.verdict;
+        elVerdictSummary.textContent =
+          res.verdict === "PASS" ? "文献リストのチェックに合格しました" :
+          res.verdict === "WARN" ? "軽微な警告があります（投稿前に確認推奨）" :
+          "Critical citation issues require attention";
+        elScanStats.textContent = "解析完了: " + res.entriesCount + "件 · \\cite{}キー " + res.citeKeysCount + "個照合";
+
+        elCountCrit.textContent = String(res.counts.critical);
+        elCountWarn.textContent = String(res.counts.warning);
+        elCountInfo.textContent = String(res.counts.info);
+        elCountEntries.textContent = String(res.entriesCount);
+        elCountFixes.textContent = String(res.changes.length);
+
+        renderFindings(res.findings);
+
+        if (res.changes.length === 0) {
+          elAutofixMeta.textContent = "自動修正不要 — 構文はクリーンです";
+          elChanges.innerHTML = "<li class=\"is-clean\">自動エスケープ・整形の必要はありません。</li>";
+        } else {
+          elAutofixMeta.textContent = res.changes.length + "件の安全自動修復を適用可能";
+          elChanges.innerHTML = res.changes.map(function (c) {
+            return "<li>" + escapeHtml(c) + "</li>";
+          }).join("");
+        }
+
+        elBibPreview.textContent = res.autofixedBib;
+        elMdPreview.textContent = lastMarkdown;
+      }
+
+      function loadPreset(key) {
+        var preset = PRESETS[key];
+        if (!preset) return;
+        undoStack = [];
+        elBtnUndo.disabled = true;
+        elFixBanner.classList.remove("visible");
+        elBib.value = preset.bib;
+        elTex.value = preset.tex;
+        document.querySelectorAll(".preset-btn").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-preset") === key);
+        });
+        runAudit();
+      }
+
+      function flashCopied(btn, originalText) {
+        btn.textContent = "コピー完了！";
+        btn.classList.add("btn-copied");
+        elCopyLive.textContent = "クリップボードにコピーしました。";
+        setTimeout(function () {
+          btn.textContent = originalText;
+          btn.classList.remove("btn-copied");
+        }, 1600);
+      }
+
+      function copyText(text, btn) {
+        var orig = btn.getAttribute("data-orig") || btn.textContent;
+        btn.setAttribute("data-orig", orig);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            flashCopied(btn, orig);
+          }).catch(function () {
+            fallbackCopy(text, btn, orig);
+          });
+        } else {
+          fallbackCopy(text, btn, orig);
+        }
+      }
+
+      function fallbackCopy(text, btn, orig) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        flashCopied(btn, orig);
+      }
+
+      function downloadFile(filename, content, mime) {
+        var blob = new Blob([content], { type: mime });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      document.querySelectorAll(".preset-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          loadPreset(btn.getAttribute("data-preset"));
+        });
+      });
+
+      document.querySelectorAll(".filter-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeFilter = btn.getAttribute("data-filter");
+          document.querySelectorAll(".filter-btn").forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          if (lastResult) renderFindings(lastResult.findings);
+        });
+      });
+
+      var timer = null;
+      function scheduleAudit() {
+        clearTimeout(timer);
+        timer = setTimeout(runAudit, 180);
+      }
+      elBib.addEventListener("input", scheduleAudit);
+      elTex.addEventListener("input", scheduleAudit);
+
+      document.getElementById("btn-audit").addEventListener("click", runAudit);
+      document.getElementById("btn-autofix").addEventListener("click", function () {
+        if (!lastResult || lastResult.changes.length === 0) {
+          elFixBanner.textContent = "適用可能な安全自動修正は残っていません。";
+          elFixBanner.classList.add("visible");
+          return;
+        }
+        var count = lastResult.changes.length;
+        undoStack.push(elBib.value);
+        elBtnUndo.disabled = false;
+        elBib.value = lastResult.autofixedBib;
+        elFixBanner.textContent = count + "件の安全な構文修復を適用しました。DOI・年・cite不一致は手動でご確認ください。";
+        elFixBanner.classList.add("visible");
+        runAudit();
+      });
+      elBtnUndo.addEventListener("click", function () {
+        if (undoStack.length === 0) return;
+        elBib.value = undoStack.pop();
+        elBtnUndo.disabled = undoStack.length === 0;
+        elFixBanner.classList.remove("visible");
+        runAudit();
+      });
+      document.getElementById("btn-clear").addEventListener("click", function () {
+        undoStack.push(elBib.value);
+        elBtnUndo.disabled = false;
+        elBib.value = "";
+        elTex.value = "";
+        elFixBanner.classList.remove("visible");
+        runAudit();
+      });
+
+      document.getElementById("btn-copy-bib").addEventListener("click", function () {
+        copyText(lastResult ? lastResult.autofixedBib : elBib.value, this);
+      });
+      document.getElementById("btn-copy-md").addEventListener("click", function () {
+        copyText(lastMarkdown, this);
+      });
+      document.getElementById("btn-download-bib").addEventListener("click", function () {
+        downloadFile("references.autofixed.bib", lastResult ? lastResult.autofixedBib : elBib.value, "text/plain;charset=utf-8");
+      });
+      document.getElementById("btn-download-md").addEventListener("click", function () {
+        downloadFile("bibtex-audit-report.md", lastMarkdown, "text/markdown;charset=utf-8");
+      });
+      document.getElementById("btn-download-json").addEventListener("click", function () {
+        if (!lastResult) return;
+        downloadFile("bibtex-audit-report.json", JSON.stringify(lastResult, null, 2), "application/json;charset=utf-8");
+      });
+
+      loadPreset("clean-paper");
+    })();
+  </script>
+</body>
+</html>

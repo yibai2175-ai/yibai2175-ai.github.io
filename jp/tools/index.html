@@ -264,50 +264,82 @@
         Cloudflare Workers / Cloud Run / Stdioの<code>p50/p95/p99</code>レイテンシ＆SLA予算シミュレーター、8項目SI単位＆<code>siunitx</code> <code>\qty{}</code>自動修復、Claude/Cursor <code>.mcp.json</code>自動修復、arXiv投稿前10項目検査、トークン予算診断、フレネル反射＆QHO可視化、10項目セキュリティ監査、RFC 9728 / PKCE <code>S256</code>生成、ライブJSON-RPC 2.0テストまでブラウザから即利用できます。
       </p>
       <div class="callout">
-        <strong>プライバシー設計：</strong> 外部ランタイム依存ゼロ・Cookieゼロ・認証不要。JSON-RPC 2.0テスターで明示的に<strong>Run</strong>を押した場合を除き、すべてローカルのブラウザメモリ内で完結します。下記の<strong>5ツールは完全日本語UI</strong>で提供中です（その他は英語UI＋日本語解説付き）。
+        <strong>プライバシー設計：</strong> 外部ランタイム依存ゼロ・Cookieゼロ・認証不要。JSON-RPC 2.0テスターで明示的に<strong>Run</strong>を押した場合を除き、すべてローカルのブラウザメモリ内で完結します。下記の<strong>9ツールは完全日本語UI</strong>で提供中です（その他は英語UI＋日本語解説付き）。
       </div>
     </section>
 
-    <section class="jp-featured" aria-label="日本語UI対応ライブインタラクティブツール5選">
-      <h2>日本語UI対応 ライブインタラクティブツール（5選・無料）</h2>
-      <p class="sub">ブラウザだけで即実行・コピー・JSON保存まで完結する最新日本語ツール群です。Gumroad USD決済のほか、BOOTH円建て展開（<strong>¥2,980〜¥14,800</strong>）の案内も各ツール下部に掲載しています。</p>
+    <section class="jp-featured" aria-label="日本語UI対応ライブインタラクティブツール9選">
+      <h2>日本語UI対応 ライブインタラクティブツール（9選・無料）</h2>
+      <p class="sub">ブラウザだけで即実行・コピー・ファイル保存まで完結する最新日本語ツール群です。Gumroad USD決済（<a href="https://yibai4.gumroad.com/l/wzhtph">Pack 06</a>・<a href="https://yibai4.gumroad.com/l/tzjabr">48hスプリント</a>・<a href="https://yibai4.gumroad.com/l/hrtmnw">Bundle</a>・<a href="https://yibai4.gumroad.com/l/lekie">Pack 02</a>・<a href="https://yibai4.gumroad.com/l/evgdqu">Pack 04</a>）のほか、BOOTH円建て展開（<strong>¥2,980〜¥59,800</strong>）の案内も各ツールに掲載しています。</p>
       <div class="jp-5-grid">
         <div class="jp-5-card">
           <div>
-            <span class="jp-badge">NEW · 日本語UI · 40社実測対策</span>
-            <h3>1. MCP CORS・HTTP 308・RFC 9728 ミドルウェア生成</h3>
+            <span class="jp-badge">NEW · 日本語UI · 10項目検査</span>
+            <h3>1. MCPセキュリティ＆SSRFスキャナー</h3>
+            <p><code>tools/list</code>や<code>.mcp.json</code>のTool-Poisoning・隠しHTML/Unicode・SSRF・PKCE <code>plain</code>・静的秘密鍵を検出しサニタイズJSONを出力。</p>
+          </div>
+          <a class="btn btn-primary" href="/jp/tools/mcp-security-scanner/">ツールを開く →</a>
+        </div>
+        <div class="jp-5-card">
+          <div>
+            <span class="jp-badge">NEW · 日本語UI · SemVer判定</span>
+            <h3>2. MCPスキーマ差分＆インジェクション検知</h3>
+            <p>Before/After比較で破壊的変更（MAJOR/MINOR/PATCH）と説明文へのプロンプトインジェクション混入を検出しPR用Markdownを生成。</p>
+          </div>
+          <a class="btn btn-primary" href="/jp/tools/mcp-schema-diff/">ツールを開く →</a>
+        </div>
+        <div class="jp-5-card">
+          <div>
+            <span class="jp-badge">NEW · 日本語UI · 偽DOI検出</span>
+            <h3>3. BibTeX引用監査＆自動修復</h3>
+            <p>LLM生成の偽DOI・重複キー・必須項目漏れ・<code>\cite{}</code>未定義を検出。1クリック自動修復<code>.bib</code>とMarkdownレポート出力対応。</p>
+          </div>
+          <a class="btn btn-accent" href="/jp/tools/bibtex-citation-auditor/">ツールを開く →</a>
+        </div>
+        <div class="jp-5-card">
+          <div>
+            <span class="jp-badge">NEW · 日本語UI · 稟議Markdown</span>
+            <h3>4. MCP移行ROI・工数計算機</h3>
+            <p>自前開発 vs Pack 06（<code>$19 w/ MCP19</code>）vs 48h代行（<code>$149</code>）を即時試算。期限カウントダウンとSlack/Jira用稟議ブリーフ出力。</p>
+          </div>
+          <a class="btn btn-primary" href="/jp/tools/migration-roi-calculator/">ツールを開く →</a>
+        </div>
+        <div class="jp-5-card">
+          <div>
+            <span class="jp-badge">日本語UI · 52社実測対策</span>
+            <h3>5. MCP CORS・HTTP 308・RFC 9728 ミドルウェア生成</h3>
             <p><code>Mcp-Session-Id</code>公開・<code>OPTIONS 204</code>・<code>HTTP 308 /mcp/</code>・RFC 9728をExpress / Cloudflare Worker / FastAPIで一発修正＋検証<code>curl</code>生成。</p>
           </div>
           <a class="btn btn-primary" href="/jp/tools/mcp-cors-308-middleware-generator/">ツールを開く →</a>
         </div>
         <div class="jp-5-card">
           <div>
-            <span class="jp-badge">NEW · 日本語UI · 8項目診断</span>
-            <h3>2. MCP トークン予算・スキーマ肥大化計算機</h3>
+            <span class="jp-badge">日本語UI · 8項目診断</span>
+            <h3>6. MCP トークン予算・スキーマ肥大化計算機</h3>
             <p><code>tools/list</code>や<code>.mcp.json</code>を128k/200k比で可視化。棒グラフ・8項目診断・推定削減%・JSONレポート保存に対応。</p>
           </div>
           <a class="btn btn-primary" href="/jp/tools/mcp-token-budget-calculator/">ツールを開く →</a>
         </div>
         <div class="jp-5-card">
           <div>
-            <span class="jp-badge">NEW · 日本語UI · WEBCRYPTO</span>
-            <h3>3. RFC 9728 ＆ PKCE S256 生成ツール</h3>
+            <span class="jp-badge">日本語UI · WEBCRYPTO</span>
+            <h3>7. RFC 9728 ＆ PKCE S256 生成ツール</h3>
             <p>Protected Resource Metadata JSON・<code>401</code>ヘッダ・本物のWebCrypto SHA-256 PKCE <code>S256</code>ペア・CLI/Cursor設定を即生成。</p>
           </div>
           <a class="btn btn-primary" href="/jp/tools/rfc9728-generator/">ツールを開く →</a>
         </div>
         <div class="jp-5-card">
           <div>
-            <span class="jp-badge">NEW · 日本語UI · 17プリセット</span>
-            <h3>4. Claude &amp; Cursor MCP 設定ビルダー</h3>
+            <span class="jp-badge">日本語UI · 17プリセット</span>
+            <h3>8. Claude &amp; Cursor MCP 設定ビルダー</h3>
             <p><code>.mcp.json</code>・<code>claude_desktop_config.json</code>・<code>.cursor/mcp.json</code>・<code>claude mcp add</code>を一括生成＆Markdown表出力。</p>
           </div>
           <a class="btn btn-primary" href="/jp/tools/claude-cursor-mcp-config-builder/">ツールを開く →</a>
         </div>
         <div class="jp-5-card">
           <div>
-            <span class="jp-badge">NEW · 日本語UI · 1クリック修復</span>
-            <h3>5. SI単位 LaTeX リンター ＆ 自動修復</h3>
+            <span class="jp-badge">日本語UI · 1クリック修復</span>
+            <h3>9. SI単位 LaTeX リンター ＆ 自動修復</h3>
             <p>物理・工学<code>.tex</code>原稿の8項目SI単位チェック。<code>\mathrm{}</code>と<code>siunitx \qty{}</code>切替・Undo・JSON監査保存対応。</p>
           </div>
           <a class="btn btn-accent" href="/jp/tools/si-units-latex-checker/">ツールを開く →</a>
@@ -315,7 +347,7 @@
       </div>
     </section>
 
-    <h2>全ブラウザツール一覧（日本語5種＋英語UIツール）</h2>
+    <h2>全ブラウザツール一覧（日本語9種＋英語UIツール）</h2>
     <div class="grid">
       <div class="card">
         <div>
@@ -334,7 +366,7 @@
           <p>アシスタント数・ツール数・認証方式・エンジニア単価から自前移行コストを算出し、Pack 06 v5.0（約¥2,900 / <code>$19 w/ MCP19</code>）や48hスプリント（約¥22,500 / <code>$149</code>）と比較。Slack/Jira貼付用Markdownも出力。</p>
           <div class="meta">完全ローカル実行 · 稟議Markdown出力 · 期限カウントダウン</div>
         </div>
-        <a class="btn btn-primary" href="/tools/migration-roi-calculator/">ROI シミュレーターを開く →</a>
+        <a class="btn btn-primary" href="/jp/tools/migration-roi-calculator/">ROI シミュレーター（JP）を開く →</a>
       </div>
 
       <div class="card">
@@ -414,7 +446,7 @@
           <p><code>tools/list</code>や<code>.mcp.json</code>からTool Poisoning・隠しHTML/Base64・<code>dry_run</code>漏れ・SSRF・静的秘密鍵・PKCEダウングレードを即時採点（0–100）。3プリセット内蔵。</p>
           <div class="meta">完全ローカル実行 · 10項目検査 · 3プリセット</div>
         </div>
-        <a class="btn btn-primary" href="/tools/mcp-security-scanner/">セキュリティスキャナーを開く →</a>
+        <a class="btn btn-primary" href="/jp/tools/mcp-security-scanner/">セキュリティスキャナー（JP）を開く →</a>
       </div>
 
       <div class="card">
@@ -489,9 +521,9 @@
 
       <div class="card">
         <div>
-          <span class="tag tag-amber">TOOL 20 · TRACK A · 新着 · 40社実測対策</span>
+          <span class="tag tag-amber">TOOL 20 · TRACK A · 52社実測対策</span>
           <h3>MCP CORS・HTTP 308・RFC 9728 ミドルウェア生成</h3>
-          <p><a href="/jp/reports/mcp-2026-compliance-benchmark/">40社実測ベンチマーク</a>の上位4大失敗（<code>Mcp-Session-Id</code> 85.0%・<code>OPTIONS 204</code> 57.5%・<code>HTTP 308 /mcp/</code> 55.0%・RFC 9728一致）を即解消するExpress / Cloudflare Worker / FastAPIコードと検証<code>curl</code>を生成。</p>
+          <p><a href="/jp/reports/mcp-2026-compliance-benchmark/">52社実測ベンチマーク</a>の上位3大失敗（<code>Mcp-Session-Id</code> 84.6%・末尾スラッシュ 57.7%・<code>OPTIONS 204</code> 53.8%）とRFC 9728一致を即解消するExpress / Cloudflare Worker / FastAPIコードと検証<code>curl</code>を生成。</p>
           <div class="meta">完全ローカル実行 · 3スタック対応 · 検証curl付</div>
         </div>
         <a class="btn btn-primary" href="/jp/tools/mcp-cors-308-middleware-generator/">ミドルウェア生成を開く →</a>

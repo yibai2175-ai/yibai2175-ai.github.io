@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Custom GPT・Gemini Gem → MCP 移行ROI計算機 | ActionBridge Labs</title>
+  <meta name="description" content="廃止予定のCustom GPT / Gemini GemをOAuth 2.1 + RFC 9728 Remote MCPへ移行する際の自前開発工数・コストと、Pack 06（$19 w/ MCP19・BOOTH目安 ¥2,980）および48h移行代行スプリント（$149・BOOTH目安 ¥22,800〜）を即時比較。稟議・Slack・Jira貼付用Markdownを1クリック出力。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/tools/migration-roi-calculator/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/tools/migration-roi-calculator/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/tools/migration-roi-calculator/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/tools/migration-roi-calculator/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="Custom GPT・Gemini Gem → MCP 移行ROI計算機（日本語UI）" />
+  <meta property="og:description" content="自前開発コスト vs Pack 06（$19 w/ MCP19）vs 48h移行スプリント（$149）をブラウザ完結で試算。2026年12月・2027年2月の廃止期限リスクと稟議用Markdownブリーフ付き。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/tools/migration-roi-calculator/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MCP移行ROI計算機：自前開発 vs $19キット vs $149代行スプリント" />
+  <meta name="twitter:description" content="Custom GPT / Gemini GemからOAuth 2.1 PKCE S256 Remote MCPへの移行工数・費用・ROIを即時試算。" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Custom GPT・Gemini Gem → MCP 移行ROI計算機",
+    "url": "https://yibai2175-ai.github.io/jp/tools/migration-roi-calculator/",
+    "inLanguage": "ja",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Any (client-side web browser)",
+    "browserRequirements": "Requires JavaScript",
+    "isAccessibleForFree": true,
+    "description": "Custom GPTおよびGemini GemをOAuth 2.1 + RFC 9728 Remote MCPへ移行する自前工数・費用と、Pack 06（$19 w/ MCP19）・48h移行代行スプリント（$149）を比較し、Slack/Jira用稟議Markdownを生成する無料ブラウザツール。",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "featureList": [
+      "アシスタント数・ツール数・認証方式・時間単価・デプロイ先による自前工数とコスト試算",
+      "Pack 06（$19 w/ MCP19）と48h移行代行スプリント（$149）の並列比較",
+      "廃止期限（2026年12月個人向け／2027年2〜3月法人向け）カウントダウン表示",
+      "Slack・Jira・稟議向けMarkdownブリーフの1クリックコピー"
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    html, body { max-width:100%; overflow-x:clip; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.6; min-height:100vh; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code { font-family:ui-monospace,SFMono-Regular,monospace; font-size:0.92em; color:#bae6fd; overflow-wrap:anywhere; }
+    .wrap { max-width:1100px; margin:0 auto; padding:36px 20px 72px; min-width:0; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:28px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:0.02em; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12px; color:var(--muted); margin-bottom:14px; overflow-wrap:anywhere; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.08em; color:var(--amber); }
+    h1 { font-size:clamp(24px,4vw,38px); line-height:1.22; margin:8px 0 12px; max-width:880px; color:#fff; }
+    h2 { font-size:19px; margin:0 0 12px; color:#fff; }
+    h3 { font-size:15px; margin:0 0 6px; color:#fff; }
+    .lead { color:var(--muted); font-size:15.5px; max-width:800px; margin:0 0 18px; }
+    .risk-strip { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(220px, 100%),1fr)); gap:10px; margin:0 0 24px; }
+    .risk-card { background:var(--panel); border:1px solid var(--border); border-left:4px solid var(--amber); border-radius:12px; padding:12px 14px; min-width:0; }
+    .risk-card.critical { border-left-color:var(--rose); background:linear-gradient(160deg,#230e1c 0%,var(--panel) 65%); }
+    .risk-label { font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.05em; color:var(--muted); }
+    .risk-date { font-size:15px; font-weight:800; color:#fff; margin-top:2px; }
+    .risk-status { font-size:12px; font-weight:700; margin-top:3px; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .status-rose { color:var(--rose); }
+    .status-amber { color:var(--amber); }
+    .status-emerald { color:var(--emerald); }
+    .tool-layout { display:grid; grid-template-columns:minmax(min(290px, 100%),380px) minmax(0,1fr); gap:20px; align-items:start; }
+    .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:16px; padding:20px; min-width:0; }
+    .panel-sticky { position:sticky; top:18px; }
+    .field { margin-bottom:18px; }
+    .field-top { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap; }
+    .field label { font-size:13px; font-weight:700; color:#e2e8f0; }
+    .field-value { font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; font-weight:700; color:var(--cyan); }
+    .num-row { display:flex; gap:10px; align-items:center; min-width:0; }
+    input[type="range"] { flex:1; min-width:0; accent-color:var(--cyan); cursor:pointer; }
+    input[type="number"], select { padding:9px 11px; border-radius:10px; border:1px solid var(--border); background:#030a18; color:#f8fafc; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; outline:none; max-width:100%; }
+    input[type="number"] { width:84px; text-align:right; }
+    select { width:100%; font-family:inherit; font-size:13.5px; cursor:pointer; }
+    input[type="number"]:focus, select:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(56,189,248,0.16); }
+    .field-hint { font-size:12px; color:var(--muted); margin-top:5px; line-height:1.45; }
+    .toggle-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .seg-btn { background:#030a18; border:1px solid var(--border); color:#cbd5e1; border-radius:10px; padding:9px 10px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; text-align:center; }
+    .seg-btn.active { border-color:var(--cyan); background:#0c2044; color:#fff; }
+    .results { display:grid; gap:16px; min-width:0; }
+    .savings-hero { background:linear-gradient(135deg,#082820 0%,#0b1a34 62%); border:1px solid rgba(52,211,153,0.45); border-radius:16px; padding:20px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; min-width:0; }
+    .savings-amount { font-size:clamp(28px,4.2vw,42px); font-weight:900; color:var(--emerald); line-height:1.08; letter-spacing:-0.02em; }
+    .savings-sub { color:#cbd5e1; font-size:13.5px; margin-top:4px; overflow-wrap:anywhere; }
+    .badge-stack { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .pill { display:inline-flex; align-items:center; padding:5px 11px; border-radius:999px; font-family:ui-monospace,SFMono-Regular,monospace; font-size:11.5px; font-weight:700; border:1px solid transparent; max-width:100%; overflow-wrap:anywhere; }
+    .pill-emerald { background:#06281e; color:var(--emerald); border-color:rgba(52,211,153,0.4); }
+    .pill-amber { background:#2a1d06; color:var(--amber); border-color:rgba(245,158,11,0.45); }
+    .pill-rose { background:#2e0f1c; color:var(--rose); border-color:rgba(251,113,133,0.45); }
+    .pill-cyan { background:#102546; color:var(--cyan); border-color:rgba(56,189,248,0.4); }
+    .compare-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+    .compare-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; min-width:0; overflow-wrap:anywhere; }
+    .compare-card.featured { border-color:rgba(245,158,11,0.7); background:linear-gradient(160deg,#142343 0%,#0b152a 100%); }
+    .compare-card.sprint { border-color:rgba(56,189,248,0.55); }
+    .tag { display:inline-block; font-size:10.5px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-rose { background:#2e0f1c; color:var(--rose); }
+    .big-num { font-size:25px; font-weight:900; color:#fff; margin:4px 0 2px; line-height:1.15; }
+    .sub-num { font-size:12px; color:var(--amber); font-weight:700; margin-bottom:10px; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .sub-num-muted { color:var(--muted); font-weight:600; }
+    .stat-list { list-style:none; margin:0 0 14px; padding:0; display:grid; gap:6px; font-size:12.5px; color:#cbd5e1; }
+    .stat-list li { display:flex; justify-content:space-between; gap:8px; border-bottom:1px solid rgba(30,51,87,0.65); padding-bottom:4px; }
+    .stat-list li:last-child { border-bottom:none; padding-bottom:0; }
+    .stat-list strong { color:#fff; font-family:ui-monospace,SFMono-Regular,monospace; white-space:nowrap; }
+    .chart-card, .brief-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; min-width:0; }
+    .bars { display:grid; gap:12px; margin-top:10px; }
+    .bar-row-top { display:flex; justify-content:space-between; gap:8px; font-size:12.5px; margin-bottom:5px; color:#e2e8f0; flex-wrap:wrap; }
+    .bar-track { height:14px; border-radius:999px; background:#030a18; border:1px solid var(--border); overflow:hidden; }
+    .bar-fill { height:100%; border-radius:999px; transition:width 0.22s ease; min-width:2%; }
+    .bar-diy { background:linear-gradient(90deg,#f43f5e,#fb7185); }
+    .bar-pack06 { background:linear-gradient(90deg,#f59e0b,#fbbf24); }
+    .bar-sprint { background:linear-gradient(90deg,#0ea5e9,#38bdf8); }
+    .brief-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
+    .code-box { margin:0; background:#030a18; border:1px solid var(--border); border-radius:10px; padding:14px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; line-height:1.55; color:#bae6fd; white-space:pre-wrap; word-break:break-word; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:9px 14px; border-radius:9px; font-weight:700; font-size:13px; border:1px solid var(--border); color:#fff; background:var(--panel-alt); cursor:pointer; font-family:inherit; text-decoration:none; max-width:100%; }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-block { width:100%; }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-emerald { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-copied { background:#06281e; border-color:var(--emerald); color:var(--emerald); }
+    .booth-box { background:#081a30; border:1px solid rgba(56,189,248,0.38); border-left:4px solid var(--cyan); border-radius:12px; padding:14px 16px; font-size:13.5px; color:#e0f2fe; overflow-wrap:anywhere; }
+    details.method { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 18px; }
+    details.method summary { cursor:pointer; font-weight:700; color:#fff; font-size:14px; }
+    details.method p, details.method ul { color:var(--muted); font-size:13px; margin:8px 0 0; }
+    details.method ul { padding-left:18px; display:grid; gap:4px; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:960px) { .compare-grid { grid-template-columns:1fr; } }
+    @media (max-width:860px) { .tool-layout { grid-template-columns:1fr; } .panel-sticky { position:static; } }
+    @media (max-width:600px) { .wrap { padding:22px 14px 52px; } .panel, .compare-card, .chart-card, .brief-card, .savings-hero { padding:14px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
+      <nav aria-label="主要ナビゲーション">
+        <a href="/jp/">JPハブ</a>
+        <a href="/jp/tools/">日本語ツール9種</a>
+        <a href="/jp/tools/rfc9728-generator/">RFC 9728生成</a>
+        <a href="/jp/reports/mcp-2026-compliance-benchmark/">52社ベンチマーク</a>
+        <a href="/tools/migration-roi-calculator/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / <a href="/jp/tools/">無料ツール</a> / MCP移行ROI計算機</div>
+
+    <section>
+      <div class="kicker">稟議・予算試算 · 自前開発 vs Pack 06 vs 48h移行代行スプリント</div>
+      <h1>Custom GPT・Gemini Gem → MCP 移行ROI計算機</h1>
+      <p class="lead">
+        廃止予定のCustom GPT ActionsおよびGemini GemsをOAuth 2.1 + RFC 9728 Remote MCPサーバーへ移行する際のエンジニア工数・セキュリティ改修コスト・期限リスクをブラウザ内だけで試算し、SlackやJiraにそのまま貼れる稟議用Markdownブリーフを生成します。
+      </p>
+
+      <div class="risk-strip" aria-label="移行期限">
+        <div class="risk-card critical">
+          <div class="risk-label">個人向け Custom GPTs</div>
+          <div class="risk-date">2026年12月11日</div>
+          <div id="cd-consumer-gpt" class="risk-status status-rose">計算中...</div>
+        </div>
+        <div class="risk-card critical">
+          <div class="risk-label">個人向け Gemini Gems</div>
+          <div class="risk-date">2026年12月17日</div>
+          <div id="cd-personal-gem" class="risk-status status-rose">計算中...</div>
+        </div>
+        <div class="risk-card">
+          <div class="risk-label">法人向け Enterprise GPTs</div>
+          <div class="risk-date">2027年2月28日</div>
+          <div id="cd-ent-gpt" class="risk-status status-amber">計算中...</div>
+        </div>
+        <div class="risk-card">
+          <div class="risk-label">Workspace Gemini Gems</div>
+          <div class="risk-date">2027年3月1日</div>
+          <div id="cd-ws-gem" class="risk-status status-amber">計算中...</div>
+        </div>
+      </div>
+    </section>
+
+    <main class="tool-layout">
+      <section class="panel panel-sticky" aria-label="移行条件の入力">
+        <h2>移行パラメータ入力</h2>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="assistants-num">対象アシスタント数</label>
+            <span id="assistants-label" class="field-value">3体</span>
+          </div>
+          <div class="num-row">
+            <input id="assistants-range" type="range" min="1" max="50" value="3" aria-label="アシスタント数スライダー" />
+            <input id="assistants-num" type="number" min="1" max="50" value="3" />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="tools-num">1体あたりのツール／Action数</label>
+            <span id="tools-label" class="field-value">各5個（計15個）</span>
+          </div>
+          <div class="num-row">
+            <input id="tools-range" type="range" min="1" max="30" value="5" aria-label="ツール数スライダー" />
+            <input id="tools-num" type="number" min="1" max="30" value="5" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="auth-mode">現在の認証方式</label>
+          <select id="auth-mode">
+            <option value="static_api_key">固定APIキー（static_api_key / X-API-Key）</option>
+            <option value="bearer">共有Bearerトークン（bearer）</option>
+            <option value="oauth2">従来OAuth 2.0（RFC 9728 + PKCE S256対応が必要）</option>
+          </select>
+          <div id="auth-hint" class="field-hint"></div>
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="hourly-rate">エンジニア時間単価（USD）</label>
+            <span id="rate-label" class="field-value">$150/hr</span>
+          </div>
+          <div class="num-row">
+            <input id="rate-range" type="range" min="25" max="400" step="5" value="150" aria-label="時間単価スライダー" />
+            <input id="hourly-rate" type="number" min="25" max="400" step="5" value="150" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="deploy-target">デプロイ先</label>
+          <select id="deploy-target">
+            <option value="cloudflare_workers">Cloudflare Workers（エッジ・コールドスタートゼロ）</option>
+            <option value="node22_cloudrun">Node.js 22 / Docker / Cloud Run</option>
+            <option value="hybrid_byok">ハイブリッド／マルチテナントBYOKポータル</option>
+          </select>
+        </div>
+
+        <div class="field" style="margin-bottom:4px;">
+          <label>対象環境</label>
+          <div class="toggle-row" style="margin-top:6px;">
+            <button type="button" class="seg-btn active" data-env="consumer">個人 / Personal</button>
+            <button type="button" class="seg-btn" data-env="enterprise">法人 / Workspace</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="results" aria-label="ROI試算結果">
+        <div class="savings-hero">
+          <div>
+            <div class="risk-label" style="color:#a7f3d0;">Pack 06導入時の推定純削減額（社内組込工数込み）</div>
+            <div id="hero-savings" class="savings-amount">$0</div>
+            <div id="hero-savings-sub" class="savings-sub">自前開発コストとの差額</div>
+          </div>
+          <div class="badge-stack">
+            <span id="risk-badge" class="pill pill-rose">RISK: CRITICAL</span>
+            <span id="roi-badge" class="pill pill-emerald">ROI: --</span>
+            <span id="rec-badge" class="pill pill-amber">RECOMMENDED</span>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <article class="compare-card">
+            <div>
+              <span class="tag tag-rose">自前開発（フルスクラッチ）</span>
+              <h3>ゼロから社内構築</h3>
+              <div id="diy-cost" class="big-num">$0</div>
+              <div id="diy-hours" class="sub-num sub-num-muted">0.0 hrs</div>
+              <ul class="stat-list">
+                <li><span>目安日数</span><strong id="diy-days">0 日</strong></li>
+                <li><span>総ツール数</span><strong id="diy-endpoints">0</strong></li>
+                <li><span>認証改修工数</span><strong id="diy-auth-hrs">0.0 hrs</strong></li>
+                <li><span>QA・安全確認 (15%)</span><strong id="diy-qa-hrs">0.0 hrs</strong></li>
+              </ul>
+            </div>
+            <span style="font-size:11.5px;color:var(--muted);">RFC 9728 / PKCE S256 / テスト込み</span>
+          </article>
+
+          <article class="compare-card featured">
+            <div>
+              <span class="tag tag-amber">PACK 06 · テンプレート集</span>
+              <h3>Pack 06 キット</h3>
+              <div class="big-num">$19</div>
+              <div class="sub-num">コード MCP19（通常 $29 / BOOTH目安 ¥2,980）</div>
+              <ul class="stat-list">
+                <li><span>ライセンス費</span><strong>$19</strong></li>
+                <li><span>社内組込工数</span><strong id="p06-hours">0.0 hrs</strong></li>
+                <li><span>実質総コスト</span><strong id="p06-effective">$0</strong></li>
+                <li><span>純削減額</span><strong id="p06-savings" style="color:var(--emerald);">$0</strong></li>
+              </ul>
+            </div>
+            <a class="btn btn-amber btn-block" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06を入手（$19 w/ MCP19）→</a>
+          </article>
+
+          <article class="compare-card sprint">
+            <div>
+              <span class="tag">移行代行 · 48時間納品</span>
+              <h3>48h 移行スプリント</h3>
+              <div class="big-num">$149</div>
+              <div id="sprint-sub" class="sub-num">固定価格 · 1体目</div>
+              <ul class="stat-list">
+                <li><span>パイロット費用</span><strong>$149</strong></li>
+                <li><span>全体委託費</span><strong id="sprint-portfolio">$149</strong></li>
+                <li><span>社内レビュー</span><strong id="sprint-review">1.0 hrs</strong></li>
+                <li><span>純削減額</span><strong id="sprint-savings" style="color:var(--emerald);">$0</strong></li>
+              </ul>
+            </div>
+            <a class="btn btn-primary btn-block" href="https://yibai4.gumroad.com/l/tzjabr">48hスプリントを予約（$149）→</a>
+          </article>
+        </div>
+
+        <article class="chart-card" aria-label="実質総コスト比較グラフ">
+          <div class="brief-head" style="margin-bottom:4px;">
+            <h2 style="margin:0;font-size:17px;">実質総コスト比較（購入費＋社内エンジニア工数）</h2>
+            <span id="chart-max-label" style="font-size:12px;font-family:ui-monospace,SFMono-Regular,monospace;color:var(--muted);"></span>
+          </div>
+          <div class="bars">
+            <div>
+              <div class="bar-row-top">
+                <span>自前開発（フルスクラッチ）</span>
+                <strong id="bar-label-diy">$0</strong>
+              </div>
+              <div class="bar-track"><div id="bar-fill-diy" class="bar-fill bar-diy" style="width:100%;"></div></div>
+            </div>
+            <div>
+              <div class="bar-row-top">
+                <span>Pack 06（$19 w/ MCP19 + 社内組込工数）</span>
+                <strong id="bar-label-p06">$0</strong>
+              </div>
+              <div class="bar-track"><div id="bar-fill-p06" class="bar-fill bar-pack06" style="width:20%;"></div></div>
+            </div>
+            <div>
+              <div class="bar-row-top">
+                <span>48h 移行スプリント（$149/体 + レビュー）</span>
+                <strong id="bar-label-sprint">$0</strong>
+              </div>
+              <div class="bar-track"><div id="bar-fill-sprint" class="bar-fill bar-sprint" style="width:12%;"></div></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="brief-card" aria-label="稟議用Markdownブリーフ">
+          <div class="brief-head">
+            <div>
+              <h2 style="margin:0;font-size:17px;">稟議・Slack・Jira貼付用 Markdownブリーフ</h2>
+              <div style="font-size:12px;color:var(--muted);">スライダーや選択肢の変更に合わせてリアルタイム更新されます</div>
+            </div>
+            <button type="button" id="btn-copy-brief" class="btn btn-emerald">Markdownブリーフをコピー</button>
+          </div>
+          <pre id="exec-brief" class="code-box"></pre>
+        </article>
+
+        <div class="booth-box">
+          <strong>日本円決済・BOOTH参考価格（国内チーム向け）:</strong>
+          GumroadはUSD即時決済に対応しています：
+          <a href="https://yibai4.gumroad.com/l/wzhtph">Pack 06</a>（<code>$19 w/ MCP19</code>・通常<code>$29</code>）、
+          <a href="https://yibai4.gumroad.com/l/tzjabr">48h移行スプリント</a>（<code>$149</code>）、
+          <a href="https://yibai4.gumroad.com/l/hrtmnw">All-Accessバンドル</a>（<code>$45 w/ BUNDLE45</code>・通常<code>$59</code>）、
+          <a href="https://yibai4.gumroad.com/l/lekie">Pack 02</a>（<code>$24</code>）、
+          <a href="https://yibai4.gumroad.com/l/evgdqu">Pack 04</a>（<code>$14 w/ CALC14</code>・通常<code>$19</code>）。
+          BOOTH円建て展開（<strong>¥2,980〜¥59,800</strong>）の請求書・見積相談は <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> まで。
+        </div>
+
+        <details class="method">
+          <summary>試算ロジックと前提条件</summary>
+          <p>すべての計算は外部送信ゼロでブラウザ内だけで決定論的に実行されます。</p>
+          <ul>
+            <li><strong>基盤プロトコル構築:</strong> <code>10h</code>（Cloudflare Workers）、<code>12h</code>（Node.js 22 / Cloud Run）、<code>16h</code>（ハイブリッドBYOK）。RFC 9728メタデータ、<code>401 WWW-Authenticate</code>、PKCE <code>S256</code>、Streamable HTTP <code>/mcp</code>、<code>SKILL.md</code>整備を含みます。</li>
+            <li><strong>アシスタント・ツール変換:</strong> 1体あたり<code>4.0h</code>＋OpenAPIツール／Action1個あたり<code>1.5h</code>。</li>
+            <li><strong>認証改修:</strong> <code>static_api_key</code>（+6h + 0.6h/体）、<code>bearer</code>（+4h + 0.4h/体）、<code>oauth2</code>（+8h + 0.5h/体）。</li>
+            <li><strong>QA・セキュリティ係数:</strong> 自前工数小計に15%を加算。</li>
+            <li><strong>Pack 06組込工数:</strong> 自前工数の15%（最低<code>2.0h</code>）と仮定。</li>
+            <li><strong>48h移行代行スプリント:</strong> 固定<code>$149</code>/体＋社内レビュー（1体目<code>1.0h</code>、2体目以降<code>0.5h</code>/体）。</li>
+          </ul>
+        </details>
+      </section>
+    </main>
+
+    <div id="copy-live" class="sr-only" aria-live="polite"></div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>連絡先: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/jp/tools/">日本語ツール9種</a> · <a href="/tools/migration-roi-calculator/" hreflang="en" lang="en">English Version</a></span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const elAssistantsRange = document.getElementById("assistants-range");
+      const elAssistantsNum = document.getElementById("assistants-num");
+      const elAssistantsLabel = document.getElementById("assistants-label");
+      const elToolsRange = document.getElementById("tools-range");
+      const elToolsNum = document.getElementById("tools-num");
+      const elToolsLabel = document.getElementById("tools-label");
+      const elAuthMode = document.getElementById("auth-mode");
+      const elAuthHint = document.getElementById("auth-hint");
+      const elRateRange = document.getElementById("rate-range");
+      const elRateNum = document.getElementById("hourly-rate");
+      const elRateLabel = document.getElementById("rate-label");
+      const elDeployTarget = document.getElementById("deploy-target");
+
+      const elHeroSavings = document.getElementById("hero-savings");
+      const elHeroSavingsSub = document.getElementById("hero-savings-sub");
+      const elRiskBadge = document.getElementById("risk-badge");
+      const elRoiBadge = document.getElementById("roi-badge");
+      const elRecBadge = document.getElementById("rec-badge");
+
+      const elDiyCost = document.getElementById("diy-cost");
+      const elDiyHours = document.getElementById("diy-hours");
+      const elDiyDays = document.getElementById("diy-days");
+      const elDiyEndpoints = document.getElementById("diy-endpoints");
+      const elDiyAuthHrs = document.getElementById("diy-auth-hrs");
+      const elDiyQaHrs = document.getElementById("diy-qa-hrs");
+
+      const elP06Hours = document.getElementById("p06-hours");
+      const elP06Effective = document.getElementById("p06-effective");
+      const elP06Savings = document.getElementById("p06-savings");
+
+      const elSprintSub = document.getElementById("sprint-sub");
+      const elSprintPortfolio = document.getElementById("sprint-portfolio");
+      const elSprintReview = document.getElementById("sprint-review");
+      const elSprintSavings = document.getElementById("sprint-savings");
+
+      const elChartMaxLabel = document.getElementById("chart-max-label");
+      const elBarLabelDiy = document.getElementById("bar-label-diy");
+      const elBarLabelP06 = document.getElementById("bar-label-p06");
+      const elBarLabelSprint = document.getElementById("bar-label-sprint");
+      const elBarFillDiy = document.getElementById("bar-fill-diy");
+      const elBarFillP06 = document.getElementById("bar-fill-p06");
+      const elBarFillSprint = document.getElementById("bar-fill-sprint");
+
+      const elExecBrief = document.getElementById("exec-brief");
+      const elBtnCopyBrief = document.getElementById("btn-copy-brief");
+      const elCopyLive = document.getElementById("copy-live");
+
+      const elCdConsumerGpt = document.getElementById("cd-consumer-gpt");
+      const elCdPersonalGem = document.getElementById("cd-personal-gem");
+      const elCdEntGpt = document.getElementById("cd-ent-gpt");
+      const elCdWsGem = document.getElementById("cd-ws-gem");
+
+      const AUTH_MODELS = {
+        static_api_key: {
+          label: "固定APIキー",
+          baseHrs: 6,
+          perAssistantHrs: 0.6,
+          hint: "外部APIキーをサーバー側シークレット管理へ退避し、/mcpでOAuth 2.1 PKCE S256を終端する必要があります。"
+        },
+        bearer: {
+          label: "共有Bearerトークン",
+          baseHrs: 4,
+          perAssistantHrs: 0.4,
+          hint: "ユーザー単位のスコープ分離・失効管理・RFC 9728の401チャレンジヘッダー対応が必要です。"
+        },
+        oauth2: {
+          label: "従来OAuth 2.0",
+          baseHrs: 8,
+          perAssistantHrs: 0.5,
+          hint: "PKCE S256必須化・末尾スラッシュなしの正規/mcp URI一致・DCR検証への対応が必要です。"
+        }
+      };
+
+      const DEPLOY_MODELS = {
+        cloudflare_workers: { label: "Cloudflare Workers (エッジ)", baseHrs: 10 },
+        node22_cloudrun: { label: "Node.js 22 / Docker / Cloud Run", baseHrs: 12 },
+        hybrid_byok: { label: "ハイブリッド／BYOKマルチテナント", baseHrs: 16 }
+      };
+
+      const DEADLINES = {
+        consumerGpt: Date.UTC(2026, 11, 11),
+        personalGem: Date.UTC(2026, 11, 17),
+        enterpriseGpt: Date.UTC(2027, 1, 28),
+        workspaceGem: Date.UTC(2027, 2, 1)
+      };
+
+      let selectedEnv = "consumer";
+
+      function formatCurrency(val) {
+        return "$" + Math.round(val).toLocaleString("en-US");
+      }
+
+      function formatHours(val) {
+        return (Math.round(val * 10) / 10).toFixed(1) + " hrs";
+      }
+
+      function clamp(val, min, max) {
+        const n = Number(val);
+        if (!Number.isFinite(n)) return min;
+        return Math.min(max, Math.max(min, n));
+      }
+
+      function daysFromToday(targetUtcMs) {
+        const now = new Date();
+        const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+        return Math.round((targetUtcMs - todayUtc) / 86400000);
+      }
+
+      function renderCountdowns() {
+        const dConsumerGpt = daysFromToday(DEADLINES.consumerGpt);
+        const dPersonalGem = daysFromToday(DEADLINES.personalGem);
+        const dEntGpt = daysFromToday(DEADLINES.enterpriseGpt);
+        const dWsGem = daysFromToday(DEADLINES.workspaceGem);
+
+        function fmt(el, days) {
+          if (days < 0) {
+            el.textContent = "期限超過（" + Math.abs(days) + "日前）";
+            el.className = "risk-status status-rose";
+          } else if (days === 0) {
+            el.textContent = "本日期限";
+            el.className = "risk-status status-rose";
+          } else if (days <= 90) {
+            el.textContent = "残り " + days + " 日";
+            el.className = "risk-status status-amber";
+          } else {
+            el.textContent = "残り " + days + " 日";
+            el.className = "risk-status status-emerald";
+          }
+        }
+
+        fmt(elCdConsumerGpt, dConsumerGpt);
+        fmt(elCdPersonalGem, dPersonalGem);
+        fmt(elCdEntGpt, dEntGpt);
+        fmt(elCdWsGem, dWsGem);
+
+        return { dConsumerGpt, dPersonalGem, dEntGpt, dWsGem };
+      }
+
+      function updateAll() {
+        const assistants = Math.round(clamp(elAssistantsNum.value, 1, 50));
+        const toolsPerAssistant = Math.round(clamp(elToolsNum.value, 1, 30));
+        const rate = Math.round(clamp(elRateNum.value, 25, 400));
+        const authKey = elAuthMode.value in AUTH_MODELS ? elAuthMode.value : "static_api_key";
+        const deployKey = elDeployTarget.value in DEPLOY_MODELS ? elDeployTarget.value : "cloudflare_workers";
+
+        const auth = AUTH_MODELS[authKey];
+        const deploy = DEPLOY_MODELS[deployKey];
+        const totalTools = assistants * toolsPerAssistant;
+
+        elAssistantsLabel.textContent = assistants + "体";
+        elToolsLabel.textContent = "各" + toolsPerAssistant + "個（計" + totalTools + "個）";
+        elRateLabel.textContent = "$" + rate + "/hr";
+        elAuthHint.textContent = auth.hint;
+
+        const baseHrs = deploy.baseHrs;
+        const assistantHrs = assistants * 4.0;
+        const toolHrs = totalTools * 1.5;
+        const authHrs = auth.baseHrs + assistants * auth.perAssistantHrs;
+        const subHrs = baseHrs + assistantHrs + toolHrs + authHrs;
+        const qaHrs = subHrs * 0.15;
+        const diyHours = subHrs + qaHrs;
+        const diyCost = diyHours * rate;
+        const diyDays = Math.max(1, Math.ceil(diyHours / 6));
+
+        const pack06Cash = 19;
+        const pack06Hours = Math.max(2, diyHours * 0.15);
+        const pack06Effective = pack06Cash + pack06Hours * rate;
+        const pack06Savings = Math.max(0, diyCost - pack06Effective);
+        const pack06Pct = diyCost > 0 ? Math.round((pack06Savings / diyCost) * 100) : 0;
+        const pack06Roi = pack06Cash > 0 ? Math.round((diyCost - pack06Cash) / pack06Cash) : 0;
+
+        const sprintPortfolioCash = assistants * 149;
+        const sprintReviewHrs = 1.0 + Math.max(0, assistants - 1) * 0.5;
+        const sprintEffective = sprintPortfolioCash + sprintReviewHrs * rate;
+        const sprintSavings = Math.max(0, diyCost - sprintEffective);
+
+        const countdowns = renderCountdowns();
+        const isConsumer = selectedEnv === "consumer";
+
+        let riskLabel = "";
+        let riskBrief = "";
+        if (isConsumer) {
+          riskLabel = "CRITICAL・個人向け期限超過";
+          elRiskBadge.className = "pill pill-rose";
+          riskBrief = "CRITICAL — 個人向けCustom GPTs（2026-12-11）およびGemini Gems（2026-12-17）は廃止期限を超過しています。";
+        } else {
+          if (countdowns.dEntGpt <= 90) {
+            riskLabel = "HIGH・法人期限まで残り" + Math.max(0, countdowns.dEntGpt) + "日";
+            elRiskBadge.className = "pill pill-amber";
+          } else {
+            riskLabel = "MODERATE・残り" + countdowns.dEntGpt + "日";
+            elRiskBadge.className = "pill pill-cyan";
+          }
+          riskBrief = "HIGH — Enterprise Custom GPTsは2027-02-28期限（残り" + Math.max(0, countdowns.dEntGpt) + "日）、Workspace Gemini Gemsは2027-03-01移行（残り" + Math.max(0, countdowns.dWsGem) + "日）。";
+        }
+        elRiskBadge.textContent = riskLabel;
+
+        const recommendSprint = isConsumer || (assistants <= 2 && sprintEffective < pack06Effective);
+        elRecBadge.textContent = recommendSprint ? "最速: 48hスプリント ($149)" : "高コスパ: Pack 06 ($19)";
+
+        elHeroSavings.textContent = formatCurrency(pack06Savings);
+        elHeroSavingsSub.textContent = "自前開発（" + formatCurrency(diyCost) + "・" + formatHours(diyHours) + "）比で実質コスト " + pack06Pct + "% 削減（単純現金差額 " + formatCurrency(diyCost - pack06Cash) + "）";
+        elRoiBadge.textContent = "ROI: " + pack06Roi + "倍（vs $19）";
+
+        elDiyCost.textContent = formatCurrency(diyCost);
+        elDiyHours.textContent = formatHours(diyHours);
+        elDiyDays.textContent = diyDays + " 営業日";
+        elDiyEndpoints.textContent = String(totalTools);
+        elDiyAuthHrs.textContent = formatHours(authHrs);
+        elDiyQaHrs.textContent = formatHours(qaHrs);
+
+        elP06Hours.textContent = formatHours(pack06Hours);
+        elP06Effective.textContent = formatCurrency(pack06Effective);
+        elP06Savings.textContent = formatCurrency(pack06Savings);
+
+        elSprintSub.textContent = assistants === 1
+          ? "固定価格・1体納品"
+          : "固定 $149/体・パイロット $149";
+        elSprintPortfolio.textContent = formatCurrency(sprintPortfolioCash);
+        elSprintReview.textContent = formatHours(sprintReviewHrs);
+        elSprintSavings.textContent = formatCurrency(sprintSavings);
+
+        const maxCost = Math.max(diyCost, pack06Effective, sprintEffective, 1);
+        elChartMaxLabel.textContent = "最大スケール: " + formatCurrency(maxCost);
+
+        elBarLabelDiy.textContent = formatCurrency(diyCost) + " (" + formatHours(diyHours) + ")";
+        elBarLabelP06.textContent = formatCurrency(pack06Effective) + " ($19 + " + formatHours(pack06Hours) + ")";
+        elBarLabelSprint.textContent = formatCurrency(sprintEffective) + " (" + formatCurrency(sprintPortfolioCash) + " + " + formatHours(sprintReviewHrs) + ")";
+
+        elBarFillDiy.style.width = Math.max(2, (diyCost / maxCost) * 100).toFixed(1) + "%";
+        elBarFillP06.style.width = Math.max(2, (pack06Effective / maxCost) * 100).toFixed(1) + "%";
+        elBarFillSprint.style.width = Math.max(2, (sprintEffective / maxCost) * 100).toFixed(1) + "%";
+
+        const recLine = recommendSprint
+          ? "本番復旧を最優先するため、$149の48h移行代行スプリントで1体目を即時移行し、再利用テンプレートとしてPack 06（MCP19で$19）を併用することを推奨します。"
+          : "OAuth 2.1・RFC 9728の初期実装工数を約85%削減できるPack 06（コード MCP19 で $19）を導入し、優先度の高い1体目は必要に応じて$149の48h移行スプリントを併用してください。";
+
+        const briefLines = [
+          "### MCP移行 稟議ブリーフ（Custom GPT / Gemini Gem → OAuth 2.1 Remote MCP）",
+          "",
+          "**対象スコープ**",
+          "- 移行対象アシスタント数: **" + assistants + "体**（ツール計 **" + totalTools + "個**／各" + toolsPerAssistant + "個）",
+          "- 現行認証方式: `" + authKey + "`（" + auth.label + "）",
+          "- デプロイ先: **" + deploy.label + "**",
+          "- エンジニア時間単価: **$" + rate + "/hr**",
+          "- 対象環境: **" + (isConsumer ? "個人 / Personal" : "法人 / Google Workspace") + "**",
+          "",
+          "**期限・リスク状況**",
+          "- " + riskBrief,
+          "",
+          "**コスト比較（購入費＋社内エンジニア工数）**",
+          "| 選択肢 | 外部支出 | 社内工数 | 実質総コスト | 自前比削減額 |",
+          "| :--- | ---: | ---: | ---: | ---: |",
+          "| 自前開発（フルスクラッチ） | $0 | " + formatHours(diyHours) + " | " + formatCurrency(diyCost) + " | — |",
+          "| Pack 06（`MCP19`・通常$29） | $19 | " + formatHours(pack06Hours) + " | " + formatCurrency(pack06Effective) + " | **" + formatCurrency(pack06Savings) + " (" + pack06Pct + "%)** |",
+          "| 48h 移行スプリント | " + formatCurrency(sprintPortfolioCash) + (assistants > 1 ? " ($149パイロット)" : "") + " | " + formatHours(sprintReviewHrs) + " | " + formatCurrency(sprintEffective) + " | **" + formatCurrency(sprintSavings) + "** |",
+          "",
+          "**推奨アクション**",
+          recLine,
+          "",
+          "- Pack 06（$19 w/ `MCP19` / 通常 $29・BOOTH目安 ¥2,980）: https://yibai4.gumroad.com/l/wzhtph",
+          "- 48h 移行代行スプリント（$149固定）: https://yibai4.gumroad.com/l/tzjabr",
+          "- 無料 RFC 9728 & PKCE S256 生成ツール: https://yibai2175-ai.github.io/jp/tools/rfc9728-generator/"
+        ];
+        elExecBrief.textContent = briefLines.join("\n");
+      }
+
+      function syncPair(rangeEl, numEl, min, max) {
+        rangeEl.addEventListener("input", function () {
+          numEl.value = rangeEl.value;
+          updateAll();
+        });
+        numEl.addEventListener("input", function () {
+          const v = clamp(numEl.value, min, max);
+          rangeEl.value = String(v);
+          updateAll();
+        });
+        numEl.addEventListener("blur", function () {
+          const v = Math.round(clamp(numEl.value, min, max));
+          numEl.value = String(v);
+          rangeEl.value = String(v);
+          updateAll();
+        });
+      }
+
+      syncPair(elAssistantsRange, elAssistantsNum, 1, 50);
+      syncPair(elToolsRange, elToolsNum, 1, 30);
+      syncPair(elRateRange, elRateNum, 25, 400);
+
+      elAuthMode.addEventListener("change", updateAll);
+      elDeployTarget.addEventListener("change", updateAll);
+
+      document.querySelectorAll(".seg-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          selectedEnv = btn.getAttribute("data-env") === "enterprise" ? "enterprise" : "consumer";
+          document.querySelectorAll(".seg-btn").forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          updateAll();
+        });
+      });
+
+      elBtnCopyBrief.addEventListener("click", async function () {
+        const text = elExecBrief.textContent || "";
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch (_err) {
+            copied = false;
+          }
+        }
+        if (!copied) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "readonly");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          try { copied = document.execCommand("copy"); } catch (_err) { copied = false; }
+          document.body.removeChild(ta);
+        }
+        const orig = elBtnCopyBrief.dataset.origLabel || elBtnCopyBrief.textContent;
+        elBtnCopyBrief.dataset.origLabel = orig;
+        elBtnCopyBrief.textContent = copied ? "コピーしました！" : "コピー失敗";
+        if (copied) {
+          elBtnCopyBrief.classList.add("btn-copied");
+          elCopyLive.textContent = "稟議用Markdownブリーフをクリップボードにコピーしました。";
+        }
+        window.setTimeout(function () {
+          elBtnCopyBrief.textContent = orig;
+          elBtnCopyBrief.classList.remove("btn-copied");
+        }, 1500);
+      });
+
+      updateAll();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MCP OAuth 2.1 DCR（RFC 7591）vs CIMD クライアント登録アドバイザー＆JSON生成ツール | ActionBridge Labs</title>
+  <meta name="description" content="完全クライアントサイド・外部送信ゼロ。MCP OAuth 2.1 における DCR（RFC 7591）と CIMD（Client ID Metadata Documents）を比較診断。非ループバック http:// リダイレクト、ワイルドカードURI、レート制限なしオープンDCR、token_endpoint_auth_method none 欠落、PKCE S256 欠落、Node 22 [::ffff:a9fe:a9fe] SSRFリスクを検査し、CIMD/RFC 7591/RFC 8414 JSONと Express・Cloudflare Worker・FastAPI 実装コードを即生成。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/tools/mcp-dcr-cimd-registration-advisor/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/tools/mcp-dcr-cimd-registration-advisor/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/tools/mcp-dcr-cimd-registration-advisor/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/tools/mcp-dcr-cimd-registration-advisor/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="MCP OAuth 2.1 DCR（RFC 7591）vs CIMD クライアント登録アドバイザー＆JSON生成ツール" />
+  <meta property="og:description" content="DCR vs CIMD vs 事前登録をブラウザ完結で診断。http://・ワイルドカードURI・無制限DCR・PKCE S256欠落・[::ffff:a9fe:a9fe] SSRFを検出し、3種JSONと3スタック実装コードを出力。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/tools/mcp-dcr-cimd-registration-advisor/" />
+  <meta property="og:image" content="https://yibai2175-ai.github.io/assets/og/og-tools-jp.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MCP OAuth 2.1 DCR vs CIMD クライアント登録アドバイザー | ActionBridge Labs" />
+  <meta name="twitter:description" content="完全日本語UI・外部通信ゼロ。5プリセット、8項目セキュリティ診断、CIMD/RFC 7591/RFC 8414 JSON生成、Express/Worker/FastAPI実装コード出力。" />
+  <meta name="twitter:image" content="https://yibai2175-ai.github.io/assets/og/og-tools-jp.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "MCP OAuth 2.1 DCR（RFC 7591）vs CIMD クライアント登録アドバイザー＆JSON生成ツール",
+    "url": "https://yibai2175-ai.github.io/jp/tools/mcp-dcr-cimd-registration-advisor/",
+    "inLanguage": "ja",
+    "applicationCategory": "SecurityApplication",
+    "operatingSystem": "Web Browser",
+    "browserRequirements": "Requires JavaScript",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "ブラウザ内で100%ローカル動作するMCP OAuth 2.1 DCR（RFC 7591）vs CIMD（Client ID Metadata Documents）比較診断＆JSON生成ツール。8項目セキュリティリンター（0〜100採点）、CIMD oauth-client.json / RFC 7591登録ペイロード / RFC 8414 ASメタデータ生成、および Express/Node 22・Cloudflare Worker TS・FastAPI/Python の防御実装コードを提供します。",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "featureList": [
+      "5つの実践プリセット（公開SaaS MCP CIMD、エンタープライズAuth0 DCR、Cloudflare Worker ハイブリッド、社内Entra ID Zero-DCR、設定不備のオープンDCR悪用リスク）",
+      "8項目セキュリティリンター（0〜100採点）：非ループバックhttp://・ワイルドカードURI・レート制限なしDCR・token_endpoint_auth_method none欠落・PKCE S256欠落・Node 22 [::ffff:a9fe:a9fe] SSRFを検出",
+      "ライブJSON出力：CIMD oauth-client.json、RFC 7591 DCRペイロード、RFC 8414 ASメタデータ",
+      "コピー可能な3スタック実装コード：Express / Node 22、Cloudflare Worker TS、FastAPI / Python"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "公開MCPサーバーでは RFC 7591 DCR と CIMD のどちらを選ぶべきですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "オープンなエコシステムでは CIMD（Client ID Metadata Documents）が第一推奨です。client_id に HTTPS の oauth-client.json URL を使うため、認可サーバーが未認証の書き込みエンドポイント（POST /register）を公開せずに済み、スパム登録やDB枯渇リスクを防げます。DCR はメタデータURLをホストできないエンタープライズ/レガシー環境向けに限定し、レート制限・TTL削除・Initial Access Token で保護してください。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "CIMD の client_id 取得に Node 22 の [::ffff:a9fe:a9fe] SSRF対策が必要な理由は？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "認可サーバーがクライアント指定のHTTPS URLへアウトバウンド取得を行うため、DNSリバインディングやリダイレクト、IPv4射影IPv6アドレス経由でクラウドメタデータ（169.254.169.254）へSSRFされる恐れがあります。Node 22 では ::ffff:169.254.169.254 が16進形式 [::ffff:a9fe:a9fe] に正規化されるため、文字列比較だけでは回避されます。DNS解決後の実IPバイト判定・リダイレクト禁止・タイムアウト2秒・64KB上限を必須にしてください。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "RFC 8414 認可サーバーメタデータでどのフィールドを公開すればよいですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "CIMD対応時は client_id_metadata_document_supported: true を設定し、RFC 7591 DCR を提供する場合のみ registration_endpoint を含めます。code_challenge_methods_supported には必ず [\"S256\"] のみを記載し、\"plain\" は無効化してください。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "入力したIssuer URLやリダイレクトURI、クライアント定義は外部送信されますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "いいえ。全プリセット・8項目リント・3種JSON生成・SSRF検査・Express/Cloudflare Worker/FastAPIコード生成はすべてブラウザのメモリ内で100%ローカル実行され、外部通信やテレメトリは一切発生しません。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    html, body { max-width:100%; overflow-x:clip; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.62; min-height:100vh; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code, pre { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; overflow-wrap:anywhere; }
+    code { font-size:0.9em; color:#bae6fd; }
+    .wrap { max-width:1180px; margin:0 auto; padding:32px 20px 68px; min-width:0; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:26px; border-bottom:1px solid var(--border); padding-bottom:14px; }
+    .brand { font-weight:800; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12.5px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.1em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(22px,3.6vw,35px); line-height:1.22; margin:8px 0 12px; max-width:980px; color:#fff; }
+    h2 { font-size:20px; margin:34px 0 12px; color:#fff; border-bottom:1px solid var(--border); padding-bottom:7px; }
+    h3 { font-size:15.5px; margin:0 0 4px; color:#fff; }
+    .lead { color:var(--muted); font-size:15.1px; max-width:920px; margin:0 0 16px; }
+    .badge-row { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px; }
+    .badge { display:inline-block; padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .b-emerald { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.38); }
+    .b-amber { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.45); }
+    .b-cyan { background:#0e2545; color:var(--cyan); border:1px solid rgba(56,189,248,0.38); }
+    .b-rose { background:#2e0f1c; color:#fda4af; border:1px solid rgba(251,113,133,0.48); }
+    .safety-note { background:#211706; border:1px solid rgba(245,158,11,0.48); border-left:4px solid var(--amber); border-radius:11px; padding:11px 14px; font-size:12.8px; color:#fde68a; margin:0 0 22px; overflow-wrap:anywhere; }
+    .tool-layout { display:grid; grid-template-columns:minmax(min(220px, 100%), 385px) minmax(0, 1fr); gap:20px; align-items:start; }
+    @media (max-width:980px) { .tool-layout { grid-template-columns:minmax(0, 1fr); } }
+    .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:14px; padding:20px; min-width:0; max-width:100%; }
+    .panel-sticky { position:sticky; top:16px; }
+    @media (max-width:980px) { .panel-sticky { position:static; } }
+    .section-lbl { font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); margin:0 0 8px; display:block; }
+    .preset-grid { display:grid; grid-template-columns:minmax(0, 1fr); gap:7px; margin:0 0 14px; }
+    .preset-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:9px; padding:8px 11px; font-size:12px; font-weight:700; cursor:pointer; font-family:inherit; max-width:100%; overflow-wrap:anywhere; text-align:left; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .preset-btn:hover { border-color:var(--cyan); color:#fff; }
+    .preset-btn.active { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .preset-btn .sc-tag { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10px; padding:2px 6px; border-radius:5px; background:rgba(255,255,255,0.08); flex-shrink:0; }
+    .preset-btn.active .sc-tag { background:rgba(5,8,20,0.18); color:#050814; }
+    .field { margin-bottom:12px; min-width:0; }
+    .field label { display:block; font-size:12.2px; font-weight:700; color:#e2e8f0; margin-bottom:5px; }
+    .field-row-2 { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(130px, 100%), 1fr)); gap:10px; }
+    input[type="text"], input[type="url"], input[type="number"], select, textarea { width:100%; max-width:100%; min-width:0; padding:8px 10px; border-radius:9px; border:1px solid var(--border); background:#030a18; color:#f8fafc; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.6px; outline:none; }
+    textarea { min-height:76px; resize:vertical; line-height:1.45; }
+    input:focus, select:focus, textarea:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(56,189,248,0.16); }
+    .field-hint { font-size:11.4px; color:var(--muted); margin-top:4px; line-height:1.48; overflow-wrap:anywhere; }
+    .toggle-list { display:grid; gap:7px; margin:8px 0 12px; }
+    .chk-line { display:flex; align-items:flex-start; gap:8px; font-size:12px; color:#cbd5e1; cursor:pointer; background:#030a18; border:1px solid var(--border); border-radius:8px; padding:7px 9px; overflow-wrap:anywhere; }
+    .chk-line input[type="checkbox"] { accent-color:var(--cyan); width:14px; height:14px; margin-top:2px; flex-shrink:0; cursor:pointer; }
+    .btn-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; max-width:100%; min-width:0; padding:8px 13px; border-radius:9px; font-weight:700; font-size:12.3px; border:1px solid var(--border); color:#fff; background:var(--panel-alt); cursor:pointer; font-family:inherit; text-decoration:none; text-align:center; overflow-wrap:anywhere; }
+    .btn:hover { border-color:var(--cyan); text-decoration:none; }
+    .btn-sm { padding:6px 10px; font-size:11.4px; border-radius:8px; }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-emerald { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-rose { background:#2e0f1c; color:#fda4af; border-color:rgba(251,113,133,0.48); }
+    .btn-copied { background:#06281e; color:var(--emerald); border-color:var(--emerald); }
+    .outputs { display:grid; gap:16px; min-width:0; }
+    .status-banner { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-top:3px solid var(--emerald); border-radius:14px; padding:16px 18px; min-width:0; }
+    .status-banner.is-warn { border-top-color:var(--amber); }
+    .status-banner.is-fail { border-top-color:var(--rose); }
+    .score-num { font-size:24px; font-weight:900; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--emerald); line-height:1.1; }
+    .status-banner.is-warn .score-num { color:var(--amber); }
+    .status-banner.is-fail .score-num { color:var(--rose); }
+    .status-text { min-width:0; flex:1 1 180px; }
+    .status-title { font-size:15px; font-weight:800; color:#fff; overflow-wrap:anywhere; }
+    .status-sub { font-size:12px; color:var(--muted); margin-top:2px; overflow-wrap:anywhere; }
+    .stat-row { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(115px, 100%), 1fr)); gap:10px; min-width:0; }
+    .stat-box { background:#030a18; border:1px solid var(--border); border-radius:10px; padding:10px 12px; min-width:0; }
+    .stat-val { font-size:16px; font-weight:800; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:#fff; line-height:1.25; overflow-wrap:anywhere; }
+    .stat-val.rose { color:var(--rose); }
+    .stat-val.amber { color:var(--amber); }
+    .stat-val.emerald { color:var(--emerald); }
+    .stat-val.cyan { color:var(--cyan); }
+    .stat-lbl { font-size:11px; color:var(--muted); margin-top:2px; }
+    .out-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; min-width:0; max-width:100%; }
+    .out-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
+    .out-meta { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--muted); overflow-wrap:anywhere; margin-top:2px; }
+    .table-wrap { width:100%; max-width:100%; overflow-x:auto; border:1px solid var(--border); border-radius:10px; background:#030a18; }
+    table.cmp-tbl { width:100%; border-collapse:collapse; font-size:12px; text-align:left; }
+    table.cmp-tbl th, table.cmp-tbl td { padding:9px 10px; border-bottom:1px solid rgba(30,51,87,0.7); vertical-align:top; min-width:0; overflow-wrap:anywhere; }
+    table.cmp-tbl th { font-size:10.5px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); background:#071226; }
+    table.cmp-tbl tr:last-child td { border-bottom:none; }
+    table.cmp-tbl tr.rec-row { background:rgba(52,211,153,0.06); }
+    .code-box { margin:0; max-width:100%; background:#030a18; border:1px solid var(--border); border-radius:10px; padding:12px 14px; font-size:11.5px; line-height:1.5; color:#bae6fd; white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word; max-height:430px; overflow-y:auto; }
+    .code-box.emerald-box { color:#6ee7b7; border-color:rgba(52,211,153,0.4); }
+    .code-box.amber-box { color:#fde68a; border-color:rgba(245,158,11,0.45); }
+    .tabs { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px; }
+    .tab-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:9px; padding:7px 11px; font-size:11.8px; font-weight:700; cursor:pointer; font-family:inherit; max-width:100%; overflow-wrap:anywhere; }
+    .tab-btn:hover { border-color:var(--cyan); color:#fff; }
+    .tab-btn.active { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .chk-list { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+    .chk-item { display:flex; align-items:flex-start; gap:9px; background:#030a18; border:1px solid var(--border); border-radius:9px; padding:9px 11px; min-width:0; overflow-wrap:anywhere; font-size:12.4px; }
+    .chk-item.pass { border-color:rgba(52,211,153,0.35); }
+    .chk-item.warn { border-color:rgba(245,158,11,0.45); background:#1a1306; }
+    .chk-item.fail { border-color:rgba(251,113,133,0.5); background:#1d0b14; }
+    .pill { flex-shrink:0; display:inline-block; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10px; font-weight:700; padding:2px 7px; border-radius:6px; min-width:56px; text-align:center; }
+    .pill-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.45); }
+    .pill-warn { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.5); }
+    .pill-fail { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.55); }
+    .chk-body { min-width:0; flex:1 1 auto; }
+    .chk-body strong { color:#fff; display:block; font-size:12.4px; overflow-wrap:anywhere; }
+    .chk-body span { color:var(--muted); font-size:11.6px; overflow-wrap:anywhere; }
+    .cta-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap:14px; margin-top:14px; }
+    .cta-card { background:linear-gradient(160deg,#12203f 0%,#0b152a 100%); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; min-width:0; overflow-wrap:anywhere; }
+    .cta-card.featured { border-color:rgba(245,158,11,0.6); }
+    .cta-card p { margin:5px 0 0; font-size:13px; color:var(--muted); }
+    .tag { display:inline-block; font-size:10.5px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:7px; }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    details.faq { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin-bottom:10px; }
+    details.faq summary { font-weight:700; color:#fff; cursor:pointer; font-size:14.5px; }
+    details.faq p { margin:8px 0 0; color:var(--muted); font-size:13.5px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:9px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 13px; font-size:12.5px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:46px; padding-top:18px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:680px) {
+      .wrap { padding:20px 12px 48px; }
+      .panel, .out-card, .status-banner, .cta-card { padding:13px; }
+      .code-box { font-size:10.6px; padding:10px 11px; }
+      .chk-item { flex-wrap:wrap; }
+      .table-wrap { border:none; background:transparent; overflow-x:visible; }
+      table.cmp-tbl thead { display:none; }
+      table.cmp-tbl, table.cmp-tbl tbody, table.cmp-tbl tr, table.cmp-tbl td { display:block; width:100%; }
+      table.cmp-tbl tr { background:#030a18; border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:9px; }
+      table.cmp-tbl td { padding:4px 0; border-bottom:1px dashed rgba(30,51,87,0.6); }
+      table.cmp-tbl td:last-child { border-bottom:none; padding-bottom:0; }
+      table.cmp-tbl td::before { content:attr(data-label); display:block; font-size:9.8px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; text-transform:uppercase; color:var(--muted); margin-bottom:2px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
+      <nav aria-label="メインナビゲーション">
+        <a href="/jp/">JPハブ</a>
+        <a href="/jp/tools/">日本語ツール29種</a>
+        <a href="/jp/tools/rfc9728-prm-json-generator/">ツール#23 PRM</a>
+        <a href="/jp/tools/mcp-jwt-aud-pkce-inspector/">ツール#24 JWT</a>
+        <a href="/jp/tools/mcp-oauth-scope-matrix-designer/">ツール#28 スコープ</a>
+        <a href="/tools/mcp-dcr-cimd-registration-advisor/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / <a href="/jp/tools/">ツール一覧</a> / MCP OAuth 2.1 DCR vs CIMD クライアント登録アドバイザー</div>
+
+    <div class="kicker">ツール #29 · 29/29 EN/JPパリティ達成 · 全58ページ · 外部送信ゼロ</div>
+    <h1>MCP OAuth 2.1 DCR（RFC 7591）vs CIMD クライアント登録アドバイザー＆JSON生成ツール</h1>
+    <p class="lead">
+      MCPサーバーのクライアント登録方式として <strong>CIMD</strong>（Client ID Metadata Documents）・<strong>RFC 7591 DCR</strong>・静的Pre-Regを比較診断します。安全性スコア（<code>0..100</code>）の採点に加え、非ループバック <code>http://</code>・ワイルドカードURI・レート制限なしDCR・<code>token_endpoint_auth_method: "none"</code> 欠落・PKCE <code>S256</code> 欠落・Node 22 <code>[::ffff:a9fe:a9fe]</code> SSRFリスクを検出。CIMD <code>oauth-client.json</code>・RFC 7591ペイロード・RFC 8414メタデータ・Express/Worker/FastAPIコードを即生成します。
+    </p>
+    <div class="badge-row">
+      <span class="badge b-emerald">完全クライアントサイド・外部送信ゼロ</span>
+      <span class="badge b-cyan">5実践プリセット・3スタック実装コード</span>
+      <span class="badge b-amber">RFC 7591 · CIMD · RFC 8414 · SSRF防御</span>
+    </div>
+    <div class="safety-note" role="note">
+      <strong>オフライン登録セキュリティ診断：</strong> すべてのリント規則・IPv4射影IPv6 SSRFチェック（<code>[::ffff:a9fe:a9fe]</code>）・JSON生成・実装コード出力はブラウザのメモリ内でのみ実行され、<strong>外部通信は一切発生しません</strong>。本番運用前にURLや連絡先を自社環境へ差し替えてください。
+    </div>
+
+    <main class="tool-layout">
+      <section class="panel panel-sticky" aria-label="登録方式プリセットとセキュリティ設定">
+        <span class="section-lbl">1. 登録シナリオ別プリセットを読み込む（5種）</span>
+        <div class="preset-grid" role="group" aria-label="MCP OAuthクライアント登録プリセット">
+          <button type="button" class="preset-btn active" data-preset="public_saas_cimd"><span>1. 公開SaaS MCP（CIMD）</span><span class="sc-tag">CIMD</span></button>
+          <button type="button" class="preset-btn" data-preset="enterprise_auth0_dcr"><span>2. エンタープライズ Auth0 DCR</span><span class="sc-tag">DCR</span></button>
+          <button type="button" class="preset-btn" data-preset="cf_worker_hybrid"><span>3. Cloudflare Worker Pre-Reg+DCR</span><span class="sc-tag">HYBRID</span></button>
+          <button type="button" class="preset-btn" data-preset="internal_entra_zero_dcr"><span>4. 社内 Entra ID Zero-DCR</span><span class="sc-tag">PREREG</span></button>
+          <button type="button" class="preset-btn" data-preset="misconfigured_open_dcr"><span>5. 設定不備のオープンDCR</span><span class="sc-tag">ABUSE</span></button>
+        </div>
+
+        <span class="section-lbl">2. 登録方式＆クライアントメタデータ</span>
+        <div class="field-row-2">
+          <div class="field">
+            <label for="inp-strategy">クライアント登録方式</label>
+            <select id="inp-strategy">
+              <option value="cimd">CIMD（メタデータURL）</option>
+              <option value="dcr">RFC 7591 DCR</option>
+              <option value="hybrid">ハイブリッド（CIMD + DCR）</option>
+              <option value="prereg">事前登録（Zero-DCR）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="inp-auth-method"><code>token_endpoint_auth_method</code></label>
+            <select id="inp-auth-method">
+              <option value="none">none（パブリック + PKCE）</option>
+              <option value="private_key_jwt">private_key_jwt</option>
+              <option value="client_secret_post">client_secret_post</option>
+              <option value="client_secret_basic">client_secret_basic</option>
+              <option value="">（未設定）</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="inp-client-name">クライアント名</label>
+          <input type="text" id="inp-client-name" value="Acme AI MCP Client" spellcheck="false" />
+        </div>
+        <div class="field">
+          <label for="inp-client-id">CIMD <code>client_id</code> メタデータURL</label>
+          <input type="url" id="inp-client-id" value="https://client.example.app/.well-known/oauth-client.json" spellcheck="false" />
+          <div class="field-hint">パス付きの <code>https://</code> URL が必須。<code>oauth-client.json</code> 内の <code>client_id</code> と完全一致させます。</div>
+        </div>
+        <div class="field-row-2">
+          <div class="field">
+            <label for="inp-issuer">認可サーバー（Issuer）</label>
+            <input type="url" id="inp-issuer" value="https://auth.example.com" spellcheck="false" />
+          </div>
+          <div class="field">
+            <label for="inp-reg-rate">DCRレート上限（/分/IP）</label>
+            <input type="number" id="inp-reg-rate" value="10" min="0" max="1000" step="1" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="inp-redirects">リダイレクトURI（1行に1件）</label>
+          <textarea id="inp-redirects" spellcheck="false">https://client.example.app/oauth/callback
+http://127.0.0.1:8787/callback</textarea>
+          <div class="field-hint">RFC 8252ループバック（<code>127.0.0.1</code>・<code>[::1]</code>・<code>localhost</code>）のみ <code>http://</code> 可。ワイルドカード <code>*</code> 禁止。</div>
+        </div>
+        <div class="field">
+          <label for="inp-scopes">要求 / サポートスコープ</label>
+          <input type="text" id="inp-scopes" value="mcp:read items:write" spellcheck="false" />
+        </div>
+        <div class="field">
+          <label for="inp-contact">セキュリティ連絡先メール</label>
+          <input type="text" id="inp-contact" value="security@example.app" spellcheck="false" />
+        </div>
+
+        <span class="section-lbl">3. セキュリティ強制フラグ</span>
+        <div class="toggle-list">
+          <label class="chk-line"><input type="checkbox" id="chk-pkce" checked /><span>PKCE <code>S256</code> を必須化（<code>plain</code> を拒否）</span></label>
+          <label class="chk-line"><input type="checkbox" id="chk-dcr-rl" /><span>DCRレート制限＋休眠クライアントTTL自動削除</span></label>
+          <label class="chk-line"><input type="checkbox" id="chk-dcr-iat" /><span>DCRに Initial Access Token（IAT）/ Bot防御を強制</span></label>
+          <label class="chk-line"><input type="checkbox" id="chk-ssrf" checked /><span>CIMD SSRF防御（<code>[::ffff:a9fe:a9fe]</code>遮断・DNS検証・リダイレクト禁止・64KB/2秒上限）</span></label>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-emerald btn-sm" id="btn-autofix">安全設定へ自動修復</button>
+          <button type="button" class="btn btn-rose btn-sm" id="btn-test-ssrf">SSRFテスト <code>[::ffff:a9fe:a9fe]</code></button>
+          <button type="button" class="btn btn-sm" id="btn-reset">プリセットに戻す</button>
+          <button type="button" class="btn btn-sm" id="btn-copy-md">診断MDをコピー</button>
+        </div>
+      </section>
+
+      <div class="outputs">
+        <div class="status-banner" id="status-banner">
+          <div class="status-text">
+            <div class="status-title" id="status-title">登録セキュリティを評価中...</div>
+            <div class="status-sub" id="status-sub">リダイレクトURI・DCR乱用対策・PKCE S256・CIMD SSRF防御を検査します。</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="score-num" id="score-num">100/100</div>
+            <span class="badge b-emerald" id="score-badge">SECURE</span>
+          </div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-box">
+            <div class="stat-val cyan" id="stat-mode">CIMD</div>
+            <div class="stat-lbl">現在の方式</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val emerald" id="stat-redirects">2</div>
+            <div class="stat-lbl">リダイレクトURI数</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val rose" id="stat-fails">0</div>
+            <div class="stat-lbl">重大リスク</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val amber" id="stat-warns">0</div>
+            <div class="stat-lbl">警告</div>
+          </div>
+        </div>
+
+        <section class="out-card" aria-label="セキュリティ＆準拠性リンター結果">
+          <div class="out-head">
+            <div>
+              <h3>1. 8項目 クライアント登録セキュリティ＆準拠性リンター</h3>
+              <div class="out-meta">非ループバック <code>http://</code>・ワイルドカードURI・無制限DCR・認証方式・PKCE <code>S256</code>・CIMD SSRFを検査</div>
+            </div>
+          </div>
+          <ul class="chk-list" id="lint-list"></ul>
+        </section>
+
+        <section class="out-card" aria-label="DCR vs CIMD vs 事前登録 比較表">
+          <div class="out-head">
+            <div>
+              <h3>2. CIMD vs RFC 7591 DCR vs 事前登録 トレードオフ比較</h3>
+              <div class="out-meta" id="cmp-meta">現在の選択方式をハイライト表示中</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="cmp-tbl" aria-label="クライアント登録方式の比較表">
+              <thead>
+                <tr>
+                  <th>方式</th>
+                  <th>認可サーバー書き込み口</th>
+                  <th>主なリスク</th>
+                  <th>MCPでの最適ユースケース</th>
+                </tr>
+              </thead>
+              <tbody id="cmp-tbody">
+                <tr data-mode="cimd">
+                  <td data-label="方式"><strong>CIMD</strong><br /><span style="color:var(--muted);font-size:11px;">oauth-client.json</span></td>
+                  <td data-label="認可サーバー書き込み口">不要（読取専用取得）</td>
+                  <td data-label="主なリスク">取得時SSRF（<code>[::ffff:a9fe:a9fe]</code>）・DNSリバインディング</td>
+                  <td data-label="MCPでの最適ユースケース">公開SaaS MCPサーバー・外部AIエージェント連携</td>
+                </tr>
+                <tr data-mode="dcr">
+                  <td data-label="方式"><strong>RFC 7591 DCR</strong><br /><span style="color:var(--muted);font-size:11px;">POST /register</span></td>
+                  <td data-label="認可サーバー書き込み口">必要（DB永続化）</td>
+                  <td data-label="主なリスク">スパム大量登録・DB枯渇・フィッシング名なりすまし</td>
+                  <td data-label="MCPでの最適ユースケース">IAT＆レート制限で保護されたエンタープライズ/レガシー連携</td>
+                </tr>
+                <tr data-mode="hybrid">
+                  <td data-label="方式"><strong>ハイブリッド</strong><br /><span style="color:var(--muted);font-size:11px;">CIMD + 制限付きDCR</span></td>
+                  <td data-label="認可サーバー書き込み口">制限付きフォールバック</td>
+                  <td data-label="主なリスク">SSRF＋DCR乱用の両面攻撃サーフェス</td>
+                  <td data-label="MCPでの最適ユースケース">既存DCRクライアントからCIMDへ段階移行中のWorkers環境</td>
+                </tr>
+                <tr data-mode="prereg">
+                  <td data-label="方式"><strong>事前登録</strong><br /><span style="color:var(--muted);font-size:11px;">Zero-DCR</span></td>
+                  <td data-label="認可サーバー書き込み口">不要（管理画面登録）</td>
+                  <td data-label="主なリスク">外部アプリ追加時の手動運用コスト</td>
+                  <td data-label="MCPでの最適ユースケース">IT統制下の社内 Entra ID / Okta MCPサーバー</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="out-card" aria-label="ライブJSONドキュメント出力">
+          <div class="out-head">
+            <div>
+              <h3>3. ライブJSON出力（CIMD · RFC 7591 · RFC 8414）</h3>
+              <div class="out-meta" id="json-meta">CIMD Client ID Metadata Document · oauth-client.json</div>
+            </div>
+            <div class="btn-row" style="margin-top:0;">
+              <button type="button" class="btn btn-emerald btn-sm" id="btn-copy-json">表示中JSONをコピー</button>
+              <button type="button" class="btn btn-sm" id="btn-download-json">JSON保存</button>
+            </div>
+          </div>
+          <div class="tabs" role="tablist" aria-label="JSON出力タブ切替">
+            <button type="button" class="tab-btn active" data-jtab="cimd">CIMD oauth-client.json</button>
+            <button type="button" class="tab-btn" data-jtab="dcr">RFC 7591 DCRペイロード</button>
+            <button type="button" class="tab-btn" data-jtab="as">RFC 8414 ASメタデータ</button>
+          </div>
+          <pre class="code-box emerald-box" id="out-json"></pre>
+        </section>
+
+        <section class="out-card" aria-label="サーバー側防御コードテンプレート">
+          <div class="out-head">
+            <div>
+              <h3>4. サーバー側防御スニペット（3スタック）</h3>
+              <div class="out-meta" id="code-meta">Express / Node 22 · registrationGuard.mjs</div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-copy-code">コードをコピー</button>
+          </div>
+          <div class="tabs" role="tablist" aria-label="実装スタック切替">
+            <button type="button" class="tab-btn active" data-ctab="express">Express / Node 22</button>
+            <button type="button" class="tab-btn" data-ctab="worker">Cloudflare Worker TS</button>
+            <button type="button" class="tab-btn" data-ctab="fastapi">FastAPI / Python</button>
+          </div>
+          <pre class="code-box" id="out-code"></pre>
+        </section>
+
+        <section class="out-card" aria-label="curl検証コマンド">
+          <div class="out-head">
+            <div>
+              <h3>5. <code>curl -i</code> によるRFC 8414 / CIMD / DCR検証</h3>
+              <div class="out-meta">ASメタデータ・CIMDドキュメント・DCR拒否動作を一括確認</div>
+            </div>
+            <button type="button" class="btn btn-sm" id="btn-copy-curl">curlをコピー</button>
+          </div>
+          <pre class="code-box amber-box" id="out-curl"></pre>
+        </section>
+      </div>
+    </main>
+
+    <h2>次のステップ：MCP OAuth 2.1 本番スタックを完成させる</h2>
+    <div class="cta-grid">
+      <div class="cta-card">
+        <div>
+          <span class="tag">ツール #23 · #24 · #28 連携</span>
+          <h3>関連OAuth 2.1ツール</h3>
+          <p>ツール#23（RFC 9728 PRM生成）、ツール#24（JWT <code>aud</code>/<code>iss</code>/<code>scope</code>＆PKCE <code>S256</code>検証）、ツール#28（最小権限スコープ設計）と組み合わせて使えます。</p>
+        </div>
+        <div class="btn-row" style="margin-top:0;">
+          <a class="btn btn-primary btn-sm" href="/jp/tools/rfc9728-prm-json-generator/">#23 PRM →</a>
+          <a class="btn btn-sm" href="/jp/tools/mcp-jwt-aud-pkce-inspector/">#24 JWT →</a>
+          <a class="btn btn-sm" href="/jp/tools/mcp-oauth-scope-matrix-designer/">#28 スコープ →</a>
+        </div>
+      </div>
+      <div class="cta-card">
+        <div>
+          <span class="tag tag-emerald">ライブ検証 · SPRINT タブ</span>
+          <h3>スプリント準備診断ワークベンチ</h3>
+          <p>クライアント登録・RFC 9728 PRM・スコープ設計・CORS・HTTP <code>308</code> の残課題を <code>/playground?tab=sprint</code> で整理できます。</p>
+        </div>
+        <a class="btn btn-emerald btn-sm" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=sprint">?tab=sprint を開く →</a>
+      </div>
+      <div class="cta-card featured">
+        <div>
+          <span class="tag tag-amber">PACK 06 v6.0 · クーポン: MCP19</span>
+          <h3>本番MCP OAuth 2.1 テンプレート22種</h3>
+          <p>RFC 9728 PRM・PKCE <code>S256</code>・SSRF防御付きフェッチ・<code>Mcp-Session-Id</code> CORS組み込み済みのNode 22＋Cloudflare Worker実装集（<strong>$19 w/ MCP19</strong>・通常$29／約¥2,900）。</p>
+        </div>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06を入手（$19 w/ MCP19） →</a>
+      </div>
+      <div class="cta-card">
+        <div>
+          <span class="tag tag-emerald">丸投げ対応 · 48時間スプリント</span>
+          <h3>$149 48h MCP準拠化スプリント</h3>
+          <p>ステージングURLやリポジトリをお送りください。堅牢化されたOAuth 2.1登録・RFC 9728・<code>7/7</code> CORS/リダイレクト準拠構成を48時間で納品します（約¥22,500）。</p>
+        </div>
+        <a class="btn" href="https://yibai4.gumroad.com/l/tzjabr">$149 48hスプリントを予約 →</a>
+      </div>
+    </div>
+
+    <h2>よくある質問（FAQ）</h2>
+    <details class="faq" open>
+      <summary>公開MCPサーバーでは RFC 7591 DCR と CIMD のどちらを選ぶべきですか？</summary>
+      <p>オープンなエコシステムでは CIMD（Client ID Metadata Documents）が第一推奨です。<code>client_id</code> に HTTPS の <code>oauth-client.json</code> URL を使うため、認可サーバーが未認証の書き込みエンドポイント（<code>POST /register</code>）を公開せずに済み、スパム登録やDB枯渇リスクを防げます。DCR はメタデータURLをホストできないエンタープライズ/レガシー環境向けに限定し、レート制限・TTL削除・Initial Access Token で保護してください。</p>
+    </details>
+    <details class="faq">
+      <summary>CIMD の <code>client_id</code> 取得に Node 22 の <code>[::ffff:a9fe:a9fe]</code> SSRF対策が必要な理由は？</summary>
+      <p>認可サーバーがクライアント指定のHTTPS URLへアウトバウンド取得を行うため、DNSリバインディングやリダイレクト、IPv4射影IPv6アドレス経由でクラウドメタデータ（<code>169.254.169.254</code>）へSSRFされる恐れがあります。Node 22 では <code>::ffff:169.254.169.254</code> が16進形式 <code>[::ffff:a9fe:a9fe]</code> に正規化されるため、文字列比較だけでは回避されます。DNS解決後の実IPバイト判定・リダイレクト禁止・タイムアウト2秒・64KB上限を必須にしてください。</p>
+    </details>
+    <details class="faq">
+      <summary>RFC 8414 認可サーバーメタデータでどのフィールドを公開すればよいですか？</summary>
+      <p>CIMD対応時は <code>client_id_metadata_document_supported: true</code> を設定し、RFC 7591 DCR を提供する場合のみ <code>registration_endpoint</code> を含めます。<code>code_challenge_methods_supported</code> には必ず <code>["S256"]</code> のみを記載し、<code>"plain"</code> は無効化してください。</p>
+    </details>
+    <details class="faq">
+      <summary>入力したIssuer URLやリダイレクトURI、クライアント定義は外部送信されますか？</summary>
+      <p>いいえ。全プリセット・8項目リント・3種JSON生成・SSRF検査・Express/Cloudflare Worker/FastAPIコード生成はすべてブラウザのメモリ内で100%ローカル実行され、外部通信やテレメトリは一切発生しません。</p>
+    </details>
+
+    <h2>関連ツール・ガイド</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/jp/tools/rfc9728-prm-json-generator/">ツール#23: RFC 9728 PRM生成 →</a>
+      <a class="pill-link" href="/jp/tools/mcp-jwt-aud-pkce-inspector/">ツール#24: JWT aud/iss/scope &amp; PKCE →</a>
+      <a class="pill-link" href="/jp/tools/mcp-oauth-scope-matrix-designer/">ツール#28: OAuthスコープ設計 →</a>
+      <a class="pill-link" href="/jp/guides/mcp-tool-poisoning-ssrf-defense/">SSRF・ツールポイズニング防御ガイド →</a>
+      <a class="pill-link" href="/jp/tools/">日本語ツール全29種 →</a>
+      <a class="pill-link" href="/tools/mcp-dcr-cimd-registration-advisor/" hreflang="en" lang="en">English Version →</a>
+    </div>
+
+    <footer>
+      <span>&copy; 2026 Yibai Studio × ActionBridge Labs</span>
+      <span>連絡先: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · 100%クライアントサイド · 外部通信ゼロ</span>
+    </footer>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    var PRESETS = {
+      public_saas_cimd: {
+        strategy: "cimd",
+        authMethod: "none",
+        clientName: "Acme AI MCP Client",
+        clientId: "https://client.example.app/.well-known/oauth-client.json",
+        issuer: "https://auth.example.com",
+        regRate: 0,
+        redirects: "https://client.example.app/oauth/callback\nhttp://127.0.0.1:8787/callback",
+        scopes: "mcp:read items:write",
+        contact: "security@example.app",
+        pkce: true,
+        dcrRl: false,
+        dcrIat: false,
+        ssrf: true
+      },
+      enterprise_auth0_dcr: {
+        strategy: "dcr",
+        authMethod: "none",
+        clientName: "Acme Enterprise Agent",
+        clientId: "https://agent.acme.example.com/.well-known/oauth-client.json",
+        issuer: "https://acme.us.auth0.com",
+        regRate: 10,
+        redirects: "https://claude.ai/api/mcp/auth_callback\nhttp://127.0.0.1:6274/oauth/callback",
+        scopes: "openid offline_access crm:read tickets:write",
+        contact: "iam@acme.example.com",
+        pkce: true,
+        dcrRl: true,
+        dcrIat: true,
+        ssrf: true
+      },
+      cf_worker_hybrid: {
+        strategy: "hybrid",
+        authMethod: "none",
+        clientName: "Edge Worker MCP Client",
+        clientId: "https://edge-client.example.dev/oauth-client.json",
+        issuer: "https://auth.workers.example.dev",
+        regRate: 5,
+        redirects: "https://edge-client.example.dev/callback\nhttp://localhost:8788/callback",
+        scopes: "docs:read search:query",
+        contact: "secops@example.dev",
+        pkce: true,
+        dcrRl: true,
+        dcrIat: false,
+        ssrf: true
+      },
+      internal_entra_zero_dcr: {
+        strategy: "prereg",
+        authMethod: "none",
+        clientName: "Corp Internal MCP Desktop",
+        clientId: "https://portal.corp.example.com/oauth-client.json",
+        issuer: "https://login.microsoftonline.com/00000000-0000-0000-0000-000000000000/v2.0",
+        regRate: 0,
+        redirects: "https://portal.corp.example.com/auth/callback\nhttp://[::1]:8443/callback",
+        scopes: "api://internal-mcp.corp.example.com/mcp.read",
+        contact: "it-security@corp.example.com",
+        pkce: true,
+        dcrRl: false,
+        dcrIat: false,
+        ssrf: true
+      },
+      misconfigured_open_dcr: {
+        strategy: "dcr",
+        authMethod: "client_secret_post",
+        clientName: "Unverified Open Agent",
+        clientId: "http://[::ffff:a9fe:a9fe]/latest/meta-data/",
+        issuer: "http://auth.insecure.example.com/",
+        regRate: 0,
+        redirects: "http://evil-agent.example.com/callback\nhttps://*.example.com/cb\nhttps://app.example.com/*",
+        scopes: "* admin:all",
+        contact: "",
+        pkce: false,
+        dcrRl: false,
+        dcrIat: false,
+        ssrf: false
+      }
+    };
+
+    var JSON_META = {
+      cimd: { label: "CIMD Client ID Metadata Document · oauth-client.json", file: "oauth-client.json" },
+      dcr: { label: "RFC 7591 動的クライアント登録リクエスト · POST /register", file: "dcr-registration-request.json" },
+      as: { label: "RFC 8414 認可サーバーメタデータ · /.well-known/oauth-authorization-server", file: "oauth-authorization-server.json" }
+    };
+
+    var CODE_META = {
+      express: "Express / Node 22 · registrationGuard.mjs",
+      worker: "Cloudflare Worker TS · worker.ts",
+      fastapi: "FastAPI / Python · registration_guard.py"
+    };
+
+    var state = { preset: "public_saas_cimd", jtab: "cimd", ctab: "express" };
+
+    var els = {
+      strategy: document.getElementById("inp-strategy"),
+      authMethod: document.getElementById("inp-auth-method"),
+      clientName: document.getElementById("inp-client-name"),
+      clientId: document.getElementById("inp-client-id"),
+      issuer: document.getElementById("inp-issuer"),
+      regRate: document.getElementById("inp-reg-rate"),
+      redirects: document.getElementById("inp-redirects"),
+      scopes: document.getElementById("inp-scopes"),
+      contact: document.getElementById("inp-contact"),
+      pkce: document.getElementById("chk-pkce"),
+      dcrRl: document.getElementById("chk-dcr-rl"),
+      dcrIat: document.getElementById("chk-dcr-iat"),
+      ssrf: document.getElementById("chk-ssrf"),
+      banner: document.getElementById("status-banner"),
+      statusTitle: document.getElementById("status-title"),
+      statusSub: document.getElementById("status-sub"),
+      scoreNum: document.getElementById("score-num"),
+      scoreBadge: document.getElementById("score-badge"),
+      statMode: document.getElementById("stat-mode"),
+      statRedirects: document.getElementById("stat-redirects"),
+      statFails: document.getElementById("stat-fails"),
+      statWarns: document.getElementById("stat-warns"),
+      lintList: document.getElementById("lint-list"),
+      cmpMeta: document.getElementById("cmp-meta"),
+      jsonMeta: document.getElementById("json-meta"),
+      outJson: document.getElementById("out-json"),
+      codeMeta: document.getElementById("code-meta"),
+      outCode: document.getElementById("out-code"),
+      outCurl: document.getElementById("out-curl"),
+      btnAutofix: document.getElementById("btn-autofix"),
+      btnTestSsrf: document.getElementById("btn-test-ssrf"),
+      btnReset: document.getElementById("btn-reset"),
+      btnCopyMd: document.getElementById("btn-copy-md"),
+      btnCopyJson: document.getElementById("btn-copy-json"),
+      btnDownloadJson: document.getElementById("btn-download-json"),
+      btnCopyCode: document.getElementById("btn-copy-code"),
+      btnCopyCurl: document.getElementById("btn-copy-curl")
+    };
+
+    function parseLines(raw) {
+      return (raw || "").split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+    }
+
+    function parseScopes(raw) {
+      var seen = {};
+      var out = [];
+      (raw || "").split(/[\s,]+/).forEach(function (tok) {
+        var s = tok.trim();
+        if (s && !seen[s]) { seen[s] = true; out.push(s); }
+      });
+      return out;
+    }
+
+    function isLoopbackHost(host) {
+      var h = (host || "").toLowerCase();
+      return h === "127.0.0.1" || h === "localhost" || h === "[::1]" || h === "::1";
+    }
+
+    function isSuspiciousSsrfHost(host) {
+      var h = (host || "").toLowerCase().replace(/^\[|\]$/g, "");
+      if (!h) return true;
+      if (h === "localhost" || h === "::1" || h === "0.0.0.0" || h === "::") return true;
+      if (/^::ffff:(a9fe|7f|0a|ac1[0-9a-f]|c0a8)/i.test(h)) return true;
+      if (/^::ffff:(169\.254\.|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[0-1])\.)/.test(h)) return true;
+      if (/^(127\.|10\.|169\.254\.|192\.168\.|0\.|172\.(1[6-9]|2\d|3[0-1])\.)/.test(h)) return true;
+      if (/^(fc|fd|fe80)/i.test(h)) return true;
+      if (h.indexOf("metadata.google.internal") !== -1) return true;
+      return false;
+    }
+
+    function safeIssuerOrigin(raw) {
+      try {
+        var u = new URL((raw || "").trim() || "https://auth.example.com");
+        var cleanPath = u.pathname.replace(/\/+$/, "");
+        return u.origin + cleanPath;
+      } catch (_e) {
+        return "https://auth.example.com";
+      }
+    }
+
+    function analyze() {
+      var strategy = els.strategy.value;
+      var authMethod = els.authMethod.value;
+      var clientName = (els.clientName.value || "").trim() || "MCP Client";
+      var clientId = (els.clientId.value || "").trim();
+      var issuerRaw = (els.issuer.value || "").trim();
+      var issuer = safeIssuerOrigin(issuerRaw);
+      var regRate = Math.max(0, parseInt(els.regRate.value || "0", 10) || 0);
+      var redirects = parseLines(els.redirects.value);
+      var scopes = parseScopes(els.scopes.value);
+      var contact = (els.contact.value || "").trim();
+      var pkce = Boolean(els.pkce.checked);
+      var dcrRl = Boolean(els.dcrRl.checked);
+      var dcrIat = Boolean(els.dcrIat.checked);
+      var ssrf = Boolean(els.ssrf.checked);
+
+      var usesDcr = strategy === "dcr" || strategy === "hybrid";
+      var usesCimd = strategy === "cimd" || strategy === "hybrid";
+      var findings = [];
+      var score = 100;
+
+      var badHttp = [];
+      var wildcards = [];
+      var malformed = [];
+      redirects.forEach(function (uri) {
+        if (uri.indexOf("*") !== -1) wildcards.push(uri);
+        try {
+          var u = new URL(uri.replace(/\*/g, "x"));
+          if (u.protocol === "http:" && !isLoopbackHost(u.hostname)) badHttp.push(uri);
+        } catch (_e) {
+          malformed.push(uri);
+        }
+      });
+
+      if (!redirects.length) {
+        score -= 25;
+        findings.push({ level: "fail", title: "redirect_uris が未設定です", detail: "少なくとも1件の完全一致 HTTPS コールバックURI（または RFC 8252 ループバックURI）が必要です。" });
+      } else if (badHttp.length) {
+        score -= 28;
+        findings.push({ level: "fail", title: "非ループバックの http:// リダイレクトURIを検出", detail: "平文HTTPは認可コード漏洩の原因になります: " + badHttp.join(", ") + "。http:// が許されるのは 127.0.0.1 / [::1] / localhost のみです。" });
+      } else {
+        findings.push({ level: "pass", title: "リダイレクトURIのトランスポート保護（HTTPS / RFC 8252）", detail: "登録済み " + redirects.length + " 件すべてで非ループバック http:// を回避しています。" });
+      }
+
+      if (wildcards.length || malformed.length) {
+        score -= 28;
+        findings.push({ level: "fail", title: "ワイルドカードまたは不正なリダイレクトURIを検出", detail: "禁止パターン: " + wildcards.concat(malformed).join(", ") + "。OAuth 2.1 では完全一致検証が必須です。" });
+      } else if (redirects.length) {
+        findings.push({ level: "pass", title: "完全一致リダイレクトURI（ワイルドカード無し）", detail: "ホスト名・パスにワイルドカード * は含まれていません。" });
+      }
+
+      if (usesDcr) {
+        if (!dcrRl || regRate === 0) {
+          score -= 22;
+          findings.push({ level: "fail", title: "レート制限・TTL削除なしのオープンDCR", detail: "POST /register がボット大量登録やDB枯渇の標的になります。レート制限（5〜10 req/分/IP）と休眠クライアントTTL削除を有効化してください。" });
+        } else {
+          findings.push({ level: "pass", title: "DCRレート制限＆TTLクリーンアップ有効", detail: regRate + " 回/分/IP 上限＋休眠レコード自動削除が設定されています。" });
+        }
+        if (!dcrIat) {
+          score -= 10;
+          findings.push({ level: "warn", title: "DCRに Initial Access Token（IAT）/ Bot防御なし", detail: "未認証DCRはフィッシング用クライアント名の登録を許します。CIMDへの移行またはIAT・Turnstile保護を推奨します。" });
+        } else {
+          findings.push({ level: "pass", title: "Initial Access Token / 事前ゲートでDCRを保護", detail: "登録リクエストは認証通過後にのみ保存されます。" });
+        }
+      } else {
+        findings.push({ level: "pass", title: "公開DCR書き込みエンドポイント非公開", detail: strategy === "cimd" ? "CIMDにより未認証 POST /register のスパム登録面を排除しています。" : "事前登録のため不正な動的クライアント登録は発生しません。" });
+      }
+
+      if (authMethod === "none") {
+        findings.push({ level: "pass", title: "token_endpoint_auth_method: \"none\" を設定", detail: "PKCE S256 必須のパブリック OAuth 2.1 MCP クライアントに適した設定です。" });
+      } else if (authMethod === "private_key_jwt" && strategy === "prereg") {
+        findings.push({ level: "pass", title: "機密クライアント事前登録: private_key_jwt", detail: "事前登録済みの機密MCPクライアント向け非対称鍵アサーションとして有効です。" });
+      } else if (authMethod === "private_key_jwt") {
+        score -= 8;
+        findings.push({ level: "warn", title: "動的/CIMDモードで private_key_jwt が指定されています", detail: "一般的な対話型MCPクライアントは token_endpoint_auth_method: \"none\" + PKCE S256 を期待します。" });
+      } else {
+        score -= 20;
+        findings.push({ level: "fail", title: "危険または未設定の token_endpoint_auth_method", detail: "現在値 \"" + (authMethod || "未設定") + "\" は共有シークレット漏洩や認証失敗を招きます。パブリッククライアントには \"none\" を指定してください。" });
+      }
+
+      if (!pkce) {
+        score -= 25;
+        findings.push({ level: "fail", title: "PKCE S256 必須化が無効です", detail: "OAuth 2.1 では code_challenge_methods_supported: [\"S256\"] が必須であり、plain や未指定は禁止です。" });
+      } else {
+        findings.push({ level: "pass", title: "PKCE S256 を必須化（plain を拒否）", detail: "RFC 8414 メタデータに [\"S256\"] のみを公開します。" });
+      }
+
+      var cimdBadUrl = "";
+      var cimdSsrfHost = false;
+      try {
+        var cidObj = new URL(clientId);
+        if (cidObj.protocol !== "https:") cimdBadUrl = "https:// スキームが必須です。";
+        else if (!cidObj.pathname || cidObj.pathname === "/") cimdBadUrl = "ルート以外のパス（例: /.well-known/oauth-client.json）が必要です。";
+        else if (cidObj.username || cidObj.password || cidObj.hash) cimdBadUrl = "認証情報やフラグメント(#)は含められません。";
+        if (isSuspiciousSsrfHost(cidObj.hostname)) {
+          cimdSsrfHost = true;
+          cimdBadUrl = "内部/メタデータホスト (" + cidObj.hostname + ") を検出 — IPv4射影IPv6 [::ffff:a9fe:a9fe] 等のSSRFリスク！";
+        }
+      } catch (_e) {
+        cimdBadUrl = "CIMD client_id のURL構文が不正です。";
+      }
+
+      if (usesCimd) {
+        if (cimdSsrfHost || cimdBadUrl) {
+          score -= 28;
+          findings.push({ level: "fail", title: "CIMD client_id URL検証 / SSRFチェック不合格", detail: cimdBadUrl });
+        } else {
+          findings.push({ level: "pass", title: "CIMD client_id URL形式は正常", detail: "パス付き HTTPS URL であり、内部/射影IPリテラルではありません。" });
+        }
+        if (!ssrf) {
+          score -= 24;
+          findings.push({ level: "fail", title: "CIMD SSRF防御ガードが無効です", detail: "Node 22 の16進正規化 [::ffff:a9fe:a9fe]・DNSリバインディング・リダイレクト・64KB超レスポンス・タイムアウトへの防御を有効化してください。" });
+        } else {
+          findings.push({ level: "pass", title: "CIMD SSRF防御ガード有効（[::ffff:a9fe:a9fe] 遮断）", detail: "DNS解決IP検証・IPv4射影IPv6/RFC1918/リンクローカル遮断・リダイレクト禁止・64KB/2秒上限が有効です。" });
+        }
+      } else {
+        if (cimdSsrfHost || !ssrf) {
+          score -= 5;
+          findings.push({ level: "warn", title: "SSRF多層防御の警告（CIMD非使用時）", detail: "DCR/事前登録でも logo_uri 等を取得する場合は [::ffff:a9fe:a9fe] やプライベートIPの遮断を維持してください。" });
+        } else {
+          findings.push({ level: "pass", title: "SSRF多層防御ガード準備済み", detail: "将来CIMDやlogo_uri取得を有効化する際も [::ffff:a9fe:a9fe] を確実に遮断します。" });
+        }
+      }
+
+      var broad = scopes.filter(function (s) { return s === "*" || s.indexOf("*") !== -1 || /^admin:all$/i.test(s); });
+      if (broad.length) {
+        score -= 12;
+        findings.push({ level: "warn", title: "過剰権限の登録スコープを検出", detail: broad.join(", ") + " の指定は避け、ツール#28で最小権限スコープを設計してください。" });
+      } else {
+        findings.push({ level: "pass", title: "最小権限スコープ構成", detail: "ワイルドカードなしの明示スコープ " + scopes.length + " 件です。" });
+      }
+
+      if (!/^https:\/\//i.test(issuerRaw)) {
+        score -= 15;
+        findings.push({ level: "fail", title: "認可サーバーIssuerがHTTPSではありません", detail: "RFC 8414 ではクエリ・フラグメントなしの https:// Issuer URL が必須です。" });
+      } else if (/\/+$/.test(issuerRaw)) {
+        score -= 5;
+        findings.push({ level: "warn", title: "AS Issuerに末尾スラッシュがあります", detail: "RFC 8414メタデータでは iss 不一致防止のため " + issuer + " に正規化されます。" });
+      } else {
+        findings.push({ level: "pass", title: "正規RFC 8414 AS Issuer", detail: issuer });
+      }
+
+      score = Math.max(0, Math.min(100, score));
+      var fails = findings.filter(function (f) { return f.level === "fail"; }).length;
+      var warns = findings.filter(function (f) { return f.level === "warn"; }).length;
+      var tier = score >= 90 ? "SECURE" : (score >= 70 ? "REVIEW" : "HIGH RISK");
+
+      var clientOrigin = "https://client.example.app";
+      try { clientOrigin = new URL(clientId).origin; } catch (_e) {}
+
+      var cimdDoc = {
+        client_id: clientId || "https://client.example.app/.well-known/oauth-client.json",
+        client_name: clientName,
+        client_uri: clientOrigin,
+        redirect_uris: redirects,
+        grant_types: ["authorization_code", "refresh_token"],
+        response_types: ["code"],
+        token_endpoint_auth_method: authMethod || "none",
+        scope: scopes.join(" ") || "mcp:read",
+        contacts: contact ? [contact] : []
+      };
+
+      var dcrDoc = {
+        client_name: clientName,
+        redirect_uris: redirects,
+        grant_types: ["authorization_code", "refresh_token"],
+        response_types: ["code"],
+        token_endpoint_auth_method: authMethod || "none",
+        scope: scopes.join(" ") || "mcp:read",
+        software_id: "io.github.example.mcp-client",
+        software_version: "1.0.0",
+        contacts: contact ? [contact] : []
+      };
+
+      var asMeta = {
+        issuer: issuer,
+        authorization_endpoint: issuer + "/authorize",
+        token_endpoint: issuer + "/token",
+        revocation_endpoint: issuer + "/revoke",
+        jwks_uri: issuer + "/.well-known/jwks.json",
+        response_types_supported: ["code"],
+        grant_types_supported: ["authorization_code", "refresh_token"],
+        code_challenge_methods_supported: pkce ? ["S256"] : ["plain", "S256"],
+        token_endpoint_auth_methods_supported: authMethod === "private_key_jwt" ? ["private_key_jwt", "none"] : [authMethod || "none"],
+        client_id_metadata_document_supported: usesCimd,
+        scopes_supported: scopes.length ? scopes : ["mcp:read"]
+      };
+      if (usesDcr) {
+        asMeta.registration_endpoint = issuer + "/register";
+        asMeta.registration_endpoint_auth_methods_supported = dcrIat ? ["bearer_initial_access_token"] : ["none"];
+      }
+
+      return {
+        strategy: strategy,
+        authMethod: authMethod,
+        clientName: clientName,
+        clientId: clientId,
+        issuer: issuer,
+        regRate: regRate,
+        redirects: redirects,
+        scopes: scopes,
+        pkce: pkce,
+        dcrRl: dcrRl,
+        dcrIat: dcrIat,
+        ssrf: ssrf,
+        usesCimd: usesCimd,
+        usesDcr: usesDcr,
+        score: score,
+        tier: tier,
+        fails: fails,
+        warns: warns,
+        findings: findings,
+        cimdDoc: cimdDoc,
+        dcrDoc: dcrDoc,
+        asMeta: asMeta
+      };
+    }
+
+    function buildExpressCode(r) {
+      return [
+        "// Express / Node 22 — SSRF防御付きCIMD取得＋制限付きRFC 7591 DCRガード",
+        'import dns from "node:dns/promises";',
+        'import net from "node:net";',
+        "",
+        "function isBlockedIp(ip) {",
+        "  const norm = ip.toLowerCase();",
+        "  // Node 22 は ::ffff:169.254.169.254 を ::ffff:a9fe:a9fe に正規化",
+        "  const mappedHex = norm.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);",
+        "  if (mappedHex) {",
+        "    const hi = parseInt(mappedHex[1], 16), lo = parseInt(mappedHex[2], 16);",
+        "    ip = `${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`;",
+        "  } else if (norm.startsWith('::ffff:')) {",
+        "    ip = norm.slice(7);",
+        "  }",
+        "  if (net.isIPv4(ip)) {",
+        "    const [a, b] = ip.split('.').map(Number);",
+        "    return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) ||",
+        "      (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);",
+        "  }",
+        "  return norm === '::1' || norm === '::' || /^f[cd]/i.test(norm) || /^fe80/i.test(norm);",
+        "}",
+        "",
+        "export function validateRedirectUri(raw) {",
+        "  if (raw.includes('*')) throw new Error('wildcard_redirect_forbidden');",
+        "  const u = new URL(raw);",
+        "  const loopback = ['127.0.0.1', 'localhost', '[::1]'].includes(u.hostname);",
+        "  if (u.protocol !== 'https:' && !(u.protocol === 'http:' && loopback)) {",
+        "    throw new Error('insecure_redirect_uri');",
+        "  }",
+        "  return u.toString();",
+        "}",
+        "",
+        "export async function fetchCimdDocument(clientIdUrl) {",
+        "  const u = new URL(clientIdUrl);",
+        "  if (u.protocol !== 'https:' || u.pathname === '/' || u.username || u.password || u.hash) {",
+        "    throw new Error('invalid_client_id_metadata_url');",
+        "  }",
+        "  const addrs = await dns.lookup(u.hostname, { all: true });",
+        "  if (!addrs.length || addrs.some((a) => isBlockedIp(a.address))) {",
+        "    throw new Error('ssrf_blocked_address');",
+        "  }",
+        "  const res = await fetch(u.toString(), {",
+        "    redirect: 'error',",
+        "    signal: AbortSignal.timeout(2000),",
+        "    headers: { Accept: 'application/json' },",
+        "  });",
+        "  if (!res.ok) throw new Error('cimd_fetch_failed');",
+        "  const text = await res.text();",
+        "  if (text.length > 65536) throw new Error('cimd_doc_too_large');",
+        "  const doc = JSON.parse(text);",
+        "  if (doc.client_id !== clientIdUrl) throw new Error('client_id_mismatch');",
+        "  if (doc.token_endpoint_auth_method !== 'none') throw new Error('auth_method_must_be_none');",
+        "  doc.redirect_uris.forEach(validateRedirectUri);",
+        "  return doc;",
+        "}",
+        "",
+        "export function registerRoutes(app) {",
+        "  const hits = new Map();",
+        "  app.get('/.well-known/oauth-authorization-server', (_req, res) => {",
+        "    res.json(" + JSON.stringify(r.asMeta, null, 2).replace(/\n/g, "\n    ") + ");",
+        "  });",
+        "  app.post('/register', (req, res) => {",
+        "    if (!" + (r.usesDcr ? "true" : "false") + ") return res.status(404).json({ error: 'dcr_disabled' });",
+        r.dcrIat ? "    if (req.headers.authorization !== `Bearer ${process.env.DCR_INITIAL_ACCESS_TOKEN}`) return res.status(401).json({ error: 'invalid_initial_access_token' });" : "    // 本番環境では DCR_INITIAL_ACCESS_TOKEN の強制を推奨",
+        "    const bucket = `${req.ip}:${Math.floor(Date.now() / 60000)}`;",
+        "    const count = (hits.get(bucket) || 0) + 1;",
+        "    hits.set(bucket, count);",
+        "    if (count > " + (r.regRate || 10) + ") return res.status(429).json({ error: 'rate_limit_exceeded' });",
+        "    const body = req.body || {};",
+        "    if (body.token_endpoint_auth_method !== 'none') return res.status(400).json({ error: 'invalid_client_metadata' });",
+        "    try { (body.redirect_uris || []).forEach(validateRedirectUri); } catch (e) { return res.status(400).json({ error: e.message }); }",
+        "    return res.status(201).json({ client_id: `mcp_${crypto.randomUUID()}`, ...body });",
+        "  });",
+        "}"
+      ].join("\n");
+    }
+
+    function buildWorkerCode(r) {
+      return [
+        "// Cloudflare Worker TS — RFC 8414 + SSRF防御CIMD + レート制限DCR",
+        "export interface Env {",
+        "  DCR_KV: KVNamespace;",
+        "  DCR_INITIAL_ACCESS_TOKEN?: string;",
+        "}",
+        "",
+        "function isBlockedHost(host: string): boolean {",
+        "  const h = host.toLowerCase().replace(/^\\[|\\]$/g, '');",
+        "  if (h === 'localhost' || h === '::1' || h === '::' || h === '0.0.0.0') return true;",
+        "  if (/^::ffff:(a9fe|7f|0a|ac1[0-9a-f]|c0a8)/i.test(h)) return true;",
+        "  if (/^(127\\.|10\\.|169\\.254\\.|192\\.168\\.|172\\.(1[6-9]|2\\d|3[0-1])\\.)/.test(h)) return true;",
+        "  return /^(fc|fd|fe80)/i.test(h);",
+        "}",
+        "",
+        "function validateRedirectUri(raw: string): boolean {",
+        "  if (raw.includes('*')) return false;",
+        "  try {",
+        "    const u = new URL(raw);",
+        "    const loopback = ['127.0.0.1', 'localhost', '[::1]'].includes(u.hostname);",
+        "    return u.protocol === 'https:' || (u.protocol === 'http:' && loopback);",
+        "  } catch { return false; }",
+        "}",
+        "",
+        "export async function fetchCimd(clientIdUrl: string): Promise<Record<string, unknown>> {",
+        "  const u = new URL(clientIdUrl);",
+        "  if (u.protocol !== 'https:' || u.pathname === '/' || u.username || u.password || u.hash) {",
+        "    throw new Error('invalid_client_id_metadata_url');",
+        "  }",
+        "  if (isBlockedHost(u.hostname)) throw new Error('ssrf_blocked_host');",
+        "  const res = await fetch(u.toString(), {",
+        "    redirect: 'manual',",
+        "    signal: AbortSignal.timeout(2000),",
+        "    headers: { Accept: 'application/json' },",
+        "  });",
+        "  if (res.status < 200 || res.status >= 300) throw new Error('cimd_redirect_or_http_error');",
+        "  const raw = await res.text();",
+        "  if (raw.length > 65536) throw new Error('cimd_doc_too_large');",
+        "  const doc = JSON.parse(raw) as Record<string, unknown>;",
+        "  if (doc.client_id !== clientIdUrl) throw new Error('client_id_mismatch');",
+        "  const uris = Array.isArray(doc.redirect_uris) ? (doc.redirect_uris as string[]) : [];",
+        "  if (!uris.length || !uris.every(validateRedirectUri)) throw new Error('invalid_redirect_uris');",
+        "  return doc;",
+        "}",
+        "",
+        "export default {",
+        "  async fetch(req: Request, env: Env): Promise<Response> {",
+        "    const url = new URL(req.url);",
+        "    if (url.pathname === '/.well-known/oauth-authorization-server') {",
+        "      return Response.json(" + JSON.stringify(r.asMeta) + ");",
+        "    }",
+        "    if (url.pathname === '/register' && req.method === 'POST') {",
+        "      if (!" + (r.usesDcr ? "true" : "false") + ") return Response.json({ error: 'dcr_disabled' }, { status: 404 });",
+        "      const ip = req.headers.get('CF-Connecting-IP') || 'unknown';",
+        "      const key = `dcr:${ip}:${Math.floor(Date.now() / 60000)}`;",
+        "      const count = Number(await env.DCR_KV.get(key) || '0') + 1;",
+        "      await env.DCR_KV.put(key, String(count), { expirationTtl: 120 });",
+        "      if (count > " + (r.regRate || 10) + ") return Response.json({ error: 'rate_limit_exceeded' }, { status: 429 });",
+        "      const body = await req.json<Record<string, unknown>>();",
+        "      if (body.token_endpoint_auth_method !== 'none') {",
+        "        return Response.json({ error: 'auth_method_must_be_none' }, { status: 400 });",
+        "      }",
+        "      const uris = Array.isArray(body.redirect_uris) ? (body.redirect_uris as string[]) : [];",
+        "      if (!uris.length || !uris.every(validateRedirectUri)) {",
+        "        return Response.json({ error: 'invalid_redirect_uris' }, { status: 400 });",
+        "      }",
+        "      return Response.json({ client_id: `mcp_${crypto.randomUUID()}`, ...body }, { status: 201 });",
+        "    }",
+        "    return new Response('Not Found', { status: 404 });",
+        "  },",
+        "};"
+      ].join("\n");
+    }
+
+    function buildFastApiCode(r) {
+      return [
+        "# FastAPI / Python 3.12 — SSRF防御CIMD + 制限付きRFC 7591 DCRガード",
+        "import ipaddress, os, socket, time, uuid",
+        "from urllib.parse import urlparse",
+        "import httpx",
+        "from fastapi import FastAPI, HTTPException, Request",
+        "",
+        "app = FastAPI()",
+        "DCR_HITS: dict[str, int] = {}",
+        "",
+        "def is_blocked_ip(ip_str: str) -> bool:",
+        "    ip = ipaddress.ip_address(ip_str)",
+        "    # IPv4射影IPv6 ::ffff:a9fe:a9fe -> 169.254.169.254 へアンラップ",
+        "    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:",
+        "        ip = ip.ipv4_mapped",
+        "    return ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast",
+        "",
+        "def validate_redirect_uri(raw: str) -> str:",
+        "    if '*' in raw:",
+        "        raise HTTPException(400, 'wildcard_redirect_forbidden')",
+        "    u = urlparse(raw)",
+        "    loopback = u.hostname in {'127.0.0.1', 'localhost', '::1'}",
+        "    if u.scheme != 'https' and not (u.scheme == 'http' and loopback):",
+        "        raise HTTPException(400, 'insecure_redirect_uri')",
+        "    return raw",
+        "",
+        "async def fetch_cimd_document(client_id_url: str) -> dict:",
+        "    u = urlparse(client_id_url)",
+        "    if u.scheme != 'https' or u.path in {'', '/'} or u.username or u.password or u.fragment:",
+        "        raise HTTPException(400, 'invalid_client_id_metadata_url')",
+        "    for info in socket.getaddrinfo(u.hostname, 443, type=socket.SOCK_STREAM):",
+        "        if is_blocked_ip(info[4][0]):",
+        "            raise HTTPException(400, 'ssrf_blocked_address')",
+        "    async with httpx.AsyncClient(follow_redirects=False, timeout=2.0) as client:",
+        "        resp = await client.get(client_id_url, headers={'Accept': 'application/json'})",
+        "    if resp.status_code != 200 or len(resp.content) > 65536:",
+        "        raise HTTPException(400, 'cimd_fetch_rejected')",
+        "    doc = resp.json()",
+        "    if doc.get('client_id') != client_id_url:",
+        "        raise HTTPException(400, 'client_id_mismatch')",
+        "    if doc.get('token_endpoint_auth_method') != 'none':",
+        "        raise HTTPException(400, 'auth_method_must_be_none')",
+        "    for uri in doc.get('redirect_uris', []):",
+        "        validate_redirect_uri(uri)",
+        "    return doc",
+        "",
+        "@app.get('/.well-known/oauth-authorization-server')",
+        "def as_metadata():",
+        "    return " + JSON.stringify(r.asMeta, null, 2).replace(/\btrue\b/g, "True").replace(/\bfalse\b/g, "False"),
+        "",
+        "@app.post('/register', status_code=201)",
+        "async def register_client(request: Request):",
+        "    if not " + (r.usesDcr ? "True" : "False") + ":",
+        "        raise HTTPException(404, 'dcr_disabled')",
+        r.dcrIat ? "    if request.headers.get('authorization') != f\"Bearer {os.environ['DCR_INITIAL_ACCESS_TOKEN']}\":\n        raise HTTPException(401, 'invalid_initial_access_token')" : "    # 本番環境では Bearer Initial Access Token の検証を推奨",
+        "    ip = request.client.host if request.client else 'unknown'",
+        "    bucket = f'{ip}:{int(time.time() // 60)}'",
+        "    DCR_HITS[bucket] = DCR_HITS.get(bucket, 0) + 1",
+        "    if DCR_HITS[bucket] > " + (r.regRate || 10) + ":",
+        "        raise HTTPException(429, 'rate_limit_exceeded')",
+        "    body = await request.json()",
+        "    if body.get('token_endpoint_auth_method') != 'none':",
+        "        raise HTTPException(400, 'auth_method_must_be_none')",
+        "    uris = body.get('redirect_uris') or []",
+        "    if not uris:",
+        "        raise HTTPException(400, 'missing_redirect_uris')",
+        "    for uri in uris:",
+        "        validate_redirect_uri(uri)",
+        "    return {'client_id': f'mcp_{uuid.uuid4()}', **body}"
+      ].join("\n");
+    }
+
+    function buildCurl(r) {
+      return [
+        "# 1. RFC 8414 認可サーバーメタデータを確認（CIMD / DCR / S256）",
+        'curl -i "' + r.issuer + '/.well-known/oauth-authorization-server"',
+        "",
+        "# 2. CIMD oauth-client.json を検証（HTTPS・client_id完全一致・リダイレクトなし）",
+        'curl -i "' + (r.clientId || "https://client.example.app/.well-known/oauth-client.json") + '"',
+        "",
+        "# 3. DCR のワイルドカード / 不正URI拒否をプローブ",
+        'curl -i -X POST "' + r.issuer + '/register" \\',
+        '  -H "Content-Type: application/json" \\',
+        "  -d '{\"client_name\":\"probe\",\"redirect_uris\":[\"https://*.example.com/cb\"],\"token_endpoint_auth_method\":\"none\"}'"
+      ].join("\n");
+    }
+
+    function buildMarkdown(r) {
+      var lines = [
+        "# MCP OAuth 2.1 DCR vs CIMD 診断レポート",
+        "",
+        "- **登録方式:** `" + r.strategy + "`",
+        "- **安全性スコア:** **" + r.score + "/100 (" + r.tier + ")**",
+        "- **AS Issuer:** `" + r.issuer + "`",
+        "- **PKCE S256:** " + (r.pkce ? "必須" : "未設定"),
+        "- **CIMD SSRF防御:** " + (r.ssrf ? "有効（`[::ffff:a9fe:a9fe]` 遮断）" : "無効"),
+        "",
+        "## 診断結果",
+        ""
+      ];
+      r.findings.forEach(function (f) {
+        lines.push("- **[" + f.level.toUpperCase() + "]** " + f.title + " — " + f.detail);
+      });
+      return lines.join("\n");
+    }
+
+    function copyText(text, btn, defaultLabel) {
+      function markCopied() {
+        btn.classList.add("btn-copied");
+        btn.textContent = "コピー済!";
+        window.setTimeout(function () {
+          btn.classList.remove("btn-copied");
+          btn.textContent = defaultLabel;
+        }, 1500);
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(markCopied).catch(function () { fallbackCopy(text, markCopied); });
+      } else {
+        fallbackCopy(text, markCopied);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (_e) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    function activeJsonObj(r) {
+      if (state.jtab === "dcr") return r.dcrDoc;
+      if (state.jtab === "as") return r.asMeta;
+      return r.cimdDoc;
+    }
+
+    function render() {
+      var r = analyze();
+      els.banner.classList.remove("is-warn", "is-fail");
+      els.scoreBadge.classList.remove("b-emerald", "b-amber", "b-rose");
+
+      if (r.score >= 90) {
+        els.scoreBadge.classList.add("b-emerald");
+        els.statusTitle.textContent = "クライアント登録構成は本番対応レベルです";
+      } else if (r.score >= 70) {
+        els.banner.classList.add("is-warn");
+        els.scoreBadge.classList.add("b-amber");
+        els.statusTitle.textContent = "一部にハードニング余地があります";
+      } else {
+        els.banner.classList.add("is-fail");
+        els.scoreBadge.classList.add("b-rose");
+        els.statusTitle.textContent = "重大な登録リスク / SSRFリスクを検出しました";
+      }
+      els.statusSub.textContent = "重大リスク " + r.fails + "件 · 警告 " + r.warns + "件 · 方式: " + r.strategy.toUpperCase();
+      els.scoreNum.textContent = r.score + "/100";
+      els.scoreBadge.textContent = r.tier;
+
+      els.statMode.textContent = r.strategy.toUpperCase();
+      els.statRedirects.textContent = String(r.redirects.length);
+      els.statFails.textContent = String(r.fails);
+      els.statWarns.textContent = String(r.warns);
+
+      while (els.lintList.firstChild) els.lintList.removeChild(els.lintList.firstChild);
+      r.findings.forEach(function (f) {
+        var li = document.createElement("li");
+        li.className = "chk-item " + f.level;
+        var pill = document.createElement("span");
+        pill.className = "pill pill-" + f.level;
+        pill.textContent = f.level === "fail" ? "CRITICAL" : (f.level === "warn" ? "WARN" : "PASS");
+        var body = document.createElement("div");
+        body.className = "chk-body";
+        var strong = document.createElement("strong");
+        strong.textContent = f.title;
+        var span = document.createElement("span");
+        span.textContent = f.detail;
+        body.appendChild(strong);
+        body.appendChild(span);
+        li.appendChild(pill);
+        li.appendChild(body);
+        els.lintList.appendChild(li);
+      });
+
+      document.querySelectorAll("#cmp-tbody tr").forEach(function (tr) {
+        tr.classList.toggle("rec-row", tr.getAttribute("data-mode") === r.strategy);
+      });
+      els.cmpMeta.textContent = "ハイライト中の行: " + r.strategy.toUpperCase();
+
+      els.jsonMeta.textContent = JSON_META[state.jtab].label;
+      els.outJson.textContent = JSON.stringify(activeJsonObj(r), null, 2);
+
+      els.codeMeta.textContent = CODE_META[state.ctab];
+      if (state.ctab === "express") els.outCode.textContent = buildExpressCode(r);
+      else if (state.ctab === "worker") els.outCode.textContent = buildWorkerCode(r);
+      else els.outCode.textContent = buildFastApiCode(r);
+
+      els.outCurl.textContent = buildCurl(r);
+      return r;
+    }
+
+    function applyPreset(key) {
+      var p = PRESETS[key];
+      if (!p) return;
+      state.preset = key;
+      els.strategy.value = p.strategy;
+      els.authMethod.value = p.authMethod;
+      els.clientName.value = p.clientName;
+      els.clientId.value = p.clientId;
+      els.issuer.value = p.issuer;
+      els.regRate.value = String(p.regRate);
+      els.redirects.value = p.redirects;
+      els.scopes.value = p.scopes;
+      els.contact.value = p.contact;
+      els.pkce.checked = p.pkce;
+      els.dcrRl.checked = p.dcrRl;
+      els.dcrIat.checked = p.dcrIat;
+      els.ssrf.checked = p.ssrf;
+      document.querySelectorAll(".preset-btn").forEach(function (btn) {
+        btn.classList.toggle("active", btn.getAttribute("data-preset") === key);
+      });
+      render();
+    }
+
+    function autoFix() {
+      var cleanRedirects = parseLines(els.redirects.value)
+        .filter(function (uri) { return uri.indexOf("*") === -1; })
+        .map(function (uri) {
+          try {
+            var u = new URL(uri);
+            if (u.protocol === "http:" && !isLoopbackHost(u.hostname)) {
+              u.protocol = "https:";
+              return u.toString();
+            }
+            return u.toString();
+          } catch (_e) {
+            return "";
+          }
+        })
+        .filter(Boolean);
+      if (!cleanRedirects.length) cleanRedirects = ["https://client.example.app/oauth/callback"];
+      els.redirects.value = cleanRedirects.join("\n");
+
+      try {
+        var cid = new URL(els.clientId.value);
+        if (cid.protocol !== "https:" || isSuspiciousSsrfHost(cid.hostname) || cid.pathname === "/") {
+          els.clientId.value = "https://client.example.app/.well-known/oauth-client.json";
+        }
+      } catch (_e) {
+        els.clientId.value = "https://client.example.app/.well-known/oauth-client.json";
+      }
+
+      els.issuer.value = safeIssuerOrigin(els.issuer.value).replace(/^http:\/\//i, "https://");
+      if (els.authMethod.value !== "private_key_jwt" || els.strategy.value !== "prereg") {
+        els.authMethod.value = "none";
+      }
+      els.pkce.checked = true;
+      els.ssrf.checked = true;
+      if (els.strategy.value === "dcr" || els.strategy.value === "hybrid") {
+        els.dcrRl.checked = true;
+        els.dcrIat.checked = true;
+        if ((parseInt(els.regRate.value || "0", 10) || 0) === 0) els.regRate.value = "10";
+      }
+      var safeScopes = parseScopes(els.scopes.value).filter(function (s) {
+        return s !== "*" && s.indexOf("*") === -1 && !/^admin:all$/i.test(s);
+      });
+      els.scopes.value = safeScopes.length ? safeScopes.join(" ") : "mcp:read";
+      render();
+    }
+
+    document.querySelectorAll(".preset-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () { applyPreset(btn.getAttribute("data-preset")); });
+    });
+
+    document.querySelectorAll("[data-jtab]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.jtab = btn.getAttribute("data-jtab");
+        document.querySelectorAll("[data-jtab]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+        render();
+      });
+    });
+
+    document.querySelectorAll("[data-ctab]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.ctab = btn.getAttribute("data-ctab");
+        document.querySelectorAll("[data-ctab]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+        render();
+      });
+    });
+
+    [els.strategy, els.authMethod, els.clientName, els.clientId, els.issuer, els.regRate, els.redirects, els.scopes, els.contact, els.pkce, els.dcrRl, els.dcrIat, els.ssrf].forEach(function (el) {
+      el.addEventListener("input", render);
+      el.addEventListener("change", render);
+    });
+
+    els.btnAutofix.addEventListener("click", autoFix);
+    els.btnTestSsrf.addEventListener("click", function () {
+      els.strategy.value = "cimd";
+      els.clientId.value = "https://[::ffff:a9fe:a9fe]/latest/meta-data/";
+      els.ssrf.checked = false;
+      render();
+    });
+    els.btnReset.addEventListener("click", function () { applyPreset(state.preset); });
+    els.btnCopyMd.addEventListener("click", function () { copyText(buildMarkdown(analyze()), els.btnCopyMd, "診断MDをコピー"); });
+    els.btnCopyJson.addEventListener("click", function () { copyText(els.outJson.textContent, els.btnCopyJson, "表示中JSONをコピー"); });
+    els.btnDownloadJson.addEventListener("click", function () {
+      var blob = new Blob([els.outJson.textContent], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = JSON_META[state.jtab].file;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+    els.btnCopyCode.addEventListener("click", function () { copyText(els.outCode.textContent, els.btnCopyCode, "コードをコピー"); });
+    els.btnCopyCurl.addEventListener("click", function () { copyText(els.outCurl.textContent, els.btnCopyCurl, "curlをコピー"); });
+
+    applyPreset("public_saas_cimd");
+  })();
+  </script>
+</body>
+</html>

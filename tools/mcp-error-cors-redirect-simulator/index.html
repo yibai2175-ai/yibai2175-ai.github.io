@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MCP 307/308 Redirect, CORS Preflight &amp; JSON-RPC Error Simulator | ActionBridge Labs</title>
+  <meta name="description" content="100% client-side offline simulator to diagnose MCP HTTP 307/308 trailing-slash downgrades, missing Access-Control-Expose-Headers: Mcp-Session-Id, blocked OPTIONS preflight, RFC 9728 WWW-Authenticate comma bugs, JSON-RPC error codes (-32600, -32601, -32602, -32001, -32700, isError: true), and Nginx SSE buffering. Copyable Express/Node 22, Cloudflare Worker TS, FastAPI Pure ASGI, and Nginx fixes." />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/tools/mcp-error-cors-redirect-simulator/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/tools/mcp-error-cors-redirect-simulator/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/tools/mcp-error-cors-redirect-simulator/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/tools/mcp-error-cors-redirect-simulator/" />
+  <meta property="og:site_name" content="Yibai Studio x ActionBridge Labs" />
+  <meta property="og:title" content="MCP 307/308 Redirect, CORS Preflight &amp; JSON-RPC Error Code Simulator" />
+  <meta property="og:description" content="Diagnose 6 production MCP failure modes offline: 307 HTTPS-to-HTTP downgrade, missing Mcp-Session-Id expose header, blocked OPTIONS preflight, WWW-Authenticate comma syntax bug, JSON-RPC error codes, and SSE proxy buffering. Includes 4 stack fix tabs." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/tools/mcp-error-cors-redirect-simulator/" />
+  <meta property="og:image" content="https://yibai2175-ai.github.io/assets/og/og-tools-en.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MCP 307/308 Redirect, CORS Preflight &amp; JSON-RPC Error Simulator | ActionBridge Labs" />
+  <meta name="twitter:description" content="Free offline diagnostic simulator for MCP HTTP 307/308 redirects, CORS preflight, RFC 9728 WWW-Authenticate, JSON-RPC error codes, and SSE proxy buffering. Zero network calls." />
+  <meta name="twitter:image" content="https://yibai2175-ai.github.io/assets/og/og-tools-en.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "MCP 307/308 Redirect, CORS Preflight & JSON-RPC Error Code Simulator",
+    "url": "https://yibai2175-ai.github.io/tools/mcp-error-cors-redirect-simulator/",
+    "inLanguage": "en",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web Browser",
+    "browserRequirements": "Requires JavaScript",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "100% client-side offline simulator diagnosing MCP Streamable HTTP failure modes: 307/308 trailing-slash HTTPS-to-HTTP downgrades, missing Access-Control-Expose-Headers: Mcp-Session-Id, blocked OPTIONS preflight (401/405), RFC 9728 WWW-Authenticate comma syntax bugs, JSON-RPC 2.0 error code triage (-32600, -32601, -32602, -32001, -32700, isError: true), and reverse-proxy SSE buffering/timeouts. Reports exact root cause, affected MCP clients, violated RFC/spec rules, and generates copyable Express/Node 22, Cloudflare Worker TS, FastAPI/Pure ASGI, and Nginx Reverse Proxy fixes.",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio x ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "featureList": [
+      "6 interactive 1-click failure-mode scenario buttons covering real 2026 MCP production outages",
+      "Editable raw HTTP status line, response headers, and JSON-RPC 2.0 body inspector",
+      "Live client-side diagnostic engine reporting root cause, affected MCP clients, severity badge, and violated RFC/spec rules",
+      "JSON-RPC error code triage quick-chips for -32600, -32601, -32602, -32001, -32700, and isError: true",
+      "4 copyable stack fix tabs: Express / Node 22, Cloudflare Worker TS, FastAPI / Pure ASGI, and Nginx Reverse Proxy",
+      "Copyable curl -i verification probes and Markdown diagnostic report"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Why does a 307 trailing-slash redirect break remote MCP clients behind TLS proxies?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "When FastAPI, Starlette, or Nginx redirects POST /mcp/ to /mcp without preserving the forwarded HTTPS scheme (for example, omitting X-Forwarded-Proto), the server emits Location: http://.../mcp. MCP clients either refuse the HTTPS-to-HTTP downgrade for security or drop Authorization headers across origins and schemes, causing silent initialization failure."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why is Access-Control-Expose-Headers: Mcp-Session-Id required for browser MCP clients?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "By default under the Fetch CORS specification, JavaScript running in a browser can only read CORS-safelisted response headers. If your server returns Mcp-Session-Id without listing it in Access-Control-Expose-Headers, browser-based MCP clients and inspectors read null and drop the session silently on the very next request."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is wrong with WWW-Authenticate: Bearer, resource_metadata=\"...\"?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Under RFC 6750 Section 3 and RFC 9728 Section 5.1, auth parameters must be separated by whitespace after the Bearer scheme, never a comma. Placing a comma right after Bearer turns it into a malformed empty challenge followed by an un-schemed parameter, which causes strict OAuth 2.1 MCP clients to fail Protected Resource Metadata discovery."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does this simulator send my headers, tokens, or JSON-RPC payloads to any server?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Every parse, diagnostic check, and fix snippet runs 100% locally in browser memory with zero external network calls and zero telemetry. Replace any real session IDs or bearer tokens with placeholder strings before pasting logs."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    html, body { max-width:100%; overflow-x:clip; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.58; min-height:100vh; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code, pre { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; overflow-wrap:anywhere; }
+    code { font-size:0.9em; color:#bae6fd; }
+    .wrap { max-width:1140px; margin:0 auto; padding:32px 20px 68px; min-width:0; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:26px; border-bottom:1px solid var(--border); padding-bottom:14px; }
+    .brand { font-weight:800; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12.5px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.11em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(24px,3.8vw,38px); line-height:1.18; margin:8px 0 12px; max-width:960px; color:#fff; }
+    h2 { font-size:20px; margin:34px 0 12px; color:#fff; border-bottom:1px solid var(--border); padding-bottom:7px; }
+    h3 { font-size:15.5px; margin:0 0 4px; color:#fff; }
+    .lead { color:var(--muted); font-size:15.5px; max-width:880px; margin:0 0 16px; }
+    .badge-row { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px; }
+    .badge { display:inline-block; padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .b-emerald { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.38); }
+    .b-amber { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.45); }
+    .b-cyan { background:#0e2545; color:var(--cyan); border:1px solid rgba(56,189,248,0.38); }
+    .b-rose { background:#2e0f1c; color:#fda4af; border:1px solid rgba(251,113,133,0.48); }
+    .safety-note { background:#211706; border:1px solid rgba(245,158,11,0.48); border-left:4px solid var(--amber); border-radius:11px; padding:11px 14px; font-size:12.8px; color:#fde68a; margin:0 0 22px; overflow-wrap:anywhere; }
+    .tool-layout { display:grid; grid-template-columns:minmax(min(220px, 100%), 430px) minmax(0, 1fr); gap:20px; align-items:start; }
+    @media (max-width:920px) { .tool-layout { grid-template-columns:minmax(0, 1fr); } }
+    .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:14px; padding:20px; min-width:0; max-width:100%; }
+    .panel-sticky { position:sticky; top:16px; }
+    @media (max-width:920px) { .panel-sticky { position:static; } }
+    .section-lbl { font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.09em; text-transform:uppercase; color:var(--muted); margin:0 0 8px; display:block; }
+    .scenario-grid { display:grid; grid-template-columns:minmax(0, 1fr); gap:7px; margin:0 0 14px; }
+    .preset-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:9px; padding:8px 11px; font-size:12px; font-weight:700; cursor:pointer; font-family:inherit; max-width:100%; overflow-wrap:anywhere; text-align:left; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .preset-btn:hover { border-color:var(--cyan); color:#fff; }
+    .preset-btn.active { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .preset-btn .sc-tag { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10px; padding:2px 6px; border-radius:5px; background:rgba(255,255,255,0.08); flex-shrink:0; }
+    .preset-btn.active .sc-tag { background:rgba(5,8,20,0.18); color:#050814; }
+    .subchip-row { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px; }
+    .subchip { background:#030a18; border:1px solid var(--border); color:#93c5fd; border-radius:7px; padding:4px 8px; font-size:11px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:700; cursor:pointer; }
+    .subchip:hover { border-color:var(--cyan); color:#fff; }
+    .subchip.active { background:#0e2545; border-color:var(--cyan); color:#fff; }
+    .field { margin-bottom:13px; min-width:0; }
+    .field label { display:block; font-size:12.5px; font-weight:700; color:#e2e8f0; margin-bottom:5px; }
+    .field-row-2 { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(130px, 100%), 1fr)); gap:10px; }
+    input[type="text"], input[type="url"], select, textarea { width:100%; max-width:100%; min-width:0; padding:9px 11px; border-radius:9px; border:1px solid var(--border); background:#030a18; color:#f8fafc; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; outline:none; }
+    textarea { resize:vertical; min-height:220px; line-height:1.45; overflow-wrap:anywhere; }
+    input[type="text"]:focus, input[type="url"]:focus, select:focus, textarea:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(56,189,248,0.16); }
+    .field-hint { font-size:11.5px; color:var(--muted); margin-top:4px; line-height:1.45; overflow-wrap:anywhere; }
+    .btn-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; max-width:100%; min-width:0; padding:8px 13px; border-radius:9px; font-weight:700; font-size:12.5px; border:1px solid var(--border); color:#fff; background:var(--panel-alt); cursor:pointer; font-family:inherit; text-decoration:none; text-align:center; overflow-wrap:anywhere; }
+    .btn:hover { border-color:var(--cyan); text-decoration:none; }
+    .btn-sm { padding:6px 10px; font-size:11.5px; border-radius:8px; }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-emerald { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-copied { background:#06281e; color:var(--emerald); border-color:var(--emerald); }
+    .outputs { display:grid; gap:16px; min-width:0; }
+    .status-banner { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-top:3px solid var(--emerald); border-radius:14px; padding:16px 18px; min-width:0; }
+    .status-banner.is-warn { border-top-color:var(--amber); }
+    .status-banner.is-fail { border-top-color:var(--rose); }
+    .score-num { font-size:26px; font-weight:900; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--emerald); line-height:1.1; }
+    .status-banner.is-warn .score-num { color:var(--amber); }
+    .status-banner.is-fail .score-num { color:var(--rose); }
+    .status-text { min-width:0; flex:1 1 180px; }
+    .status-title { font-size:15px; font-weight:800; color:#fff; overflow-wrap:anywhere; }
+    .status-sub { font-size:12px; color:var(--muted); margin-top:2px; overflow-wrap:anywhere; }
+    .stat-row { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(125px, 100%), 1fr)); gap:10px; min-width:0; }
+    .stat-box { background:#030a18; border:1px solid var(--border); border-radius:10px; padding:10px 12px; min-width:0; }
+    .stat-val { font-size:18px; font-weight:800; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:#fff; line-height:1.2; overflow-wrap:anywhere; }
+    .stat-val.rose { color:var(--rose); }
+    .stat-val.amber { color:var(--amber); }
+    .stat-val.emerald { color:var(--emerald); }
+    .stat-lbl { font-size:11px; color:var(--muted); margin-top:2px; }
+    .out-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; min-width:0; max-width:100%; }
+    .out-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
+    .out-meta { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--muted); overflow-wrap:anywhere; margin-top:2px; }
+    .diag-kv { display:grid; gap:10px; margin-bottom:12px; }
+    .diag-row { background:#030a18; border:1px solid var(--border); border-radius:10px; padding:10px 12px; min-width:0; }
+    .diag-lbl { font-size:10.5px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
+    .diag-val { font-size:13px; color:#e2e8f0; overflow-wrap:anywhere; }
+    .client-pills { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
+    .client-pill { font-size:11px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; padding:3px 8px; border-radius:6px; border:1px solid var(--border); background:#081225; color:#cbd5e1; }
+    .client-pill.hit { background:#2e0f1c; color:#fecdd3; border-color:rgba(251,113,133,0.55); }
+    .client-pill.warn { background:#2a1d06; color:#fde68a; border-color:rgba(245,158,11,0.5); }
+    .client-pill.ok { background:#06281e; color:#6ee7b7; border-color:rgba(52,211,153,0.45); }
+    .code-box { margin:0; max-width:100%; background:#030a18; border:1px solid var(--border); border-radius:10px; padding:12px 14px; font-size:11.6px; line-height:1.5; color:#bae6fd; white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word; max-height:390px; overflow-y:auto; }
+    .code-box.emerald-box { color:#6ee7b7; border-color:rgba(52,211,153,0.4); }
+    .tabs { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px; }
+    .tab-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:9px; padding:7px 11px; font-size:11.8px; font-weight:700; cursor:pointer; font-family:inherit; max-width:100%; overflow-wrap:anywhere; }
+    .tab-btn:hover { border-color:var(--cyan); color:#fff; }
+    .tab-btn.active { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .chk-list { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+    .chk-item { display:flex; align-items:flex-start; gap:9px; background:#030a18; border:1px solid var(--border); border-radius:9px; padding:9px 11px; min-width:0; overflow-wrap:anywhere; font-size:12.4px; }
+    .chk-item.pass { border-color:rgba(52,211,153,0.35); }
+    .chk-item.warn { border-color:rgba(245,158,11,0.45); background:#1a1306; }
+    .chk-item.fail { border-color:rgba(251,113,133,0.5); background:#1d0b14; }
+    .pill { flex-shrink:0; display:inline-block; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10px; font-weight:700; padding:2px 7px; border-radius:6px; min-width:54px; text-align:center; }
+    .pill-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.45); }
+    .pill-warn { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.5); }
+    .pill-fail { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.55); }
+    .chk-body { min-width:0; flex:1 1 auto; }
+    .chk-body strong { color:#fff; display:block; font-size:12.4px; overflow-wrap:anywhere; }
+    .chk-body span { color:var(--muted); font-size:11.6px; overflow-wrap:anywhere; }
+    .cta-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap:14px; margin-top:14px; }
+    .cta-card { background:linear-gradient(160deg,#12203f 0%,#0b152a 100%); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; min-width:0; overflow-wrap:anywhere; }
+    .cta-card.featured { border-color:rgba(245,158,11,0.6); }
+    .cta-card p { margin:5px 0 0; font-size:13px; color:var(--muted); }
+    .tag { display:inline-block; font-size:10.5px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:7px; }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    details.faq { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin-bottom:10px; }
+    details.faq summary { font-weight:700; color:#fff; cursor:pointer; font-size:14.5px; }
+    details.faq p { margin:8px 0 0; color:var(--muted); font-size:13.5px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:9px; margin-top:12px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:7px 13px; font-size:12.5px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    footer { margin-top:46px; padding-top:18px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:560px) {
+      .wrap { padding:20px 14px 48px; }
+      .panel, .out-card, .status-banner, .cta-card { padding:14px; }
+      .code-box { font-size:11px; padding:10px 11px; }
+      .chk-item { flex-wrap:wrap; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">Yibai Studio x ActionBridge Labs</a>
+      <nav aria-label="Primary navigation">
+        <a href="/">Hub</a>
+        <a href="/tools/">26 Free Tools</a>
+        <a href="/tools/rfc9728-prm-json-generator/">Tool #23 PRM</a>
+        <a href="/tools/mcp-jwt-aud-pkce-inspector/">Tool #24 JWT</a>
+        <a href="/tools/mcp-stdio-to-streamable-http-migrator/">Tool #25 Migrator</a>
+        <a href="/jp/tools/mcp-error-cors-redirect-simulator/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/tools/">Tools</a> / MCP 307/308 Redirect, CORS Preflight &amp; JSON-RPC Error Simulator</div>
+
+    <div class="kicker">Tool #26 · 26/26 EN/JP Parity · 52 Localized Tool Pages · Zero Backend</div>
+    <h1>MCP <code>307/308</code> Redirect, CORS Preflight &amp; JSON-RPC Error Code Simulator</h1>
+    <p class="lead">
+      Simulate or paste raw HTTP responses and JSON-RPC 2.0 payloads to diagnose the top production Streamable HTTP failures: <code>307</code> trailing-slash HTTPS&rarr;HTTP downgrades, missing <code>Access-Control-Expose-Headers: Mcp-Session-Id</code>, blocked <code>OPTIONS</code> preflight (<code>401</code>/<code>405</code>), <code>WWW-Authenticate: Bearer,</code> comma bugs, JSON-RPC errors (<code>-32600</code>, <code>-32601</code>, <code>-32602</code>, <code>-32001</code>, <code>-32700</code>, <code>isError: true</code>), and Nginx SSE buffering.
+    </p>
+    <div class="badge-row">
+      <span class="badge b-emerald">100% Client-Side · Zero Network Calls</span>
+      <span class="badge b-cyan">6 Failure Scenarios · 4 Stack Fix Tabs</span>
+      <span class="badge b-amber">RFC 9110 · CORS · RFC 9728 · JSON-RPC 2.0</span>
+    </div>
+    <div class="safety-note" role="note">
+      <strong>Offline Incident Triage Workbench:</strong> Header parsing, RFC rule checks, and fix-code generation run purely in browser memory with <strong>zero network requests</strong>. Redact live session IDs, cookies, or bearer tokens before pasting staging <code>curl -i</code> output.
+    </div>
+
+    <main class="tool-layout">
+      <section class="panel panel-sticky" aria-label="Failure scenario and raw HTTP inspector">
+        <span class="section-lbl">1. Load Failure-Mode Scenario (1-Click)</span>
+        <div class="scenario-grid" role="group" aria-label="MCP failure mode scenarios">
+          <button type="button" class="preset-btn active" data-scenario="redirect_307"><span>1. 307 Trailing-Slash HTTPS&rarr;HTTP Downgrade</span><span class="sc-tag">CRITICAL</span></button>
+          <button type="button" class="preset-btn" data-scenario="missing_expose"><span>2. Missing Access-Control-Expose-Headers: Mcp-Session-Id</span><span class="sc-tag">HIGH</span></button>
+          <button type="button" class="preset-btn" data-scenario="options_blocked"><span>3. OPTIONS Preflight Blocked (401 / 405)</span><span class="sc-tag">CRITICAL</span></button>
+          <button type="button" class="preset-btn" data-scenario="www_auth_comma"><span>4. WWW-Authenticate: Bearer, Comma Syntax Bug</span><span class="sc-tag">CRITICAL</span></button>
+          <button type="button" class="preset-btn" data-scenario="jsonrpc_triage"><span>5. JSON-RPC Error Code Triage (-32600..-32700 / isError)</span><span class="sc-tag">HIGH</span></button>
+          <button type="button" class="preset-btn" data-scenario="sse_buffering"><span>6. Reverse-Proxy SSE Buffering / Timeout</span><span class="sc-tag">HIGH</span></button>
+        </div>
+
+        <span class="section-lbl">Quick JSON-RPC Error Code Chips (Scenario 5)</span>
+        <div class="subchip-row" role="group" aria-label="JSON-RPC error codes">
+          <button type="button" class="subchip" data-rpc="-32600">-32600</button>
+          <button type="button" class="subchip" data-rpc="-32601">-32601</button>
+          <button type="button" class="subchip" data-rpc="-32602">-32602</button>
+          <button type="button" class="subchip" data-rpc="-32001">-32001</button>
+          <button type="button" class="subchip" data-rpc="-32700">-32700</button>
+          <button type="button" class="subchip" data-rpc="isError">isError: true</button>
+        </div>
+
+        <div class="field-row-2">
+          <div class="field">
+            <label for="inp-method">Request Method</label>
+            <select id="inp-method">
+              <option value="POST" selected>POST</option>
+              <option value="OPTIONS">OPTIONS</option>
+              <option value="GET">GET (SSE)</option>
+              <option value="DELETE">DELETE</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="inp-endpoint">Canonical Endpoint URL</label>
+            <input type="url" id="inp-endpoint" value="https://mcp.example.com/mcp" spellcheck="false" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="inp-raw">2. Raw HTTP Status, Headers &amp; Optional JSON-RPC Body</label>
+          <textarea id="inp-raw" spellcheck="false" aria-label="Raw HTTP response and JSON-RPC body"></textarea>
+          <div class="field-hint">Paste any <code>curl -i</code> response, proxy error, or standalone JSON-RPC 2.0 JSON object. Diagnostics update live as you edit.</div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm" id="btn-reset">Reset Scenario</button>
+          <button type="button" class="btn btn-sm" id="btn-load-clean">Load Clean 7/7 Sample</button>
+        </div>
+      </section>
+
+      <div class="outputs">
+        <div class="status-banner is-fail" id="status-banner">
+          <div class="status-text">
+            <div class="status-title" id="status-title">Analyzing MCP response...</div>
+            <div class="status-sub" id="status-sub">Live client-side inspection against RFC 9110, CORS, RFC 9728, and JSON-RPC 2.0.</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="score-num" id="score-num">0/100</div>
+            <span class="badge b-rose" id="severity-badge">CRITICAL</span>
+          </div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-box">
+            <div class="stat-val rose" id="stat-severity">CRITICAL</div>
+            <div class="stat-lbl">Max Severity</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val rose" id="stat-fails">0</div>
+            <div class="stat-lbl">Critical Fails</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val amber" id="stat-warns">0</div>
+            <div class="stat-lbl">Warnings</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val emerald" id="stat-pass">0</div>
+            <div class="stat-lbl">Checks Passed</div>
+          </div>
+        </div>
+
+        <section class="out-card" aria-label="Diagnostic summary">
+          <div class="out-head">
+            <div>
+              <h3>1. Root Cause, Affected Clients &amp; Violated Spec</h3>
+              <div class="out-meta" id="diag-meta">Parsed HTTP response &amp; JSON-RPC payload</div>
+            </div>
+            <button type="button" class="btn btn-sm" id="btn-copy-md">Copy Diagnostic MD</button>
+          </div>
+          <div class="diag-kv">
+            <div class="diag-row">
+              <div class="diag-lbl">Primary Root Cause</div>
+              <div class="diag-val" id="diag-root-cause">—</div>
+            </div>
+            <div class="diag-row">
+              <div class="diag-lbl">RFC / Spec Rule Violated</div>
+              <div class="diag-val" id="diag-spec">—</div>
+            </div>
+            <div class="diag-row">
+              <div class="diag-lbl">Affected MCP Clients</div>
+              <div class="client-pills" id="diag-clients"></div>
+            </div>
+          </div>
+          <ul class="chk-list" id="chk-list"></ul>
+        </section>
+
+        <section class="out-card" aria-label="Stack fix snippets">
+          <div class="out-head">
+            <div>
+              <h3>2. Copyable Production Fix (4 Stacks)</h3>
+              <div class="out-meta" id="fix-meta">Express / Node 22 (server.mjs)</div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-copy-fix">Copy Fix</button>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Server stack fix tabs">
+            <button type="button" class="tab-btn active" data-stack="express">Express / Node 22</button>
+            <button type="button" class="tab-btn" data-stack="worker">Cloudflare Worker TS</button>
+            <button type="button" class="tab-btn" data-stack="fastapi">FastAPI / Pure ASGI</button>
+            <button type="button" class="tab-btn" data-stack="nginx">Nginx Reverse Proxy</button>
+          </div>
+          <pre class="code-box" id="out-fix"></pre>
+        </section>
+
+        <section class="out-card" aria-label="Verification curl probe">
+          <div class="out-head">
+            <div>
+              <h3>3. Reproduce &amp; Verify with <code>curl -i</code></h3>
+              <div class="out-meta">Run locally after applying the fix to confirm zero regressions</div>
+            </div>
+            <button type="button" class="btn btn-emerald btn-sm" id="btn-copy-curl">Copy curl</button>
+          </div>
+          <pre class="code-box emerald-box" id="out-curl"></pre>
+        </section>
+      </div>
+    </main>
+
+    <h2>Next Steps: Audit Headers Live, Check OAuth 2.1, or Ship in 48 Hours</h2>
+    <div class="cta-grid">
+      <div class="cta-card">
+        <div>
+          <span class="tag tag-cyan">TOOL #23 · #24 · #25 SUITE</span>
+          <h3>PRM, JWT &amp; stdio Migration Tools</h3>
+          <p>Pair this simulator with Tool #23 (RFC 9728 PRM &amp; <code>WWW-Authenticate</code>), Tool #24 (JWT <code>aud</code>/<code>iss</code>/<code>scope</code> &amp; PKCE <code>S256</code>), and Tool #25 (<code>stdio</code> &rarr; Streamable HTTP migrator).</p>
+        </div>
+        <div class="btn-row" style="margin-top:0;">
+          <a class="btn btn-primary btn-sm" href="/tools/rfc9728-prm-json-generator/">#23 PRM &rarr;</a>
+          <a class="btn btn-sm" href="/tools/mcp-jwt-aud-pkce-inspector/">#24 JWT &rarr;</a>
+          <a class="btn btn-sm" href="/tools/mcp-stdio-to-streamable-http-migrator/">#25 Migrator &rarr;</a>
+        </div>
+      </div>
+      <div class="cta-card">
+        <div>
+          <span class="tag tag-emerald">LIVE WORKBENCH · TABS 4 &amp; 5</span>
+          <h3>Header Auditor &amp; Sprint Readiness</h3>
+          <p>Run the 7-check offline <code>curl -i</code> Header Auditor on <code>/playground?tab=headers</code> or scope your compliance roadmap in <code>/playground?tab=sprint</code>.</p>
+        </div>
+        <div class="btn-row" style="margin-top:0;">
+          <a class="btn btn-emerald btn-sm" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=headers">?tab=headers &rarr;</a>
+          <a class="btn btn-sm" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=sprint">?tab=sprint &rarr;</a>
+        </div>
+      </div>
+      <div class="cta-card featured">
+        <div>
+          <span class="tag tag-amber">PACK 06 v6.0 · PROMO: MCP19</span>
+          <h3>22 Production MCP OAuth 2.1 Templates</h3>
+          <p>Skip transport &amp; CORS debugging with audited Node 22 + Cloudflare Worker starters including HTTP <code>308</code>, <code>Mcp-Session-Id</code> CORS, and RFC 9728 PRM (<code>$19 w/ MCP19</code>, reg. $29).</p>
+        </div>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 ($19 w/ MCP19) &rarr;</a>
+      </div>
+      <div class="cta-card">
+        <div>
+          <span class="tag tag-emerald">DONE-FOR-YOU · 48H SPRINT</span>
+          <h3>$149 48h MCP Compliance Sprint</h3>
+          <p>Share your staging MCP server or local <code>stdio</code> repo. Get a hardened Streamable HTTP + OAuth 2.1 build passing <code>7/7</code> RFC 9728, CORS, and redirect checks in 48 hours.</p>
+        </div>
+        <a class="btn" href="https://yibai4.gumroad.com/l/tzjabr">Book $149 48h Sprint &rarr;</a>
+      </div>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    <details class="faq" open>
+      <summary>Why does a <code>307</code> trailing-slash redirect break remote MCP clients behind TLS proxies?</summary>
+      <p>When FastAPI, Starlette, or Nginx redirects <code>POST /mcp/</code> to <code>/mcp</code> without preserving the forwarded HTTPS scheme (for example, omitting <code>X-Forwarded-Proto</code>), the server emits <code>Location: http://.../mcp</code>. MCP clients either refuse the HTTPS-to-HTTP downgrade for security or drop <code>Authorization</code> headers across origins and schemes, causing silent initialization failure.</p>
+    </details>
+    <details class="faq">
+      <summary>Why is <code>Access-Control-Expose-Headers: Mcp-Session-Id</code> required for browser MCP clients?</summary>
+      <p>By default under the Fetch CORS specification, JavaScript running in a browser can only read CORS-safelisted response headers. If your server returns <code>Mcp-Session-Id</code> without listing it in <code>Access-Control-Expose-Headers</code>, browser-based MCP clients and inspectors read <code>null</code> and drop the session silently on the very next request.</p>
+    </details>
+    <details class="faq">
+      <summary>What is wrong with <code>WWW-Authenticate: Bearer, resource_metadata="..."</code>?</summary>
+      <p>Under RFC 6750 Section 3 and RFC 9728 Section 5.1, auth parameters must be separated by whitespace after the <code>Bearer</code> scheme, never a comma. Placing a comma right after <code>Bearer</code> turns it into a malformed empty challenge followed by an un-schemed parameter, which causes strict OAuth 2.1 MCP clients to fail Protected Resource Metadata discovery.</p>
+    </details>
+    <details class="faq">
+      <summary>Does this simulator send my headers, tokens, or JSON-RPC payloads to any server?</summary>
+      <p>No. Every parse, diagnostic check, and fix snippet runs 100% locally in browser memory with zero external network calls and zero telemetry. Replace any real session IDs or bearer tokens with placeholder strings before pasting logs.</p>
+    </details>
+
+    <h2>Related Tools &amp; Guides</h2>
+    <div class="cross-links">
+      <a class="pill-link" href="/tools/rfc9728-prm-json-generator/">Tool #23: RFC 9728 PRM Generator &rarr;</a>
+      <a class="pill-link" href="/tools/mcp-jwt-aud-pkce-inspector/">Tool #24: JWT aud/iss/scope &amp; PKCE Inspector &rarr;</a>
+      <a class="pill-link" href="/tools/mcp-stdio-to-streamable-http-migrator/">Tool #25: stdio &rarr; HTTP Migrator &rarr;</a>
+      <a class="pill-link" href="/tools/mcp-cors-308-middleware-generator/">Tool #20: CORS &amp; 308 Middleware &rarr;</a>
+      <a class="pill-link" href="/guides/fix-mcp-session-id-cors-308/">Fix Mcp-Session-Id &amp; 308 Guide &rarr;</a>
+      <a class="pill-link" href="/reports/mcp-2026-compliance-benchmark/">52-Server Benchmark Report &rarr;</a>
+      <a class="pill-link" href="/tools/">All 26 Free Tools &rarr;</a>
+      <a class="pill-link" href="/jp/tools/mcp-error-cors-redirect-simulator/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;&#29256; &rarr;</a>
+    </div>
+
+    <footer>
+      <span>&copy; 2026 Yibai Studio x ActionBridge Labs</span>
+      <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · 100% Client-Side · Zero Network Calls</span>
+    </footer>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    var SCENARIOS = {
+      redirect_307: {
+        method: "POST",
+        endpoint: "https://mcp.example.com/mcp",
+        raw: [
+          "HTTP/1.1 307 Temporary Redirect",
+          "Server: nginx/1.26.2",
+          "Location: http://mcp.example.com/mcp",
+          "Content-Type: text/plain; charset=utf-8",
+          "Content-Length: 0",
+          "",
+          ""
+        ].join("\n")
+      },
+      missing_expose: {
+        method: "POST",
+        endpoint: "https://mcp.example.com/mcp",
+        raw: [
+          "HTTP/1.1 200 OK",
+          "Content-Type: application/json",
+          "Mcp-Session-Id: sess_demo_9f8a1c2e",
+          "Access-Control-Allow-Origin: https://app.example.com",
+          "Access-Control-Allow-Headers: Content-Type, Authorization",
+          "Access-Control-Allow-Methods: POST, GET, OPTIONS",
+          "",
+          '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-03-26","capabilities":{"tools":{}},"serverInfo":{"name":"demo-mcp","version":"1.0.0"}}}'
+        ].join("\n")
+      },
+      options_blocked: {
+        method: "OPTIONS",
+        endpoint: "https://mcp.example.com/mcp",
+        raw: [
+          "HTTP/1.1 405 Method Not Allowed",
+          "Allow: POST",
+          "Content-Type: application/json",
+          "WWW-Authenticate: Bearer resource_metadata=\"https://mcp.example.com/.well-known/oauth-protected-resource/mcp\"",
+          "",
+          '{"error":"method_not_allowed","message":"OPTIONS preflight blocked before CORS middleware"}'
+        ].join("\n")
+      },
+      www_auth_comma: {
+        method: "POST",
+        endpoint: "https://mcp.example.com/mcp",
+        raw: [
+          "HTTP/1.1 401 Unauthorized",
+          "Content-Type: application/json",
+          "WWW-Authenticate: Bearer, resource_metadata=\"http://mcp.example.com/.well-known/oauth-protected-resource/mcp/\", scope=\"mcp:tools:call\"",
+          "Access-Control-Allow-Origin: *",
+          "",
+          '{"jsonrpc":"2.0","id":null,"error":{"code":-32001,"message":"Unauthorized: missing or invalid bearer token"}}'
+        ].join("\n")
+      },
+      jsonrpc_triage: {
+        method: "POST",
+        endpoint: "https://mcp.example.com/mcp",
+        raw: [
+          "HTTP/1.1 200 OK",
+          "Content-Type: application/json",
+          "Mcp-Session-Id: sess_demo_9f8a1c2e",
+          "Access-Control-Allow-Origin: *",
+          "Access-Control-Expose-Headers: Mcp-Session-Id, MCP-Protocol-Version",
+          "",
+          '{"jsonrpc":"2.0","id":1,"error":{"code":-32600,"message":"Invalid Request: missing or malformed jsonrpc payload"}}'
+        ].join("\n")
+      },
+      sse_buffering: {
+        method: "GET",
+        endpoint: "https://mcp.example.com/mcp",
+        raw: [
+          "HTTP/1.1 200 OK",
+          "Server: nginx/1.26.2",
+          "Content-Type: text/event-stream; charset=utf-8",
+          "Cache-Control: public, max-age=60",
+          "X-Proxy-Buffering: on",
+          "Proxy-Read-Timeout: 15s",
+          "Access-Control-Allow-Origin: *",
+          "",
+          ": buffered chunk waiting for proxy buffer flush..."
+        ].join("\n")
+      }
+    };
+
+    var CLEAN_SAMPLE = {
+      method: "POST",
+      endpoint: "https://mcp.example.com/mcp",
+      raw: [
+        "HTTP/1.1 200 OK",
+        "Content-Type: application/json",
+        "Mcp-Session-Id: sess_clean_001",
+        "MCP-Protocol-Version: 2025-03-26",
+        "Access-Control-Allow-Origin: https://app.example.com",
+        "Access-Control-Allow-Methods: GET, POST, DELETE, OPTIONS",
+        "Access-Control-Allow-Headers: Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID",
+        "Access-Control-Expose-Headers: Mcp-Session-Id, MCP-Protocol-Version",
+        "Cache-Control: no-cache, no-transform",
+        "X-Accel-Buffering: no",
+        "",
+        '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-03-26","capabilities":{"tools":{}},"serverInfo":{"name":"compliant-mcp","version":"2.2.0"}}}'
+      ].join("\n")
+    };
+
+    var RPC_SNIPPETS = {
+      "-32600": { code: -32600, http: 400, body: '{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid Request: missing or malformed jsonrpc payload"}}' },
+      "-32601": { code: -32601, http: 200, body: '{"jsonrpc":"2.0","id":2,"error":{"code":-32601,"message":"Method not found: tools/unknown"}}' },
+      "-32602": { code: -32602, http: 200, body: '{"jsonrpc":"2.0","id":3,"error":{"code":-32602,"message":"Invalid params: missing required argument query"}}' },
+      "-32001": { code: -32001, http: 401, body: '{"jsonrpc":"2.0","id":4,"error":{"code":-32001,"message":"Unauthorized / Session expired or invalid bearer token"}}' },
+      "-32700": { code: -32700, http: 400, body: '{"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error: invalid JSON received by server"}}' },
+      "isError": { code: "isError", http: 200, body: '{"jsonrpc":"2.0","id":5,"result":{"content":[{"type":"text","text":"Upstream API returned 429 rate limit; retry after 10s."}],"isError":true}}' }
+    };
+
+    var RPC_GUIDE = {
+      "-32700": {
+        severity: "HIGH",
+        title: "JSON-RPC -32700: Parse Error",
+        cause: "The server received malformed JSON bytes (truncated body, BOM, smart quotes, or unescaped newlines) before JSON-RPC dispatch.",
+        spec: "JSON-RPC 2.0 Section 5.1 (-32700 Parse error)",
+        clients: ["Claude Code", "Claude Desktop", "Cursor", "VS Code Copilot", "Browser Clients"]
+      },
+      "-32600": {
+        severity: "HIGH",
+        title: "JSON-RPC -32600: Invalid Request",
+        cause: "The JSON parsed cleanly but violated JSON-RPC 2.0 framing (missing jsonrpc: \"2.0\", missing method string, or invalid batch/envelope). Note: in our 52-server 2026 benchmark, 58.8% (10/17) of tested servers failed strict -32600 handling.",
+        spec: "JSON-RPC 2.0 Section 4 & Section 5.1 (-32600 Invalid Request)",
+        clients: ["Claude Code", "Claude Desktop", "Cursor", "VS Code Copilot"]
+      },
+      "-32601": {
+        severity: "MEDIUM",
+        title: "JSON-RPC -32601: Method Not Found",
+        cause: "The client called a method (e.g., resources/list, prompts/list, or a stale tool endpoint) that the server did not advertise in initialize capabilities.",
+        spec: "JSON-RPC 2.0 Section 5.1 (-32601) & MCP 2025-03-26 Capabilities",
+        clients: ["Claude Desktop", "Cursor", "VS Code Copilot"]
+      },
+      "-32602": {
+        severity: "MEDIUM",
+        title: "JSON-RPC -32602: Invalid Params",
+        cause: "Tool or method arguments failed Zod / JSON Schema validation (wrong type, missing required property, or unexpected extra key when additionalProperties: false).",
+        spec: "JSON-RPC 2.0 Section 5.1 (-32602) & MCP Tools Schema",
+        clients: ["Claude Code", "Claude Desktop", "Cursor", "VS Code Copilot"]
+      },
+      "-32001": {
+        severity: "CRITICAL",
+        title: "JSON-RPC -32001: Auth / Session Error",
+        cause: "Implementation-defined server error (-32000 to -32099), commonly used by MCP SDKs for expired/unknown Mcp-Session-Id or missing/invalid OAuth 2.1 bearer token. Ensure HTTP 401 (with valid WWW-Authenticate) or 404 (for expired session per MCP spec) accompanies it.",
+        spec: "JSON-RPC 2.0 Section 5.1 (-32000..-32099) & MCP 2025-03-26 Session/Auth",
+        clients: ["Claude Code", "Claude Desktop", "Cursor", "VS Code Copilot", "Browser Clients"]
+      },
+      "isError": {
+        severity: "MEDIUM",
+        title: "MCP Tool Result isError: true (App-Level Error)",
+        cause: "Protocol framing succeeded (HTTP 200, valid JSON-RPC result), but the tool execution itself failed (upstream 4xx/5xx, rate limit, or bad user input). Returning isError: true lets the LLM self-correct instead of crashing the MCP session.",
+        spec: "MCP 2025-03-26 Tools Specification (CallToolResult.isError)",
+        clients: ["Claude Code", "Claude Desktop", "Cursor", "VS Code Copilot"]
+      }
+    };
+
+    var STACK_META = {
+      express: "Express / Node 22 (server.mjs)",
+      worker: "Cloudflare Worker TS (src/index.ts)",
+      fastapi: "FastAPI / Pure ASGI (app.py)",
+      nginx: "Nginx Reverse Proxy (/etc/nginx/conf.d/mcp.conf)"
+    };
+
+    var state = {
+      scenario: "redirect_307",
+      rpcChip: null,
+      stack: "express",
+      lastDiag: null
+    };
+
+    var els = {
+      method: document.getElementById("inp-method"),
+      endpoint: document.getElementById("inp-endpoint"),
+      raw: document.getElementById("inp-raw"),
+      banner: document.getElementById("status-banner"),
+      statusTitle: document.getElementById("status-title"),
+      statusSub: document.getElementById("status-sub"),
+      scoreNum: document.getElementById("score-num"),
+      sevBadge: document.getElementById("severity-badge"),
+      statSev: document.getElementById("stat-severity"),
+      statFails: document.getElementById("stat-fails"),
+      statWarns: document.getElementById("stat-warns"),
+      statPass: document.getElementById("stat-pass"),
+      diagMeta: document.getElementById("diag-meta"),
+      diagRoot: document.getElementById("diag-root-cause"),
+      diagSpec: document.getElementById("diag-spec"),
+      diagClients: document.getElementById("diag-clients"),
+      chkList: document.getElementById("chk-list"),
+      fixMeta: document.getElementById("fix-meta"),
+      outFix: document.getElementById("out-fix"),
+      outCurl: document.getElementById("out-curl"),
+      btnReset: document.getElementById("btn-reset"),
+      btnClean: document.getElementById("btn-load-clean"),
+      btnCopyMd: document.getElementById("btn-copy-md"),
+      btnCopyFix: document.getElementById("btn-copy-fix"),
+      btnCopyCurl: document.getElementById("btn-copy-curl")
+    };
+
+    function parseEndpoint(rawUrl) {
+      var fallback = { origin: "https://mcp.example.com", host: "mcp.example.com", path: "/mcp", full: "https://mcp.example.com/mcp", prmUrl: "https://mcp.example.com/.well-known/oauth-protected-resource/mcp" };
+      try {
+        var u = new URL((rawUrl || "").trim() || fallback.full);
+        var cleanPath = u.pathname.replace(/\/+$/, "") || "/mcp";
+        var full = u.origin + cleanPath;
+        return {
+          origin: u.origin,
+          host: u.host,
+          path: cleanPath,
+          full: full,
+          prmUrl: u.origin + "/.well-known/oauth-protected-resource" + cleanPath
+        };
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function parseRawInput(text) {
+      var normalized = (text || "").replace(/\r\n/g, "\n");
+      var trimmed = normalized.trim();
+      var res = { status: null, statusText: "", headers: {}, rawHeaders: [], body: "", isJsonOnly: false };
+      if (!trimmed) return res;
+
+      if (trimmed.charAt(0) === "{" || trimmed.charAt(0) === "[") {
+        res.isJsonOnly = true;
+        res.body = trimmed;
+        return res;
+      }
+
+      var splitIdx = normalized.indexOf("\n\n");
+      var headPart = splitIdx >= 0 ? normalized.slice(0, splitIdx) : normalized;
+      res.body = splitIdx >= 0 ? normalized.slice(splitIdx + 2).trim() : "";
+
+      var lines = headPart.split("\n");
+      var startIdx = 0;
+      if (lines.length && /^HTTP\/\d(?:\.\d)?\s+(\d{3})(?:\s+(.*))?$/i.test(lines[0].trim())) {
+        var m = lines[0].trim().match(/^HTTP\/\d(?:\.\d)?\s+(\d{3})(?:\s+(.*))?$/i);
+        res.status = parseInt(m[1], 10);
+        res.statusText = (m[2] || "").trim();
+        startIdx = 1;
+      }
+      for (var i = startIdx; i < lines.length; i++) {
+        var line = lines[i].trim();
+        if (!line) continue;
+        var colon = line.indexOf(":");
+        if (colon > 0) {
+          var key = line.slice(0, colon).trim().toLowerCase();
+          var val = line.slice(colon + 1).trim();
+          res.rawHeaders.push([key, val]);
+          if (res.headers[key]) {
+            res.headers[key] += ", " + val;
+          } else {
+            res.headers[key] = val;
+          }
+        }
+      }
+      return res;
+    }
+
+    function diagnose(method, endpointRaw, rawText) {
+      var ep = parseEndpoint(endpointRaw);
+      var parsed = parseRawInput(rawText);
+      var h = parsed.headers;
+      var checks = [];
+      var specs = [];
+      var clientsSet = {};
+      var rootCauses = [];
+      var maxSev = "PASS";
+      var sevRank = { PASS: 0, LOW: 1, MEDIUM: 2, HIGH: 3, CRITICAL: 4 };
+
+      function bumpSev(s) {
+        if (sevRank[s] > sevRank[maxSev]) maxSev = s;
+      }
+      function addClients(list, level) {
+        list.forEach(function (c) {
+          if (!clientsSet[c] || sevRank[level] > sevRank[clientsSet[c]]) {
+            clientsSet[c] = level;
+          }
+        });
+      }
+      function addSpec(s) {
+        if (s && specs.indexOf(s) === -1) specs.push(s);
+      }
+      function addRoot(r) {
+        if (r && rootCauses.indexOf(r) === -1) rootCauses.push(r);
+      }
+      function pushCheck(status, title, detail, sev) {
+        checks.push({ status: status, title: title, detail: detail });
+        if (status === "fail") bumpSev(sev || "CRITICAL");
+        else if (status === "warn") bumpSev(sev || "MEDIUM");
+      }
+
+      var status = parsed.status;
+      var location = h["location"] || "";
+      var allowOrigin = h["access-control-allow-origin"] || "";
+      var allowHeaders = (h["access-control-allow-headers"] || "").toLowerCase();
+      var allowMethods = (h["access-control-allow-methods"] || "").toUpperCase();
+      var exposeHeaders = (h["access-control-expose-headers"] || "").toLowerCase();
+      var sessionId = h["mcp-session-id"] || "";
+      var wwwAuth = h["www-authenticate"] || "";
+      var contentType = (h["content-type"] || "").toLowerCase();
+      var cacheControl = (h["cache-control"] || "").toLowerCase();
+      var accelBuffering = (h["x-accel-buffering"] || "").toLowerCase();
+      var proxyBuffering = (h["x-proxy-buffering"] || "").toLowerCase();
+      var proxyTimeout = h["proxy-read-timeout"] || "";
+
+      // 1. Redirect checks (301/302/303/307/308)
+      if (status && [301, 302, 303, 307, 308].indexOf(status) >= 0) {
+        var isDowngrade = /^http:\/\//i.test(location) && /^https:\/\//i.test(ep.full);
+        var isTrailingFix = /\/mcp\/?$/i.test(location);
+        if (status === 301 || status === 302 || status === 303) {
+          pushCheck("fail", "HTTP " + status + " breaks POST JSON-RPC body", "Clients may rewrite POST to GET on " + status + " redirects. Use HTTP 308 (or serve directly at canonical " + ep.path + " without redirecting).", "CRITICAL");
+          addSpec("RFC 9110 §15.4.2 / §15.4.9 (HTTP 308 preserves method & body)");
+          addRoot("Non-308 redirect (" + status + ") risks converting POST /mcp into GET.");
+          addClients(["Claude Code", "Claude Desktop", "Cursor", "VS Code Copilot", "Browser Clients"], "CRITICAL");
+        } else if (status === 307) {
+          pushCheck("fail", "HTTP 307 temporary redirect on canonical MCP route", "Avoid 307 trailing-slash redirects on /mcp/ — prefer serving both or returning permanent HTTP 308 to the canonical HTTPS URI.", isDowngrade ? "CRITICAL" : "HIGH");
+          addSpec("RFC 9110 §15.4.8 (307 Temporary Redirect) / RFC 8707 Canonical Resource URI");
+          addRoot(isDowngrade ? "307 trailing-slash redirect downgraded HTTPS to plain HTTP (" + location + "), caused by missing X-Forwarded-Proto behind TLS proxy." : "HTTP 307 redirect on " + ep.path + "/ adds latency and can break Authorization header forwarding.");
+          addClients(["Claude Code", "Claude Desktop", "Cursor", "VS Code Copilot", "Browser Clients"], isDowngrade ? "CRITICAL" : "HIGH");
+        } else if (status === 308) {
+          if (isDowngrade) {
+            pushCheck("fail", "HTTP 308 downgraded HTTPS to plain HTTP", "Location header points to " + location + ". Always preserve https:// using X-Forwarded-Proto.", "CRITICAL");
+            addSpec("RFC 9110 §15.4.9 & MCP Transport Security (TLS required)");
+            addRoot("HTTP 308 Location downgraded HTTPS to HTTP (" + location + ").");
+            addClients(["Claude Code", "Claude Desktop", "Cursor", "VS Code Copilot", "Browser Clients"], "CRITICAL");
+          } else {
+            pushCheck("pass", "HTTP 308 preserves POST method and TLS scheme", "Canonical HTTPS redirect Location: " + (location || "(missing)"), "PASS");
+          }
+        }
+        if (isDowngrade && status !== 308) {
+          pushCheck("fail", "HTTPS -> HTTP scheme downgrade in Location header", "Detected " + location + " from an HTTPS endpoint. MCP clients block insecure downgrades and strip Authorization headers.", "CRITICAL");
+        }
+        if (!location) {
+          pushCheck("fail", "Redirect status missing Location header", "HTTP " + status + " must include an absolute HTTPS Location header.", "CRITICAL");
+          addSpec("RFC 9110 §10.2.2 (Location)");
+        } else if (isTrailingFix && /\/mcp\/$/i.test(location)) {
+          pushCheck("warn", "Location ends with trailing slash (/mcp/)", "Keep canonical MCP resource URI free of trailing slashes (" + ep.full + ") to prevent RFC 8707 aud mismatch.", "MEDIUM");
+        }
+      } else if (status) {
+        pushCheck("pass", "No destructive 301/302/307 redirect", "HTTP " + status + " returned directly without bouncing POST /mcp.", "PASS");
+      }
+
+      // 2. OPTIONS Preflight checks
+      if (method === "OPTIONS" || /options preflight/i.test(parsed.body)) {
+        if (status === 204 || status === 200) {
+          pushCheck("pass", "OPTIONS preflight returned HTTP " + status, "Preflight bypassed auth and reached CORS handler.", "PASS");
+        } else if (status) {
+          pushCheck("fail", "OPTIONS preflight blocked with HTTP " + status, "Auth/routing middleware rejected OPTIONS before CORS headers were returned. Browser clients cannot send Authorization or Mcp-Session-Id.", "CRITICAL");
+          addSpec("Fetch Standard (CORS Preflight Protocol) & MCP Streamable HTTP Browser Transport");
+          addRoot("OPTIONS preflight returned HTTP " + status + " instead of 204 No Content with CORS allow headers.");
+          addClients(["Browser Clients", "VS Code Copilot (Web)"], "CRITICAL");
+        }
+        if (!allowOrigin) {
+          pushCheck("fail", "Missing Access-Control-Allow-Origin on preflight", "Browser preflight fails immediately without Access-Control-Allow-Origin.", "CRITICAL");
+          addSpec("Fetch Standard §4.9 (CORS-preflight fetch)");
+          addClients(["Browser Clients", "VS Code Copilot (Web)"], "CRITICAL");
+        }
+        if (allowMethods.indexOf("POST") === -1 || allowMethods.indexOf("OPTIONS") === -1) {
+          pushCheck("warn", "Access-Control-Allow-Methods incomplete", "Include GET, POST, DELETE, OPTIONS for full Streamable HTTP lifecycle.", "MEDIUM");
+        }
+        var requiredReqHeaders = ["content-type", "authorization", "mcp-session-id"];
+        var missingReq = requiredReqHeaders.filter(function (rh) {
+          return allowHeaders !== "*" && allowHeaders.indexOf(rh) === -1;
+        });
+        if (missingReq.length > 0) {
+          pushCheck("fail", "Missing Access-Control-Allow-Headers entries", "Missing: " + missingReq.join(", ") + " (also add MCP-Protocol-Version, Last-Event-ID).", "HIGH");
+          addSpec("Fetch Standard (Access-Control-Allow-Headers)");
+          addClients(["Browser Clients", "VS Code Copilot (Web)"], "HIGH");
+        }
+      } else if (status && !parsed.isJsonOnly && allowOrigin) {
+        pushCheck("pass", "CORS Allow-Origin header present", "Access-Control-Allow-Origin: " + allowOrigin, "PASS");
+      }
+
+      // 3. Access-Control-Expose-Headers: Mcp-Session-Id
+      if (sessionId) {
+        if (exposeHeaders.indexOf("mcp-session-id") >= 0) {
+          pushCheck("pass", "Mcp-Session-Id exposed in CORS", "Browser clients can read session ID: " + sessionId, "PASS");
+        } else {
+          pushCheck("fail", "Missing Access-Control-Expose-Headers: Mcp-Session-Id", "Response sets Mcp-Session-Id, but CORS does not expose it. In our 52-server 2026 benchmark, 84.6% (44/52) failed this check — browser clients read null and drop sessions silently!", "HIGH");
+          addSpec("Fetch Standard (CORS-safelisted response-header name) & MCP 2025-03-26 Streamable HTTP");
+          addRoot("Access-Control-Expose-Headers omits Mcp-Session-Id, so browser-based MCP clients silently drop the session ID.");
+          addClients(["Browser Clients", "VS Code Copilot (Web)"], "HIGH");
+        }
+      } else if (!parsed.isJsonOnly && status === 200 && contentType.indexOf("application/json") >= 0 && exposeHeaders.indexOf("mcp-session-id") === -1) {
+        pushCheck("warn", "Access-Control-Expose-Headers omits Mcp-Session-Id", "If you enable stateful sessions, expose Mcp-Session-Id and MCP-Protocol-Version on all CORS responses.", "MEDIUM");
+      }
+
+      // 4. WWW-Authenticate & RFC 9728 check
+      if (wwwAuth) {
+        var commaBug = /\bBearer\s*,/i.test(wwwAuth);
+        if (commaBug) {
+          pushCheck("fail", "WWW-Authenticate comma syntax bug (Bearer, ...)", "RFC 6750/9728 forbids a comma directly after Bearer. Remove the comma: Bearer resource_metadata=\"...\".", "CRITICAL");
+          addSpec("RFC 6750 §3 & RFC 9728 §5.1 (Bearer auth-param syntax)");
+          addRoot("WWW-Authenticate contains a comma right after Bearer, breaking OAuth 2.1 PRM header parsers.");
+          addClients(["Claude Code", "Claude Desktop", "Cursor", "VS Code Copilot", "Browser Clients"], "CRITICAL");
+        } else if (!/resource_metadata\s*=/i.test(wwwAuth)) {
+          pushCheck("fail", "WWW-Authenticate missing resource_metadata parameter", "401 responses must advertise resource_metadata=\"" + ep.prmUrl + "\" for RFC 9728 discovery.", "HIGH");
+          addSpec("RFC 9728 §5.1 (WWW-Authenticate resource_metadata)");
+          addRoot("401 challenge lacks resource_metadata URI for OAuth 2.1 discovery.");
+          addClients(["Claude Code", "Claude Desktop", "Cursor", "VS Code Copilot"], "HIGH");
+        } else {
+          var metaMatch = wwwAuth.match(/resource_metadata\s*=\s*"([^"]+)"/i);
+          if (metaMatch) {
+            var metaUrl = metaMatch[1];
+            if (/^http:\/\//i.test(metaUrl)) {
+              pushCheck("fail", "resource_metadata uses insecure http://", "Detected " + metaUrl + ". Protected Resource Metadata must be served over HTTPS.", "CRITICAL");
+              addSpec("RFC 9728 §3 (Protected Resource Metadata HTTPS requirement)");
+              addRoot("resource_metadata URL in WWW-Authenticate uses http:// instead of https://.");
+              addClients(["Claude Code", "Claude Desktop", "Cursor", "VS Code Copilot", "Browser Clients"], "CRITICAL");
+            } else {
+              pushCheck("pass", "resource_metadata uses HTTPS", metaUrl, "PASS");
+            }
+            if (/\/$/.test(metaUrl)) {
+              pushCheck("warn", "resource_metadata ends with trailing slash", "Canonicalize to " + ep.prmUrl + " to avoid 307/404 discovery mismatches.", "MEDIUM");
+              addSpec("RFC 9728 §3.1 (Well-Known URI Construction)");
+            }
+          }
+          if (!commaBug && !/^http:\/\//i.test(metaMatch ? metaMatch[1] : "")) {
+            pushCheck("pass", "WWW-Authenticate Bearer syntax valid", "Space-delimited Bearer challenge with resource_metadata.", "PASS");
+          }
+        }
+      } else if (status === 401) {
+        pushCheck("fail", "HTTP 401 missing WWW-Authenticate header", "OAuth 2.1 MCP clients require WWW-Authenticate: Bearer resource_metadata=\"...\" to discover the authorization server.", "CRITICAL");
+        addSpec("RFC 9728 §5.1 & RFC 9110 §15.5.2");
+        addRoot("HTTP 401 returned without WWW-Authenticate header.");
+        addClients(["Claude Code", "Claude Desktop", "Cursor", "VS Code Copilot", "Browser Clients"], "CRITICAL");
+      }
+
+      // 5. SSE / Reverse-Proxy Buffering checks
+      if (contentType.indexOf("text/event-stream") >= 0 || proxyBuffering === "on" || /buffered chunk/i.test(parsed.body)) {
+        var isBuffered = accelBuffering !== "no" || proxyBuffering === "on";
+        if (isBuffered) {
+          pushCheck("fail", "Reverse-proxy SSE buffering enabled (X-Accel-Buffering: no missing)", "Nginx/proxies buffer text/event-stream chunks until the buffer fills or times out, stalling MCP streaming tool calls and notifications.", "HIGH");
+          addSpec("MCP 2025-03-26 Streamable HTTP (SSE Streaming) & Nginx proxy_buffering");
+          addRoot("SSE response lacks X-Accel-Buffering: no (or proxy_buffering on), causing stalled streams and premature 504 timeouts.");
+          addClients(["Claude Code", "Claude Desktop", "Cursor", "VS Code Copilot", "Browser Clients"], "HIGH");
+        } else {
+          pushCheck("pass", "X-Accel-Buffering: no disables Nginx buffering", "SSE frames flush immediately to clients.", "PASS");
+        }
+        if (cacheControl.indexOf("no-cache") === -1 || cacheControl.indexOf("no-transform") === -1) {
+          pushCheck("warn", "Cache-Control should include no-cache, no-transform", "Prevents CDNs/proxies from compressing or caching live SSE event streams (current: " + (h["cache-control"] || "missing") + ").", "MEDIUM");
+          addSpec("RFC 9111 (HTTP Caching) & SSE Fetch Specification");
+        } else {
+          pushCheck("pass", "Cache-Control set for live SSE", h["cache-control"], "PASS");
+        }
+        if (proxyTimeout) {
+          var tSec = parseInt(proxyTimeout, 10);
+          if (!isNaN(tSec) && tSec < 60) {
+            pushCheck("warn", "Short proxy_read_timeout (" + proxyTimeout + ")", "Raise Nginx proxy_read_timeout and proxy_send_timeout to at least 3600s for long-lived MCP SSE streams.", "MEDIUM");
+          }
+        }
+      }
+
+      // 6. JSON-RPC 2.0 & MCP isError triage
+      if (parsed.body && (parsed.body.charAt(0) === "{" || parsed.body.charAt(0) === "[")) {
+        try {
+          var obj = JSON.parse(parsed.body);
+          if (obj.jsonrpc !== "2.0" && !obj.error && !obj.result) {
+            pushCheck("warn", "Body JSON is not a JSON-RPC 2.0 envelope", "No jsonrpc: \"2.0\" field found (looks like raw REST/error JSON).", "LOW");
+          } else {
+            if (obj.jsonrpc === "2.0") {
+              pushCheck("pass", "Valid JSON-RPC 2.0 envelope", "jsonrpc: \"2.0\" confirmed.", "PASS");
+            }
+            if (obj.error && typeof obj.error === "object") {
+              var codeKey = String(obj.error.code);
+              var guide = RPC_GUIDE[codeKey];
+              if (guide) {
+                pushCheck(guide.severity === "CRITICAL" ? "fail" : "warn", guide.title, guide.cause, guide.severity);
+                addSpec(guide.spec);
+                addRoot(guide.title + ": " + (obj.error.message || guide.cause));
+                addClients(guide.clients, guide.severity);
+              } else {
+                pushCheck("warn", "JSON-RPC error code " + codeKey, obj.error.message || "Inspect server error handler.", "MEDIUM");
+                addSpec("JSON-RPC 2.0 Section 5.1");
+                addRoot("Server returned JSON-RPC error " + codeKey + ".");
+                addClients(["Claude Code", "Claude Desktop", "Cursor", "VS Code Copilot"], "MEDIUM");
+              }
+              if (obj.error.code === -32001 && status === 200) {
+                pushCheck("warn", "Auth error -32001 wrapped in HTTP 200", "Prefer HTTP 401 with WWW-Authenticate: Bearer resource_metadata=\"...\" for unauthenticated requests so OAuth 2.1 clients trigger login.", "HIGH");
+                addSpec("MCP 2025-03-26 Authorization Spec (HTTP 401 challenge)");
+              }
+            } else if (obj.result && obj.result.isError === true) {
+              var g = RPC_GUIDE["isError"];
+              pushCheck("warn", g.title, g.cause, g.severity);
+              addSpec(g.spec);
+              addRoot(g.title + ": tool handler returned isError: true inside HTTP 200 JSON-RPC result.");
+              addClients(g.clients, "MEDIUM");
+            } else if (obj.result) {
+              pushCheck("pass", "Successful JSON-RPC 2.0 result payload", "No protocol error or isError flag detected.", "PASS");
+            }
+          }
+        } catch (err) {
+          pushCheck("fail", "Malformed JSON body (triggers -32700)", "Body failed JSON.parse: " + err.message, "HIGH");
+          addSpec("JSON-RPC 2.0 §5.1 (-32700 Parse error)");
+          addRoot("Response body is invalid JSON.");
+          addClients(["Claude Code", "Claude Desktop", "Cursor", "VS Code Copilot", "Browser Clients"], "HIGH");
+        }
+      }
+
+      if (checks.length === 0) {
+        pushCheck("warn", "No HTTP status line or JSON-RPC body detected", "Paste a full curl -i response (starting with HTTP/1.1 ...) or a JSON-RPC 2.0 JSON object.", "LOW");
+      }
+
+      var failCount = checks.filter(function (c) { return c.status === "fail"; }).length;
+      var warnCount = checks.filter(function (c) { return c.status === "warn"; }).length;
+      var passCount = checks.filter(function (c) { return c.status === "pass"; }).length;
+      var score = Math.max(0, Math.min(100, 100 - failCount * 28 - warnCount * 10));
+
+      var allClients = ["Claude Desktop", "Claude Code", "Cursor", "VS Code Copilot", "Browser Clients"];
+      var clientImpact = allClients.map(function (c) {
+        return { name: c, level: clientsSet[c] || "PASS" };
+      });
+
+      return {
+        endpoint: ep,
+        method: method,
+        status: status,
+        score: score,
+        maxSev: maxSev,
+        failCount: failCount,
+        warnCount: warnCount,
+        passCount: passCount,
+        rootCause: rootCauses.length ? rootCauses.join(" ") : "No blocking redirect, CORS, RFC 9728, SSE buffering, or JSON-RPC errors detected.",
+        spec: specs.length ? specs.join(" · ") : "RFC 9110, Fetch CORS, RFC 9728, JSON-RPC 2.0, MCP 2025-03-26 — All checked rules satisfied.",
+        clientImpact: clientImpact,
+        checks: checks
+      };
+    }
+
+    function buildFixes(ep) {
+      var express = [
+        "// Express / Node 22 — Canonical MCP Streamable HTTP + CORS + 308 + RFC 9728 + SSE",
+        "import express from \"express\";",
+        "const app = express();",
+        "app.set(\"trust proxy\", 1); // preserve X-Forwarded-Proto=https behind TLS proxy",
+        "app.use(express.json({ limit: \"1mb\" }));",
+        "",
+        "const CANONICAL_URL = \"" + ep.full + "\";",
+        "const PRM_URL = \"" + ep.prmUrl + "\";",
+        "const ALLOWED_ORIGINS = new Set([\"https://app.example.com\"]);",
+        "",
+        "// 1. CORS & Mcp-Session-Id expose header (runs BEFORE auth & routing)",
+        "app.use(\"" + ep.path + "\", (req, res, next) => {",
+        "  const origin = req.headers.origin;",
+        "  if (origin && ALLOWED_ORIGINS.has(origin)) {",
+        "    res.setHeader(\"Access-Control-Allow-Origin\", origin);",
+        "    res.setHeader(\"Vary\", \"Origin\");",
+        "  }",
+        "  res.setHeader(\"Access-Control-Allow-Methods\", \"GET, POST, DELETE, OPTIONS\");",
+        "  res.setHeader(\"Access-Control-Allow-Headers\", \"Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID\");",
+        "  res.setHeader(\"Access-Control-Expose-Headers\", \"Mcp-Session-Id, MCP-Protocol-Version\");",
+        "  if (req.method === \"OPTIONS\") return res.status(204).end();",
+        "  next();",
+        "});",
+        "",
+        "// 2. Permanent HTTP 308 trailing-slash canonicalization (keeps POST body & HTTPS)",
+        "app.all(\"" + ep.path + "/\", (req, res) => {",
+        "  res.redirect(308, CANONICAL_URL);",
+        "});",
+        "",
+        "// 3. JSON parse error -> JSON-RPC -32700",
+        "app.use((err, _req, res, next) => {",
+        "  if (err && err.type === \"entity.parse.failed\") {",
+        "    return res.status(400).json({ jsonrpc: \"2.0\", id: null, error: { code: -32700, message: \"Parse error\" } });",
+        "  }",
+        "  next(err);",
+        "});",
+        "",
+        "// 4. RFC 9728 401 challenge (NO comma after Bearer!)",
+        "function send401(res) {",
+        "  res.setHeader(\"WWW-Authenticate\", `Bearer resource_metadata=\"${PRM_URL}\", scope=\"mcp:tools:call\"`);",
+        "  return res.status(401).json({ jsonrpc: \"2.0\", id: null, error: { code: -32001, message: \"Unauthorized\" } });",
+        "}",
+        "",
+        "// 5. SSE response headers (disable reverse-proxy buffering)",
+        "app.get(\"" + ep.path + "\", (req, res) => {",
+        "  res.setHeader(\"Content-Type\", \"text/event-stream; charset=utf-8\");",
+        "  res.setHeader(\"Cache-Control\", \"no-cache, no-transform\");",
+        "  res.setHeader(\"Connection\", \"keep-alive\");",
+        "  res.setHeader(\"X-Accel-Buffering\", \"no\");",
+        "  res.flushHeaders();",
+        "  res.write(\": ok\\n\\n\");",
+        "});",
+        "",
+        "// 6. Strict JSON-RPC 2.0 POST handler",
+        "app.post(\"" + ep.path + "\", (req, res) => {",
+        "  if (!req.headers.authorization) return send401(res);",
+        "  const body = req.body;",
+        "  if (!body || body.jsonrpc !== \"2.0\" || typeof body.method !== \"string\") {",
+        "    return res.status(400).json({ jsonrpc: \"2.0\", id: body?.id ?? null, error: { code: -32600, message: \"Invalid Request\" } });",
+        "  }",
+        "  res.setHeader(\"Mcp-Session-Id\", req.headers[\"mcp-session-id\"] || crypto.randomUUID());",
+        "  res.json({ jsonrpc: \"2.0\", id: body.id ?? null, result: { ok: true } });",
+        "});"
+      ].join("\n");
+
+      var worker = [
+        "// Cloudflare Worker TS — Canonical MCP Transport, CORS, 308, RFC 9728 & SSE",
+        "const CANONICAL_URL = \"" + ep.full + "\";",
+        "const PRM_URL = \"" + ep.prmUrl + "\";",
+        "",
+        "function corsHeaders(origin: string | null): Headers {",
+        "  const h = new Headers();",
+        "  h.set(\"Access-Control-Allow-Origin\", origin || \"*\");",
+        "  if (origin) h.set(\"Vary\", \"Origin\");",
+        "  h.set(\"Access-Control-Allow-Methods\", \"GET, POST, DELETE, OPTIONS\");",
+        "  h.set(\"Access-Control-Allow-Headers\", \"Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID\");",
+        "  h.set(\"Access-Control-Expose-Headers\", \"Mcp-Session-Id, MCP-Protocol-Version\");",
+        "  return h;",
+        "}",
+        "",
+        "export default {",
+        "  async fetch(request: Request): Promise<Response> {",
+        "    const url = new URL(request.url);",
+        "    const origin = request.headers.get(\"Origin\");",
+        "    const cors = corsHeaders(origin);",
+        "",
+        "    // 1. Canonical HTTP 308 trailing-slash redirect (preserves POST & HTTPS)",
+        "    if (url.pathname === \"" + ep.path + "/\") {",
+        "      cors.set(\"Location\", CANONICAL_URL);",
+        "      return new Response(null, { status: 308, headers: cors });",
+        "    }",
+        "",
+        "    // 2. OPTIONS preflight BEFORE auth",
+        "    if (url.pathname === \"" + ep.path + "\" && request.method === \"OPTIONS\") {",
+        "      return new Response(null, { status: 204, headers: cors });",
+        "    }",
+        "",
+        "    // 3. RFC 9728 401 challenge (space after Bearer, NEVER comma)",
+        "    if (url.pathname === \"" + ep.path + "\" && !request.headers.get(\"Authorization\")) {",
+        "      cors.set(\"Content-Type\", \"application/json\");",
+        "      cors.set(\"WWW-Authenticate\", `Bearer resource_metadata=\"${PRM_URL}\", scope=\"mcp:tools:call\"`);",
+        "      return new Response(JSON.stringify({ jsonrpc: \"2.0\", id: null, error: { code: -32001, message: \"Unauthorized\" } }), { status: 401, headers: cors });",
+        "    }",
+        "",
+        "    // 4. Unbuffered SSE stream on GET",
+        "    if (url.pathname === \"" + ep.path + "\" && request.method === \"GET\") {",
+        "      cors.set(\"Content-Type\", \"text/event-stream; charset=utf-8\");",
+        "      cors.set(\"Cache-Control\", \"no-cache, no-transform\");",
+        "      cors.set(\"X-Accel-Buffering\", \"no\");",
+        "      return new Response(\": ok\\n\\n\", { status: 200, headers: cors });",
+        "    }",
+        "",
+        "    // 5. Strict JSON-RPC 2.0 POST handler",
+        "    if (url.pathname === \"" + ep.path + "\" && request.method === \"POST\") {",
+        "      let body: any;",
+        "      try { body = await request.json(); } catch {",
+        "        cors.set(\"Content-Type\", \"application/json\");",
+        "        return new Response(JSON.stringify({ jsonrpc: \"2.0\", id: null, error: { code: -32700, message: \"Parse error\" } }), { status: 400, headers: cors });",
+        "      }",
+        "      if (!body || body.jsonrpc !== \"2.0\" || typeof body.method !== \"string\") {",
+        "        cors.set(\"Content-Type\", \"application/json\");",
+        "        return new Response(JSON.stringify({ jsonrpc: \"2.0\", id: body?.id ?? null, error: { code: -32600, message: \"Invalid Request\" } }), { status: 400, headers: cors });",
+        "      }",
+        "      cors.set(\"Content-Type\", \"application/json\");",
+        "      cors.set(\"Mcp-Session-Id\", request.headers.get(\"Mcp-Session-Id\") || crypto.randomUUID());",
+        "      return new Response(JSON.stringify({ jsonrpc: \"2.0\", id: body.id ?? null, result: { ok: true } }), { status: 200, headers: cors });",
+        "    }",
+        "    return new Response(\"Not Found\", { status: 404, headers: cors });",
+        "  }",
+        "};"
+      ].join("\n");
+
+      var fastapi = [
+        "# FastAPI / Pure ASGI Middleware — Zero SSE buffering, HTTP 308 HTTPS, CORS & RFC 9728",
+        "from fastapi import FastAPI, Request",
+        "from fastapi.responses import JSONResponse, Response",
+        "",
+        "CANONICAL_URL = \"" + ep.full + "\"",
+        "PRM_URL = \"" + ep.prmUrl + "\"",
+        "",
+        "class MCPTransportASGIMiddleware:",
+        "    def __init__(self, app):",
+        "        self.app = app",
+        "",
+        "    async def __call__(self, scope, receive, send):",
+        "        if scope[\"type\"] != \"http\":",
+        "            return await self.app(scope, receive, send)",
+        "",
+        "        path = scope[\"path\"]",
+        "        method = scope[\"method\"]",
+        "        cors = [",
+        "            (b\"access-control-allow-origin\", b\"https://app.example.com\"),",
+        "            (b\"access-control-allow-methods\", b\"GET, POST, DELETE, OPTIONS\"),",
+        "            (b\"access-control-allow-headers\", b\"Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID\"),",
+        "            (b\"access-control-expose-headers\", b\"Mcp-Session-Id, MCP-Protocol-Version\"),",
+        "            (b\"vary\", b\"Origin\"),",
+        "        ]",
+        "",
+        "        # 1. HTTP 308 trailing-slash redirect preserving HTTPS & POST body",
+        "        if path == \"" + ep.path + "/\":",
+        "            await send({\"type\": \"http.response.start\", \"status\": 308, \"headers\": cors + [(b\"location\", CANONICAL_URL.encode())]})",
+        "            await send({\"type\": \"http.response.body\", \"body\": b\"\"})",
+        "            return",
+        "",
+        "        # 2. OPTIONS preflight BEFORE auth middleware",
+        "        if path == \"" + ep.path + "\" and method == \"OPTIONS\":",
+        "            await send({\"type\": \"http.response.start\", \"status\": 204, \"headers\": cors})",
+        "            await send({\"type\": \"http.response.body\", \"body\": b\"\"})",
+        "            return",
+        "",
+        "        # 3. Inject CORS + SSE no-buffering headers without wrapping StreamingResponse",
+        "        async def send_wrapper(message):",
+        "            if message[\"type\"] == \"http.response.start\":",
+        "                headers = list(message.get(\"headers\", [])) + cors",
+        "                if any(k.lower() == b\"content-type\" and b\"text/event-stream\" in v.lower() for k, v in headers):",
+        "                    headers.append((b\"x-accel-buffering\", b\"no\"))",
+        "                    headers.append((b\"cache-control\", b\"no-cache, no-transform\"))",
+        "                message[\"headers\"] = headers",
+        "            await send(message)",
+        "",
+        "        await self.app(scope, receive, send_wrapper)",
+        "",
+        "app = FastAPI(redirect_slashes=False)  # stop 307 HTTPS->HTTP redirects!",
+        "app.add_middleware(MCPTransportASGIMiddleware)",
+        "",
+        "# Run uvicorn with --proxy-headers --forwarded-allow-ips='*' behind TLS reverse proxy",
+        "@app.post(\"" + ep.path + "\")",
+        "async def mcp_post(request: Request):",
+        "    if not request.headers.get(\"authorization\"):",
+        "        return JSONResponse(",
+        "            {\"jsonrpc\": \"2.0\", \"id\": None, \"error\": {\"code\": -32001, \"message\": \"Unauthorized\"}},",
+        "            status_code=401,",
+        "            headers={\"WWW-Authenticate\": f'Bearer resource_metadata=\"{PRM_URL}\", scope=\"mcp:tools:call\"'},",
+        "        )",
+        "    try:",
+        "        body = await request.json()",
+        "    except Exception:",
+        "        return JSONResponse({\"jsonrpc\": \"2.0\", \"id\": None, \"error\": {\"code\": -32700, \"message\": \"Parse error\"}}, status_code=400)",
+        "    if not isinstance(body, dict) or body.get(\"jsonrpc\") != \"2.0\" or not isinstance(body.get(\"method\"), str):",
+        "        return JSONResponse({\"jsonrpc\": \"2.0\", \"id\": body.get(\"id\") if isinstance(body, dict) else None, \"error\": {\"code\": -32600, \"message\": \"Invalid Request\"}}, status_code=400)",
+        "    return JSONResponse({\"jsonrpc\": \"2.0\", \"id\": body.get(\"id\"), \"result\": {\"ok\": True}}, headers={\"Mcp-Session-Id\": \"sess_prod_001\"})"
+      ].join("\n");
+
+      var nginx = [
+        "# Nginx Reverse Proxy — Prevent 307 HTTP downgrades, CORS blocks & SSE buffering",
+        "upstream mcp_backend {",
+        "    server 127.0.0.1:8080;",
+        "    keepalive 32;",
+        "}",
+        "",
+        "server {",
+        "    listen 443 ssl http2;",
+        "    server_name " + ep.host + ";",
+        "",
+        "    # 1. Trailing-slash canonicalization via HTTP 308 (preserves POST & HTTPS)",
+        "    location = " + ep.path + "/ {",
+        "        return 308 " + ep.full + ";",
+        "    }",
+        "",
+        "    # 2. Canonical MCP Streamable HTTP + SSE endpoint",
+        "    location = " + ep.path + " {",
+        "        # Handle OPTIONS preflight directly before upstream auth",
+        "        if ($request_method = OPTIONS) {",
+        "            add_header Access-Control-Allow-Origin $http_origin always;",
+        "            add_header Access-Control-Allow-Methods \"GET, POST, DELETE, OPTIONS\" always;",
+        "            add_header Access-Control-Allow-Headers \"Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID\" always;",
+        "            add_header Access-Control-Expose-Headers \"Mcp-Session-Id, MCP-Protocol-Version\" always;",
+        "            add_header Access-Control-Max-Age 86400 always;",
+        "            return 204;",
+        "        }",
+        "",
+        "        proxy_pass http://mcp_backend;",
+        "        proxy_http_version 1.1;",
+        "        proxy_set_header Host $host;",
+        "        proxy_set_header X-Forwarded-Host $host;",
+        "        proxy_set_header X-Forwarded-Proto https;  # stop http:// downgrades!",
+        "        proxy_set_header X-Real-IP $remote_addr;",
+        "        proxy_set_header Connection \"\";",
+        "",
+        "        # 3. Disable buffering & chunk caching for Streamable HTTP SSE",
+        "        proxy_buffering off;",
+        "        proxy_request_buffering off;",
+        "        proxy_cache off;",
+        "        gzip off;",
+        "        add_header X-Accel-Buffering \"no\" always;",
+        "        add_header Cache-Control \"no-cache, no-transform\" always;",
+        "        add_header Access-Control-Expose-Headers \"Mcp-Session-Id, MCP-Protocol-Version\" always;",
+        "",
+        "        # 4. Prevent premature SSE disconnects",
+        "        proxy_read_timeout 3600s;",
+        "        proxy_send_timeout 3600s;",
+        "    }",
+        "}"
+      ].join("\n");
+
+      return { express: express, worker: worker, fastapi: fastapi, nginx: nginx };
+    }
+
+    function buildCurlProbe(ep) {
+      return [
+        "# 1. Check trailing-slash redirect (expect HTTP 308 -> https://..., never 307 http://...)",
+        "curl -sS -i -X POST \"" + ep.full + "/\" -H \"Content-Type: application/json\" -d '{}'",
+        "",
+        "# 2. Check OPTIONS preflight (expect HTTP 204 + Access-Control-Allow-* + Mcp-Session-Id)",
+        "curl -sS -i -X OPTIONS \"" + ep.full + "\" \\",
+        "  -H \"Origin: https://app.example.com\" \\",
+        "  -H \"Access-Control-Request-Method: POST\" \\",
+        "  -H \"Access-Control-Request-Headers: Content-Type, Authorization, Mcp-Session-Id\"",
+        "",
+        "# 3. Check 401 RFC 9728 WWW-Authenticate (space after Bearer, NEVER comma)",
+        "curl -sS -i -X POST \"" + ep.full + "\" -H \"Content-Type: application/json\" -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\"}'",
+        "",
+        "# 4. Check SSE stream headers (expect X-Accel-Buffering: no & Cache-Control: no-cache, no-transform)",
+        "curl -sS -N --max-time 5 -D - -o /dev/null -H \"Accept: text/event-stream\" \"" + ep.full + "\""
+      ].join("\n");
+    }
+
+    function render() {
+      var d = diagnose(els.method.value, els.endpoint.value, els.raw.value);
+      state.lastDiag = d;
+
+      els.scoreNum.textContent = d.score + "/100";
+      els.sevBadge.textContent = d.maxSev;
+      els.statSev.textContent = d.maxSev;
+      els.statFails.textContent = String(d.failCount);
+      els.statWarns.textContent = String(d.warnCount);
+      els.statPass.textContent = String(d.passCount);
+
+      els.banner.classList.remove("is-warn", "is-fail");
+      els.sevBadge.classList.remove("b-emerald", "b-amber", "b-rose");
+      els.statSev.classList.remove("emerald", "amber", "rose");
+
+      if (d.maxSev === "CRITICAL" || d.maxSev === "HIGH") {
+        els.banner.classList.add("is-fail");
+        els.sevBadge.classList.add("b-rose");
+        els.statSev.classList.add("rose");
+        els.statusTitle.textContent = d.failCount + " blocking MCP failure(s) detected";
+      } else if (d.maxSev === "MEDIUM" || d.maxSev === "LOW") {
+        els.banner.classList.add("is-warn");
+        els.sevBadge.classList.add("b-amber");
+        els.statSev.classList.add("amber");
+        els.statusTitle.textContent = d.warnCount + " compatibility warning(s) detected";
+      } else {
+        els.sevBadge.classList.add("b-emerald");
+        els.statSev.classList.add("emerald");
+        els.statusTitle.textContent = "Compliant MCP Streamable HTTP response";
+      }
+      els.statusSub.textContent = "Endpoint: " + d.endpoint.full + " · Method: " + d.method + (d.status ? " · HTTP " + d.status : " · JSON-RPC body");
+      els.diagMeta.textContent = d.checks.length + " checks run locally in browser memory · Zero network calls";
+      els.diagRoot.textContent = d.rootCause;
+      els.diagSpec.textContent = d.spec;
+
+      els.diagClients.innerHTML = "";
+      d.clientImpact.forEach(function (ci) {
+        var span = document.createElement("span");
+        span.className = "client-pill " + (ci.level === "CRITICAL" || ci.level === "HIGH" ? "hit" : (ci.level === "MEDIUM" || ci.level === "LOW" ? "warn" : "ok"));
+        span.textContent = ci.name + ": " + (ci.level === "PASS" ? "OK" : ci.level);
+        els.diagClients.appendChild(span);
+      });
+
+      els.chkList.innerHTML = "";
+      d.checks.forEach(function (c) {
+        var li = document.createElement("li");
+        li.className = "chk-item " + c.status;
+        var pill = document.createElement("span");
+        pill.className = "pill pill-" + c.status;
+        pill.textContent = c.status.toUpperCase();
+        var body = document.createElement("div");
+        body.className = "chk-body";
+        var strong = document.createElement("strong");
+        strong.textContent = c.title;
+        var desc = document.createElement("span");
+        desc.textContent = c.detail;
+        body.appendChild(strong);
+        body.appendChild(desc);
+        li.appendChild(pill);
+        li.appendChild(body);
+        els.chkList.appendChild(li);
+      });
+
+      var fixes = buildFixes(d.endpoint);
+      els.fixMeta.textContent = STACK_META[state.stack];
+      els.outFix.textContent = fixes[state.stack];
+      els.outCurl.textContent = buildCurlProbe(d.endpoint);
+    }
+
+    function applyScenario(key) {
+      var sc = SCENARIOS[key];
+      if (!sc) return;
+      state.scenario = key;
+      state.rpcChip = key === "jsonrpc_triage" ? "-32600" : null;
+      els.method.value = sc.method;
+      els.endpoint.value = sc.endpoint;
+      els.raw.value = sc.raw;
+      document.querySelectorAll(".preset-btn").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-scenario") === key);
+      });
+      document.querySelectorAll(".subchip").forEach(function (c) {
+        c.classList.toggle("active", state.rpcChip && c.getAttribute("data-rpc") === state.rpcChip);
+      });
+      render();
+    }
+
+    function applyRpcChip(chip) {
+      var spec = RPC_SNIPPETS[chip];
+      if (!spec) return;
+      state.scenario = "jsonrpc_triage";
+      state.rpcChip = chip;
+      els.method.value = "POST";
+      els.raw.value = [
+        "HTTP/1.1 " + spec.http + (spec.http === 200 ? " OK" : (spec.http === 401 ? " Unauthorized" : " Bad Request")),
+        "Content-Type: application/json",
+        "Mcp-Session-Id: sess_demo_9f8a1c2e",
+        "Access-Control-Allow-Origin: *",
+        "Access-Control-Expose-Headers: Mcp-Session-Id, MCP-Protocol-Version",
+        "",
+        spec.body
+      ].join("\n");
+      document.querySelectorAll(".preset-btn").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-scenario") === "jsonrpc_triage");
+      });
+      document.querySelectorAll(".subchip").forEach(function (c) {
+        c.classList.toggle("active", c.getAttribute("data-rpc") === chip);
+      });
+      render();
+    }
+
+    function copyText(btn, text, doneLabel) {
+      var orig = btn.textContent;
+      function done() {
+        btn.classList.add("btn-copied");
+        btn.textContent = doneLabel || "Copied!";
+        setTimeout(function () {
+          btn.classList.remove("btn-copied");
+          btn.textContent = orig;
+        }, 1600);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () {
+          fallbackCopy(text);
+          done();
+        });
+      } else {
+        fallbackCopy(text);
+        done();
+      }
+    }
+
+    function fallbackCopy(text) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    document.querySelectorAll(".preset-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        applyScenario(btn.getAttribute("data-scenario"));
+      });
+    });
+
+    document.querySelectorAll(".subchip").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        applyRpcChip(chip.getAttribute("data-rpc"));
+      });
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        state.stack = tab.getAttribute("data-stack");
+        document.querySelectorAll(".tab-btn").forEach(function (t) {
+          t.classList.toggle("active", t === tab);
+        });
+        render();
+      });
+    });
+
+    els.method.addEventListener("change", render);
+    els.endpoint.addEventListener("input", render);
+    els.raw.addEventListener("input", render);
+
+    els.btnReset.addEventListener("click", function () {
+      applyScenario(state.scenario);
+    });
+    els.btnClean.addEventListener("click", function () {
+      state.rpcChip = null;
+      els.method.value = CLEAN_SAMPLE.method;
+      els.endpoint.value = CLEAN_SAMPLE.endpoint;
+      els.raw.value = CLEAN_SAMPLE.raw;
+      document.querySelectorAll(".preset-btn, .subchip").forEach(function (el) {
+        el.classList.remove("active");
+      });
+      render();
+    });
+
+    els.btnCopyFix.addEventListener("click", function () {
+      copyText(els.btnCopyFix, els.outFix.textContent, "Fix Copied");
+    });
+    els.btnCopyCurl.addEventListener("click", function () {
+      copyText(els.btnCopyCurl, els.outCurl.textContent, "curl Copied");
+    });
+    els.btnCopyMd.addEventListener("click", function () {
+      var d = state.lastDiag;
+      if (!d) return;
+      var lines = [
+        "## MCP Redirect / CORS / JSON-RPC Diagnostic Report",
+        "- **Endpoint:** `" + d.endpoint.full + "` (" + d.method + ")",
+        "- **Score:** `" + d.score + "/100` (**" + d.maxSev + "**)",
+        "- **Root Cause:** " + d.rootCause,
+        "- **Spec Violated:** " + d.spec,
+        "- **Affected Clients:** " + d.clientImpact.map(function (c) { return c.name + " (" + c.level + ")"; }).join(", "),
+        "",
+        "### Checks",
+      ];
+      d.checks.forEach(function (c) {
+        lines.push("- **[" + c.status.toUpperCase() + "]** " + c.title + " — " + c.detail);
+      });
+      copyText(els.btnCopyMd, lines.join("\n"), "MD Copied");
+    });
+
+    applyScenario("redirect_307");
+  })();
+  </script>
+</body>
+</html>

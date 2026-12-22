@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>無料 Claude &amp; Cursor MCP 設定ビルダー（.mcp.json / Desktop / CLI） | ActionBridge Labs</title>
+  <meta name="description" content="ActionBridge公開/mcp（12ツール）やPack 06のOAuth 2.1テンプレート、独自Remote MCPを組み合わせて、.mcp.json・claude_desktop_config.json・.cursor/mcp.json・claude mcp addコマンドを一括生成。外部送信ゼロ・ログイン不要。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/tools/claude-cursor-mcp-config-builder/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/tools/claude-cursor-mcp-config-builder/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/tools/claude-cursor-mcp-config-builder/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/tools/claude-cursor-mcp-config-builder/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="Claude &amp; Cursor MCP 設定ビルダー（無料・日本語版）" />
+  <meta property="og:description" content=".mcp.json / claude_desktop_config.json / .cursor/mcp.json / claude mcp add CLIを複数サーバーまとめて即生成。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/tools/claude-cursor-mcp-config-builder/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Claude Code / Desktop / Cursor MCP 設定ビルダー（無料）" />
+  <meta name="twitter:description" content="17種の即時プリセット＋独自Remote MCPを重ね合わせ、4形式の設定ファイルとMarkdown表を即生成。" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Claude & Cursor MCP 設定ビルダー",
+    "url": "https://yibai2175-ai.github.io/jp/tools/claude-cursor-mcp-config-builder/",
+    "inLanguage": "ja",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web Browser",
+    "browserRequirements": "Requires JavaScript",
+    "isAccessibleForFree": true,
+    "description": "Remote Streamable HTTP MCPサーバーを複数選択・編集し、.mcp.json・claude_desktop_config.json・.cursor/mcp.json・claude mcp addコマンドを一括出力する無料クライアントサイドツール。",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Claude Code・Claude Desktop・Cursorの形式違いを自動で吸収できますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "はい。環境変数展開構文の違い（Claude Codeは ${VAR}、Cursorは ${env:VAR}、Desktopは mcp-remote ブリッジまたは直接HTTP）をタブ切替で自動生成します。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "入力した社内MCP URLやトークン環境変数名は外部送信されますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "いいえ。すべての設定生成・ダウンロード・Markdown表作成はブラウザ内のみで実行され、外部サーバーへの送信はゼロです。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    html, body { max-width:100%; overflow-x:clip; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.62; min-height:100vh; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.9em; color:#bae6fd; overflow-wrap:anywhere; }
+    .nowrap-num { white-space:nowrap; }
+    .wrap { max-width:1180px; margin:0 auto; padding:32px 20px 68px; min-width:0; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:26px; border-bottom:1px solid var(--border); padding-bottom:14px; }
+    .brand { font-weight:800; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12.5px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.1em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(24px,4vw,38px); line-height:1.22; margin:8px 0 12px; max-width:900px; color:#fff; }
+    h2 { font-size:18.5px; margin:0 0 10px; color:#fff; }
+    h3 { font-size:15px; margin:0; color:#fff; }
+    .lead { color:var(--muted); font-size:15.5px; max-width:840px; margin:0 0 18px; }
+    .privacy-pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; padding:4px 10px; border-radius:999px; background:#06281e; border:1px solid rgba(52,211,153,0.35); color:var(--emerald); margin-bottom:16px; max-width:100%; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:10px; margin-bottom:16px; }
+    .kpi-card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:11px 13px; min-width:0; }
+    .kpi-label { font-size:10.5px; color:var(--muted); font-weight:700; }
+    .kpi-val { font-size:20px; font-weight:800; color:#fff; margin-top:2px; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .kpi-val.cyan { color:var(--cyan); }
+    .kpi-val.emerald { color:var(--emerald); }
+    .kpi-val.amber { color:var(--amber); }
+    .kpi-val.violet { color:var(--violet); }
+    .tool-layout { display:grid; grid-template-columns:minmax(min(300px, 100%),420px) minmax(0,1fr); gap:18px; align-items:start; }
+    .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:16px; padding:18px; min-width:0; max-width:100%; }
+    .outputs { display:grid; gap:15px; min-width:0; }
+    .out-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; min-width:0; max-width:100%; }
+    .out-card-cyan { border-top:3px solid var(--cyan); }
+    .out-card-emerald { border-top:3px solid var(--emerald); }
+    .out-card-violet { border-top:3px solid var(--violet); }
+    .out-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
+    .out-meta { font-size:11.5px; color:var(--muted); overflow-wrap:anywhere; }
+    .btn-group { display:flex; flex-wrap:wrap; gap:8px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 12px; border-radius:9px; font-weight:700; font-size:12.5px; border:1px solid var(--border); color:#fff; background:var(--panel-alt); cursor:pointer; font-family:inherit; text-decoration:none; max-width:100%; }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-sm { padding:5px 10px; font-size:11.5px; border-radius:8px; }
+    .btn-lg { padding:10px 16px; font-size:13.5px; border-radius:10px; }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-emerald { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-rose { background:transparent; color:var(--rose); border-color:rgba(251,113,133,0.4); }
+    .btn-copied { background:#06281e; border-color:var(--emerald); color:var(--emerald); }
+    input[type="text"], input[type="url"], select { width:100%; max-width:100%; min-width:0; padding:9px 11px; border-radius:10px; border:1px solid var(--border); background:#030a18; color:#f8fafc; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12.5px; outline:none; }
+    input[type="text"]:focus, input[type="url"]:focus, select:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(56,189,248,0.16); }
+    .field { margin-bottom:10px; min-width:0; }
+    .field label { display:block; font-size:12px; font-weight:700; color:#cbd5e1; margin-bottom:4px; }
+    .filter-bar { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 12px; }
+    .chip { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:999px; padding:4px 10px; font-size:11.5px; font-weight:700; cursor:pointer; font-family:inherit; }
+    .chip.active { background:#102546; border-color:var(--cyan); color:#fff; }
+    .quick-row { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+    .preset-list { display:grid; gap:7px; max-height:420px; overflow-y:auto; padding-right:2px; }
+    .preset-item { display:flex; align-items:flex-start; flex-wrap:nowrap; gap:10px; background:#030a18; border:1px solid var(--border); border-radius:11px; padding:10px 11px; cursor:pointer; min-width:0; }
+    .preset-item.selected { background:rgba(16,37,70,0.72); border-color:var(--cyan); }
+    .preset-item input[type="checkbox"] { margin:3px 0 0; accent-color:var(--cyan); width:15px; height:15px; flex-shrink:0; cursor:pointer; }
+    .preset-body { min-width:0; flex:1; }
+    .preset-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; }
+    .preset-name { font-weight:700; font-size:13px; color:#f8fafc; overflow-wrap:anywhere; }
+    .preset-badge { font-family:ui-monospace,SFMono-Regular,monospace; font-size:10px; font-weight:700; padding:1px 6px; border-radius:999px; white-space:nowrap; }
+    .pb-live { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.4); }
+    .pb-core { background:#102546; color:var(--cyan); border:1px solid rgba(56,189,248,0.35); }
+    .pb-v4 { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.45); }
+    .pb-custom { background:#1f163b; color:var(--violet); border:1px solid rgba(167,139,250,0.4); }
+    .preset-sub { font-size:11px; color:var(--muted); font-family:ui-monospace,SFMono-Regular,monospace; margin-top:3px; overflow-wrap:anywhere; }
+    .custom-box { margin-top:15px; padding-top:15px; border-top:1px solid var(--border); }
+    .custom-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .tab-bar { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:10px; }
+    .tab-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:9px; padding:7px 11px; font-size:12px; font-weight:700; cursor:pointer; font-family:ui-monospace,SFMono-Regular,monospace; max-width:100%; }
+    .tab-btn.active { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .opts-bar { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; padding:10px 12px; border-radius:10px; background:var(--panel-alt); border:1px solid var(--border); margin-bottom:12px; font-size:12px; color:#cbd5e1; }
+    .opts-group { display:flex; align-items:center; gap:7px; flex-wrap:wrap; min-width:0; }
+    .opts-bar select { width:auto; max-width:100%; padding:4px 8px; font-size:12px; }
+    .opts-bar label { display:flex; align-items:flex-start; flex-wrap:nowrap; gap:7px; cursor:pointer; min-width:0; }
+    .opts-bar label input[type="checkbox"] { flex-shrink:0; margin:2px 0 0; accent-color:var(--cyan); width:14px; height:14px; }
+    .opts-bar label span { min-width:0; overflow-wrap:anywhere; }
+    .code-box { margin:0; max-width:100%; background:#030a18; border:1px solid var(--border); border-radius:10px; padding:12px; overflow-x:auto; max-height:440px; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; line-height:1.5; color:#bae6fd; white-space:pre; word-break:normal; }
+    .code-box.wrap-lines { white-space:pre-wrap; word-break:break-word; }
+    .active-list { display:grid; gap:10px; }
+    .active-card { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:12px; min-width:0; }
+    .active-card-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+    .active-fields { display:grid; grid-template-columns:minmax(110px,150px) 1fr; gap:8px; }
+    .active-fields-row2 { display:grid; grid-template-columns:1fr minmax(130px,180px); gap:8px; margin-top:8px; }
+    .tool-tags { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+    .tool-tag { font-family:ui-monospace,SFMono-Regular,monospace; font-size:10.5px; padding:2px 7px; border-radius:6px; background:#0d1b36; border:1px solid var(--border); color:#bae6fd; overflow-wrap:anywhere; }
+    .table-wrap { width:100%; overflow-x:auto; border:1px solid var(--border); border-radius:10px; background:#030a18; -webkit-overflow-scrolling:touch; }
+    table { width:100%; border-collapse:collapse; font-size:12px; min-width:520px; }
+    th, td { text-align:left; padding:8px 10px; border-bottom:1px solid rgba(30,51,87,0.7); vertical-align:top; }
+    th { color:var(--muted); font-size:11px; background:rgba(11,22,44,0.85); }
+    tr:last-child td { border-bottom:none; }
+    td.mono { font-family:ui-monospace,SFMono-Regular,monospace; color:#bae6fd; word-break:break-all; }
+    .empty-state { padding:16px; border:1px dashed var(--border); border-radius:12px; text-align:center; color:var(--muted); font-size:13px; }
+    .notice-bar { margin-top:8px; padding:8px 11px; border-radius:9px; font-size:12px; background:#2e0f1c; border:1px solid rgba(251,113,133,0.45); color:#fecdd3; display:none; overflow-wrap:anywhere; }
+    .notice-bar.visible { display:block; }
+    .notice-bar.ok { background:#06281e; border-color:rgba(52,211,153,0.35); color:#a7f3d0; }
+    .booth-note { margin-top:18px; background:#081a30; border:1px solid rgba(56,189,248,0.3); border-left:4px solid var(--amber); border-radius:12px; padding:12px 15px; font-size:13px; color:#e2e8f0; overflow-wrap:anywhere; }
+    .cta-band { margin-top:26px; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px, 100%),1fr)); gap:14px; }
+    .cta-card { background:linear-gradient(160deg,#12203f 0%,#0b152a 100%); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; min-width:0; overflow-wrap:anywhere; }
+    .cta-card-featured { border-color:rgba(245,158,11,0.65); }
+    .cta-card p { color:var(--muted); font-size:13.5px; margin:6px 0 12px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .price { font-weight:800; color:#fff; font-size:20px; margin:2px 0 4px; }
+    .price span { color:var(--amber); font-size:12.5px; font-weight:600; display:block; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:6px 12px; font-size:12.5px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    footer { margin-top:44px; padding-top:18px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:920px) { .tool-layout { grid-template-columns:1fr; } }
+    @media (max-width:600px) {
+      .wrap { padding:20px 14px 48px; }
+      .panel, .out-card, .cta-card { padding:14px; }
+      .custom-grid, .active-fields, .active-fields-row2 { grid-template-columns:1fr; }
+      .btn-lg { width:100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
+      <nav aria-label="メインナビゲーション">
+        <a href="/jp/">JPハブ</a>
+        <a href="/jp/tools/">日本語ツール5種</a>
+        <a href="/jp/reports/mcp-2026-compliance-benchmark/">40社ベンチマーク</a>
+        <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground">実機Playground</a>
+        <a href="/tools/claude-cursor-mcp-config-builder/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / <a href="/jp/tools/">日本語無料ツール</a> / Claude &amp; Cursor MCP 設定ビルダー</div>
+
+    <section>
+      <div class="kicker">マルチクライアント設定生成 · .mcp.json · Claude Desktop · Cursor · CLI</div>
+      <h1>Claude &amp; Cursor MCP 設定ビルダー</h1>
+      <p class="lead">
+        <strong>ActionBridge 公開 <code>/mcp</code>（12ツール）</strong>と<strong>Pack 06 OAuth 2.1テンプレート16種</strong>、さらに独自のRemote MCPURLを自由に組み合わせて、<code>.mcp.json</code>・<code>claude_desktop_config.json</code>・<code>.cursor/mcp.json</code>・<code>claude mcp add --transport http</code> を一括生成できます。
+      </p>
+      <div class="privacy-pill">完全クライアントサイド · 17プリセット＋独自サーバー · 外部送信ゼロ</div>
+    </section>
+
+    <section class="kpi-grid" aria-label="設定サマリー">
+      <div class="kpi-card"><div class="kpi-label">選択中サーバー</div><div class="kpi-val cyan" id="kpi-servers">1</div></div>
+      <div class="kpi-card"><div class="kpi-label">収録プリセット</div><div class="kpi-val emerald">17</div></div>
+      <div class="kpi-card"><div class="kpi-label">対象ツール合計</div><div class="kpi-val amber" id="kpi-tools">12</div></div>
+      <div class="kpi-card"><div class="kpi-label">ユニークスコープ</div><div class="kpi-val violet" id="kpi-scopes">0</div></div>
+    </section>
+
+    <main class="tool-layout">
+      <section class="panel" aria-label="プリセットとカスタムサーバー追加">
+        <h2>1. プリセット選択（複数選択可）</h2>
+        <div class="field">
+          <label for="preset-search" class="sr-only">プリセット検索</label>
+          <input id="preset-search" type="text" placeholder="Stripe, Postgres, Sentry, Google Calendar..." autocomplete="off" spellcheck="false" />
+        </div>
+
+        <div class="filter-bar" id="category-filters" role="group" aria-label="カテゴリ絞り込み">
+          <button type="button" class="chip active" data-cat="all">すべて (17)</button>
+          <button type="button" class="chip" data-cat="live">公開Live (1)</button>
+          <button type="button" class="chip" data-cat="core">主要SaaS (8)</button>
+          <button type="button" class="chip" data-cat="ops">DB・支援 (4)</button>
+          <button type="button" class="chip" data-cat="v4">拡張 (4)</button>
+        </div>
+
+        <div class="quick-row">
+          <button type="button" class="btn btn-sm" id="btn-sel-live">Liveのみ</button>
+          <button type="button" class="btn btn-sm" id="btn-sel-core4">主要4種</button>
+          <button type="button" class="btn btn-sm" id="btn-sel-v4new">拡張4種</button>
+          <button type="button" class="btn btn-sm" id="btn-sel-all">全17種</button>
+          <button type="button" class="btn btn-sm btn-rose" id="btn-sel-clear">クリア</button>
+        </div>
+
+        <div class="preset-list" id="preset-list" aria-label="MCPサーバープリセット一覧"></div>
+
+        <div class="custom-box">
+          <h3>独自 Remote MCP サーバーを追加</h3>
+          <div class="out-meta" style="margin:4px 0 10px;">任意のStreamable HTTPエンドポイントをスタックに追加。</div>
+          <div class="custom-grid">
+            <div class="field">
+              <label for="custom-slug">スラッグ名</label>
+              <input id="custom-slug" type="text" placeholder="internal-erp-mcp" autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="field">
+              <label for="custom-env">Bearer環境変数（任意）</label>
+              <input id="custom-env" type="text" placeholder="INTERNAL_MCP_TOKEN" autocomplete="off" spellcheck="false" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="custom-url">Streamable HTTP URL</label>
+            <input id="custom-url" type="url" placeholder="https://mcp.yourcompany.com/mcp" autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="field">
+            <label for="custom-scopes">スコープ（カンマ/スペース区切り）</label>
+            <input id="custom-scopes" type="text" placeholder="mcp:read, orders:write" autocomplete="off" spellcheck="false" />
+          </div>
+          <button type="button" id="btn-add-custom" class="btn btn-primary" style="width:100%;">+ 独自サーバーを追加</button>
+          <div id="custom-notice" class="notice-bar" role="status"></div>
+        </div>
+      </section>
+
+      <section class="outputs" aria-label="生成クライアント設定">
+        <article class="out-card out-card-cyan">
+          <div class="out-head">
+            <div>
+              <h3>2. 生成されたクライアント設定</h3>
+              <div class="out-meta" id="active-file-hint">プロジェクト直下に .mcp.json として保存</div>
+            </div>
+            <div class="btn-group">
+              <button type="button" id="btn-copy-config" class="btn btn-primary">設定をコピー</button>
+              <button type="button" id="btn-dl-config" class="btn">ファイル保存</button>
+              <button type="button" id="btn-dl-bundle" class="btn">全形式JSON保存</button>
+            </div>
+          </div>
+
+          <div class="tab-bar" role="tablist" aria-label="出力フォーマット">
+            <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="mcp-json">.mcp.json</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="desktop">claude_desktop_config.json</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="cursor">.cursor/mcp.json</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="cli">claude mcp add CLI</button>
+          </div>
+
+          <div class="opts-bar" id="tab-options-bar">
+            <div class="opts-group" id="opt-cli-scope-wrap" style="display:none;">
+              <span>CLIスコープ:</span>
+              <select id="opt-cli-scope" aria-label="Claude CLIスコープ">
+                <option value="project">project (.mcp.json)</option>
+                <option value="local">local (個人用)</option>
+                <option value="user">user (グローバル)</option>
+              </select>
+            </div>
+            <div class="opts-group" id="opt-desktop-mode-wrap" style="display:none;">
+              <span>Desktop方式:</span>
+              <select id="opt-desktop-mode" aria-label="Claude Desktop方式">
+                <option value="mcp-remote">mcp-remote ブリッジ (stdio→HTTP)</option>
+                <option value="direct-http">直接 HTTP url/type</option>
+              </select>
+            </div>
+            <label><input type="checkbox" id="opt-include-headers" checked /><span>Bearer環境変数ヘッダを出力</span></label>
+            <label><input type="checkbox" id="opt-include-meta" /><span>CLIスクリプトにコメントを含める</span></label>
+          </div>
+
+          <pre id="out-config" class="code-box"></pre>
+        </article>
+
+        <article class="out-card out-card-emerald">
+          <div class="out-head">
+            <div>
+              <h3>3. 選択中スタックを編集 (<span id="active-stack-count">1</span>)</h3>
+              <div class="out-meta">URL・スラッグ・スコープ・認証モードをリアルタイム変更可能。</div>
+            </div>
+          </div>
+          <div id="active-stack-list" class="active-list"></div>
+        </article>
+
+        <article class="out-card out-card-violet">
+          <div class="out-head">
+            <div>
+              <h3>4. エンドポイント ＆ RFC 9728 スコープ一覧</h3>
+              <div class="out-meta">正規URI・メタデータ発見URL・スコープの確認用サマリー</div>
+            </div>
+            <button type="button" id="btn-copy-summary" class="btn btn-sm">Markdown表をコピー</button>
+          </div>
+          <div class="table-wrap">
+            <table aria-label="選択中MCPサーバー一覧">
+              <thead>
+                <tr>
+                  <th>スラッグ</th>
+                  <th>エンドポイント</th>
+                  <th>RFC 9728 メタデータ</th>
+                  <th>スコープ</th>
+                </tr>
+              </thead>
+              <tbody id="summary-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <div class="booth-note">
+      <strong>日本円目安・BOOTH案内：</strong> GumroadはUSD決済（<code>MCP19</code>で$19・<code>BUNDLE45</code>で$45・48hスプリント$149）。国内チーム向けのBOOTH円建て展開（<strong>¥2,980〜¥14,800</strong>）の案内・見積相談にも対応しています。
+    </div>
+
+    <section class="cta-band" aria-label="テンプレート・移行支援">
+      <div class="cta-card cta-card-featured">
+        <div>
+          <span class="tag tag-amber">PACK 06 · OAUTH 2.1 本番キット</span>
+          <h2>全テンプレートをそのままローカル＆本番実行</h2>
+          <div class="price">$19 <span>コード MCP19（通常 $29 / BOOTH目安 ¥2,980）</span></div>
+          <p>RFC 9728・<code class="nowrap-num">401</code>チャレンジ・PKCE <code>S256</code>・SSRF対策・<code>dry_run</code>安全確認済のNode.js 22＋Cloudflare Workerサーバー集。</p>
+        </div>
+        <a class="btn btn-lg btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06を入手 →</a>
+      </div>
+
+      <div class="cta-card">
+        <div>
+          <span class="tag tag-emerald">無料 OSS · MIT</span>
+          <h2><code>custom-gpt-to-skill-md</code> CLI</h2>
+          <p>既存のCustom GPTやGemini Gem定義を、<code>SKILL.md</code>・<code>CLAUDE.md</code>・Cursor <code>.mdc</code>・<code>.mcp.json</code>へ依存ゼロでローカル変換。</p>
+        </div>
+        <a class="btn btn-lg btn-emerald" href="https://github.com/yibai2175-ai/custom-gpt-to-skill-md">GitHubを見る →</a>
+      </div>
+
+      <div class="cta-card">
+        <div>
+          <span class="tag">伴走 · 48時間納品</span>
+          <h2>48h MCP移行代行スプリント</h2>
+          <div class="price">$149 <span>固定価格 · 3クライアント検証済</span></div>
+          <p>OpenAPI 3.xや社内SaaSをOAuth 2.1 Remote MCP化し、Claude Code / Desktop / Cursor設定込みで48時間以内に納品。</p>
+        </div>
+        <a class="btn btn-lg btn-primary" href="https://yibai4.gumroad.com/l/tzjabr">48hスプリントを予約 →</a>
+      </div>
+    </section>
+
+    <div class="cross-links">
+      <a class="pill-link" href="/jp/tools/">← 日本語ツール一覧へ</a>
+      <a class="pill-link" href="/jp/tools/mcp-cors-308-middleware-generator/">CORS / 308 ミドルウェア生成 →</a>
+      <a class="pill-link" href="/jp/tools/mcp-token-budget-calculator/">トークン予算計算機 →</a>
+      <a class="pill-link" href="/jp/tools/rfc9728-generator/">RFC 9728 / PKCE S256 生成 →</a>
+      <a class="pill-link" href="/jp/tools/si-units-latex-checker/">SI単位チェッカー →</a>
+    </div>
+
+    <div id="copy-live" class="sr-only" aria-live="polite"></div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span><a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/jp/tools/">日本語ツール5種</a> · <a href="/tools/claude-cursor-mcp-config-builder/" hreflang="en" lang="en">English Version</a></span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const PRESET_CATALOG = [
+        {
+          id: "actionbridge-live", slug: "actionbridge", name: "ActionBridge Live /mcp (公開12ツール)",
+          category: "live", badge: "LIVE", badgeClass: "pb-live",
+          url: "https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp", scopes: "", envVar: "", authMode: "public",
+          tools: ["diagnose_openapi_mcp_migration","audit_physics_latex","autofix_physics_latex","generate_mcp_migration_plan","convert_gpt_prompt_to_skill_md","audit_rfc9728_config","audit_mcp_tool_security","audit_mcp_token_budget","diagnose_mcp_client_config","audit_si_units_latex","diff_mcp_tool_schemas","audit_bibtex_citations"]
+        },
+        { id: "01-stripe", slug: "stripe-billing-mcp", name: "01. Stripe Billing MCP", category: "core", badge: "PACK 06", badgeClass: "pb-core", url: "https://stripe-mcp.example.com/mcp", scopes: "billing:read, refunds:draft", envVar: "STRIPE_MCP_TOKEN", authMode: "oauth", tools: ["get_invoice_summary","list_active_subscriptions","draft_refund_review"] },
+        { id: "02-notion", slug: "notion-workspace-mcp", name: "02. Notion Workspace MCP", category: "core", badge: "PACK 06", badgeClass: "pb-core", url: "https://notion-mcp.example.com/mcp", scopes: "notion:read, notion:append", envVar: "NOTION_MCP_TOKEN", authMode: "oauth", tools: ["search_workspace_pages","get_page_properties","append_action_item"] },
+        { id: "03-github", slug: "github-ops-mcp", name: "03. GitHub Ops MCP", category: "core", badge: "PACK 06", badgeClass: "pb-core", url: "https://github-mcp.example.com/mcp", scopes: "repo:read, issues:triage", envVar: "GITHUB_MCP_TOKEN", authMode: "oauth", tools: ["list_open_prs","get_ci_run_summary","triage_issue_labels"] },
+        { id: "04-shopify", slug: "shopify-commerce-mcp", name: "04. Shopify Commerce MCP", category: "core", badge: "PACK 06", badgeClass: "pb-core", url: "https://shopify-mcp.example.com/mcp", scopes: "orders:read, inventory:read", envVar: "SHOPIFY_MCP_TOKEN", authMode: "oauth", tools: ["get_order_fulfillment","check_inventory_sku","calculate_refund_quote"] },
+        { id: "05-postgres", slug: "postgres-readonly-mcp", name: "05. Postgres Readonly MCP", category: "ops", badge: "PACK 06", badgeClass: "pb-core", url: "https://postgres-mcp.example.com/mcp", scopes: "db:schema:read, db:explain", envVar: "POSTGRES_MCP_TOKEN", authMode: "oauth", tools: ["describe_schema_tables","validate_readonly_sql","explain_query_plan"] },
+        { id: "06-slack", slug: "slack-ops-mcp", name: "06. Slack Ops MCP", category: "core", badge: "PACK 06", badgeClass: "pb-core", url: "https://slack-mcp.example.com/mcp", scopes: "channels:read, channels:history, chat:write", envVar: "SLACK_MCP_TOKEN", authMode: "oauth", tools: ["get_channel_digest","search_thread_messages","draft_guarded_post"] },
+        { id: "07-linear", slug: "linear-issues-mcp", name: "07. Linear Issues MCP", category: "core", badge: "PACK 06", badgeClass: "pb-core", url: "https://linear-mcp.example.com/mcp", scopes: "issues:read, cycles:read, issues:write", envVar: "LINEAR_MCP_TOKEN", authMode: "oauth", tools: ["search_linear_issues","get_sprint_triage","transition_issue_state"] },
+        { id: "08-hubspot", slug: "hubspot-crm-mcp", name: "08. HubSpot CRM MCP", category: "core", badge: "PACK 06", badgeClass: "pb-core", url: "https://hubspot-mcp.example.com/mcp", scopes: "crm.objects.contacts.read, crm.objects.deals.read, crm.objects.notes.write", envVar: "HUBSPOT_MCP_TOKEN", authMode: "oauth", tools: ["search_crm_contacts","get_pipeline_deals","create_deal_desk_note"] },
+        { id: "09-airtable", slug: "airtable-records-mcp", name: "09. Airtable Records MCP", category: "ops", badge: "PACK 06", badgeClass: "pb-core", url: "https://airtable-mcp.example.com/mcp", scopes: "schema.bases:read, data.records:read, data.records:write", envVar: "AIRTABLE_MCP_TOKEN", authMode: "oauth", tools: ["get_base_schema","query_airtable_records","upsert_airtable_record"] },
+        { id: "10-jira", slug: "jira-cloud-mcp", name: "10. Jira Cloud MCP", category: "core", badge: "PACK 06", badgeClass: "pb-core", url: "https://jira-mcp.example.com/mcp", scopes: "read:jira-work, write:jira-work, read:jira-user", envVar: "JIRA_MCP_TOKEN", authMode: "oauth", tools: ["search_jira_issues","get_sprint_velocity","guarded_issue_transition_comment"] },
+        { id: "11-zendesk", slug: "zendesk-support-mcp", name: "11. Zendesk Support MCP", category: "ops", badge: "PACK 06", badgeClass: "pb-core", url: "https://zendesk-mcp.example.com/mcp", scopes: "tickets:read, tickets:write, users:read", envVar: "ZENDESK_MCP_TOKEN", authMode: "oauth", tools: ["search_sla_ticket_queue","get_ticket_thread_digest","draft_ticket_response"] },
+        { id: "12-supabase", slug: "supabase-readonly-mcp", name: "12. Supabase Readonly MCP", category: "ops", badge: "PACK 06", badgeClass: "pb-core", url: "https://supabase-mcp.example.com/mcp", scopes: "rest:schema.read, rest:rows.read, metrics:read", envVar: "SUPABASE_MCP_TOKEN", authMode: "oauth", tools: ["get_postgrest_catalog","query_rls_readonly","get_aggregate_metrics"] },
+        { id: "13-google-calendar", slug: "google-calendar-mcp", name: "13. Google Calendar MCP", category: "v4", badge: "拡張", badgeClass: "pb-v4", url: "https://gcal-mcp.example.com/mcp", scopes: "calendar:events.readonly, calendar:freebusy, calendar:events.write", envVar: "GCAL_MCP_TOKEN", authMode: "oauth", tools: ["list_calendar_events","check_free_busy","create_calendar_event"] },
+        { id: "14-salesforce", slug: "salesforce-crm-mcp", name: "14. Salesforce CRM MCP", category: "v4", badge: "拡張", badgeClass: "pb-v4", url: "https://salesforce-mcp.example.com/mcp", scopes: "api, soql:readonly, tasks:write", envVar: "SALESFORCE_MCP_TOKEN", authMode: "oauth", tools: ["query_soql_readonly","lookup_salesforce_account","create_salesforce_task"] },
+        { id: "15-discord", slug: "discord-ops-mcp", name: "15. Discord Ops MCP", category: "v4", badge: "拡張", badgeClass: "pb-v4", url: "https://discord-mcp.example.com/mcp", scopes: "messages:read, members:audit, alerts:write", envVar: "DISCORD_MCP_TOKEN", authMode: "oauth", tools: ["read_channel_messages","audit_guild_members","post_ops_alert"] },
+        { id: "16-sentry", slug: "sentry-triage-mcp", name: "16. Sentry Triage MCP", category: "v4", badge: "拡張", badgeClass: "pb-v4", url: "https://sentry-mcp.example.com/mcp", scopes: "issues:read, events:read, issues:write", envVar: "SENTRY_MCP_TOKEN", authMode: "oauth", tools: ["list_unresolved_issues","inspect_issue_stacktrace","triage_sentry_issue"] }
+      ];
+
+      const TAB_META = {
+        "mcp-json": { file: ".mcp.json", hint: "プロジェクト直下に .mcp.json として保存（Claude Code）", mime: "application/json" },
+        "desktop": { file: "claude_desktop_config.json", hint: "~/Library/Application Support/Claude/claude_desktop_config.json（または %APPDATA%/Claude/）へ追記", mime: "application/json" },
+        "cursor": { file: "cursor-mcp.json", hint: "プロジェクト .cursor/mcp.json または ~/.cursor/mcp.json に保存", mime: "application/json" },
+        "cli": { file: "install-mcp-servers.sh", hint: "ターミナルで実行してStreamable HTTPサーバーを一括登録", mime: "text/x-shellscript" }
+      };
+
+      let activeTab = "mcp-json";
+      let activeCategory = "all";
+      let customCounter = 1;
+      const selectedServers = [];
+
+      const elPresetSearch = document.getElementById("preset-search");
+      const elPresetList = document.getElementById("preset-list");
+      const elActiveStackList = document.getElementById("active-stack-list");
+      const elActiveStackCount = document.getElementById("active-stack-count");
+      const elOutConfig = document.getElementById("out-config");
+      const elActiveFileHint = document.getElementById("active-file-hint");
+      const elSummaryTbody = document.getElementById("summary-tbody");
+      const elKpiServers = document.getElementById("kpi-servers");
+      const elKpiTools = document.getElementById("kpi-tools");
+      const elKpiScopes = document.getElementById("kpi-scopes");
+      const elOptCliScopeWrap = document.getElementById("opt-cli-scope-wrap");
+      const elOptCliScope = document.getElementById("opt-cli-scope");
+      const elOptDesktopModeWrap = document.getElementById("opt-desktop-mode-wrap");
+      const elOptDesktopMode = document.getElementById("opt-desktop-mode");
+      const elOptIncludeHeaders = document.getElementById("opt-include-headers");
+      const elOptIncludeMeta = document.getElementById("opt-include-meta");
+      const elCustomSlug = document.getElementById("custom-slug");
+      const elCustomEnv = document.getElementById("custom-env");
+      const elCustomUrl = document.getElementById("custom-url");
+      const elCustomScopes = document.getElementById("custom-scopes");
+      const elCustomNotice = document.getElementById("custom-notice");
+      const elCopyLive = document.getElementById("copy-live");
+
+      function clonePreset(p) {
+        return { id: p.id, slug: p.slug, name: p.name, badge: p.badge, badgeClass: p.badgeClass, url: p.url, scopes: p.scopes, envVar: p.envVar, authMode: p.authMode, tools: p.tools.slice(), isCustom: Boolean(p.isCustom) };
+      }
+      function slugify(raw) {
+        const s = (raw || "").trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
+        return s || "remote-mcp";
+      }
+      function sanitizeEnvVar(raw) {
+        return (raw || "").trim().toUpperCase().replace(/[^A-Z0-9_]+/g, "_").replace(/^_+|_+$/g, "");
+      }
+      function normalizeUrl(raw) {
+        const trimmed = (raw || "").trim();
+        if (!trimmed) return "https://mcp.example.com/mcp";
+        try {
+          const u = new URL(trimmed);
+          if (u.pathname.length > 1 && u.pathname.endsWith("/")) return (u.origin + u.pathname).replace(/\/+$/, "");
+          return u.pathname === "/" ? u.origin : u.origin + u.pathname;
+        } catch (_err) {
+          return trimmed.replace(/\/+$/, "");
+        }
+      }
+      function getDiscoveryUrl(endpointUrl) {
+        try { return new URL(endpointUrl).origin + "/.well-known/oauth-protected-resource"; }
+        catch (_err) { return "N/A"; }
+      }
+      function parseScopes(raw) {
+        const out = [], seen = new Set();
+        (raw || "").split(/[\s,]+/).forEach(function (part) {
+          const s = part.trim();
+          if (s && !seen.has(s)) { seen.add(s); out.push(s); }
+        });
+        return out;
+      }
+      function isSelected(id) { return selectedServers.some(function (s) { return s.id === id; }); }
+      function togglePresetById(id) {
+        const idx = selectedServers.findIndex(function (s) { return s.id === id; });
+        if (idx >= 0) selectedServers.splice(idx, 1);
+        else {
+          const p = PRESET_CATALOG.find(function (item) { return item.id === id; });
+          if (p) selectedServers.push(clonePreset(p));
+        }
+        renderAll();
+      }
+      function uniqueSlugs(servers) {
+        const counts = {};
+        return servers.map(function (s) {
+          const base = slugify(s.slug);
+          counts[base] = (counts[base] || 0) + 1;
+          return counts[base] === 1 ? base : base + "-" + counts[base];
+        });
+      }
+
+      function buildMcpJsonObject() {
+        const includeHeaders = elOptIncludeHeaders.checked;
+        const slugs = uniqueSlugs(selectedServers);
+        const obj = { mcpServers: {} };
+        selectedServers.forEach(function (srv, i) {
+          const entry = { type: "http", url: normalizeUrl(srv.url) };
+          if (includeHeaders && srv.authMode === "bearer" && sanitizeEnvVar(srv.envVar)) {
+            entry.headers = { Authorization: "Bearer ${" + sanitizeEnvVar(srv.envVar) + "}" };
+          }
+          obj.mcpServers[slugs[i]] = entry;
+        });
+        return obj;
+      }
+      function buildCursorJsonObject() {
+        const includeHeaders = elOptIncludeHeaders.checked;
+        const slugs = uniqueSlugs(selectedServers);
+        const obj = { mcpServers: {} };
+        selectedServers.forEach(function (srv, i) {
+          const entry = { url: normalizeUrl(srv.url), type: "http" };
+          if (includeHeaders && srv.authMode === "bearer" && sanitizeEnvVar(srv.envVar)) {
+            entry.headers = { Authorization: "Bearer ${env:" + sanitizeEnvVar(srv.envVar) + "}" };
+          }
+          obj.mcpServers[slugs[i]] = entry;
+        });
+        return obj;
+      }
+      function buildDesktopJsonObject() {
+        const mode = elOptDesktopMode.value;
+        const includeHeaders = elOptIncludeHeaders.checked;
+        const slugs = uniqueSlugs(selectedServers);
+        const obj = { mcpServers: {} };
+        selectedServers.forEach(function (srv, i) {
+          const url = normalizeUrl(srv.url);
+          const envName = sanitizeEnvVar(srv.envVar);
+          if (mode === "direct-http") {
+            const entry = { type: "http", url: url };
+            if (includeHeaders && srv.authMode === "bearer" && envName) entry.headers = { Authorization: "Bearer ${" + envName + "}" };
+            obj.mcpServers[slugs[i]] = entry;
+          } else {
+            const args = ["-y", "mcp-remote", url];
+            if (includeHeaders && srv.authMode === "bearer" && envName) args.push("--header", "Authorization:${AUTH_HEADER}");
+            const entry = { command: "npx", args: args };
+            if (includeHeaders && srv.authMode === "bearer" && envName) entry.env = { AUTH_HEADER: "Bearer <SET_" + envName + ">" };
+            obj.mcpServers[slugs[i]] = entry;
+          }
+        });
+        return obj;
+      }
+      function buildCliScript() {
+        const scope = elOptCliScope.value;
+        const includeHeaders = elOptIncludeHeaders.checked;
+        const includeMeta = elOptIncludeMeta.checked;
+        const slugs = uniqueSlugs(selectedServers);
+        if (selectedServers.length === 0) return "# プリセットを選択するか独自サーバーを追加してください。";
+        const lines = [];
+        if (includeMeta) {
+          lines.push("#!/usr/bin/env bash", "set -euo pipefail", "# Generated by ActionBridge Labs MCP Config Builder", "");
+        }
+        selectedServers.forEach(function (srv, i) {
+          const slug = slugs[i];
+          const url = normalizeUrl(srv.url);
+          const envName = sanitizeEnvVar(srv.envVar);
+          const scopeList = parseScopes(srv.scopes);
+          if (includeMeta) lines.push("# " + srv.name + (scopeList.length ? " | scopes: " + scopeList.join(" ") : " | public CORS"));
+          let cmd = "claude mcp add --transport http --scope " + scope + " " + slug + " " + url;
+          if (includeHeaders && srv.authMode === "bearer" && envName) cmd += ' --header "Authorization: Bearer ${' + envName + '}"';
+          lines.push(cmd);
+          if (includeMeta) lines.push("");
+        });
+        return lines.join("\n").replace(/\n+$/, "");
+      }
+      function getCurrentOutputText() {
+        if (activeTab === "mcp-json") return JSON.stringify(buildMcpJsonObject(), null, 2);
+        if (activeTab === "desktop") return JSON.stringify(buildDesktopJsonObject(), null, 2);
+        if (activeTab === "cursor") return JSON.stringify(buildCursorJsonObject(), null, 2);
+        return buildCliScript();
+      }
+
+      function renderPresetList() {
+        const q = elPresetSearch.value.trim().toLowerCase();
+        while (elPresetList.firstChild) elPresetList.removeChild(elPresetList.firstChild);
+        let visibleCount = 0;
+        PRESET_CATALOG.forEach(function (p) {
+          if (activeCategory !== "all" && p.category !== activeCategory) return;
+          if (q && (p.name + " " + p.slug + " " + p.scopes + " " + p.tools.join(" ")).toLowerCase().indexOf(q) < 0) return;
+          visibleCount += 1;
+          const checked = isSelected(p.id);
+          const item = document.createElement("label");
+          item.className = "preset-item" + (checked ? " selected" : "");
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = checked;
+          cb.addEventListener("change", function () { togglePresetById(p.id); });
+          const body = document.createElement("div");
+          body.className = "preset-body";
+          const top = document.createElement("div");
+          top.className = "preset-top";
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "preset-name";
+          nameSpan.textContent = p.name;
+          const badge = document.createElement("span");
+          badge.className = "preset-badge " + p.badgeClass;
+          badge.textContent = p.badge;
+          top.appendChild(nameSpan); top.appendChild(badge);
+          const sub = document.createElement("div");
+          sub.className = "preset-sub";
+          sub.textContent = p.slug + " · " + p.tools.length + " tools" + (p.scopes ? " · " + p.scopes : " · public");
+          body.appendChild(top); body.appendChild(sub);
+          item.appendChild(cb); item.appendChild(body);
+          elPresetList.appendChild(item);
+        });
+        if (visibleCount === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "条件に一致するプリセットがありません。";
+          elPresetList.appendChild(empty);
+        }
+      }
+
+      function renderActiveStack() {
+        elActiveStackCount.textContent = String(selectedServers.length);
+        while (elActiveStackList.firstChild) elActiveStackList.removeChild(elActiveStackList.firstChild);
+        if (selectedServers.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "サーバー未選択です。左側からプリセットを選ぶか独自URLを追加してください。";
+          elActiveStackList.appendChild(empty);
+          return;
+        }
+        selectedServers.forEach(function (srv) {
+          const card = document.createElement("div");
+          card.className = "active-card";
+          const head = document.createElement("div");
+          head.className = "active-card-head";
+          const titleWrap = document.createElement("div");
+          titleWrap.style.cssText = "display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;";
+          const title = document.createElement("strong");
+          title.style.fontSize = "13.5px";
+          title.textContent = srv.name;
+          const badge = document.createElement("span");
+          badge.className = "preset-badge " + (srv.badgeClass || "pb-custom");
+          badge.textContent = srv.badge || "CUSTOM";
+          titleWrap.appendChild(title); titleWrap.appendChild(badge);
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "btn btn-sm btn-rose";
+          removeBtn.textContent = "削除";
+          removeBtn.addEventListener("click", function () {
+            const idx = selectedServers.findIndex(function (x) { return x.id === srv.id; });
+            if (idx >= 0) { selectedServers.splice(idx, 1); renderAll(); }
+          });
+          head.appendChild(titleWrap); head.appendChild(removeBtn);
+
+          const row1 = document.createElement("div");
+          row1.className = "active-fields";
+          const slugField = document.createElement("div");
+          const slugLabel = document.createElement("label");
+          slugLabel.textContent = "スラッグ";
+          slugLabel.style.cssText = "display:block;font-size:11px;color:#94a3b8;margin-bottom:3px;";
+          const slugInput = document.createElement("input");
+          slugInput.type = "text"; slugInput.value = srv.slug; slugInput.spellcheck = false;
+          slugInput.addEventListener("input", function (e) { srv.slug = e.target.value; renderOutputsAndSummary(); });
+          slugField.appendChild(slugLabel); slugField.appendChild(slugInput);
+
+          const urlField = document.createElement("div");
+          const urlLabel = document.createElement("label");
+          urlLabel.textContent = "エンドポイント URL (/mcp)";
+          urlLabel.style.cssText = "display:block;font-size:11px;color:#94a3b8;margin-bottom:3px;";
+          const urlInput = document.createElement("input");
+          urlInput.type = "url"; urlInput.value = srv.url; urlInput.spellcheck = false;
+          urlInput.addEventListener("input", function (e) { srv.url = e.target.value; renderOutputsAndSummary(); });
+          urlField.appendChild(urlLabel); urlField.appendChild(urlInput);
+          row1.appendChild(slugField); row1.appendChild(urlField);
+
+          const row2 = document.createElement("div");
+          row2.className = "active-fields-row2";
+          const scopesField = document.createElement("div");
+          const scopesLabel = document.createElement("label");
+          scopesLabel.textContent = "スコープ";
+          scopesLabel.style.cssText = "display:block;font-size:11px;color:#94a3b8;margin-bottom:3px;";
+          const scopesInput = document.createElement("input");
+          scopesInput.type = "text"; scopesInput.value = srv.scopes; scopesInput.placeholder = "public（認証不要）"; scopesInput.spellcheck = false;
+          scopesInput.addEventListener("input", function (e) { srv.scopes = e.target.value; renderOutputsAndSummary(); });
+          scopesField.appendChild(scopesLabel); scopesField.appendChild(scopesInput);
+
+          const authField = document.createElement("div");
+          const authLabel = document.createElement("label");
+          authLabel.textContent = "認証方式";
+          authLabel.style.cssText = "display:block;font-size:11px;color:#94a3b8;margin-bottom:3px;";
+          const authSelect = document.createElement("select");
+          [["oauth", "OAuth 2.1 (自動)"], ["public", "公開 (トークン不要)"], ["bearer", "Bearer 環境変数"]].forEach(function (pair) {
+            const opt = document.createElement("option");
+            opt.value = pair[0]; opt.textContent = pair[1];
+            authSelect.appendChild(opt);
+          });
+          authSelect.value = srv.authMode || "oauth";
+          authSelect.addEventListener("change", function (e) {
+            srv.authMode = e.target.value;
+            if (srv.authMode === "bearer" && !srv.envVar) srv.envVar = sanitizeEnvVar(srv.slug) + "_TOKEN";
+            renderOutputsAndSummary();
+          });
+          authField.appendChild(authLabel); authField.appendChild(authSelect);
+          row2.appendChild(scopesField); row2.appendChild(authField);
+
+          card.appendChild(head); card.appendChild(row1); card.appendChild(row2);
+          if (srv.tools && srv.tools.length > 0) {
+            const tags = document.createElement("div");
+            tags.className = "tool-tags";
+            srv.tools.forEach(function (t) {
+              const tag = document.createElement("span");
+              tag.className = "tool-tag"; tag.textContent = t;
+              tags.appendChild(tag);
+            });
+            card.appendChild(tags);
+          }
+          elActiveStackList.appendChild(card);
+        });
+      }
+
+      function renderOutputsAndSummary() {
+        elActiveFileHint.textContent = TAB_META[activeTab].hint;
+        elOptCliScopeWrap.style.display = activeTab === "cli" ? "flex" : "none";
+        elOptDesktopModeWrap.style.display = activeTab === "desktop" ? "flex" : "none";
+        elOutConfig.classList.toggle("wrap-lines", activeTab === "cli");
+        elOutConfig.textContent = getCurrentOutputText();
+
+        let totalTools = 0;
+        const uniqueScopeSet = new Set();
+        selectedServers.forEach(function (srv) {
+          totalTools += (srv.tools || []).length;
+          parseScopes(srv.scopes).forEach(function (s) { uniqueScopeSet.add(s); });
+        });
+        elKpiServers.textContent = String(selectedServers.length);
+        elKpiTools.textContent = String(totalTools);
+        elKpiScopes.textContent = String(uniqueScopeSet.size);
+
+        while (elSummaryTbody.firstChild) elSummaryTbody.removeChild(elSummaryTbody.firstChild);
+        const slugs = uniqueSlugs(selectedServers);
+        if (selectedServers.length === 0) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 4; td.style.cssText = "color:#94a3b8;text-align:center;";
+          td.textContent = "選択中のサーバーはありません。";
+          tr.appendChild(td); elSummaryTbody.appendChild(tr);
+          return;
+        }
+        selectedServers.forEach(function (srv, i) {
+          const normUrl = normalizeUrl(srv.url);
+          const tr = document.createElement("tr");
+          const tdSlug = document.createElement("td"); tdSlug.className = "mono"; tdSlug.textContent = slugs[i];
+          const tdUrl = document.createElement("td"); tdUrl.className = "mono"; tdUrl.textContent = normUrl;
+          const tdDisc = document.createElement("td"); tdDisc.className = "mono"; tdDisc.textContent = srv.authMode === "public" ? "Public (401なし)" : getDiscoveryUrl(normUrl);
+          const tdScope = document.createElement("td"); const sl = parseScopes(srv.scopes); tdScope.textContent = sl.length ? sl.join(", ") : "public";
+          tr.appendChild(tdSlug); tr.appendChild(tdUrl); tr.appendChild(tdDisc); tr.appendChild(tdScope);
+          elSummaryTbody.appendChild(tr);
+        });
+      }
+
+      function renderAll() { renderPresetList(); renderActiveStack(); renderOutputsAndSummary(); }
+
+      function buildMarkdownSummary() {
+        const slugs = uniqueSlugs(selectedServers);
+        const lines = ["| Slug | Endpoint | RFC 9728 Metadata | Scopes |", "| --- | --- | --- | --- |"];
+        selectedServers.forEach(function (srv, i) {
+          const normUrl = normalizeUrl(srv.url);
+          const disc = srv.authMode === "public" ? "Public (no 401)" : getDiscoveryUrl(normUrl);
+          const sl = parseScopes(srv.scopes);
+          lines.push("| `" + slugs[i] + "` | `" + normUrl + "` | `" + disc + "` | " + (sl.length ? "`" + sl.join("`, `") + "`" : "public") + " |");
+        });
+        return lines.join("\n");
+      }
+
+      async function copyText(text, btn) {
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try { await navigator.clipboard.writeText(text); copied = true; } catch (_e) { copied = false; }
+        }
+        if (!copied) {
+          const ta = document.createElement("textarea");
+          ta.value = text; ta.setAttribute("readonly", "readonly"); ta.style.cssText = "position:fixed;left:-9999px;";
+          document.body.appendChild(ta); ta.select();
+          try { copied = document.execCommand("copy"); } catch (_e) { copied = false; }
+          document.body.removeChild(ta);
+        }
+        const orig = btn.dataset.origLabel || btn.textContent;
+        btn.dataset.origLabel = orig;
+        btn.textContent = copied ? "コピー済!" : "コピー失敗";
+        if (copied) { btn.classList.add("btn-copied"); elCopyLive.textContent = "コピーしました。"; }
+        window.setTimeout(function () { btn.textContent = orig; btn.classList.remove("btn-copied"); }, 1400);
+      }
+
+      function downloadFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType || "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 500);
+      }
+
+      document.querySelectorAll(".tab-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeTab = btn.getAttribute("data-tab") || "mcp-json";
+          document.querySelectorAll(".tab-btn").forEach(function (b) {
+            const on = b === btn;
+            b.classList.toggle("active", on);
+            b.setAttribute("aria-selected", on ? "true" : "false");
+          });
+          renderOutputsAndSummary();
+        });
+      });
+      document.querySelectorAll("#category-filters .chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          activeCategory = chip.getAttribute("data-cat") || "all";
+          document.querySelectorAll("#category-filters .chip").forEach(function (c) { c.classList.toggle("active", c === chip); });
+          renderPresetList();
+        });
+      });
+      elPresetSearch.addEventListener("input", renderPresetList);
+      [elOptCliScope, elOptDesktopMode, elOptIncludeHeaders, elOptIncludeMeta].forEach(function (el) { el.addEventListener("change", renderOutputsAndSummary); });
+
+      document.getElementById("btn-sel-live").addEventListener("click", function () { selectedServers.length = 0; selectedServers.push(clonePreset(PRESET_CATALOG[0])); renderAll(); });
+      document.getElementById("btn-sel-core4").addEventListener("click", function () {
+        selectedServers.length = 0;
+        ["01-stripe", "02-notion", "03-github", "04-shopify"].forEach(function (id) {
+          const p = PRESET_CATALOG.find(function (x) { return x.id === id; });
+          if (p) selectedServers.push(clonePreset(p));
+        });
+        renderAll();
+      });
+      document.getElementById("btn-sel-v4new").addEventListener("click", function () {
+        selectedServers.length = 0;
+        ["13-google-calendar", "14-salesforce", "15-discord", "16-sentry"].forEach(function (id) {
+          const p = PRESET_CATALOG.find(function (x) { return x.id === id; });
+          if (p) selectedServers.push(clonePreset(p));
+        });
+        renderAll();
+      });
+      document.getElementById("btn-sel-all").addEventListener("click", function () {
+        selectedServers.length = 0;
+        PRESET_CATALOG.forEach(function (p) { selectedServers.push(clonePreset(p)); });
+        renderAll();
+      });
+      document.getElementById("btn-sel-clear").addEventListener("click", function () { selectedServers.length = 0; renderAll(); });
+
+      document.getElementById("btn-add-custom").addEventListener("click", function () {
+        const rawUrl = elCustomUrl.value.trim();
+        let parsed = null;
+        try { parsed = new URL(rawUrl); } catch (_err) { parsed = null; }
+        if (!parsed || (parsed.protocol !== "https:" && parsed.protocol !== "http:")) {
+          elCustomNotice.textContent = "有効な http:// または https:// のURLを入力してください。";
+          elCustomNotice.className = "notice-bar visible";
+          return;
+        }
+        const slug = slugify(elCustomSlug.value || parsed.hostname.split(".")[0] + "-mcp");
+        const envVar = sanitizeEnvVar(elCustomEnv.value);
+        selectedServers.push({
+          id: "custom-" + customCounter, slug: slug, name: "Custom: " + slug,
+          badge: "CUSTOM", badgeClass: "pb-custom", url: normalizeUrl(rawUrl),
+          scopes: elCustomScopes.value.trim(), envVar: envVar, authMode: envVar ? "bearer" : "oauth",
+          tools: [], isCustom: true
+        });
+        customCounter += 1;
+        elCustomSlug.value = ""; elCustomEnv.value = ""; elCustomUrl.value = ""; elCustomScopes.value = "";
+        elCustomNotice.textContent = slug + " をスタックに追加しました。";
+        elCustomNotice.className = "notice-bar visible ok";
+        renderAll();
+      });
+
+      document.getElementById("btn-copy-config").addEventListener("click", function () { copyText(elOutConfig.textContent || "", this); });
+      document.getElementById("btn-dl-config").addEventListener("click", function () {
+        const meta = TAB_META[activeTab];
+        downloadFile(meta.file, (elOutConfig.textContent || "") + "\n", meta.mime);
+      });
+      document.getElementById("btn-dl-bundle").addEventListener("click", function () {
+        const bundle = {
+          generated_at: new Date().toISOString(),
+          dot_mcp_json: buildMcpJsonObject(),
+          claude_desktop_config_json: buildDesktopJsonObject(),
+          cursor_mcp_json: buildCursorJsonObject(),
+          claude_cli_commands: buildCliScript().split("\n").filter(Boolean)
+        };
+        downloadFile("mcp-multi-client-bundle.json", JSON.stringify(bundle, null, 2), "application/json");
+      });
+      document.getElementById("btn-copy-summary").addEventListener("click", function () { copyText(buildMarkdownSummary(), this); });
+
+      selectedServers.push(clonePreset(PRESET_CATALOG[0]));
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

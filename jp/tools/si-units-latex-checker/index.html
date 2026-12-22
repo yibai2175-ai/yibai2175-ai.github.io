@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>無料 SI単位 LaTeX リンター ＆ 1クリック自動修復（8項目検査） | Yibai Studio</title>
+  <meta name="description" content="物理・工学のLaTeX原稿(.tex)をブラウザ内で8項目SI単位チェック＆1クリック自動修復。latex-si-units-auditor準拠：斜体裸単位、薄いスペース漏れ、非SI略語、接頭辞大小文字誤り、ASCII um/mu、\SI/\qty混在、多重スラッシュ、siunitx漏れに対応。Undo・JSON保存付。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/tools/si-units-latex-checker/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/tools/si-units-latex-checker/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/tools/si-units-latex-checker/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/tools/si-units-latex-checker/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="SI単位 LaTeX リンター ＆ 1クリック自動修復（8項目・無料）" />
+  <meta property="og:description" content="物理・工学LaTeXのSI単位表記をローカル検証。\mathrm{}とsiunitx \qty{}切替・Undo・JSON監査レポート対応。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/tools/si-units-latex-checker/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SI単位 LaTeX リンター ＆ 自動修復（無料・日本語版）" />
+  <meta name="twitter:description" content="未発表論文も安心の外部送信ゼロ。8項目SI単位ルールを1クリックで自動修復。" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "SI単位 LaTeX リンター ＆ 1クリック自動修復",
+    "url": "https://yibai2175-ai.github.io/jp/tools/si-units-latex-checker/",
+    "inLanguage": "ja",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Web Browser",
+    "browserRequirements": "Requires JavaScript",
+    "isAccessibleForFree": true,
+    "description": "latex-si-units-auditor準拠の8項目決定論的SI単位検査を物理・工学LaTeX原稿に実行し、\\mathrm{}立体またはsiunitx \\qty{}形式へ1クリック自動修復する無料ブラウザツール。",
+    "author": {
+      "@type": "Organization",
+      "name": "Yibai Studio",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "未発表の物理・工学論文は外部サーバーに送信されますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "いいえ。8項目検査・自動修復・Undo・JSONレポート出力はすべてブラウザ内のみで完結し、外部通信は一切発生しません。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "upright \\mathrm{} と siunitx \\qty{}{} のどちらを使うべきですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "APS・IEEE・BIPMの指針では数値と立体単位の間に薄いスペースを入れる表記を推奨しています。表揃えや一括体裁統一には siunitx v3 の \\qty{}{}、最小構成テンプレートには \\,\\mathrm{} が適しています。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    html, body { max-width:100%; overflow-x:clip; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.62; min-height:100vh; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.9em; color:#bae6fd; overflow-wrap:anywhere; }
+    .wrap { max-width:1180px; margin:0 auto; padding:32px 20px 68px; min-width:0; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:26px; border-bottom:1px solid var(--border); padding-bottom:14px; }
+    .brand { font-weight:800; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12.5px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.1em; color:var(--violet); text-transform:uppercase; }
+    h1 { font-size:clamp(24px,4vw,38px); line-height:1.22; margin:8px 0 12px; max-width:880px; color:#fff; }
+    h2 { font-size:19px; margin:0 0 10px; color:#fff; }
+    h3 { font-size:15px; margin:0; color:#fff; }
+    .lead { color:var(--muted); font-size:15.5px; max-width:820px; margin:0 0 18px; }
+    .privacy-pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; padding:4px 10px; border-radius:999px; background:#06281e; border:1px solid rgba(52,211,153,0.35); color:var(--emerald); margin-bottom:16px; max-width:100%; }
+    .tool-layout { display:grid; grid-template-columns:minmax(min(300px, 100%),420px) minmax(0,1fr); gap:18px; align-items:start; margin-top:10px; }
+    .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:16px; padding:18px; min-width:0; max-width:100%; }
+    .panel-sticky { position:sticky; top:16px; }
+    .presets { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:13px; }
+    .preset-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:999px; padding:6px 11px; font-size:12px; font-weight:700; cursor:pointer; font-family:inherit; max-width:100%; }
+    .preset-btn.active { background:#102546; border-color:var(--cyan); color:#fff; }
+    .style-toggle-wrap { margin-bottom:13px; }
+    .style-toggle-label { display:block; font-size:12px; font-weight:700; color:#e2e8f0; margin-bottom:6px; }
+    .seg-group { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .seg-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:8px; padding:8px 8px; font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; font-weight:700; cursor:pointer; text-align:center; }
+    .seg-btn.active { background:#1e1640; border-color:var(--violet); color:#f5f3ff; }
+    .field { margin-bottom:12px; min-width:0; }
+    .field label { display:block; font-size:13px; font-weight:700; color:#e2e8f0; margin-bottom:6px; }
+    .field-hint { font-size:11.5px; color:var(--muted); margin-top:5px; line-height:1.45; overflow-wrap:anywhere; }
+    textarea { width:100%; max-width:100%; min-width:0; min-height:290px; padding:11px; border-radius:10px; border:1px solid var(--border); background:#030a18; color:#e2e8f0; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; line-height:1.5; outline:none; resize:vertical; }
+    textarea:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(56,189,248,0.16); }
+    .input-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; }
+    .fix-banner { display:none; margin-top:10px; padding:9px 12px; border-radius:9px; font-size:12px; background:#06281e; border:1px solid rgba(52,211,153,0.45); color:var(--emerald); overflow-wrap:anywhere; }
+    .fix-banner.visible { display:block; }
+    .outputs { display:grid; gap:15px; min-width:0; }
+    .score-banner { display:grid; grid-template-columns:auto minmax(0,1fr); gap:16px; align-items:center; background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:14px; padding:16px; min-width:0; }
+    .score-banner.is-pass { border-top:3px solid var(--emerald); }
+    .score-banner.is-fail { border-top:3px solid var(--rose); }
+    .score-ring { width:82px; height:82px; border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; border:2px solid var(--emerald); background:#06281e; flex-shrink:0; }
+    .score-ring.fail { border-color:var(--rose); background:#2e0f1c; }
+    .score-num { font-size:28px; font-weight:800; line-height:1; color:#fff; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .score-denom { font-size:11px; color:var(--muted); font-family:ui-monospace,SFMono-Regular,monospace; margin-top:2px; }
+    .verdict-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:6px; }
+    .verdict-badge { font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; font-weight:800; padding:3px 10px; border-radius:999px; white-space:nowrap; }
+    .verdict-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.45); }
+    .verdict-fail { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.5); }
+    .sev-grid { display:flex; flex-wrap:wrap; gap:7px; margin-top:8px; }
+    .sev-pill { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:8px; border:1px solid var(--border); background:#030a18; color:#cbd5e1; white-space:nowrap; }
+    .sev-high { border-color:rgba(251,113,133,0.45); color:#fecdd3; }
+    .sev-med { border-color:rgba(245,158,11,0.45); color:#fde68a; }
+    .out-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; min-width:0; max-width:100%; }
+    .out-card-accent { border-top:3px solid var(--cyan); }
+    .out-card-emerald { border-top:3px solid var(--emerald); }
+    .out-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
+    .out-meta { font-size:11.5px; color:var(--muted); overflow-wrap:anywhere; }
+    .table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:10px; background:#030a18; max-width:100%; -webkit-overflow-scrolling:touch; }
+    table { width:100%; border-collapse:collapse; font-size:12.5px; min-width:580px; }
+    th, td { text-align:left; padding:9px 10px; border-bottom:1px solid rgba(30,51,87,0.75); vertical-align:top; overflow-wrap:anywhere; }
+    th { font-size:11px; color:var(--muted); background:#081225; }
+    tr:last-child td { border-bottom:0; }
+    .check-id { font-family:ui-monospace,SFMono-Regular,monospace; font-size:10.5px; color:#93c5fd; font-weight:700; display:block; }
+    .check-name { font-weight:700; color:#f1f5f9; display:block; margin-top:2px; }
+    .check-detail { color:#cbd5e1; line-height:1.45; }
+    .check-fix { color:#94a3b8; line-height:1.45; }
+    .check-badge { display:inline-block; font-family:ui-monospace,SFMono-Regular,monospace; font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:6px; white-space:nowrap; }
+    .badge-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.35); }
+    .badge-high { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.45); }
+    .badge-medium { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.45); }
+    .changes-list { list-style:none; margin:0 0 12px; padding:0; display:grid; gap:6px; font-size:12px; color:#cbd5e1; }
+    .changes-list li { padding:6px 10px; background:#030a18; border:1px solid var(--border); border-radius:8px; overflow-wrap:anywhere; }
+    .code-box { margin:0; max-width:100%; background:#030a18; border:1px solid var(--border); border-radius:10px; padding:12px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; line-height:1.48; color:#bae6fd; white-space:pre-wrap; word-break:break-word; max-height:340px; overflow-y:auto; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 13px; border-radius:9px; font-weight:700; font-size:12.5px; border:1px solid var(--border); color:#fff; background:var(--panel-alt); cursor:pointer; font-family:inherit; text-decoration:none; max-width:100%; }
+    .btn:hover:not(:disabled) { text-decoration:none; border-color:var(--cyan); }
+    .btn:disabled { opacity:0.45; cursor:not-allowed; }
+    .btn-lg { padding:10px 16px; font-size:13.5px; border-radius:10px; }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-emerald { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-violet { background:var(--violet); color:#050814; border-color:var(--violet); }
+    .btn-copied { background:#06281e; border-color:var(--emerald); color:var(--emerald); }
+    .booth-note { margin-top:18px; background:#081a30; border:1px solid rgba(56,189,248,0.3); border-left:4px solid var(--amber); border-radius:12px; padding:12px 15px; font-size:13px; color:#e2e8f0; overflow-wrap:anywhere; }
+    .cta-band { margin-top:26px; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px, 100%),1fr)); gap:14px; }
+    .cta-card { background:linear-gradient(160deg,#12203f 0%,#0b152a 100%); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; min-width:0; overflow-wrap:anywhere; }
+    .cta-card-featured { border-color:rgba(245,158,11,0.65); }
+    .cta-card p { color:var(--muted); font-size:13.5px; margin:6px 0 12px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .tag-violet { background:#1e1640; color:var(--violet); }
+    .price { font-weight:800; color:#fff; font-size:20px; margin:2px 0 4px; }
+    .price span { color:var(--amber); font-size:12.5px; font-weight:600; display:block; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:6px 12px; font-size:12.5px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    footer { margin-top:44px; padding-top:18px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:960px) { .tool-layout { grid-template-columns:1fr; } .panel-sticky { position:static; } }
+    @media (max-width:600px) {
+      .wrap { padding:20px 14px 48px; }
+      .panel, .out-card, .cta-card, .score-banner { padding:14px; }
+      .score-banner { grid-template-columns:1fr; gap:12px; }
+      .score-ring { width:100%; height:58px; flex-direction:row; gap:8px; }
+      .btn-lg { width:100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
+      <nav aria-label="メインナビゲーション">
+        <a href="/jp/">JPハブ</a>
+        <a href="/jp/tools/">日本語ツール5種</a>
+        <a href="/jp/latex-si-units-guide/">SI単位ガイド</a>
+        <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/lab">24モデル実験室</a>
+        <a href="/tools/si-units-latex-checker/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / <a href="/jp/tools/">日本語無料ツール</a> / SI単位 LaTeX チェッカー</div>
+
+    <section>
+      <div class="kicker">物理・工学原稿チェック · 8項目決定論検査 · 1クリック自動修復</div>
+      <h1>SI単位 LaTeX リンター ＆ 1クリック自動修復</h1>
+      <p class="lead">
+        <code>.tex</code>原稿を貼り付けるだけで、<code>latex-si-units-auditor</code>準拠の8項目（斜体裸単位・薄いスペース漏れ・非SI略語・大小文字誤り・ASCII <code>mu</code>/<code>um</code>・<code>\SI{}</code>/<code>\qty{}</code>混在・多重スラッシュ・<code>siunitx</code>漏れ）を監査し、1クリックで自動修復します。
+      </p>
+      <div class="privacy-pill">完全クライアントサイド · 未発表原稿も外部送信ゼロ</div>
+    </section>
+
+    <main class="tool-layout">
+      <section class="panel panel-sticky" aria-label="LaTeX入力コントロール">
+        <h2>原稿入力（<code>.tex</code>）</h2>
+        <div class="presets" role="group" aria-label="サンプルプリセット">
+          <button type="button" class="preset-btn active" data-preset="clean-aps">準拠 APS/SI論文</button>
+          <button type="button" class="preset-btn" data-preset="sloppy-lab">誤記あり実験ノート</button>
+          <button type="button" class="preset-btn" data-preset="mixed-legacy">旧\SI / \qty混在</button>
+        </div>
+
+        <div class="style-toggle-wrap">
+          <span class="style-toggle-label">自動修復の出力形式</span>
+          <div class="seg-group" role="group" aria-label="SI出力スタイル切替">
+            <button type="button" class="seg-btn active" data-style="mathrm">\mathrm{} + \,</button>
+            <button type="button" class="seg-btn" data-style="siunitx">siunitx \qty{}{}</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="tex-input">LaTeXスニペット または 原稿全文</label>
+          <textarea id="tex-input" spellcheck="false" autocomplete="off" aria-label="LaTeX原稿入力欄"></textarea>
+          <div class="field-hint">コメント行（<code>% ...</code>）は検査対象から除外されるため誤検知を防ぎます。</div>
+        </div>
+
+        <div class="input-actions">
+          <button type="button" id="btn-autofix" class="btn btn-emerald">1クリック自動修復</button>
+          <button type="button" id="btn-undo" class="btn" disabled>元に戻す</button>
+          <button type="button" id="btn-reset" class="btn">初期化</button>
+          <button type="button" id="btn-clear" class="btn">クリア</button>
+        </div>
+        <div id="fix-banner" class="fix-banner" role="status"></div>
+      </section>
+
+      <section class="outputs" aria-label="SI単位監査結果">
+        <div id="score-banner" class="score-banner is-pass" aria-live="polite">
+          <div id="score-ring" class="score-ring">
+            <span id="score-num" class="score-num">100</span>
+            <span class="score-denom">/100</span>
+          </div>
+          <div>
+            <div class="verdict-row">
+              <span id="verdict-badge" class="verdict-badge verdict-pass">PASS</span>
+              <span id="verdict-summary" style="font-size:14px;font-weight:700;color:#fff;">8/8 項目合格</span>
+            </div>
+            <div id="scan-stats" class="out-meta">0 行検査 · 出力形式: \mathrm{}</div>
+            <div class="sev-grid">
+              <span class="sev-pill sev-high">High: <strong id="count-high">0</strong></span>
+              <span class="sev-pill sev-med">Medium: <strong id="count-medium">0</strong></span>
+              <span class="sev-pill">合格: <strong id="count-pass">8</strong>/8</span>
+              <span class="sev-pill">修復候補: <strong id="count-fixes">0</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <article class="out-card out-card-accent">
+          <div class="out-head">
+            <div>
+              <h3>1. 8項目診断テーブル</h3>
+              <div class="out-meta"><code>latex-si-units-auditor</code>準拠 · PASS条件: 90点以上 かつ Highゼロ</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:175px;">チェック項目</th>
+                  <th style="width:76px;">判定</th>
+                  <th>検出箇所（行・語句）</th>
+                  <th style="width:175px;">自動修復ルール</th>
+                </tr>
+              </thead>
+              <tbody id="checks-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="out-card out-card-emerald">
+          <div class="out-head">
+            <div>
+              <h3>2. 自動修復後 <code>.tex</code> プレビュー ＆ レポート出力</h3>
+              <div class="out-meta" id="preview-meta">変更不要 — SI準拠</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="btn-copy-tex" class="btn">修復後 .tex コピー</button>
+              <button type="button" id="btn-download-json" class="btn btn-primary">.json 保存</button>
+            </div>
+          </div>
+          <ul id="changes-list" class="changes-list"></ul>
+          <pre id="fixed-preview" class="code-box"></pre>
+        </article>
+      </section>
+    </main>
+
+    <div class="booth-note">
+      <strong>日本円目安・BOOTH案内：</strong> GumroadはUSD決済（<code>CALC14</code>でPack 04 $14・<code>BUNDLE45</code>でBundle $45・Pack 02 $24）。国内の研究室・学生向けのBOOTH円建て展開（<strong>¥2,980〜¥14,800</strong>）の案内・見積相談にも対応しています。
+    </div>
+
+    <section class="cta-band" aria-label="CLIとSTEMキット">
+      <div class="cta-card">
+        <div>
+          <span class="tag tag-emerald">無料 OSS · MIT</span>
+          <h2><code>latex-si-units-auditor</code> CLI</h2>
+          <div class="price">¥0 <span>GitHub · 純Python</span></div>
+          <p>論文リポジトリ全体のSI単位・<code>siunitx</code>表記をCIやローカルで一括検査・<code>--fix</code>修復。</p>
+        </div>
+        <a class="btn btn-lg btn-emerald" href="https://github.com/yibai2175-ai/latex-si-units-auditor">GitHubを見る →</a>
+      </div>
+
+      <div class="cta-card">
+        <div>
+          <span class="tag tag-violet">PACK 02 · 8 SYMPY検証</span>
+          <h2>AI物理レフェリー ＆ SymPyキット</h2>
+          <div class="price">$24 <span>買い切り（BOOTH目安 ¥3,600）</span></div>
+          <p>8種のSymPy記号検証スイートと9項目LaTeX審判・arXiv投稿前プレフライトCLIを同梱。</p>
+        </div>
+        <a class="btn btn-lg btn-violet" href="https://yibai4.gumroad.com/l/lekie">Pack 02を見る →</a>
+      </div>
+
+      <div class="cta-card">
+        <div>
+          <span class="tag">PACK 04 · STEM テンプレート</span>
+          <h2>物理・工学 LaTeX ワークブック集</h2>
+          <div class="price">$14 <span>コード CALC14（通常 $19 / BOOTH目安 ¥2,980）</span></div>
+          <p><code>siunitx</code>設定済のAPS/IEEE/arXivテンプレート・演習ワークブック・Python連携。</p>
+        </div>
+        <a class="btn btn-lg btn-primary" href="https://yibai4.gumroad.com/l/evgdqu">Pack 04を見る →</a>
+      </div>
+
+      <div class="cta-card cta-card-featured">
+        <div>
+          <span class="tag tag-amber">ALL-ACCESS BUNDLE · 最推奨</span>
+          <h2>Yibai Studio STEM + MCP 全収録</h2>
+          <div class="price">$45 <span>コード BUNDLE45（通常 $59 / BOOTH目安 ¥6,800）</span></div>
+          <p>物理アニメ・SymPy検証・LaTeXテンプレート・MCP本番キット（Pack 06）まで一括収録。</p>
+        </div>
+        <a class="btn btn-lg btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Bundleを入手 →</a>
+      </div>
+    </section>
+
+    <div class="cross-links">
+      <a class="pill-link" href="/jp/tools/">← 日本語ツール一覧へ</a>
+      <a class="pill-link" href="/jp/tools/mcp-cors-308-middleware-generator/">CORS / 308 ミドルウェア生成 →</a>
+      <a class="pill-link" href="/jp/tools/mcp-token-budget-calculator/">トークン予算計算機 →</a>
+      <a class="pill-link" href="/jp/tools/rfc9728-generator/">RFC 9728 / PKCE S256 生成 →</a>
+      <a class="pill-link" href="/jp/tools/claude-cursor-mcp-config-builder/">Claude/Cursor設定ビルダー →</a>
+    </div>
+
+    <div id="copy-live" class="sr-only" aria-live="polite"></div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span><a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/jp/tools/">日本語ツール5種</a> · <a href="/tools/si-units-latex-checker/" hreflang="en" lang="en">English Version</a></span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const elInput = document.getElementById("tex-input");
+      const elScoreBanner = document.getElementById("score-banner");
+      const elScoreRing = document.getElementById("score-ring");
+      const elScoreNum = document.getElementById("score-num");
+      const elVerdictBadge = document.getElementById("verdict-badge");
+      const elVerdictSummary = document.getElementById("verdict-summary");
+      const elScanStats = document.getElementById("scan-stats");
+      const elCountHigh = document.getElementById("count-high");
+      const elCountMedium = document.getElementById("count-medium");
+      const elCountPass = document.getElementById("count-pass");
+      const elCountFixes = document.getElementById("count-fixes");
+      const elTbody = document.getElementById("checks-tbody");
+      const elPreviewMeta = document.getElementById("preview-meta");
+      const elChangesList = document.getElementById("changes-list");
+      const elFixedPreview = document.getElementById("fixed-preview");
+      const elFixBanner = document.getElementById("fix-banner");
+      const elCopyLive = document.getElementById("copy-live");
+      const btnUndo = document.getElementById("btn-undo");
+
+      const PRESETS = {
+        "clean-aps": [
+          "\\documentclass[aps,prl,reprint]{revtex4-2}",
+          "\\usepackage{amsmath,siunitx}",
+          "\\begin{document}",
+          "\\section{Experimental Setup}",
+          "A dielectric cavity of thickness $d = 12.5\\,\\mu\\mathrm{m}$ was driven by a",
+          "laser centered at \\qty{2.45}{GHz} with peak field amplitude",
+          "$E_0 = 3.2\\,\\mathrm{kV/m}$. Samples of mass $m = 5.0\\,\\mathrm{kg}$ were",
+          "accelerated at $a = 9.81\\,\\mathrm{m/s^2}$ inside a vacuum chamber held",
+          "at $T = 77\\,\\mathrm{K}$ and pressure $P = 1.2\\,\\mathrm{mPa}$.",
+          "Transient ring-down lasted \\qty{140}{ms} with detector noise",
+          "below $25\\,\\mathrm{nW}$ and angular resolution $0.05\\,\\mathrm{rad}$.",
+          "\\end{document}"
+        ].join("\n"),
+        "sloppy-lab": [
+          "\\documentclass{article}",
+          "\\usepackage{amsmath}",
+          "\\begin{document}",
+          "\\section{Pendulum and RF Lab Notes}",
+          "Measured gravitational acceleration was $g = 9.81 m/s/s$ over $t = 12.4 sec$.",
+          "The bob mass was $5.0\\mathrm{kg}$ and the bracket was quoted as $2.5 Kg$.",
+          "Driver oscillator swept across $2.4 Ghz$ and $450 Mhz$ at $12.5 Khz$ modulation,",
+          "recording a pulse width of $15 Ms$ on a $3.3 volts$ rail drawing $0.45 amps$.",
+          "Coil impedance reached $120 ohms$ at tilt angle $30 deg$ with volume $10 cc$.",
+          "Optical beam waist measured $42 micron$ ($42 um$ on the CCD) with jitter $8 mu s$.",
+          "Peak restoring force reached $F = 18.5 N$ at velocity $v = 4.2 m/s$.",
+          "\\end{document}"
+        ].join("\n"),
+        "mixed-legacy": [
+          "\\documentclass{article}",
+          "\\usepackage{amsmath}",
+          "\\begin{document}",
+          "\\section{Legacy Optical Bench Calibration}",
+          "Pump wavelength was locked to \\SI{780}{nm} and pulse energy to \\qty{1.5}{mJ}.",
+          "Sample stage moved at $4.2 m/s$ over a $250 um$ scan range using \\SI{5}{ms} gates.",
+          "Reference RF clock ran at $10.0 Mhz$ with amplifier bias $18 volts$ for $30 secs$.",
+          "\\end{document}"
+        ].join("\n")
+      };
+
+      let targetStyle = "mathrm";
+      let activePresetKey = "clean-aps";
+      let undoStack = [];
+      let lastReport = null;
+      let lastFixedText = "";
+
+      const INFORMAL_MAP = { secs: "s", sec: "s", deg: "^{\\circ}", amps: "A", volts: "V", ohms: "\\Omega", cc: "cm^3", microns: "\\mu m", micron: "\\mu m" };
+      const CASE_MAP = { Kg: "kg", Khz: "kHz", Mhz: "MHz", Ghz: "GHz", Ms: "ms", hz: "Hz", pa: "Pa", khz: "kHz", mhz: "MHz", ghz: "GHz" };
+      const RAW_MU_MAP = { um: "\\mu m", us: "\\mu s", uF: "\\mu F", uA: "\\mu A", uV: "\\mu V", uW: "\\mu W", uH: "\\mu H", uJ: "\\mu J", ug: "\\mu g" };
+      const CHAINED_MAP = { "m/s/s": "m/s^2", "cm/s/s": "cm/s^2", "kg/m/s/s": "kg/(m\\,s^2)", "km/h/s": "km/(h\\,s)" };
+      const SI_UNIT_ALT = "m\\/s\\^2|m\\/s\\/s|m\\/s|cm\\/s\\^2|kg|g|mg|s|ms|ns|ps|Hz|kHz|MHz|GHz|THz|N|kN|Pa|kPa|MPa|J|kJ|mJ|W|kW|mW|nW|V|kV|mV|kV\\/m|V\\/m|A|mA|K|rad|mrad|C|F|H|T|mT|Wb|S|lm|lx|mol|cd|nm|mm|cm|km|m|um|us|uF|uA|uV|uW|uH|uJ|ug";
+
+      function stripCommentsPreserveLines(src) {
+        return src.split("\n").map(function (line) {
+          let out = "";
+          for (let i = 0; i < line.length; i += 1) {
+            if (line[i] === "%" && (i === 0 || line[i - 1] !== "\\")) break;
+            out += line[i];
+          }
+          return out;
+        }).join("\n");
+      }
+
+      function maskProtected(line) {
+        const saved = [];
+        const mask = function (re) {
+          line = line.replace(re, function (m) {
+            const idx = saved.length;
+            saved.push(m);
+            return "__PROT_" + idx + "__";
+          });
+        };
+        mask(/\\(?:qty|SI)\s*\{[^}]*\}\s*\{[^}]*\}/g);
+        mask(/\\(?:unit|si|mathrm|text|label|ref|eqref|cite|usepackage)(?:\[[^\]]*\])?\s*\{[^}]*\}/g);
+        return { text: line, saved: saved };
+      }
+
+      function formatUnitLatex(num, unit, style) {
+        const cleanUnit = unit.trim();
+        if (style === "siunitx") {
+          const siUnit = cleanUnit
+            .replace(/\\mu\s*m\b/g, "\\micro\\meter")
+            .replace(/\\mu\s*s\b/g, "\\micro\\second")
+            .replace(/\\mu\s*F\b/g, "\\micro\\farad")
+            .replace(/\\mu\s*A\b/g, "\\micro\\ampere")
+            .replace(/\\mu\s*V\b/g, "\\micro\\volt")
+            .replace(/\\mu\s*W\b/g, "\\micro\\watt")
+            .replace(/\\mu\s*H\b/g, "\\micro\\henry")
+            .replace(/\\mu\s*J\b/g, "\\micro\\joule")
+            .replace(/\\mu\s*g\b/g, "\\micro\\gram")
+            .replace(/\\Omega\b/g, "\\ohm")
+            .replace(/\^\{\\circ\}/g, "\\degree")
+            .replace(/\\,/g, ".");
+          return "\\qty{" + num + "}{" + siUnit + "}";
+        }
+        if (cleanUnit === "^{\\circ}") return num + "^{\\circ}";
+        if (cleanUnit.indexOf("\\mu ") === 0) return num + "\\,\\mu\\mathrm{" + cleanUnit.slice(4) + "}";
+        if (cleanUnit.indexOf("\\mu") === 0) return num + "\\,\\mu\\mathrm{" + cleanUnit.slice(3) + "}";
+        if (cleanUnit === "\\Omega") return num + "\\,\\Omega";
+        return num + "\\,\\mathrm{" + cleanUnit + "}";
+      }
+
+      function normalizeUnitString(u) {
+        let out = u.trim();
+        if (CHAINED_MAP[out]) out = CHAINED_MAP[out];
+        if (INFORMAL_MAP[out.toLowerCase()]) out = INFORMAL_MAP[out.toLowerCase()];
+        if (CASE_MAP[out]) out = CASE_MAP[out];
+        if (RAW_MU_MAP[out]) out = RAW_MU_MAP[out];
+        out = out.replace(/\bmu\s+(m|s|F|A|V|W|H|J|g)\b/g, "\\mu $1");
+        out = out.replace(/\bm\/s\/s\b/g, "m/s^2");
+        out = out.replace(/\bcm\/s\/s\b/g, "cm/s^2");
+        return out;
+      }
+
+      function auditLatex(rawSource) {
+        const clean = stripCommentsPreserveLines(rawSource);
+        const lines = clean.split("\n");
+        const hits = { italic: [], thin: [], informal: [], caseErr: [], rawMu: [], mixedMacro: [], chained: [], missingPkg: [] };
+        const hasSiunitxPkg = /\\usepackage(?:\[[^\]]*\])?\s*\{[^}]*\bsiunitx\b[^}]*\}/.test(clean);
+        const siLegacyLines = [], qtyModernLines = [];
+
+        const reBareItalic = new RegExp("(\\d+(?:\\.\\d+)?)\\s+(" + SI_UNIT_ALT + ")(?![A-Za-z0-9_\\\\])", "g");
+        const reMissingThin = /(\d+(?:\.\d+)?)(?:[ \t]*)(?!\\,)\\mathrm\{([^}]+)\}/g;
+        const reInformal = /(\d+(?:\.\d+)?)\s*\b(secs?|deg|amps|volts|ohms|cc|microns?)\b/gi;
+        const reCase = /(\d+(?:\.\d+)?)\s*(?:\\,|\\mathrm\{|\s)(Kg|Khz|Mhz|Ghz|Ms|hz|pa|khz|mhz|ghz)\b/g;
+        const reRawMu = /(\d+(?:\.\d+)?)\s*(?:\\,|\s)*(um|us|uF|uA|uV|uW|uH|uJ|ug|mu\s+[msFAVWHJg])\b/g;
+        const reChained = /\b(m\/s\/s|cm\/s\/s|kg\/m\/s\/s|km\/h\/s)\b/g;
+
+        for (let i = 0; i < lines.length; i += 1) {
+          const ln = i + 1;
+          const line = lines[i];
+          if (/\\SI\s*\{/.test(line)) siLegacyLines.push(ln);
+          if (/\\(?:qty|unit)\s*\{/.test(line)) qtyModernLines.push(ln);
+
+          let m;
+          reMissingThin.lastIndex = 0;
+          while ((m = reMissingThin.exec(line)) !== null) {
+            const before = line.slice(Math.max(0, m.index - 2), m.index);
+            if (!/\\,$/.test(m[0].slice(0, m[0].indexOf("\\mathrm"))) && before !== "\\,") {
+              const snippet = m[0].trim();
+              if (!/\\,\\mathrm/.test(snippet)) hits.thin.push("L" + ln + ": " + snippet);
+            }
+          }
+          reChained.lastIndex = 0;
+          while ((m = reChained.exec(line)) !== null) hits.chained.push("L" + ln + ": " + m[1]);
+
+          const lineNoCmdMeta = line.replace(/\\(?:usepackage|label|ref|eqref|cite|documentclass)(?:\[[^\]]*\])?\s*\{[^}]*\}/g, " ");
+          reInformal.lastIndex = 0;
+          while ((m = reInformal.exec(lineNoCmdMeta)) !== null) hits.informal.push("L" + ln + ": " + m[1] + " " + m[2]);
+          reCase.lastIndex = 0;
+          while ((m = reCase.exec(lineNoCmdMeta)) !== null) hits.caseErr.push("L" + ln + ": " + m[0].trim());
+          reRawMu.lastIndex = 0;
+          while ((m = reRawMu.exec(lineNoCmdMeta)) !== null) hits.rawMu.push("L" + ln + ": " + m[0].trim());
+
+          const masked = maskProtected(line).text;
+          const mathChunks = masked.match(/\$[^$]+\$/g) || [];
+          mathChunks.forEach(function (seg) {
+            reBareItalic.lastIndex = 0;
+            while ((m = reBareItalic.exec(seg)) !== null) {
+              const tok = m[2];
+              if (/^(um|us|uF|uA|uV|uW|uH|uJ|ug)$/.test(tok) || tok === "m/s/s" || tok === "cm/s/s") continue;
+              hits.italic.push("L" + ln + ": " + m[1] + " " + tok);
+            }
+          });
+        }
+
+        if (siLegacyLines.length > 0 && qtyModernLines.length > 0) {
+          hits.mixedMacro.push("\\SI (L" + siLegacyLines.slice(0, 3).join(",L") + ") と \\qty (L" + qtyModernLines.slice(0, 3).join(",L") + ") が混在");
+        }
+        if ((siLegacyLines.length > 0 || qtyModernLines.length > 0) && !hasSiunitxPkg) {
+          const used = siLegacyLines.length > 0 && qtyModernLines.length > 0 ? "\\SI & \\qty" : (siLegacyLines.length > 0 ? "\\SI" : "\\qty/\\unit");
+          hits.missingPkg.push(used + " を使用していますが \\usepackage{siunitx} がありません");
+        }
+
+        const checks = [
+          { id: "U01 · ITALIC_BARE_UNIT", name: "数式内の裸の斜体単位", severity: "high", penalty: 16, pass: hits.italic.length === 0, hits: hits.italic, finding: hits.italic.length === 0 ? "すべて立体（\\mathrm{} または \\qty{}）です。" : hits.italic.slice(0, 3).join(" / ") + (hits.italic.length > 3 ? " (他" + (hits.italic.length - 3) + "件)" : ""), fix: "\\,\\mathrm{...} または \\qty{val}{unit} で包みます。" },
+          { id: "U02 · MISSING_THIN_SPACE", name: "薄いスペース (\\,) 漏れ", severity: "medium", penalty: 10, pass: hits.thin.length === 0, hits: hits.thin, finding: hits.thin.length === 0 ? "全 \\mathrm{} 単位の前に \\, があります。" : hits.thin.slice(0, 3).join(" / ") + (hits.thin.length > 3 ? " (他" + (hits.thin.length - 3) + "件)" : ""), fix: "数値と \\mathrm{...} の間に \\, を挿入します。" },
+          { id: "U03 · DEPRECATED_INFORMAL_UNIT", name: "非SI・口語略語単位", severity: "medium", penalty: 12, pass: hits.informal.length === 0, hits: hits.informal, finding: hits.informal.length === 0 ? "sec / deg / amps / volts / ohms / cc / micron なし。" : hits.informal.slice(0, 3).join(" / ") + (hits.informal.length > 3 ? " (他" + (hits.informal.length - 3) + "件)" : ""), fix: "BIPM準拠記号 (s, ^\\circ, A, V, \\Omega, cm^3, \\mu m) に置換。" },
+          { id: "U04 · SI_CASE_ERROR", name: "接頭辞・単位の大小文字誤り", severity: "high", penalty: 14, pass: hits.caseErr.length === 0, hits: hits.caseErr, finding: hits.caseErr.length === 0 ? "SI接頭辞・単位の大小文字はすべて正確です。" : hits.caseErr.slice(0, 3).join(" / ") + (hits.caseErr.length > 3 ? " (他" + (hits.caseErr.length - 3) + "件)" : ""), fix: "Kg→kg, Khz→kHz, Mhz→MHz, Ghz→GHz, Ms→ms 等へ修正。" },
+          { id: "U05 · RAW_MU_UNIT", name: "ASCIIマイクロ表記 (um/mu)", severity: "medium", penalty: 10, pass: hits.rawMu.length === 0, hits: hits.rawMu, finding: hits.rawMu.length === 0 ? "ASCIIの um, us, mu s 表記はありません。" : hits.rawMu.slice(0, 3).join(" / ") + (hits.rawMu.length > 3 ? " (他" + (hits.rawMu.length - 3) + "件)" : ""), fix: "\\mu\\mathrm{...} または \\micro へ変換します。" },
+          { id: "U06 · MIXED_SIUNITX_MACRO", name: "\\SI{} と \\qty{} の混在", severity: "medium", penalty: 10, pass: hits.mixedMacro.length === 0, hits: hits.mixedMacro, finding: hits.mixedMacro.length === 0 ? "単位マクロの使い方が統一されています。" : hits.mixedMacro[0], fix: "旧 \\SI{}{} と新 \\qty{}{} を1形式に統一します。" },
+          { id: "U07 · CHAINED_SLASH_UNIT", name: "多重スラッシュ (m/s/s)", severity: "high", penalty: 12, pass: hits.chained.length === 0, hits: hits.chained, finding: hits.chained.length === 0 ? "曖昧な多重スラッシュ単位はありません。" : hits.chained.slice(0, 3).join(" / "), fix: "m/s/s → m/s^2 等に正規化します。" },
+          { id: "U08 · MISSING_SIUNITX_PACKAGE", name: "siunitx パッケージ読込漏れ", severity: "high", penalty: 16, pass: hits.missingPkg.length === 0, hits: hits.missingPkg, finding: hits.missingPkg.length === 0 ? "siunitx読込とマクロ使用が一致しています。" : hits.missingPkg[0], fix: "プリアンブルに \\usepackage{siunitx} を追加します。" }
+        ];
+
+        let score = 100, high = 0, medium = 0, passed = 0;
+        checks.forEach(function (c) {
+          if (c.pass) passed += 1;
+          else { score -= c.penalty; if (c.severity === "high") high += 1; else medium += 1; }
+        });
+        score = Math.max(0, Math.min(100, score));
+        return { score, verdict: (score >= 90 && high === 0) ? "PASS" : "FAIL", high, medium, passed, lineCount: rawSource ? rawSource.split("\n").length : 0, checks };
+      }
+
+      function autoFixLatex(rawSource, style) {
+        const changes = [];
+        let out = rawSource;
+        const countPush = function (label, count) { if (count > 0) changes.push(label + " (" + count + "件)"); };
+
+        let nChained = 0;
+        out = out.replace(/\b(m\/s\/s|cm\/s\/s|kg\/m\/s\/s|km\/h\/s)\b/g, function (m) { nChained += 1; return CHAINED_MAP[m]; });
+        countPush("多重スラッシュ単位を正規化（m/s/s → m/s^2等）", nChained);
+
+        const lines = out.split("\n");
+        let nInformal = 0, nCase = 0, nRawMu = 0, nThin = 0, nBare = 0, nLegacyMacro = 0, nStyleConvert = 0;
+        for (let i = 0; i < lines.length; i += 1) {
+          const line = lines[i];
+          const trimmed = line.trim();
+          if (trimmed.startsWith("%") || /^\\(?:documentclass|usepackage|title|author|date|label|ref|cite)\b/.test(trimmed)) continue;
+
+          let codePart = line, commentPart = "";
+          for (let c = 0; c < line.length; c += 1) {
+            if (line[c] === "%" && (c === 0 || line[c - 1] !== "\\")) { codePart = line.slice(0, c); commentPart = line.slice(c); break; }
+          }
+
+          if (style === "siunitx") {
+            codePart = codePart.replace(/\\SI\s*\{([^}]+)\}\s*\{([^}]+)\}/g, function (_m, num, u) {
+              nLegacyMacro += 1;
+              return "\\qty{" + num.trim() + "}{" + normalizeUnitString(u).replace(/\\mu\s*/g, "\\micro") + "}";
+            });
+          } else {
+            codePart = codePart.replace(/\\(?:SI|qty)\s*\{([^}]+)\}\s*\{([^}]+)\}/g, function (_m, num, u) {
+              nStyleConvert += 1;
+              return "$" + formatUnitLatex(num.trim(), normalizeUnitString(u), "mathrm") + "$";
+            });
+          }
+
+          codePart = codePart.replace(/(\d+(?:\.\d+)?)(?:[ \t]*)(?!\\,)\\mathrm\{([^}]+)\}/g, function (_m, num, u) {
+            const norm = normalizeUnitString(u);
+            if (norm !== u.trim()) nCase += 1;
+            nThin += 1;
+            return num + "\\,\\mathrm{" + norm + "}";
+          });
+          codePart = codePart.replace(/(\d+(?:\.\d+)?)\\,\\mathrm\{([^}]+)\}/g, function (m, num, u) {
+            const norm = normalizeUnitString(u);
+            if (norm !== u.trim()) { nCase += 1; return num + "\\,\\mathrm{" + norm + "}"; }
+            return m;
+          });
+
+          codePart = codePart.replace(/\$([^$]+)\$/g, function (_full, inner) {
+            let s = inner;
+            s = s.replace(/(\d+(?:\.\d+)?)\s*(?:\\,|\s)*(um|us|uF|uA|uV|uW|uH|uJ|ug|mu\s+[msFAVWHJg])\b/g, function (_m, num, tok) {
+              nRawMu += 1;
+              const unitNorm = RAW_MU_MAP[tok] || tok.replace(/^mu\s+/, "\\mu ");
+              return style === "siunitx" ? "\\text{" + formatUnitLatex(num, unitNorm, "siunitx") + "}" : formatUnitLatex(num, unitNorm, "mathrm");
+            });
+            s = s.replace(/(\d+(?:\.\d+)?)\s*\b(secs?|deg|amps|volts|ohms|cc|microns?)\b/gi, function (_m, num, tok) {
+              nInformal += 1;
+              return style === "siunitx" ? "\\text{" + formatUnitLatex(num, INFORMAL_MAP[tok.toLowerCase()], "siunitx") + "}" : formatUnitLatex(num, INFORMAL_MAP[tok.toLowerCase()], "mathrm");
+            });
+            s = s.replace(/(\d+(?:\.\d+)?)\s+(Kg|Khz|Mhz|Ghz|Ms|hz|pa|khz|mhz|ghz)\b/g, function (_m, num, tok) {
+              nCase += 1;
+              return style === "siunitx" ? "\\text{" + formatUnitLatex(num, CASE_MAP[tok], "siunitx") + "}" : formatUnitLatex(num, CASE_MAP[tok], "mathrm");
+            });
+            const reBareFix = new RegExp("(\\d+(?:\\.\\d+)?)\\s+(" + SI_UNIT_ALT + ")(?![A-Za-z0-9_\\\\])", "g");
+            s = s.replace(reBareFix, function (m, num, tok) {
+              if (/^(um|us|uF|uA|uV|uW|uH|uJ|ug)$/.test(tok)) return m;
+              nBare += 1;
+              return style === "siunitx" ? "\\text{" + formatUnitLatex(num, tok, "siunitx") + "}" : formatUnitLatex(num, tok, "mathrm");
+            });
+            return "$" + s + "$";
+          });
+
+          codePart = codePart.replace(/\$\s*\\text\{(\\qty\{[^}]+\}\{[^}]+\})\}\s*\$/g, "$1");
+          codePart = codePart.replace(/\$([A-Za-z_0-9]+)\s*=\s*\\text\{(\\qty\{[^}]+\}\{[^}]+\})\}\$/g, "$$$1 =$$ $2");
+          lines[i] = codePart + commentPart;
+        }
+        out = lines.join("\n");
+
+        const usesSiMacro = /\\(?:qty|SI|unit)\s*\{/.test(out);
+        const hasPkg = /\\usepackage(?:\[[^\]]*\])?\s*\{[^}]*\bsiunitx\b[^}]*\}/.test(out);
+        if (usesSiMacro && !hasPkg) {
+          if (/\\usepackage(?:\[[^\]]*\])?\{[^}]*\}/.test(out)) out = out.replace(/(\\usepackage(?:\[[^\]]*\])?\{[^}]*\})/, "$1\n\\usepackage{siunitx}");
+          else if (/\\documentclass(?:\[[^\]]*\])?\{[^}]*\}/.test(out)) out = out.replace(/(\\documentclass(?:\[[^\]]*\])?\{[^}]*\})/, "$1\n\\usepackage{siunitx}");
+          else out = "\\usepackage{siunitx}\n" + out;
+          changes.push("\\usepackage{siunitx} をプリアンブルに追加");
+        }
+
+        countPush("数式内の裸の斜体単位を立体化", nBare);
+        countPush("欠落していた薄いスペース \\, を挿入", nThin);
+        countPush("非SI・口語略語単位を置換", nInformal);
+        countPush("SI接頭辞・単位の大小文字を修正", nCase);
+        countPush("ASCIIマイクロ表記（um/mu）を変換", nRawMu);
+        countPush("旧 \\SI{}{} を \\qty{}{} へ統一", nLegacyMacro);
+        countPush("\\SI{}/\\qty{} を立体 \\mathrm{} へ変換", nStyleConvert);
+        return { fixed: out, changes: changes };
+      }
+
+      function clearEl(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+
+      function renderChecks(checks) {
+        clearEl(elTbody);
+        checks.forEach(function (c) {
+          const tr = document.createElement("tr");
+          const tdCheck = document.createElement("td");
+          const sId = document.createElement("span"); sId.className = "check-id"; sId.textContent = c.id;
+          const sName = document.createElement("span"); sName.className = "check-name"; sName.textContent = c.name;
+          tdCheck.appendChild(sId); tdCheck.appendChild(sName);
+          const tdStatus = document.createElement("td");
+          const badge = document.createElement("span"); badge.className = "check-badge " + (c.pass ? "badge-pass" : "badge-" + c.severity); badge.textContent = c.pass ? "PASS" : c.severity.toUpperCase();
+          tdStatus.appendChild(badge);
+          const tdFind = document.createElement("td");
+          const dFind = document.createElement("div"); dFind.className = "check-detail"; dFind.textContent = c.finding;
+          tdFind.appendChild(dFind);
+          const tdFix = document.createElement("td");
+          const dFix = document.createElement("div"); dFix.className = "check-fix"; dFix.textContent = c.pass ? "対応不要" : c.fix;
+          tdFix.appendChild(dFix);
+          tr.appendChild(tdCheck); tr.appendChild(tdStatus); tr.appendChild(tdFind); tr.appendChild(tdFix);
+          elTbody.appendChild(tr);
+        });
+      }
+
+      function runAndRender() {
+        const src = elInput.value;
+        const result = auditLatex(src);
+        const fixRes = autoFixLatex(src, targetStyle);
+        const postAudit = auditLatex(fixRes.fixed);
+
+        lastReport = {
+          schema: "yibai.si-units-audit-report.v1",
+          lang: "ja",
+          generatedBy: "https://yibai2175-ai.github.io/jp/tools/si-units-latex-checker/",
+          compatibleCli: "latex-si-units-auditor",
+          targetStyle: targetStyle,
+          score: result.score,
+          verdict: result.verdict,
+          summary: { high: result.high, medium: result.medium, passed: result.passed, totalChecks: 8, linesScanned: result.lineCount, fixesReady: fixRes.changes.length, postFixScore: postAudit.score, postFixVerdict: postAudit.verdict },
+          checks: result.checks,
+          appliedFixesPreview: fixRes.changes
+        };
+        lastFixedText = fixRes.fixed;
+
+        const isPass = result.verdict === "PASS";
+        elScoreBanner.className = "score-banner " + (isPass ? "is-pass" : "is-fail");
+        elScoreRing.className = "score-ring" + (isPass ? "" : " fail");
+        elScoreNum.textContent = String(result.score);
+        elVerdictBadge.className = "verdict-badge " + (isPass ? "verdict-pass" : "verdict-fail");
+        elVerdictBadge.textContent = result.verdict;
+        elVerdictSummary.textContent = result.passed + "/8 項目合格";
+        elScanStats.textContent = result.lineCount + " 行検査 · 出力形式: " + (targetStyle === "siunitx" ? "siunitx \\qty{}{}" : "\\mathrm{} + \\,");
+        elCountHigh.textContent = String(result.high);
+        elCountMedium.textContent = String(result.medium);
+        elCountPass.textContent = String(result.passed);
+        elCountFixes.textContent = String(fixRes.changes.length);
+
+        renderChecks(result.checks);
+        clearEl(elChangesList);
+        if (fixRes.changes.length === 0) {
+          elPreviewMeta.textContent = "修復不要 — SI準拠です";
+        } else {
+          elPreviewMeta.textContent = fixRes.changes.length + "件の修復ルール適用可能（修復後: " + postAudit.score + "/100 " + postAudit.verdict + "）";
+          fixRes.changes.forEach(function (ch) {
+            const li = document.createElement("li"); li.textContent = ch;
+            elChangesList.appendChild(li);
+          });
+        }
+        elFixedPreview.textContent = fixRes.fixed;
+        btnUndo.disabled = undoStack.length === 0;
+      }
+
+      function loadPreset(key) {
+        if (!PRESETS[key]) return;
+        activePresetKey = key;
+        undoStack = [];
+        elFixBanner.classList.remove("visible");
+        elInput.value = PRESETS[key];
+        document.querySelectorAll(".preset-btn").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-preset") === key); });
+        runAndRender();
+      }
+      function setStyle(style) {
+        targetStyle = style;
+        document.querySelectorAll(".seg-btn").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-style") === style); });
+        runAndRender();
+      }
+
+      document.getElementById("btn-autofix").addEventListener("click", function () {
+        const prev = elInput.value;
+        const preAudit = auditLatex(prev);
+        const fixRes = autoFixLatex(prev, targetStyle);
+        if (fixRes.fixed === prev) {
+          elFixBanner.textContent = "すでにSI準拠です（" + preAudit.score + "/100 " + preAudit.verdict + "）。";
+          elFixBanner.classList.add("visible");
+          return;
+        }
+        undoStack.push(prev);
+        elInput.value = fixRes.fixed;
+        const postAudit = auditLatex(fixRes.fixed);
+        elFixBanner.textContent = fixRes.changes.length + "件の修復ルールを適用: " + preAudit.score + " → " + postAudit.score + "/100 " + postAudit.verdict;
+        elFixBanner.classList.add("visible");
+        runAndRender();
+      });
+      btnUndo.addEventListener("click", function () {
+        if (undoStack.length === 0) return;
+        elInput.value = undoStack.pop();
+        elFixBanner.textContent = "修復前の状態に戻しました。";
+        elFixBanner.classList.add("visible");
+        runAndRender();
+      });
+      document.getElementById("btn-reset").addEventListener("click", function () { loadPreset(activePresetKey); });
+      document.getElementById("btn-clear").addEventListener("click", function () {
+        undoStack.push(elInput.value); elInput.value = "";
+        elFixBanner.classList.remove("visible");
+        document.querySelectorAll(".preset-btn").forEach(function (b) { b.classList.remove("active"); });
+        runAndRender();
+      });
+      document.querySelectorAll(".preset-btn").forEach(function (b) { b.addEventListener("click", function () { loadPreset(b.getAttribute("data-preset")); }); });
+      document.querySelectorAll(".seg-btn").forEach(function (b) { b.addEventListener("click", function () { setStyle(b.getAttribute("data-style")); }); });
+      elInput.addEventListener("input", function () { elFixBanner.classList.remove("visible"); runAndRender(); });
+
+      async function copyText(text, btn) {
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try { await navigator.clipboard.writeText(text); copied = true; } catch (_e) { copied = false; }
+        }
+        if (!copied) {
+          const ta = document.createElement("textarea");
+          ta.value = text; ta.setAttribute("readonly", "readonly"); ta.style.cssText = "position:fixed;left:-9999px;";
+          document.body.appendChild(ta); ta.select();
+          try { copied = document.execCommand("copy"); } catch (_e) { copied = false; }
+          document.body.removeChild(ta);
+        }
+        const orig = btn.dataset.origLabel || btn.textContent;
+        btn.dataset.origLabel = orig;
+        btn.textContent = copied ? "コピー済!" : "コピー失敗";
+        if (copied) { btn.classList.add("btn-copied"); elCopyLive.textContent = "コピーしました。"; }
+        window.setTimeout(function () { btn.textContent = orig; btn.classList.remove("btn-copied"); }, 1400);
+      }
+
+      document.getElementById("btn-copy-tex").addEventListener("click", function () { copyText(lastFixedText || "", this); });
+      document.getElementById("btn-download-json").addEventListener("click", function () {
+        if (!lastReport) return;
+        const blob = new Blob([JSON.stringify(lastReport, null, 2)], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "si-units-audit-report.json";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+
+      loadPreset("clean-aps");
+    })();
+  </script>
+</body>
+</html>

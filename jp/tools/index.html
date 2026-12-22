@@ -227,7 +227,16 @@
     details.faq summary { cursor:pointer; font-weight:700; color:#fff; font-size:15px; }
     details.faq p { margin:10px 0 0; color:var(--muted); font-size:14px; }
     footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
-    @media (max-width:600px) { .wrap { padding:24px 16px 56px; } }
+    html, body { max-width:100%; overflow-x:clip; }
+    .jp-featured { background:linear-gradient(160deg,#0f2042 0%,#081226 100%); border:1px solid rgba(56,189,248,0.45); border-radius:16px; padding:20px; margin:20px 0 32px; min-width:0; }
+    .jp-featured h2 { margin:0 0 8px; font-size:20px; }
+    .jp-featured p.sub { margin:0 0 16px; color:var(--muted); font-size:14px; }
+    .jp-5-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px, 100%),1fr)); gap:14px; }
+    .jp-5-card { background:#061124; border:1px solid var(--border); border-radius:12px; padding:16px; display:flex; flex-direction:column; justify-content:space-between; min-width:0; overflow-wrap:anywhere; }
+    .jp-5-card h3 { font-size:15.5px; margin:0 0 6px; color:#fff; }
+    .jp-5-card p { font-size:13px; color:var(--muted); margin:0 0 12px; }
+    .jp-badge { display:inline-block; font-size:10.5px; font-family:ui-monospace,SFMono-Regular,monospace; font-weight:700; padding:2px 8px; border-radius:999px; background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.4); margin-bottom:8px; }
+    @media (max-width:600px) { .wrap { padding:20px 14px 48px; } .jp-featured { padding:14px; } }
   </style>
 </head>
 <body>
@@ -255,11 +264,58 @@
         Cloudflare Workers / Cloud Run / Stdioの<code>p50/p95/p99</code>レイテンシ＆SLA予算シミュレーター、8項目SI単位＆<code>siunitx</code> <code>\qty{}</code>自動修復、Claude/Cursor <code>.mcp.json</code>自動修復、arXiv投稿前10項目検査、トークン予算診断、フレネル反射＆QHO可視化、10項目セキュリティ監査、RFC 9728 / PKCE <code>S256</code>生成、ライブJSON-RPC 2.0テストまでブラウザから即利用できます。
       </p>
       <div class="callout">
-        <strong>プライバシー設計：</strong> 外部ランタイム依存ゼロ・Cookieゼロ・認証不要。JSON-RPC 2.0テスターで明示的に<strong>Run</strong>を押した場合を除き、残り16ツールはすべてローカルのブラウザメモリ内で完結します。各ツール画面は英語UI（入力例・コピー出力付き）です。
+        <strong>プライバシー設計：</strong> 外部ランタイム依存ゼロ・Cookieゼロ・認証不要。JSON-RPC 2.0テスターで明示的に<strong>Run</strong>を押した場合を除き、すべてローカルのブラウザメモリ内で完結します。下記の<strong>5ツールは完全日本語UI</strong>で提供中です（その他は英語UI＋日本語解説付き）。
       </div>
     </section>
 
-    <h2>無料ブラウザツール一覧（全17種）</h2>
+    <section class="jp-featured" aria-label="日本語UI対応ライブインタラクティブツール5選">
+      <h2>日本語UI対応 ライブインタラクティブツール（5選・無料）</h2>
+      <p class="sub">ブラウザだけで即実行・コピー・JSON保存まで完結する最新日本語ツール群です。Gumroad USD決済のほか、BOOTH円建て展開（<strong>¥2,980〜¥14,800</strong>）の案内も各ツール下部に掲載しています。</p>
+      <div class="jp-5-grid">
+        <div class="jp-5-card">
+          <div>
+            <span class="jp-badge">NEW · 日本語UI · 40社実測対策</span>
+            <h3>1. MCP CORS・HTTP 308・RFC 9728 ミドルウェア生成</h3>
+            <p><code>Mcp-Session-Id</code>公開・<code>OPTIONS 204</code>・<code>HTTP 308 /mcp/</code>・RFC 9728をExpress / Cloudflare Worker / FastAPIで一発修正＋検証<code>curl</code>生成。</p>
+          </div>
+          <a class="btn btn-primary" href="/jp/tools/mcp-cors-308-middleware-generator/">ツールを開く →</a>
+        </div>
+        <div class="jp-5-card">
+          <div>
+            <span class="jp-badge">NEW · 日本語UI · 8項目診断</span>
+            <h3>2. MCP トークン予算・スキーマ肥大化計算機</h3>
+            <p><code>tools/list</code>や<code>.mcp.json</code>を128k/200k比で可視化。棒グラフ・8項目診断・推定削減%・JSONレポート保存に対応。</p>
+          </div>
+          <a class="btn btn-primary" href="/jp/tools/mcp-token-budget-calculator/">ツールを開く →</a>
+        </div>
+        <div class="jp-5-card">
+          <div>
+            <span class="jp-badge">NEW · 日本語UI · WEBCRYPTO</span>
+            <h3>3. RFC 9728 ＆ PKCE S256 生成ツール</h3>
+            <p>Protected Resource Metadata JSON・<code>401</code>ヘッダ・本物のWebCrypto SHA-256 PKCE <code>S256</code>ペア・CLI/Cursor設定を即生成。</p>
+          </div>
+          <a class="btn btn-primary" href="/jp/tools/rfc9728-generator/">ツールを開く →</a>
+        </div>
+        <div class="jp-5-card">
+          <div>
+            <span class="jp-badge">NEW · 日本語UI · 17プリセット</span>
+            <h3>4. Claude &amp; Cursor MCP 設定ビルダー</h3>
+            <p><code>.mcp.json</code>・<code>claude_desktop_config.json</code>・<code>.cursor/mcp.json</code>・<code>claude mcp add</code>を一括生成＆Markdown表出力。</p>
+          </div>
+          <a class="btn btn-primary" href="/jp/tools/claude-cursor-mcp-config-builder/">ツールを開く →</a>
+        </div>
+        <div class="jp-5-card">
+          <div>
+            <span class="jp-badge">NEW · 日本語UI · 1クリック修復</span>
+            <h3>5. SI単位 LaTeX リンター ＆ 自動修復</h3>
+            <p>物理・工学<code>.tex</code>原稿の8項目SI単位チェック。<code>\mathrm{}</code>と<code>siunitx \qty{}</code>切替・Undo・JSON監査保存対応。</p>
+          </div>
+          <a class="btn btn-accent" href="/jp/tools/si-units-latex-checker/">ツールを開く →</a>
+        </div>
+      </div>
+    </section>
+
+    <h2>全ブラウザツール一覧（日本語5種＋英語UIツール）</h2>
     <div class="grid">
       <div class="card">
         <div>
@@ -268,7 +324,7 @@
           <p><code>/.well-known/oauth-protected-resource</code> JSON（末尾スラッシュ自動正規化）、<code>401 WWW-Authenticate</code>ヘッダ、WebCrypto SHA-256によるPKCE <code>S256</code>ペア、<code>claude mcp add</code>、Cursor <code>.mcp.json</code>を即生成。</p>
           <div class="meta">完全ローカル実行 · WebCrypto SHA-256 · 1クリックコピー</div>
         </div>
-        <a class="btn btn-primary" href="/tools/rfc9728-generator/">RFC 9728 ジェネレーターを開く →</a>
+        <a class="btn btn-primary" href="/jp/tools/rfc9728-generator/">RFC 9728 ジェネレーター（JP）を開く →</a>
       </div>
 
       <div class="card">
@@ -348,7 +404,7 @@
           <p><code>.mcp.json</code>・<code>claude_desktop_config.json</code>・<code>.cursor/mcp.json</code>・<code>claude mcp add</code>コマンドを同時生成。公開10ツール<code>/mcp</code>とPack 06 <code>v5.0</code>プリセット内蔵。</p>
           <div class="meta">完全ローカル実行 · マルチクライアント · コピー＆保存</div>
         </div>
-        <a class="btn btn-primary" href="/tools/claude-cursor-mcp-config-builder/">MCP 設定ビルダーを開く →</a>
+        <a class="btn btn-primary" href="/jp/tools/claude-cursor-mcp-config-builder/">MCP 設定ビルダー（JP）を開く →</a>
       </div>
 
       <div class="card">
@@ -378,7 +434,7 @@
           <p>128k/200kコンテキストに対する<code>tools/list</code>と<code>.mcp.json</code>の浪費を棒グラフ可視化。<code>mcp-token-budget-guard</code>準拠8項目診断・削減余地%・3プリセット・JSON出力対応。</p>
           <div class="meta">完全ローカル実行 · 8項目診断 · JSON出力</div>
         </div>
-        <a class="btn btn-primary" href="/tools/mcp-token-budget-calculator/">トークン予算計算機を開く →</a>
+        <a class="btn btn-primary" href="/jp/tools/mcp-token-budget-calculator/">トークン予算計算機（JP）を開く →</a>
       </div>
 
       <div class="card">
@@ -428,7 +484,7 @@
           <p><code>latex-si-units-auditor</code>準拠8項目検査。<code>\mathrm{}</code>/<code>\qty{}</code>切替・3プリセット・1クリック自動修正＆Undo・修正済<code>.tex</code>コピー・JSON監査レポート対応。</p>
           <div class="meta">完全ローカル実行 · 8項目検査 · 自動修復＋Undo</div>
         </div>
-        <a class="btn btn-accent" href="/tools/si-units-latex-checker/">SI単位チェッカーを開く →</a>
+        <a class="btn btn-accent" href="/jp/tools/si-units-latex-checker/">SI単位チェッカー（JP）を開く →</a>
       </div>
 
       <div class="card">

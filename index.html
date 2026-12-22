@@ -84,6 +84,21 @@
     ul.guides { list-style:none; padding:0; margin:0; display:grid; gap:10px; }
     ul.guides li { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px 16px; font-size:14px; }
     footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    html, body { max-width:100%; overflow-x:clip; }
+    .promo-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 14px; background:linear-gradient(135deg,#0d1f3e 0%,#08142b 100%); border:1px solid rgba(245,158,11,0.45); border-radius:14px; padding:12px 16px; margin:20px 0 16px; }
+    .promo-bar-title { font-size:13px; font-weight:700; color:#fef3c7; }
+    .promo-chips { display:flex; flex-wrap:wrap; gap:8px; }
+    .promo-chip { display:inline-flex; align-items:center; gap:6px; background:#030a18; border:1px solid var(--border); color:#f8fafc; border-radius:9px; padding:6px 10px; font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; cursor:pointer; max-width:100%; }
+    .promo-chip:hover { border-color:var(--amber); }
+    .promo-chip strong { color:var(--amber); }
+    .promo-chip.copied { border-color:var(--emerald); color:var(--emerald); background:#06281e; }
+    .compare-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px, 100%),1fr)); gap:14px; margin:14px 0 32px; }
+    .compare-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; min-width:0; overflow-wrap:anywhere; }
+    .compare-card.featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#122244 0%,#0a1529 100%); }
+    .compare-card h3 { margin:4px 0 6px; font-size:17px; color:#fff; }
+    .compare-list { list-style:none; padding:0; margin:8px 0 14px; display:grid; gap:5px; font-size:13px; color:#cbd5e1; }
+    .compare-list li::before { content:"✓ "; color:var(--emerald); font-weight:700; }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
     @media (max-width:600px) { .wrap { padding:24px 16px 56px; } }
   </style>
 </head>
@@ -110,6 +125,61 @@
       <p class="lead">
         Diff MCP schemas for prompt-injection drift, benchmark, diagnose, and migrate retired Custom GPTs &amp; Gemini Gems to lean Streamable HTTP MCP servers and portable <code>SKILL.md</code> bundles, or audit BibTeX DOIs, produce SymPy-verified physics animations, SI-unit clean arXiv manuscripts, and <code>100/100 VERIFIED</code> LaTeX without TeXLive—start free below with zero login.
       </p>
+    </section>
+
+    <section aria-label="Promo codes and 3-tier comparison">
+      <div class="promo-bar">
+        <div class="promo-bar-title">1-Click Promo Codes (Gumroad checkout)</div>
+        <div class="promo-chips">
+          <button type="button" class="promo-chip" data-copy-code="MCP19"><strong>MCP19</strong> <span>Pack 06 $19 (reg. $29) · Copy</span></button>
+          <button type="button" class="promo-chip" data-copy-code="BUNDLE45"><strong>BUNDLE45</strong> <span>Bundle $45 (reg. $59) · Copy</span></button>
+          <button type="button" class="promo-chip" data-copy-code="CALC14"><strong>CALC14</strong> <span>Pack 04 $14 (reg. $19) · Copy</span></button>
+        </div>
+      </div>
+
+      <div class="compare-grid">
+        <div class="compare-card">
+          <div>
+            <span class="tag">DIY SELF-SERVE · PACK 06</span>
+            <h3>Pack 06 Production MCP Kit</h3>
+            <div class="price">$19 <span>w/ code MCP19 (reg. $29)</span></div>
+            <ul class="compare-list">
+              <li>Node 22 + Cloudflare Worker OAuth 2.1 templates</li>
+              <li>RFC 9728, PKCE S256 &amp; CORS/308 fixes built in</li>
+              <li>Schema Diff CI &amp; BibTeX auditor templates</li>
+            </ul>
+          </div>
+          <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 ($19) →</a>
+        </div>
+
+        <div class="compare-card featured">
+          <div>
+            <span class="tag tag-amber">BEST VALUE · ALL-ACCESS</span>
+            <h3>All-Access Bundle (01–06)</h3>
+            <div class="price">$45 <span>w/ code BUNDLE45 (reg. $59)</span></div>
+            <ul class="compare-list">
+              <li>Includes Pack 06 + Pack 02 ($24) + Pack 04 ($14 w/ CALC14)</li>
+              <li>Pure-Python physics animations + SymPy verifiers</li>
+              <li>Free Starter Colab &amp; future bundle updates</li>
+            </ul>
+          </div>
+          <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Get Bundle ($45) →</a>
+        </div>
+
+        <div class="compare-card">
+          <div>
+            <span class="tag tag-emerald">DONE-FOR-YOU · 48H</span>
+            <h3>48h MCP Migration Sprint</h3>
+            <div class="price">$149 <span>Fixed scope · Delivered in 48h</span></div>
+            <ul class="compare-list">
+              <li>Custom GPT / OpenAPI migrated to live OAuth 2.1 MCP</li>
+              <li>RFC 9728 7/7 probe &amp; token-budget optimization</li>
+              <li>Full repo, tests, CI &amp; client configs handed off</li>
+            </ul>
+          </div>
+          <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/tzjabr">Book 48h Sprint ($149) →</a>
+        </div>
+      </div>
     </section>
 
     <section aria-label="Audience Tracks" class="track-grid">
@@ -302,5 +372,39 @@
       <span>Contact: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/guides/">Guides Hub</a> · <a href="/tools/">19 Free Tools</a> · <a href="/llms.txt">llms.txt</a> · <a href="/claim/">Order Claim Portal</a></span>
     </footer>
   </div>
+  <script>
+    (function () {
+      "use strict";
+      document.querySelectorAll("[data-copy-code]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var code = btn.getAttribute("data-copy-code") || "";
+          var span = btn.querySelector("span");
+          var orig = span ? (btn.dataset.origLabel || span.textContent) : "";
+          if (span && !btn.dataset.origLabel) btn.dataset.origLabel = orig;
+          function done() {
+            btn.classList.add("copied");
+            if (span) span.textContent = "Copied!";
+            window.setTimeout(function () {
+              btn.classList.remove("copied");
+              if (span) span.textContent = orig;
+            }, 1400);
+          }
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(code).then(done).catch(function () {
+              var ta = document.createElement("textarea");
+              ta.value = code; document.body.appendChild(ta); ta.select();
+              try { document.execCommand("copy"); } catch (_e) {}
+              document.body.removeChild(ta); done();
+            });
+          } else {
+            var ta = document.createElement("textarea");
+            ta.value = code; document.body.appendChild(ta); ta.select();
+            try { document.execCommand("copy"); } catch (_e) {}
+            document.body.removeChild(ta); done();
+          }
+        });
+      });
+    })();
+  </script>
 </body>
 </html>

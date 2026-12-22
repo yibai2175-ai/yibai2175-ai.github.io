@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>無料 RFC 9728 メタデータ ＆ PKCE S256 生成ツール | ActionBridge Labs</title>
+  <meta name="description" content="Remote MCPサーバー向けのRFC 9728 /.well-known/oauth-protected-resource JSON、HTTP 401 WWW-Authenticateヘッダ、WebCrypto SHA-256によるPKCE S256ペア、claude mcp addコマンド、Cursor .mcp.jsonをブラウザ内で自動生成。ログイン不要・外部送信ゼロ。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/tools/rfc9728-generator/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/tools/rfc9728-generator/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/tools/rfc9728-generator/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/tools/rfc9728-generator/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="RFC 9728 メタデータ ＆ PKCE S256 生成ツール（無料）" />
+  <meta property="og:description" content="RFC 9728 JSON・401 WWW-Authenticate・WebCrypto SHA-256 PKCE S256・Claude CLI・Cursor .mcp.jsonを即生成。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/tools/rfc9728-generator/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="RFC 9728 &amp; PKCE S256 生成ツール（無料・日本語版）" />
+  <meta name="twitter:description" content="外部送信ゼロでRFC 9728 JSON・401チャレンジ・本物のWebCrypto SHA-256 PKCE S256を生成。" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "RFC 9728 メタデータ ＆ PKCE S256 生成ツール",
+    "url": "https://yibai2175-ai.github.io/jp/tools/rfc9728-generator/",
+    "inLanguage": "ja",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web Browser",
+    "browserRequirements": "Requires JavaScript and Web Crypto API",
+    "isAccessibleForFree": true,
+    "description": "Streamable HTTP Remote MCPサーバー向けにRFC 9728 /.well-known/oauth-protected-resource JSON、HTTP 401 WWW-Authenticateヘッダ、WebCrypto SHA-256 PKCE S256ペア、Claude CLI、Cursor .mcp.jsonを生成する無料ブラウザツール。",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "PKCE S256のcode_verifierとcode_challengeは本物の暗号処理ですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "はい。ブラウザ標準のWeb Crypto API（crypto.getRandomValues と crypto.subtle.digest('SHA-256')）を用いて、RFC 7636準拠の64文字verifierと43文字base64url S256 challengeをローカル生成します。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "末尾スラッシュ（/mcp/）は自動で除去されますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "はい。RFC 9728のresource URI完全一致を満たすため、末尾スラッシュを自動正規化して警告を表示します。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    html, body { max-width:100%; overflow-x:clip; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.62; min-height:100vh; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.9em; color:#bae6fd; overflow-wrap:anywhere; }
+    .nowrap-num { white-space:nowrap; }
+    .wrap { max-width:1100px; margin:0 auto; padding:32px 20px 68px; min-width:0; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:26px; border-bottom:1px solid var(--border); padding-bottom:14px; }
+    .brand { font-weight:800; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12.5px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.1em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(24px,4vw,38px); line-height:1.22; margin:8px 0 12px; max-width:880px; color:#fff; }
+    h2 { font-size:19px; margin:0 0 10px; color:#fff; }
+    h3 { font-size:15px; margin:0; color:#fff; }
+    .lead { color:var(--muted); font-size:15.5px; max-width:800px; margin:0 0 18px; }
+    .privacy-pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; padding:4px 10px; border-radius:999px; background:#06281e; border:1px solid rgba(52,211,153,0.35); color:var(--emerald); margin-bottom:16px; max-width:100%; }
+    .tool-layout { display:grid; grid-template-columns:minmax(min(290px, 100%),380px) minmax(0,1fr); gap:18px; align-items:start; margin-top:10px; }
+    .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:16px; padding:18px; min-width:0; max-width:100%; }
+    .panel-sticky { position:sticky; top:16px; }
+    .field { margin-bottom:14px; min-width:0; }
+    .field label { display:block; font-size:13px; font-weight:700; color:#e2e8f0; margin-bottom:6px; }
+    .field-hint { font-size:12px; color:var(--muted); margin-top:5px; line-height:1.45; overflow-wrap:anywhere; }
+    input[type="text"], input[type="url"] { width:100%; max-width:100%; min-width:0; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:#030a18; color:#f8fafc; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; outline:none; }
+    input[type="text"]:focus, input[type="url"]:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(56,189,248,0.16); }
+    .presets { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:14px; }
+    .preset-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:999px; padding:5px 11px; font-size:12px; font-weight:700; cursor:pointer; font-family:inherit; }
+    .preset-btn:hover { border-color:var(--cyan); color:#fff; }
+    .checks { margin-top:16px; padding-top:14px; border-top:1px solid var(--border); }
+    .checks-title { font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); margin-bottom:9px; }
+    .check-list { list-style:none; margin:0; padding:0; display:grid; gap:7px; font-size:12.5px; }
+    .check-item { display:flex; align-items:flex-start; flex-wrap:nowrap; gap:8px; color:#cbd5e1; min-width:0; }
+    .check-item > span:last-child { min-width:0; overflow-wrap:anywhere; }
+    .check-badge { flex-shrink:0; font-family:ui-monospace,SFMono-Regular,monospace; font-size:11px; font-weight:700; padding:1px 6px; border-radius:6px; min-width:46px; text-align:center; white-space:nowrap; }
+    .badge-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.35); }
+    .badge-warn { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.4); }
+    .badge-fail { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.4); }
+    .outputs { display:grid; gap:15px; min-width:0; }
+    .out-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; min-width:0; max-width:100%; }
+    .out-card-accent { border-top:3px solid var(--cyan); }
+    .out-card-emerald { border-top:3px solid var(--emerald); }
+    .out-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
+    .out-meta { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; color:var(--muted); overflow-wrap:anywhere; }
+    .code-box { margin:0; max-width:100%; background:#030a18; border:1px solid var(--border); border-radius:10px; padding:12px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; line-height:1.5; color:#bae6fd; white-space:pre-wrap; word-break:break-all; }
+    .code-box.nowrap { white-space:pre; word-break:normal; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 13px; border-radius:9px; font-weight:700; font-size:12.5px; border:1px solid var(--border); color:#fff; background:var(--panel-alt); cursor:pointer; font-family:inherit; text-decoration:none; max-width:100%; }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-lg { padding:10px 16px; font-size:13.5px; border-radius:10px; }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-emerald { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-copied { background:#06281e; border-color:var(--emerald); color:var(--emerald); }
+    .pkce-grid { display:grid; gap:10px; margin-top:10px; }
+    .pkce-row { background:#030a18; border:1px solid var(--border); border-radius:10px; padding:10px 12px; min-width:0; }
+    .pkce-row-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; }
+    .pkce-label { font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; color:var(--cyan); overflow-wrap:anywhere; }
+    .pkce-val { font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; color:#f1f5f9; word-break:break-all; }
+    .pkce-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; }
+    .notice-bar { margin-top:10px; padding:9px 12px; border-radius:9px; font-size:12.5px; background:#2a1d06; border:1px solid rgba(245,158,11,0.45); color:#fde68a; display:none; overflow-wrap:anywhere; }
+    .notice-bar.visible { display:block; }
+    .booth-note { margin-top:18px; background:#081a30; border:1px solid rgba(56,189,248,0.3); border-left:4px solid var(--amber); border-radius:12px; padding:12px 15px; font-size:13px; color:#e2e8f0; overflow-wrap:anywhere; }
+    .cta-band { margin-top:26px; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px, 100%),1fr)); gap:14px; }
+    .cta-card { background:linear-gradient(160deg,#12203f 0%,#0b152a 100%); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; min-width:0; overflow-wrap:anywhere; }
+    .cta-card-featured { border-color:rgba(245,158,11,0.65); }
+    .cta-card p { color:var(--muted); font-size:13.5px; margin:6px 0 12px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .price { font-weight:800; color:#fff; font-size:20px; margin:2px 0 4px; }
+    .price span { color:var(--amber); font-size:12.5px; font-weight:600; display:block; }
+    .cta-btns { display:flex; flex-wrap:wrap; gap:8px; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:6px 12px; font-size:12.5px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    footer { margin-top:44px; padding-top:18px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:860px) {
+      .tool-layout { grid-template-columns:1fr; }
+      .panel-sticky { position:static; }
+    }
+    @media (max-width:600px) {
+      .wrap { padding:20px 14px 48px; }
+      .panel, .out-card, .cta-card { padding:14px; }
+      .btn-lg { width:100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
+      <nav aria-label="メインナビゲーション">
+        <a href="/jp/">JPハブ</a>
+        <a href="/jp/tools/">日本語ツール5種</a>
+        <a href="/jp/reports/mcp-2026-compliance-benchmark/">40社ベンチマーク</a>
+        <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground">実機Playground</a>
+        <a href="/tools/rfc9728-generator/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / <a href="/jp/tools/">日本語無料ツール</a> / RFC 9728 &amp; PKCE S256 生成</div>
+
+    <section>
+      <div class="kicker">対話型仕様ツール · RFC 9728 · OAuth 2.1 · WebCrypto PKCE S256</div>
+      <h1>RFC 9728 メタデータ ＆ PKCE <code>S256</code> 生成ツール</h1>
+      <p class="lead">
+        Streamable HTTP Remote MCPサーバー向けに、<code>/.well-known/oauth-protected-resource</code> JSON、HTTP <code class="nowrap-num">401</code> <code>WWW-Authenticate</code>ヘッダ、本物のWebCrypto SHA-256 PKCE <code>S256</code>ペア、<code>claude mcp add</code>コマンド、Cursor <code>.mcp.json</code>を即座に生成します。
+      </p>
+      <div class="privacy-pill">完全クライアントサイド · 外部送信ゼロ · WebCryptoローカル実行</div>
+    </section>
+
+    <main class="tool-layout">
+      <section class="panel panel-sticky" aria-label="サーバー設定入力">
+        <h2>サーバー設定</h2>
+        <div class="presets" aria-label="クイックプリセット">
+          <button type="button" class="preset-btn" data-preset="same-origin">同一オリジン</button>
+          <button type="button" class="preset-btn" data-preset="external-idp">外部IdP連携</button>
+          <button type="button" class="preset-btn" data-preset="stripe">Stripe SaaS</button>
+        </div>
+
+        <div class="field">
+          <label for="resource-url">リソースサーバーURL（<code>/mcp</code> エンドポイント）</label>
+          <input id="resource-url" type="url" value="https://api.example.com/mcp" autocomplete="off" spellcheck="false" />
+          <div class="field-hint">正規のStreamable HTTP URL（HTTPS・末尾スラッシュなし）。</div>
+          <div id="resource-notice" class="notice-bar" role="status"></div>
+        </div>
+
+        <div class="field">
+          <label for="issuer-url">認可サーバー Issuer URL</label>
+          <input id="issuer-url" type="url" value="https://api.example.com" autocomplete="off" spellcheck="false" />
+          <div class="field-hint"><code>/.well-known/oauth-authorization-server</code> を公開するOAuth 2.1 Issuer。</div>
+        </div>
+
+        <div class="field">
+          <label for="scopes-input">スコープ（カンマ区切り）</label>
+          <input id="scopes-input" type="text" value="mcp:read, mcp:tools" autocomplete="off" spellcheck="false" />
+          <div class="field-hint">例: <code>mcp:read, mcp:tools, billing:read</code></div>
+        </div>
+
+        <div class="field">
+          <label for="server-name">MCP サーバー名</label>
+          <input id="server-name" type="text" value="my-remote-mcp" autocomplete="off" spellcheck="false" />
+          <div class="field-hint">CLI / <code>.mcp.json</code>用スラッグ: <code id="slug-preview">my-remote-mcp</code></div>
+        </div>
+
+        <div class="checks">
+          <div class="checks-title">リアルタイム準拠チェック</div>
+          <ul id="compliance-list" class="check-list" aria-live="polite"></ul>
+        </div>
+      </section>
+
+      <section class="outputs" aria-label="生成結果">
+        <article class="out-card out-card-accent">
+          <div class="out-head">
+            <div>
+              <h3>1. RFC 9728 Protected Resource Metadata JSON</h3>
+              <div class="out-meta" id="metadata-path-label">GET /.well-known/oauth-protected-resource</div>
+            </div>
+            <button type="button" class="btn copy-btn" data-copy-target="out-rfc9728">JSONをコピー</button>
+          </div>
+          <pre id="out-rfc9728" class="code-box nowrap"></pre>
+        </article>
+
+        <article class="out-card">
+          <div class="out-head">
+            <div>
+              <h3>2. HTTP <code class="nowrap-num">401</code> <code>WWW-Authenticate</code> チャレンジ</h3>
+              <div class="out-meta">未認証 POST /mcp 時に返すレスポンス</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn copy-btn" data-copy-target="out-www-header">ヘッダをコピー</button>
+              <button type="button" class="btn copy-btn" data-copy-target="out-401-block">401全文をコピー</button>
+            </div>
+          </div>
+          <pre id="out-www-header" class="code-box" style="margin-bottom:10px;"></pre>
+          <pre id="out-401-block" class="code-box nowrap"></pre>
+        </article>
+
+        <article class="out-card out-card-emerald">
+          <div class="out-head">
+            <div>
+              <h3>3. WebCrypto SHA-256 PKCE <code>S256</code> 生成</h3>
+              <div class="out-meta" id="pkce-status">RFC 7636準拠 verifier ＋ 43文字 base64url challenge</div>
+            </div>
+            <button type="button" id="btn-gen-pkce" class="btn btn-emerald">新しいPKCEを生成</button>
+          </div>
+
+          <div class="pkce-grid">
+            <div class="pkce-row">
+              <div class="pkce-row-head">
+                <span class="pkce-label">code_verifier (<span id="verifier-len">0</span>文字 · CSPRNG)</span>
+                <button type="button" class="btn copy-btn" data-copy-target="pkce-verifier">コピー</button>
+              </div>
+              <div id="pkce-verifier" class="pkce-val">生成中...</div>
+            </div>
+
+            <div class="pkce-row">
+              <div class="pkce-row-head">
+                <span class="pkce-label">code_challenge (<span id="challenge-len">0</span>文字 · base64url SHA-256)</span>
+                <button type="button" class="btn copy-btn" data-copy-target="pkce-challenge">コピー</button>
+              </div>
+              <div id="pkce-challenge" class="pkce-val">生成中...</div>
+            </div>
+
+            <div class="pkce-row">
+              <div class="pkce-row-head">
+                <span class="pkce-label">認可URLクエリ（code_challenge_method=S256）</span>
+                <button type="button" class="btn copy-btn" data-copy-target="pkce-query">コピー</button>
+              </div>
+              <div id="pkce-query" class="pkce-val">生成中...</div>
+            </div>
+          </div>
+
+          <div class="pkce-actions">
+            <span id="pkce-verify-badge" class="check-badge badge-pass">WAIT</span>
+            <span id="pkce-verify-text" class="out-meta">WebCrypto SHA-256 検証待機中...</span>
+          </div>
+        </article>
+
+        <article class="out-card">
+          <div class="out-head">
+            <div>
+              <h3>4. Claude Code CLI 登録コマンド</h3>
+              <div class="out-meta">Streamable HTTPトランスポート</div>
+            </div>
+            <button type="button" class="btn copy-btn" data-copy-target="out-claude-cli">コマンドをコピー</button>
+          </div>
+          <pre id="out-claude-cli" class="code-box"></pre>
+        </article>
+
+        <article class="out-card">
+          <div class="out-head">
+            <div>
+              <h3>5. Cursor <code>.mcp.json</code> スニペット</h3>
+              <div class="out-meta">プロジェクト直下 または ~/.cursor/mcp.json に配置</div>
+            </div>
+            <button type="button" class="btn copy-btn" data-copy-target="out-cursor-json">.mcp.jsonをコピー</button>
+          </div>
+          <pre id="out-cursor-json" class="code-box nowrap"></pre>
+        </article>
+      </section>
+    </main>
+
+    <div class="booth-note">
+      <strong>日本円目安・BOOTH案内：</strong> GumroadはUSD決済（<code>MCP19</code>で$19・<code>BUNDLE45</code>で$45・48hスプリント$149）。国内チーム向けのBOOTH円建て展開（<strong>¥2,980〜¥14,800</strong>）の案内・見積相談にも対応しています。
+    </div>
+
+    <section class="cta-band" aria-label="次のステップ">
+      <div class="cta-card cta-card-featured">
+        <div>
+          <span class="tag tag-amber">PACK 06 · OAUTH 2.1 テンプレート集</span>
+          <h2>OAuth 2.1 定型コードをゼロから書かない</h2>
+          <div class="price">$19 <span>コード MCP19（通常 $29 / BOOTH目安 ¥2,980）</span></div>
+          <p>RFC 9728・<code class="nowrap-num">401</code>プローブ・PKCE <code>S256</code>・<code>dry_run</code>モック完備のNode.js 22＋Cloudflare Workerサーバー集。</p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06を入手 →</a>
+          <a class="btn btn-lg" href="https://github.com/yibai2175-ai/mcp-oauth21-starter">無料MIT版</a>
+        </div>
+      </div>
+
+      <div class="cta-card">
+        <div>
+          <span class="tag">伴走 · 48時間納品</span>
+          <h2>48h MCP移行代行スプリント</h2>
+          <div class="price">$149 <span>固定価格 · 7/7準拠検証済</span></div>
+          <p>既存のCustom GPT・Gemini Gem・OpenAPI 3.xを、RFC 9728準拠OAuth 2.1 Remote MCPサーバーへ48時間以内に移行納品します。</p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-lg btn-primary" href="https://yibai4.gumroad.com/l/tzjabr">48hスプリントを予約 →</a>
+          <a class="btn btn-lg" href="https://yibai4.gumroad.com/l/hrtmnw">Bundle ($45 w/ BUNDLE45)</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="cross-links">
+      <a class="pill-link" href="/jp/tools/">← 日本語ツール一覧へ</a>
+      <a class="pill-link" href="/jp/tools/mcp-cors-308-middleware-generator/">CORS / 308 ミドルウェア生成 →</a>
+      <a class="pill-link" href="/jp/tools/mcp-token-budget-calculator/">トークン予算計算機 →</a>
+      <a class="pill-link" href="/jp/tools/claude-cursor-mcp-config-builder/">Claude/Cursor設定ビルダー →</a>
+      <a class="pill-link" href="/jp/tools/si-units-latex-checker/">SI単位チェッカー →</a>
+    </div>
+
+    <div id="copy-live" class="sr-only" aria-live="polite"></div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span><a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/jp/tools/">日本語ツール5種</a> · <a href="/tools/rfc9728-generator/" hreflang="en" lang="en">English Version</a></span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const elResource = document.getElementById("resource-url");
+      const elIssuer = document.getElementById("issuer-url");
+      const elScopes = document.getElementById("scopes-input");
+      const elServerName = document.getElementById("server-name");
+      const elSlugPreview = document.getElementById("slug-preview");
+      const elResourceNotice = document.getElementById("resource-notice");
+      const elComplianceList = document.getElementById("compliance-list");
+      const elMetaPathLabel = document.getElementById("metadata-path-label");
+
+      const outRfc9728 = document.getElementById("out-rfc9728");
+      const outWwwHeader = document.getElementById("out-www-header");
+      const out401Block = document.getElementById("out-401-block");
+      const outClaudeCli = document.getElementById("out-claude-cli");
+      const outCursorJson = document.getElementById("out-cursor-json");
+
+      const elBtnGenPkce = document.getElementById("btn-gen-pkce");
+      const elPkceVerifier = document.getElementById("pkce-verifier");
+      const elPkceChallenge = document.getElementById("pkce-challenge");
+      const elPkceQuery = document.getElementById("pkce-query");
+      const elVerifierLen = document.getElementById("verifier-len");
+      const elChallengeLen = document.getElementById("challenge-len");
+      const elPkceVerifyBadge = document.getElementById("pkce-verify-badge");
+      const elPkceVerifyText = document.getElementById("pkce-verify-text");
+      const elCopyLive = document.getElementById("copy-live");
+
+      const PRESETS = {
+        "same-origin": { resource: "https://api.example.com/mcp", issuer: "https://api.example.com", scopes: "mcp:read, mcp:tools", name: "my-remote-mcp" },
+        "external-idp": { resource: "https://mcp.acme-ops.io/mcp", issuer: "https://auth.acme-ops.io", scopes: "openid, offline_access, mcp:read, mcp:tools", name: "acme-ops-mcp" },
+        "stripe": { resource: "https://stripe-mcp.yourcompany.dev/mcp", issuer: "https://stripe-mcp.yourcompany.dev", scopes: "mcp:read, billing:invoices, billing:customers", name: "stripe-billing-mcp" }
+      };
+
+      let lastChallengeValid = false;
+      let currentVerifier = "";
+      let currentChallenge = "";
+
+      function parseUrlSafe(raw) {
+        try {
+          const trimmed = (raw || "").trim();
+          if (!trimmed) return null;
+          return new URL(trimmed);
+        } catch (_err) {
+          return null;
+        }
+      }
+
+      function stripTrailingSlashes(urlStr) { return urlStr.replace(/\/+$/, ""); }
+
+      function slugifyServerName(raw) {
+        const cleaned = (raw || "").trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
+        return cleaned || "remote-mcp";
+      }
+
+      function parseScopes(raw) {
+        const seen = new Set();
+        const result = [];
+        const parts = (raw || "").split(",");
+        for (let i = 0; i < parts.length; i += 1) {
+          const s = parts[i].trim().replace(/\s+/g, " ");
+          if (s && !seen.has(s)) { seen.add(s); result.push(s); }
+        }
+        return result;
+      }
+
+      function addCheckItem(level, label, detail) {
+        const li = document.createElement("li");
+        li.className = "check-item";
+        const badge = document.createElement("span");
+        badge.className = "check-badge " + (level === "PASS" ? "badge-pass" : level === "WARN" ? "badge-warn" : "badge-fail");
+        badge.textContent = level;
+        const text = document.createElement("span");
+        text.textContent = label + " — " + detail;
+        li.appendChild(badge);
+        li.appendChild(text);
+        elComplianceList.appendChild(li);
+      }
+
+      function updatePkceQueryOnly(canonicalResource, scopes) {
+        if (!currentChallenge) return;
+        const parsedIss = parseUrlSafe(elIssuer.value.trim());
+        const issuerBase = parsedIss ? stripTrailingSlashes(parsedIss.origin + (parsedIss.pathname === "/" ? "" : parsedIss.pathname)) : "https://api.example.com";
+        const params = new URLSearchParams({
+          response_type: "code",
+          client_id: "YOUR_CLIENT_ID",
+          redirect_uri: "https://client.example.com/oauth/callback",
+          resource: canonicalResource || "https://api.example.com/mcp",
+          scope: scopes.length > 0 ? scopes.join(" ") : "mcp:read",
+          code_challenge: currentChallenge,
+          code_challenge_method: "S256"
+        });
+        elPkceQuery.textContent = issuerBase + "/authorize?" + params.toString();
+      }
+
+      function updateOutputs() {
+        const rawResource = elResource.value.trim();
+        const rawIssuer = elIssuer.value.trim();
+        const scopes = parseScopes(elScopes.value);
+        const slug = slugifyServerName(elServerName.value);
+        elSlugPreview.textContent = slug;
+
+        const parsedRes = parseUrlSafe(rawResource);
+        const parsedIss = parseUrlSafe(rawIssuer);
+
+        const hadTrailingSlash = Boolean(parsedRes && parsedRes.pathname.length > 1 && parsedRes.pathname.endsWith("/"));
+        const isRootSlashOnly = Boolean(parsedRes && parsedRes.pathname === "/");
+        const canonicalResource = parsedRes
+          ? (isRootSlashOnly ? parsedRes.origin : stripTrailingSlashes(parsedRes.origin + parsedRes.pathname))
+          : stripTrailingSlashes(rawResource || "https://api.example.com/mcp");
+
+        const metadataOrigin = parsedRes ? parsedRes.origin : "https://api.example.com";
+        const metadataUrl = metadataOrigin + "/.well-known/oauth-protected-resource";
+        const canonicalIssuer = parsedIss
+          ? stripTrailingSlashes(parsedIss.origin + (parsedIss.pathname === "/" ? "" : parsedIss.pathname))
+          : stripTrailingSlashes(rawIssuer || metadataOrigin);
+
+        const noticeMessages = [];
+        if (hadTrailingSlash) noticeMessages.push("末尾スラッシュを自動除去し、RFC 9728正規URIに統一しました: " + canonicalResource);
+        if (parsedRes && parsedRes.protocol !== "https:" && parsedRes.hostname !== "localhost" && parsedRes.hostname !== "127.0.0.1") {
+          noticeMessages.push("非HTTPSスキームが検出されました。本番Remote MCPでは https:// が必須です。");
+        }
+        if (noticeMessages.length > 0) {
+          elResourceNotice.textContent = noticeMessages.join(" ");
+          elResourceNotice.classList.add("visible");
+        } else {
+          elResourceNotice.textContent = "";
+          elResourceNotice.classList.remove("visible");
+        }
+
+        elMetaPathLabel.textContent = "GET " + metadataUrl;
+
+        const rfcDoc = {
+          resource: canonicalResource,
+          authorization_servers: [canonicalIssuer],
+          bearer_methods_supported: ["header"],
+          scopes_supported: scopes,
+          resource_documentation: "https://yibai2175-ai.github.io/jp/rfc-9728-oauth-mcp-guide/"
+        };
+        outRfc9728.textContent = JSON.stringify(rfcDoc, null, 2);
+
+        const headerLine = 'WWW-Authenticate: Bearer resource_metadata="' + metadataUrl + '"';
+        outWwwHeader.textContent = headerLine;
+
+        const errorPayload = { error: "invalid_token", error_description: "Missing Bearer token" };
+        if (scopes.length > 0) errorPayload.scope = scopes.join(" ");
+        out401Block.textContent = [
+          "HTTP/1.1 401 Unauthorized",
+          "Content-Type: application/json",
+          headerLine,
+          "",
+          JSON.stringify(errorPayload)
+        ].join("\n");
+
+        outClaudeCli.textContent = "claude mcp add --transport http " + slug + " " + canonicalResource;
+
+        const cursorObj = { mcpServers: {} };
+        cursorObj.mcpServers[slug] = { url: canonicalResource, type: "http" };
+        outCursorJson.textContent = JSON.stringify(cursorObj, null, 2);
+
+        updatePkceQueryOnly(canonicalResource, scopes);
+
+        while (elComplianceList.firstChild) elComplianceList.removeChild(elComplianceList.firstChild);
+
+        if (!parsedRes) addCheckItem("FAIL", "Resource URL", "有効な絶対URLを入力してください");
+        else if (parsedRes.protocol === "https:") addCheckItem("PASS", "TLS / HTTPS", "HTTPSオリジン確認済");
+        else if (parsedRes.hostname === "localhost" || parsedRes.hostname === "127.0.0.1") addCheckItem("WARN", "TLS / HTTPS", "開発用localhost HTTP（本番はHTTPS必須）");
+        else addCheckItem("FAIL", "TLS / HTTPS", "Remote MCPにはHTTPSが必要です");
+
+        if (hadTrailingSlash) addCheckItem("WARN", "正規URI", "末尾スラッシュを除去済: " + canonicalResource);
+        else if (parsedRes && parsedRes.pathname.endsWith("/mcp")) addCheckItem("PASS", "正規URI", "末尾スラッシュなしの /mcp パス");
+        else if (parsedRes) addCheckItem("WARN", "正規URI", "独自パス指定（トークンaud完全一致を確認）");
+
+        if (!parsedIss) addCheckItem("FAIL", "認可Issuer", "有効なIssuer URLを入力してください");
+        else if (parsedIss.protocol === "https:" || parsedIss.hostname === "localhost" || parsedIss.hostname === "127.0.0.1") addCheckItem("PASS", "認可Issuer", "有効 (" + canonicalIssuer + ")");
+        else addCheckItem("FAIL", "認可Issuer", "Issuer URLはHTTPS必須です");
+
+        if (scopes.length > 0) addCheckItem("PASS", "スコープ", scopes.length + " 個のスコープを公開");
+        else addCheckItem("WARN", "スコープ", "未指定（mcp:read等の明示推奨）");
+
+        if (lastChallengeValid) addCheckItem("PASS", "PKCE S256", "43文字 base64url SHA-256 準備完了");
+        else addCheckItem("WARN", "PKCE S256", "WebCrypto生成待機中");
+      }
+
+      function bytesToBase64Url(bytes) {
+        let binary = "";
+        for (let i = 0; i < bytes.length; i += 1) binary += String.fromCharCode(bytes[i]);
+        return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+
+      async function generatePkcePair() {
+        const b64urlRegex = /^[A-Za-z0-9\-_]{43}$/;
+        if (!window.crypto || !window.crypto.subtle || !window.crypto.getRandomValues) {
+          lastChallengeValid = false;
+          elPkceVerifier.textContent = "このブラウザ環境では Web Crypto API が利用できません。";
+          elPkceChallenge.textContent = "HTTPS または localhost で開いてください。";
+          elPkceVerifyBadge.className = "check-badge badge-fail";
+          elPkceVerifyBadge.textContent = "ERROR";
+          elPkceVerifyText.textContent = "SHA-256 PKCE生成には crypto.subtle が必要です。";
+          updateOutputs();
+          return;
+        }
+
+        const randomBytes = new Uint8Array(48);
+        window.crypto.getRandomValues(randomBytes);
+        currentVerifier = bytesToBase64Url(randomBytes);
+
+        const encoded = new TextEncoder().encode(currentVerifier);
+        const digestBuffer = await window.crypto.subtle.digest("SHA-256", encoded);
+        currentChallenge = bytesToBase64Url(new Uint8Array(digestBuffer));
+
+        elPkceVerifier.textContent = currentVerifier;
+        elPkceChallenge.textContent = currentChallenge;
+        elVerifierLen.textContent = String(currentVerifier.length);
+        elChallengeLen.textContent = String(currentChallenge.length);
+
+        const isValid = b64urlRegex.test(currentChallenge) && currentVerifier.length >= 43 && currentVerifier.length <= 128;
+        lastChallengeValid = isValid;
+        if (isValid) {
+          elPkceVerifyBadge.className = "check-badge badge-pass";
+          elPkceVerifyBadge.textContent = "S256 OK";
+          elPkceVerifyText.textContent = "WebCrypto SHA-256検証済: 43文字 base64url challenge が一致。";
+        } else {
+          elPkceVerifyBadge.className = "check-badge badge-fail";
+          elPkceVerifyBadge.textContent = "INVALID";
+          elPkceVerifyText.textContent = "RFC 7636形式チェックに失敗しました。";
+        }
+        updateOutputs();
+      }
+
+      async function copyText(text, btn) {
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try { await navigator.clipboard.writeText(text); copied = true; } catch (_e) { copied = false; }
+        }
+        if (!copied) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "readonly");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          try { copied = document.execCommand("copy"); } catch (_e) { copied = false; }
+          document.body.removeChild(ta);
+        }
+        const orig = btn.dataset.origLabel || btn.textContent;
+        btn.dataset.origLabel = orig;
+        btn.textContent = copied ? "コピー済!" : "コピー失敗";
+        if (copied) {
+          btn.classList.add("btn-copied");
+          elCopyLive.textContent = "クリップボードにコピーしました。";
+        }
+        window.setTimeout(function () {
+          btn.textContent = orig;
+          btn.classList.remove("btn-copied");
+        }, 1400);
+      }
+
+      document.querySelectorAll(".copy-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const targetId = btn.getAttribute("data-copy-target");
+          const target = targetId ? document.getElementById(targetId) : null;
+          if (!target) return;
+          copyText(target.textContent || "", btn);
+        });
+      });
+
+      document.querySelectorAll(".preset-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const key = btn.getAttribute("data-preset");
+          const preset = key ? PRESETS[key] : null;
+          if (!preset) return;
+          elResource.value = preset.resource;
+          elIssuer.value = preset.issuer;
+          elScopes.value = preset.scopes;
+          elServerName.value = preset.name;
+          updateOutputs();
+        });
+      });
+
+      [elResource, elIssuer, elScopes, elServerName].forEach(function (input) {
+        input.addEventListener("input", updateOutputs);
+      });
+      elBtnGenPkce.addEventListener("click", function () { generatePkcePair(); });
+
+      updateOutputs();
+      generatePkcePair();
+    })();
+  </script>
+</body>
+</html>

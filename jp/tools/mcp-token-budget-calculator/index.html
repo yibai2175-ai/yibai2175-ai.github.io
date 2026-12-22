@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>無料 MCP トークン予算・スキーマ肥大化計算機（8項目診断） | ActionBridge Labs</title>
+  <meta name="description" content="MCPのtools/listや.mcp.jsonをブラウザ上で即時解析。128k/200kコンテキストに対するスキーマ消費トークン量、ツール別棒グラフ、mcp-token-budget-guard準拠の8項目診断、削減余地%、JSON監査レポート出力に対応。外部送信ゼロ・ログイン不要。" />
+  <link rel="canonical" href="https://yibai2175-ai.github.io/jp/tools/mcp-token-budget-calculator/" />
+  <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/tools/mcp-token-budget-calculator/" />
+  <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/tools/mcp-token-budget-calculator/" />
+  <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/tools/mcp-token-budget-calculator/" />
+  <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="MCP トークン予算・スキーマ肥大化計算機（8項目診断・無料）" />
+  <meta property="og:description" content="tools/list JSONと.mcp.jsonをローカルで診断。ツール別トークン棒グラフ・128k/200k占有率・削減余地%・JSONレポート保存。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yibai2175-ai.github.io/jp/tools/mcp-token-budget-calculator/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MCP トークン予算・スキーマ肥大化計算機（無料・日本語版）" />
+  <meta name="twitter:description" content="外部送信ゼロでMCPスキーマ肥大化を8項目監査。削減余地%とJSONレポートを即出力。" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "MCP トークン予算・スキーマ肥大化計算機",
+    "url": "https://yibai2175-ai.github.io/jp/tools/mcp-token-budget-calculator/",
+    "inLanguage": "ja",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web Browser",
+    "browserRequirements": "Requires JavaScript",
+    "isAccessibleForFree": true,
+    "description": "MCP tools/listと.mcp.jsonのスキーマ消費トークンを128k/200kウィンドウ比で測定し、ツール別棒グラフ・8項目診断・削減余地%・JSON監査レポートをブラウザ完結で生成する無料ツール。",
+    "author": {
+      "@type": "Organization",
+      "name": "ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/",
+      "email": "yibai2175@gmail.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Yibai Studio × ActionBridge Labs",
+      "url": "https://yibai2175-ai.github.io/"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "バックエンドなしでMCPツールのトークン数をどうやって推定していますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "シリアライズされたtools/list JSONと.mcp.jsonに対して、英単語・camelCase/snake_case分割・数値・JSON記号密度を考慮した決定論的なBPE風推定器をブラウザ内で実行します。入力データが外部へ送信されることはありません。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "8項目診断は何をチェックしますか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "mcp-token-budget-guardと同様に、総スキーマ予算、ツール数の過多、説明文の冗長さ、パラメータ説明/examples肥大化、inputSchemaのネスト深度、過剰なenum配列、重複・類似ツール、厳格バウンディング（additionalProperties: false・limit）の8項目を監査します。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "CIで自動チェックするにはどうすればよいですか？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "MIT公開CLI mcp-token-budget-guard（github.com/yibai2175-ai/mcp-token-budget-guard）をPRチェックに組み込めるほか、軽量スキーマ設計済みのPack 06（wzhtph）も利用可能です。"
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#050814; --panel:#0b162c; --panel-alt:#081225; --border:#1e3357; --text:#f1f5f9; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399; --amber:#f59e0b; --violet:#a78bfa; --rose:#fb7185; }
+    * { box-sizing:border-box; }
+    html, body { max-width:100%; overflow-x:clip; }
+    body { margin:0; font-family:Inter,"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 18% 0%,#0c2044 0%,var(--bg) 52%); color:var(--text); line-height:1.62; min-height:100vh; }
+    a { color:var(--cyan); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.9em; color:#bae6fd; overflow-wrap:anywhere; }
+    .wrap { max-width:1180px; margin:0 auto; padding:32px 20px 68px; min-width:0; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:26px; border-bottom:1px solid var(--border); padding-bottom:14px; }
+    .brand { font-weight:800; font-size:17px; color:#fff; }
+    nav { display:flex; flex-wrap:wrap; gap:14px; font-size:14px; }
+    .breadcrumb { font-size:12.5px; color:var(--muted); margin-bottom:12px; overflow-wrap:anywhere; }
+    .kicker { font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.1em; color:var(--cyan); text-transform:uppercase; }
+    h1 { font-size:clamp(24px,4vw,38px); line-height:1.22; margin:8px 0 12px; max-width:880px; color:#fff; }
+    h2 { font-size:20px; margin:0 0 10px; color:#fff; }
+    h3 { font-size:15px; margin:0; color:#fff; }
+    .lead { color:var(--muted); font-size:15.5px; max-width:820px; margin:0 0 18px; }
+    .privacy-pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; padding:4px 10px; border-radius:999px; background:#06281e; border:1px solid rgba(52,211,153,0.35); color:var(--emerald); margin-bottom:16px; max-width:100%; }
+    .tool-layout { display:grid; grid-template-columns:minmax(min(290px, 100%),360px) minmax(0,1fr); gap:18px; align-items:start; margin-top:10px; }
+    .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:16px; padding:18px; min-width:0; max-width:100%; }
+    .panel-sticky { position:sticky; top:16px; }
+    .field { margin-bottom:13px; min-width:0; }
+    .field label { display:block; font-size:13px; font-weight:700; color:#e2e8f0; margin-bottom:6px; }
+    .field-hint { font-size:12px; color:var(--muted); margin-top:5px; line-height:1.45; overflow-wrap:anywhere; }
+    textarea { width:100%; max-width:100%; min-width:0; min-height:280px; padding:11px; border-radius:10px; border:1px solid var(--border); background:#030a18; color:#e2e8f0; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; line-height:1.48; outline:none; resize:vertical; }
+    textarea:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(56,189,248,0.16); }
+    .presets { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:13px; }
+    .preset-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:999px; padding:6px 11px; font-size:12px; font-weight:700; cursor:pointer; font-family:inherit; max-width:100%; }
+    .preset-btn:hover { border-color:var(--cyan); color:#fff; }
+    .preset-btn.active { background:#102546; border-color:var(--cyan); color:#fff; }
+    .control-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:13px; }
+    .seg-group { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .seg-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:8px; padding:7px 8px; font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; font-weight:700; cursor:pointer; }
+    .seg-btn.active { background:#102546; border-color:var(--cyan); color:#fff; }
+    select { width:100%; padding:7px 9px; border-radius:8px; border:1px solid var(--border); background:#030a18; color:#f1f5f9; font-family:inherit; font-size:12.5px; }
+    .input-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; }
+    .score-banner { display:grid; grid-template-columns:auto minmax(0,1fr); gap:16px; align-items:center; background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:14px; padding:16px; min-width:0; }
+    .score-banner.is-pass { border-top:3px solid var(--emerald); }
+    .score-banner.is-warn { border-top:3px solid var(--amber); }
+    .score-banner.is-fail { border-top:3px solid var(--rose); }
+    .score-ring { width:82px; height:82px; border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; border:2px solid var(--emerald); background:#06281e; flex-shrink:0; }
+    .score-ring.warn { border-color:var(--amber); background:#2a1d06; }
+    .score-ring.fail { border-color:var(--rose); background:#2e0f1c; }
+    .score-num { font-size:28px; font-weight:800; line-height:1; color:#fff; font-family:ui-monospace,SFMono-Regular,monospace; }
+    .score-denom { font-size:11px; color:var(--muted); font-family:ui-monospace,SFMono-Regular,monospace; margin-top:2px; }
+    .verdict-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:6px; }
+    .verdict-badge { font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; font-weight:800; padding:3px 10px; border-radius:999px; white-space:nowrap; }
+    .verdict-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.45); }
+    .verdict-warn { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.45); }
+    .verdict-fail { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.5); }
+    .kpi-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+    .kpi-card { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:12px; min-width:0; }
+    .kpi-label { font-size:11px; color:var(--muted); font-weight:700; }
+    .kpi-val { font-size:19px; font-weight:800; font-family:ui-monospace,SFMono-Regular,monospace; color:#fff; margin-top:3px; line-height:1.2; }
+    .kpi-val.emerald { color:var(--emerald); }
+    .kpi-val.amber { color:var(--amber); }
+    .kpi-val.rose { color:var(--rose); }
+    .kpi-sub { font-size:11px; color:var(--muted); margin-top:3px; overflow-wrap:anywhere; }
+    .gauge-wrap { margin-top:10px; }
+    .gauge-label { display:flex; justify-content:space-between; font-size:11.5px; color:#cbd5e1; margin-bottom:5px; gap:8px; flex-wrap:wrap; }
+    .gauge-track { width:100%; height:13px; border-radius:999px; background:#030a18; border:1px solid var(--border); overflow:hidden; display:flex; }
+    .gauge-seg { height:100%; transition:width 0.25s ease; }
+    .seg-desc { background:var(--cyan); }
+    .seg-schema { background:var(--violet); }
+    .seg-meta { background:var(--amber); }
+    .gauge-legend { display:flex; flex-wrap:wrap; gap:10px; margin-top:7px; font-size:11.5px; color:var(--muted); }
+    .dot { display:inline-block; width:8px; height:8px; border-radius:999px; margin-right:5px; vertical-align:middle; }
+    .outputs { display:grid; gap:15px; min-width:0; }
+    .out-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; min-width:0; max-width:100%; }
+    .out-card-accent { border-top:3px solid var(--cyan); }
+    .out-card-emerald { border-top:3px solid var(--emerald); }
+    .out-card-violet { border-top:3px solid var(--violet); }
+    .out-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
+    .out-meta { font-size:11.5px; color:var(--muted); overflow-wrap:anywhere; }
+    .chart-list { display:grid; gap:9px; max-height:420px; overflow-y:auto; padding-right:2px; }
+    .bar-row { display:grid; grid-template-columns:minmax(120px,210px) 1fr auto; gap:10px; align-items:center; font-size:12px; min-width:0; }
+    .bar-name { font-family:ui-monospace,SFMono-Regular,monospace; color:#e2e8f0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+    .bar-track { position:relative; height:17px; border-radius:6px; background:#030a18; border:1px solid var(--border); overflow:hidden; min-width:0; }
+    .bar-fill { position:absolute; top:0; left:0; bottom:0; border-radius:5px 0 0 5px; }
+    .bar-opt { position:absolute; top:0; left:0; bottom:0; border-right:2px solid #fff; background:rgba(52,211,153,0.28); pointer-events:none; }
+    .bar-tok { font-family:ui-monospace,SFMono-Regular,monospace; font-size:11.5px; color:#cbd5e1; white-space:nowrap; text-align:right; }
+    .chart-key { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px; font-size:11.5px; color:var(--muted); }
+    .table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:10px; background:#030a18; max-width:100%; -webkit-overflow-scrolling:touch; }
+    table { width:100%; border-collapse:collapse; font-size:12.5px; min-width:600px; table-layout:fixed; }
+    th, td { text-align:left; padding:9px 10px; border-bottom:1px solid rgba(30,51,87,0.75); vertical-align:top; overflow-wrap:anywhere; }
+    th { font-size:11px; color:var(--muted); background:#081225; }
+    tr:last-child td { border-bottom:0; }
+    .check-id { font-family:ui-monospace,SFMono-Regular,monospace; font-size:10.5px; color:#93c5fd; font-weight:700; display:block; }
+    .check-name { font-weight:700; color:#f1f5f9; display:block; margin-top:2px; }
+    .check-detail { color:#cbd5e1; line-height:1.45; }
+    .check-fix { color:#94a3b8; line-height:1.45; }
+    .check-badge { display:inline-block; font-family:ui-monospace,SFMono-Regular,monospace; font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:6px; white-space:nowrap; }
+    .badge-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.35); }
+    .badge-high { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.45); }
+    .badge-medium { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.45); }
+    .badge-low { background:#0d223f; color:var(--cyan); border:1px solid rgba(56,189,248,0.4); }
+    .savings-list { list-style:none; margin:0 0 12px; padding:0; display:grid; gap:6px; font-size:12.5px; color:#cbd5e1; }
+    .savings-list li { padding:7px 10px; background:#030a18; border:1px solid var(--border); border-radius:8px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .savings-list li span:last-child { font-family:ui-monospace,SFMono-Regular,monospace; color:var(--emerald); font-weight:700; white-space:nowrap; }
+    .code-box { margin:0; max-width:100%; background:#030a18; border:1px solid var(--border); border-radius:10px; padding:12px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; line-height:1.48; color:#bae6fd; white-space:pre-wrap; word-break:break-word; max-height:320px; overflow-y:auto; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 13px; border-radius:9px; font-weight:700; font-size:12.5px; border:1px solid var(--border); color:#fff; background:var(--panel-alt); cursor:pointer; font-family:inherit; text-decoration:none; max-width:100%; }
+    .btn:hover { text-decoration:none; border-color:var(--cyan); }
+    .btn-lg { padding:10px 16px; font-size:13.5px; border-radius:10px; }
+    .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
+    .btn-emerald { background:var(--emerald); color:#050814; border-color:var(--emerald); }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-copied { background:#06281e; border-color:var(--emerald); color:var(--emerald); }
+    .notice-bar { margin-top:10px; padding:9px 12px; border-radius:9px; font-size:12.5px; background:#2e0f1c; border:1px solid rgba(251,113,133,0.45); color:#fecdd3; display:none; overflow-wrap:anywhere; }
+    .notice-bar.visible { display:block; }
+    .cta-band { margin-top:32px; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px, 100%),1fr)); gap:14px; }
+    .cta-card { background:linear-gradient(160deg,#12203f 0%,#0b152a 100%); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; min-width:0; overflow-wrap:anywhere; }
+    .cta-card-featured { border-color:rgba(245,158,11,0.65); }
+    .cta-card p { color:var(--muted); font-size:13.5px; margin:6px 0 12px; }
+    .tag { display:inline-block; font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; padding:3px 8px; border-radius:999px; background:#102546; color:var(--cyan); margin-bottom:8px; }
+    .tag-amber { background:#2a1d06; color:var(--amber); }
+    .tag-emerald { background:#06281e; color:var(--emerald); }
+    .price { font-weight:800; color:#fff; font-size:20px; margin:2px 0 4px; }
+    .price span { color:var(--amber); font-size:12.5px; font-weight:600; display:block; }
+    .booth-note { margin-top:18px; background:#081a30; border:1px solid rgba(56,189,248,0.3); border-left:4px solid var(--amber); border-radius:12px; padding:12px 15px; font-size:13px; color:#e2e8f0; overflow-wrap:anywhere; }
+    .cross-links { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+    .pill-link { background:var(--panel-alt); border:1px solid var(--border); border-radius:999px; padding:6px 12px; font-size:12.5px; color:#e2e8f0; }
+    .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
+    .faq-section { margin-top:28px; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px; }
+    .faq-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px, 100%),1fr)); gap:12px; margin-top:12px; }
+    .faq-item { background:#030a18; border:1px solid var(--border); border-radius:12px; padding:13px 15px; min-width:0; }
+    .faq-item h3 { font-size:14px; color:#f8fafc; margin:0 0 6px; }
+    .faq-item p { font-size:13px; color:var(--muted); margin:0; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    footer { margin-top:44px; padding-top:18px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:960px) {
+      .tool-layout { grid-template-columns:1fr; }
+      .panel-sticky { position:static; }
+      .kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @media (max-width:600px) {
+      .wrap { padding:20px 14px 48px; }
+      .panel, .out-card, .cta-card, .score-banner, .faq-section { padding:14px; }
+      .score-banner { grid-template-columns:1fr; gap:12px; }
+      .score-ring { width:100%; height:58px; flex-direction:row; gap:8px; }
+      .bar-row { grid-template-columns:minmax(0,1fr) auto; }
+      .bar-track { grid-column:1 / -1; }
+      .control-row { grid-template-columns:1fr; }
+      .btn-lg { width:100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
+      <nav aria-label="メインナビゲーション">
+        <a href="/jp/">JPハブ</a>
+        <a href="/jp/tools/">日本語ツール5種</a>
+        <a href="/jp/reports/mcp-2026-compliance-benchmark/">40社ベンチマーク</a>
+        <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground">実機Playground</a>
+        <a href="/tools/mcp-token-budget-calculator/" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <div class="breadcrumb"><a href="/jp/">JPハブ</a> / <a href="/jp/tools/">日本語無料ツール</a> / MCP トークン予算計算機</div>
+
+    <section>
+      <div class="kicker">コンテキスト最適化 · 8項目診断 · tools/list &amp; .mcp.json</div>
+      <h1>MCP トークン予算・スキーマ肥大化計算機</h1>
+      <p class="lead">
+        MCPの<code>tools/list</code>や<code>.mcp.json</code>を貼り付けるだけで、<code>128k</code> / <code>200k</code>コンテキストに対するスキーマ消費トークン量・ツール別棒グラフ・<code>mcp-token-budget-guard</code>準拠の8項目診断・推定削減%を即座に可視化し、JSONレポートを書き出せます。
+      </p>
+      <div class="privacy-pill">完全クライアントサイド実行 · 外部送信ゼロ · ログイン不要</div>
+    </section>
+
+    <main class="tool-layout">
+      <section class="panel panel-sticky" aria-label="トークン予算入力">
+        <h2>JSON入力・ウィンドウ設定</h2>
+        <div class="presets" role="group" aria-label="サンプルプリセット">
+          <button type="button" class="preset-btn active" data-preset="clean-pack06">軽量 Pack 06</button>
+          <button type="button" class="preset-btn" data-preset="bloated-enterprise">肥大化エンタープライズ</button>
+          <button type="button" class="preset-btn" data-preset="multi-server-overload">複数サーバー過負荷</button>
+        </div>
+
+        <div class="control-row">
+          <div class="field" style="margin-bottom:0;">
+            <label id="ctx-label">コンテキスト上限</label>
+            <div class="seg-group" role="group" aria-labelledby="ctx-label">
+              <button type="button" class="seg-btn" data-ctx="128000">128k</button>
+              <button type="button" class="seg-btn active" data-ctx="200000">200k</button>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="turns-select">ターン数 / セッション</label>
+            <select id="turns-select">
+              <option value="1">1 ターン</option>
+              <option value="10">10 ターン</option>
+              <option value="25" selected>25 ターン</option>
+              <option value="50">50 ターン</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="json-input"><code>tools/list</code> JSON または <code>.mcp.json</code></label>
+          <textarea id="json-input" spellcheck="false" autocomplete="off" aria-label="MCP JSON入力欄"></textarea>
+          <div class="field-hint"><code>{ "tools": [...] }</code>・<code>{ "mcpServers": {...} }</code>・JSON-RPC <code>result.tools</code>・複合形式に対応しています。</div>
+          <div id="parse-error" class="notice-bar" role="alert"></div>
+        </div>
+
+        <div class="input-actions">
+          <button type="button" id="btn-analyze" class="btn btn-primary">予算を解析</button>
+          <button type="button" id="btn-format" class="btn">JSON整形</button>
+          <button type="button" id="btn-clear" class="btn">クリア</button>
+        </div>
+      </section>
+
+      <section class="outputs" aria-label="解析結果">
+        <div id="score-banner" class="score-banner is-pass" aria-live="polite">
+          <div id="score-ring" class="score-ring">
+            <span id="score-num" class="score-num">100</span>
+            <span class="score-denom">/100</span>
+          </div>
+          <div>
+            <div class="verdict-row">
+              <span id="verdict-badge" class="verdict-badge verdict-pass">PASS</span>
+              <span id="verdict-summary" style="font-size:14px;font-weight:700;color:#fff;">8/8 項目合格</span>
+            </div>
+            <div id="scan-stats" class="out-meta">0 ツール · 0 サーバー · 200,000 トークン上限</div>
+            <div class="gauge-wrap">
+              <div class="gauge-label">
+                <span id="gauge-left">スキーマ消費: 0 トークン (0.00%)</span>
+                <span id="gauge-right">残り: 200,000 トークン</span>
+              </div>
+              <div class="gauge-track" aria-label="トークン配分バー">
+                <div id="seg-desc" class="gauge-seg seg-desc" style="width:0%"></div>
+                <div id="seg-schema" class="gauge-seg seg-schema" style="width:0%"></div>
+                <div id="seg-meta" class="gauge-seg seg-meta" style="width:0%"></div>
+              </div>
+              <div class="gauge-legend">
+                <span><i class="dot" style="background:var(--cyan);"></i>説明文: <strong id="leg-desc">0</strong></span>
+                <span><i class="dot" style="background:var(--violet);"></i>inputSchema: <strong id="leg-schema">0</strong></span>
+                <span><i class="dot" style="background:var(--amber);"></i>サーバー/メタ: <strong id="leg-meta">0</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">スキーマ合計</div>
+            <div id="kpi-total" class="kpi-val">0</div>
+            <div id="kpi-session" class="kpi-sub">0 / 25ターン</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">枠占有率</div>
+            <div id="kpi-pct" class="kpi-val emerald">0.00%</div>
+            <div id="kpi-ctx-sub" class="kpi-sub">200k 基準</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">推定削減余地</div>
+            <div id="kpi-savings" class="kpi-val emerald">0%</div>
+            <div id="kpi-savings-tok" class="kpi-sub">0 トークン削減可</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">1,000回コスト目安</div>
+            <div id="kpi-cost" class="kpi-val">$0.00</div>
+            <div class="kpi-sub">$3/1M 入力換算</div>
+          </div>
+        </div>
+
+        <article class="out-card out-card-violet">
+          <div class="out-head">
+            <div>
+              <h3>1. ツール別トークン棒グラフ</h3>
+              <div class="out-meta" id="chart-meta">重い順にソート表示</div>
+            </div>
+          </div>
+          <div class="chart-key">
+            <span><i class="dot" style="background:var(--emerald);"></i>軽量 (&le; 180)</span>
+            <span><i class="dot" style="background:var(--amber);"></i>中量 (181–380)</span>
+            <span><i class="dot" style="background:var(--rose);"></i>肥大 (&gt; 380)</span>
+            <span><i class="dot" style="background:#fff;"></i>白線 = 最適化後目安</span>
+          </div>
+          <div id="bar-chart" class="chart-list" role="img" aria-label="ツール別トークン消費棒グラフ"></div>
+        </article>
+
+        <article class="out-card out-card-accent">
+          <div class="out-head">
+            <div>
+              <h3>2. 8項目診断テーブル（<code>mcp-token-budget-guard</code> 準拠）</h3>
+              <div class="out-meta">PASS条件: スコア 85以上 かつ high 違反ゼロ</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:24%;">項目</th>
+                  <th style="width:12%;">判定</th>
+                  <th style="width:37%;">検出結果</th>
+                  <th style="width:27%;">改善策</th>
+                </tr>
+              </thead>
+              <tbody id="checks-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="out-card out-card-emerald">
+          <div class="out-head">
+            <div>
+              <h3>3. 削減内訳 ＆ JSON監査レポート</h3>
+              <div class="out-meta" id="report-meta">出力準備完了</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="btn-copy-report" class="btn">JSONをコピー</button>
+              <button type="button" id="btn-download-report" class="btn btn-emerald">.json保存</button>
+            </div>
+          </div>
+          <ul id="savings-list" class="savings-list"></ul>
+          <pre id="report-output" class="code-box"></pre>
+        </article>
+      </section>
+    </main>
+
+    <div class="booth-note">
+      <strong>日本国内向け・決済目安（Gumroad / BOOTH）：</strong> GumroadはUSD決済です（<code>MCP19</code>で$19・<code>BUNDLE45</code>で$45・<code>CALC14</code>で$14）。日本語ドキュメント・国内円建て案内（BOOTH掲載予定価格帯：<strong>¥2,980〜¥14,800</strong>）にも順次対応しています。
+    </div>
+
+    <section class="cta-band" aria-label="次のステップ">
+      <div class="cta-card">
+        <div>
+          <span class="tag tag-emerald">無料 OSS · MIT</span>
+          <h2><code>mcp-token-budget-guard</code> をCIに導入</h2>
+          <div class="price">¥0 <span>GitHub · 依存ゼロ</span></div>
+          <p>PRごとにスキーマ肥大化・冗長説明・過剰なenum・ツール数過多を自動検出してトークン浪費を防止します。</p>
+        </div>
+        <a class="btn btn-lg btn-emerald" href="https://github.com/yibai2175-ai/mcp-token-budget-guard">GitHubを見る →</a>
+      </div>
+
+      <div class="cta-card cta-card-featured">
+        <div>
+          <span class="tag tag-amber">PACK 06 · 軽量OAuth 2.1設計</span>
+          <h2>本番MCP OAuth 2.1 テンプレート集</h2>
+          <div class="price">$19 <span>コード MCP19（通常 $29 / BOOTH目安 ¥2,980）</span></div>
+          <p>軽量スキーマ・RFC 9728・PKCE <code>S256</code>・<code>dry_run: true</code>標準装備のNode.js 22＋Cloudflare Workerサーバー集。</p>
+        </div>
+        <a class="btn btn-lg btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06を入手 →</a>
+      </div>
+
+      <div class="cta-card">
+        <div>
+          <span class="tag">ALL-ACCESS BUNDLE</span>
+          <h2>全パック一括バンドル</h2>
+          <div class="price">$45 <span>コード BUNDLE45（通常 $59 / BOOTH目安 ¥6,800）</span></div>
+          <p>Pack 06・Pack 02・Pack 04ほかSTEM＆MCPの全キットを一括収録。最安で全ツールが揃います。</p>
+        </div>
+        <a class="btn btn-lg btn-primary" href="https://yibai4.gumroad.com/l/hrtmnw">Bundleを入手 →</a>
+      </div>
+
+      <div class="cta-card">
+        <div>
+          <span class="tag">伴走 · 48時間納品</span>
+          <h2>48h MCP移行代行スプリント</h2>
+          <div class="price">$149 <span>固定価格 · 予算最適化済</span></div>
+          <p>既存API / Custom GPTを、OAuth 2.1準拠・トークン最適化済みのRemote MCPサーバーへ48時間以内に移行納品。</p>
+        </div>
+        <a class="btn btn-lg" href="https://yibai4.gumroad.com/l/tzjabr">48hスプリントを予約 →</a>
+      </div>
+    </section>
+
+    <div class="cross-links">
+      <a class="pill-link" href="/jp/tools/">← 日本語ツール一覧へ</a>
+      <a class="pill-link" href="/jp/tools/mcp-cors-308-middleware-generator/">CORS / 308 ミドルウェア生成 →</a>
+      <a class="pill-link" href="/jp/tools/rfc9728-generator/">RFC 9728 / PKCE S256 生成 →</a>
+      <a class="pill-link" href="/jp/tools/claude-cursor-mcp-config-builder/">Claude/Cursor設定ビルダー →</a>
+      <a class="pill-link" href="/jp/tools/si-units-latex-checker/">SI単位チェッカー →</a>
+    </div>
+
+    <section class="faq-section" aria-label="よくある質問">
+      <h2>よくある質問（FAQ）</h2>
+      <div class="faq-grid">
+        <div class="faq-item">
+          <h3>バックエンドなしでトークン数をどう計算していますか？</h3>
+          <p>英単語・camelCase/snake_case・数値・JSON記号密度を組み合わせた決定論的なBPE風推定器をブラウザ内で実行します。データは一切送信されません。</p>
+        </div>
+        <div class="faq-item">
+          <h3>なぜターン数の乗算が重要なのですか？</h3>
+          <p>MCPのツール定義はキャッシュされない限り毎ターン再送信されます。10,000トークンのスキーマは25ターンで250,000入力トークンを消費します。</p>
+        </div>
+        <div class="faq-item">
+          <h3>本番MCPサーバーの推奨目標値は？</h3>
+          <p>1サーバーあたり5〜15ツール・説明文240文字以下・ネスト深度3以下・<code>additionalProperties: false</code>・総量3,000〜4,000トークン以下が目安です。</p>
+        </div>
+        <div class="faq-item">
+          <h3>国内向けの円決済やBOOTH対応は？</h3>
+          <p>現在の即時決済はGumroad（USD）ですが、国内チーム向けにBOOTH円建て展開（¥2,980〜¥14,800相当）の案内・見積相談（メール）にも対応しています。</p>
+        </div>
+      </div>
+    </section>
+
+    <div id="copy-live" class="sr-only" aria-live="polite"></div>
+
+    <footer>
+      <span>© 2026 Yibai Studio × ActionBridge Labs</span>
+      <span><a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/jp/tools/">日本語ツール5種</a> · <a href="/tools/mcp-token-budget-calculator/" hreflang="en" lang="en">English Version</a></span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const elInput = document.getElementById("json-input");
+      const elParseError = document.getElementById("parse-error");
+      const elTurns = document.getElementById("turns-select");
+      const elScoreBanner = document.getElementById("score-banner");
+      const elScoreRing = document.getElementById("score-ring");
+      const elScoreNum = document.getElementById("score-num");
+      const elVerdictBadge = document.getElementById("verdict-badge");
+      const elVerdictSummary = document.getElementById("verdict-summary");
+      const elScanStats = document.getElementById("scan-stats");
+      const elGaugeLeft = document.getElementById("gauge-left");
+      const elGaugeRight = document.getElementById("gauge-right");
+      const elSegDesc = document.getElementById("seg-desc");
+      const elSegSchema = document.getElementById("seg-schema");
+      const elSegMeta = document.getElementById("seg-meta");
+      const elLegDesc = document.getElementById("leg-desc");
+      const elLegSchema = document.getElementById("leg-schema");
+      const elLegMeta = document.getElementById("leg-meta");
+      const elKpiTotal = document.getElementById("kpi-total");
+      const elKpiSession = document.getElementById("kpi-session");
+      const elKpiPct = document.getElementById("kpi-pct");
+      const elKpiCtxSub = document.getElementById("kpi-ctx-sub");
+      const elKpiSavings = document.getElementById("kpi-savings");
+      const elKpiSavingsTok = document.getElementById("kpi-savings-tok");
+      const elKpiCost = document.getElementById("kpi-cost");
+      const elChartMeta = document.getElementById("chart-meta");
+      const elBarChart = document.getElementById("bar-chart");
+      const elTbody = document.getElementById("checks-tbody");
+      const elReportMeta = document.getElementById("report-meta");
+      const elSavingsList = document.getElementById("savings-list");
+      const elReportOutput = document.getElementById("report-output");
+      const elCopyLive = document.getElementById("copy-live");
+      const btnAnalyze = document.getElementById("btn-analyze");
+      const btnFormat = document.getElementById("btn-format");
+      const btnClear = document.getElementById("btn-clear");
+      const btnCopyReport = document.getElementById("btn-copy-report");
+      const btnDownloadReport = document.getElementById("btn-download-report");
+
+      let contextWindow = 200000;
+      let lastReportText = "";
+      let activePresetName = "clean-pack06";
+
+      function buildBloatedEnterprise() {
+        const statuses = [
+          "new", "triage", "awaiting_customer", "awaiting_vendor", "in_review", "escalated_l1",
+          "escalated_l2", "escalated_exec", "blocked_legal", "blocked_security", "pending_qa",
+          "pending_deploy", "scheduled_window", "monitoring", "reopened", "resolved_temp",
+          "resolved_verified", "closed_won", "closed_lost", "closed_duplicate", "archived"
+        ];
+        return {
+          mcpServers: {
+            "enterprise-suite-crm": {
+              type: "http",
+              url: "https://crm-gateway.example.invalid/mcp",
+              description: "Comprehensive unified enterprise CRM, ERP, billing reconciliation, SLA escalation, customer health scoring, and revenue analytics MCP gateway supporting legacy v1/v2 webhooks and multi-region synchronization across North America, EMEA, and APAC.",
+              oauth: {
+                authorization_server: "https://sso.example.invalid",
+                code_challenge_method: "S256",
+                scopes: ["crm:read", "crm:write", "billing:read", "analytics:export", "admin:audit"]
+              }
+            }
+          },
+          tools: [
+            {
+              name: "search_enterprise_accounts_and_contacts",
+              description: "Perform a comprehensive fuzzy and exact search across every enterprise customer account, subsidiary, regional billing entity, executive sponsor contact, renewal opportunity, and historical support escalation stored inside the corporate CRM data lake. Use this tool whenever the user asks about customers, prospects, leads, churn risk, invoices, ARR, MRR, contract expiration dates, or account managers. Always prefer returning maximum detail first so downstream reasoning agents do not have to issue follow-up queries unless pagination explicitly indicates additional pages remain in the cluster.",
+              inputSchema: {
+                type: "object",
+                properties: {
+                  query: {
+                    type: "string",
+                    description: "Free-text search phrase matching company legal name, DBA alias, CRM external ID, primary domain, billing email, or account owner surname. Supports quoted phrases and boolean AND/OR syntax.",
+                    examples: ["Acme Corp", "domain:example.com AND tier:enterprise", "ARR>500000"]
+                  },
+                  status_filter: {
+                    type: "string",
+                    enum: statuses,
+                    description: "Filter records strictly by lifecycle workflow status code from the canonical enterprise taxonomy table maintained by Revenue Operations."
+                  },
+                  nested_filters: {
+                    type: "object",
+                    description: "Optional deeply nested boolean filter AST forwarded directly to the enterprise query planner.",
+                    properties: {
+                      region: {
+                        type: "object",
+                        properties: {
+                          geo: {
+                            type: "object",
+                            properties: {
+                              country_iso: { type: "string", description: "Two-letter ISO-3166 country code for legal headquarters matching." },
+                              territory_rules: {
+                                type: "object",
+                                properties: {
+                                  override_pod: { type: "string", description: "Sales pod override identifier." },
+                                  include_inactive: { type: "boolean", description: "Include archived pod mappings." }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  include_full_history: {
+                    type: "boolean",
+                    description: "When true, attaches every email thread, call transcript summary, invoice PDF URL, and audit event created since contract inception."
+                  }
+                },
+                required: ["query"]
+              }
+            },
+            {
+              name: "list_enterprise_accounts_summary",
+              description: "Perform a comprehensive fuzzy and exact search across every enterprise customer account, subsidiary, regional billing entity, executive sponsor contact, renewal opportunity, and historical support escalation stored inside the corporate CRM data lake. Use this tool whenever the user asks about customers, prospects, leads, churn risk, invoices, ARR, or account managers.",
+              inputSchema: {
+                type: "object",
+                properties: {
+                  query: {
+                    type: "string",
+                    description: "Free-text search phrase matching company legal name, DBA alias, CRM external ID, primary domain, billing email, or account owner surname.",
+                    examples: ["Contoso", "tier:strategic", "owner:ops"]
+                  },
+                  region_code: {
+                    type: "string",
+                    description: "Optional geographic sales territory identifier used to narrow the account listing response payload."
+                  }
+                }
+              }
+            },
+            {
+              name: "export_quarterly_revenue_report",
+              description: "Generate and export an executive quarterly revenue reconciliation report combining booked ARR, expansion pipeline, contraction churn, recognized GAAP revenue, deferred balances, regional tax adjustments, and FX conversion snapshots. Returns markdown commentary plus optional raw ledger line items for downstream finance spreadsheet pipelines and board deck automation workflows.",
+              inputSchema: {
+                type: "object",
+                properties: {
+                  fiscal_quarter: {
+                    type: "string",
+                    description: "Target fiscal quarter identifier using YYYY-Q# format such as 2026-Q4 or 2027-Q1 according to the corporate accounting calendar.",
+                    examples: ["2026-Q1", "2026-Q2", "2026-Q3", "2026-Q4"]
+                  },
+                  currency: {
+                    type: "string",
+                    enum: ["USD", "EUR", "GBP", "JPY", "CAD", "AUD", "CHF", "SGD", "SEK", "NOK", "DKK", "NZD", "MXN", "BRL", "INR", "KRW"],
+                    description: "Reporting currency code for FX spot and quarter-average conversion tables."
+                  },
+                  format_options: {
+                    type: "object",
+                    properties: {
+                      spreadsheet: {
+                        type: "object",
+                        properties: {
+                          sheets: {
+                            type: "object",
+                            properties: {
+                              include_pivot: { type: "boolean", description: "Emit pre-computed regional pivot tables." },
+                              include_formulas: { type: "boolean", description: "Preserve SUMIFS formulas for Excel." }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                required: ["fiscal_quarter"]
+              }
+            },
+            {
+              name: "update_customer_escalation_ticket",
+              description: "Update status, assignee, priority SLA clock, executive visibility flags, and internal remediation playbook notes on any active customer escalation ticket. This endpoint integrates with billing credits, pager rotation webhooks, and Slack war-room notifications so make sure all justification fields are populated accurately before invoking.",
+              inputSchema: {
+                type: "object",
+                properties: {
+                  ticket_id: { type: "string", description: "Canonical escalation ticket ID prefixed with ESC- and followed by eight numeric digits." },
+                  status: { type: "string", enum: statuses, description: "Next workflow state code matching the corporate escalation state machine transition matrix." },
+                  justification_note: {
+                    type: "string",
+                    description: "Detailed human-readable explanation required by SOC 2 change management policy for every priority change.",
+                    examples: ["Customer SLA breach risk escalated by VP Support", "Resolved after hotfix 4.18.2 verification"]
+                  },
+                  dry_run: { type: "boolean", default: true, description: "Preview change without mutating ticket." }
+                },
+                required: ["ticket_id", "status"]
+              }
+            }
+          ]
+        };
+      }
+
+      function buildMultiServerOverload() {
+        const services = [
+          { srv: "github-ops", items: ["list_repos", "search_issues", "list_prs", "get_diff", "create_comment"] },
+          { srv: "slack-ops", items: ["list_channels", "search_messages", "fetch_thread", "post_update", "list_users"] },
+          { srv: "jira-cloud", items: ["search_tickets", "list_sprints", "get_ticket", "update_ticket", "add_comment"] },
+          { srv: "salesforce-crm", items: ["list_accounts", "search_opps", "get_contact", "log_activity", "list_leads"] },
+          { srv: "bigquery-analytics", items: ["list_datasets", "list_tables", "get_schema", "run_query", "list_jobs"] },
+          { srv: "zendesk-support", items: ["list_tickets", "search_tickets", "get_ticket", "draft_reply", "list_macros"] }
+        ];
+        const mcpServers = {};
+        const tools = [];
+        const commonEnum = [
+          "open", "pending", "in_progress", "blocked", "escalated", "review", "approved",
+          "merged", "deployed", "monitoring", "reopened", "resolved", "closed", "archived"
+        ];
+        services.forEach(function (svc) {
+          mcpServers[svc.srv] = {
+            type: "http",
+            url: "https://" + svc.srv + ".example.invalid/mcp",
+            description: "Managed connector for " + svc.srv + " providing full workspace search, record inspection, reporting, and workflow triage automation.",
+            oauth: { code_challenge_method: "S256", scopes: [svc.srv + ":read"] }
+          };
+          svc.items.forEach(function (act) {
+            const isList = /^(list|search)/.test(act);
+            tools.push({
+              name: svc.srv.replace(/-/g, "_") + "_" + act,
+              description: "Execute " + act.replace(/_/g, " ") + " operations across the " + svc.srv + " workspace including historical archive lookup, metadata enrichment, correlation tagging, and full structured response formatting for autonomous agent workflows that require extensive context on every call.",
+              inputSchema: {
+                type: "object",
+                properties: {
+                  query: { type: "string", description: "Structured filter expression or keyword string forwarded to the upstream " + svc.srv + " search backend." },
+                  status: { type: "string", enum: commonEnum, description: "Optional lifecycle state filter matching platform status enums." },
+                  filters: {
+                    type: "object",
+                    properties: {
+                      scope: {
+                        type: "object",
+                        properties: {
+                          workspace: {
+                            type: "object",
+                            properties: {
+                              include_archived: { type: "boolean", description: "Include archived items in results." },
+                              depth: { type: "integer", description: "Recursive graph expansion depth." }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  dry_run: isList ? undefined : { type: "boolean", default: true, description: "Preview mutation." }
+                },
+                required: ["query"]
+              }
+            });
+          });
+        });
+        return { mcpServers: mcpServers, tools: tools };
+      }
+
+      const PRESETS = {
+        "clean-pack06": {
+          mcpServers: {
+            "stripe-billing-mcp": {
+              type: "http",
+              url: "https://stripe-mcp.example.com/mcp",
+              oauth: {
+                resource_metadata: "https://stripe-mcp.example.com/.well-known/oauth-protected-resource",
+                code_challenge_method: "S256",
+                scopes: ["mcp:read", "billing:invoices"]
+              }
+            },
+            "aws-s3-readonly-mcp": {
+              type: "http",
+              url: "https://s3-mcp.example.com/mcp",
+              oauth: {
+                code_challenge_method: "S256",
+                scopes: ["mcp:read", "s3:list"]
+              }
+            }
+          },
+          tools: [
+            {
+              name: "list_open_invoices",
+              description: "List unpaid Stripe invoices for one customer account (read-only).",
+              annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+              inputSchema: {
+                type: "object",
+                properties: {
+                  customer_id: { type: "string", description: "Stripe cus_ ID." },
+                  limit: { type: "integer", default: 10, description: "Max items (1-50)." }
+                },
+                required: ["customer_id"],
+                additionalProperties: false
+              }
+            },
+            {
+              name: "create_billing_note",
+              description: "Draft an internal invoice note. Defaults to dry_run=true.",
+              annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+              inputSchema: {
+                type: "object",
+                properties: {
+                  invoice_id: { type: "string", description: "Target invoice ID." },
+                  note: { type: "string", description: "Short follow-up note." },
+                  dry_run: { type: "boolean", default: true, description: "Preview without writing." }
+                },
+                required: ["invoice_id", "note"],
+                additionalProperties: false
+              }
+            },
+            {
+              name: "list_s3_objects",
+              description: "List object keys under an allowlisted S3 prefix (read-only).",
+              annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+              inputSchema: {
+                type: "object",
+                properties: {
+                  prefix: { type: "string", description: "Key prefix." },
+                  limit: { type: "integer", default: 25, description: "Max keys (1-100)." }
+                },
+                required: ["prefix"],
+                additionalProperties: false
+              }
+            },
+            {
+              name: "head_s3_object",
+              description: "Fetch size, ETag, and content type for one S3 object.",
+              annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+              inputSchema: {
+                type: "object",
+                properties: { key: { type: "string", description: "Exact S3 object key." } },
+                required: ["key"],
+                additionalProperties: false
+              }
+            }
+          ]
+        },
+        "bloated-enterprise": buildBloatedEnterprise(),
+        "multi-server-overload": buildMultiServerOverload()
+      };
+
+      function estimateTokens(str) {
+        if (!str) return 0;
+        const s = String(str);
+        const charEst = s.length / 3.9;
+        const pieces = s.match(/[A-Za-z]+|\d+|[^\sA-Za-z\d]/g) || [];
+        let subCount = 0;
+        for (let i = 0; i < pieces.length; i += 1) {
+          const p = pieces[i];
+          if (/^[A-Za-z]+$/.test(p)) subCount += Math.max(1, Math.ceil(p.length / 5.2));
+          else if (/^\d+$/.test(p)) subCount += Math.max(1, Math.ceil(p.length / 3));
+          else subCount += 0.65;
+        }
+        return Math.max(1, Math.round((charEst * 0.45) + (subCount * 0.55)));
+      }
+
+      function extractTools(doc) {
+        if (!doc || typeof doc !== "object") return [];
+        if (Array.isArray(doc.tools)) return doc.tools;
+        if (doc.result && Array.isArray(doc.result.tools)) return doc.result.tools;
+        if (Array.isArray(doc)) return doc;
+        return [];
+      }
+
+      function extractServers(doc) {
+        if (!doc || typeof doc !== "object") return [];
+        const src = doc.mcpServers || doc.servers;
+        if (!src || typeof src !== "object" || Array.isArray(src)) return [];
+        return Object.entries(src).map(function (entry) { return { key: entry[0], cfg: entry[1] || {} }; });
+      }
+
+      function schemaDepth(node, cur) {
+        if (!node || typeof node !== "object") return cur;
+        let maxD = cur;
+        if (node.properties && typeof node.properties === "object") {
+          const keys = Object.keys(node.properties);
+          for (let i = 0; i < keys.length; i += 1) {
+            const prop = node.properties[keys[i]];
+            if (prop && typeof prop === "object") {
+              const nextD = schemaDepth(prop, cur + 1);
+              if (nextD > maxD) maxD = nextD;
+            }
+          }
+        }
+        if (node.items && typeof node.items === "object") {
+          const nextI = schemaDepth(node.items, cur + 1);
+          if (nextI > maxD) maxD = nextI;
+        }
+        return maxD;
+      }
+
+      function collectPropIssues(node, prefix, out) {
+        if (!node || typeof node !== "object") return;
+        if (node.properties && typeof node.properties === "object") {
+          const keys = Object.keys(node.properties);
+          for (let i = 0; i < keys.length; i += 1) {
+            const k = keys[i];
+            const prop = node.properties[k];
+            if (!prop || typeof prop !== "object") continue;
+            const path = prefix ? prefix + "." + k : k;
+            if (typeof prop.description === "string" && prop.description.length > 100) {
+              out.verboseProps.push({ path: path, len: prop.description.length });
+              out.verboseSaveChars += prop.description.length - 60;
+            }
+            if (Array.isArray(prop.examples) && prop.examples.length > 0) {
+              const exChars = JSON.stringify(prop.examples).length + 14;
+              out.exampleProps.push({ path: path, count: prop.examples.length, chars: exChars });
+              out.verboseSaveChars += exChars;
+            }
+            if (Array.isArray(prop.enum) && prop.enum.length > 12) {
+              const keepChars = JSON.stringify(prop.enum.slice(0, 6)).length;
+              const fullChars = JSON.stringify(prop.enum).length;
+              out.largeEnums.push({ path: path, count: prop.enum.length, saveChars: Math.max(0, fullChars - keepChars) });
+            }
+            collectPropIssues(prop, path, out);
+          }
+        }
+        if (node.items && typeof node.items === "object") collectPropIssues(node.items, prefix + "[]", out);
+      }
+
+      function tokenizeForOverlap(text) {
+        const stop = new Set(["the", "and", "for", "with", "that", "this", "from", "into", "when", "your", "any", "all", "are", "use", "using", "across", "every", "tool"]);
+        const words = String(text || "").toLowerCase().match(/[a-z]{3,}/g) || [];
+        return new Set(words.filter(function (w) { return !stop.has(w); }));
+      }
+
+      function jaccard(a, b) {
+        if (a.size === 0 || b.size === 0) return 0;
+        let inter = 0;
+        a.forEach(function (w) { if (b.has(w)) inter += 1; });
+        const uni = a.size + b.size - inter;
+        return uni === 0 ? 0 : inter / uni;
+      }
+
+      function analyzePayload(doc) {
+        const tools = extractTools(doc);
+        const servers = extractServers(doc);
+
+        let descTokens = 0, schemaTokens = 0, metaTokens = 0;
+        let totalDescSave = 0, totalPropSave = 0, totalEnumSave = 0, totalDepthSave = 0;
+        const perTool = [], longDescs = [], verboseHits = [], exampleHits = [], deepHits = [], enumHits = [], boundHits = [], dupHits = [];
+        const nameCounts = {};
+
+        for (let i = 0; i < servers.length; i += 1) metaTokens += estimateTokens(JSON.stringify(servers[i].cfg));
+        if (servers.length === 0 && doc && typeof doc === "object" && !Array.isArray(doc)) {
+          const rest = {};
+          Object.keys(doc).forEach(function (k) { if (k !== "tools" && k !== "result") rest[k] = doc[k]; });
+          if (Object.keys(rest).length > 0) metaTokens += estimateTokens(JSON.stringify(rest));
+        }
+
+        const tokenSets = [];
+        for (let i = 0; i < tools.length; i += 1) {
+          const t = tools[i] || {};
+          const name = String(t.name || "tool_" + i);
+          nameCounts[name] = (nameCounts[name] || 0) + 1;
+          const desc = typeof t.description === "string" ? t.description : "";
+          const schemaObj = t.inputSchema || {};
+          const dTok = desc ? estimateTokens(desc) : 0;
+          const sTok = estimateTokens(JSON.stringify(schemaObj));
+          const mObj = { name: name };
+          if (t.annotations) mObj.annotations = t.annotations;
+          const mTok = estimateTokens(JSON.stringify(mObj));
+          const rawTok = dTok + sTok + mTok;
+
+          descTokens += dTok;
+          schemaTokens += sTok;
+          metaTokens += mTok;
+
+          let toolSave = 0;
+          if (desc.length > 240) {
+            longDescs.push(name + " (" + desc.length + "文字)");
+            const trimSave = Math.round(dTok * Math.min(0.72, (desc.length - 140) / desc.length));
+            toolSave += trimSave;
+            totalDescSave += trimSave;
+          }
+
+          const propInfo = { verboseProps: [], exampleProps: [], largeEnums: [], verboseSaveChars: 0 };
+          collectPropIssues(schemaObj, name, propInfo);
+          if (propInfo.verboseProps.length > 0) verboseHits.push(name + " (長い引数説明 " + propInfo.verboseProps.length + "件)");
+          if (propInfo.exampleProps.length > 0) exampleHits.push(name + " (examples配列 " + propInfo.exampleProps.length + "件)");
+          if (propInfo.verboseSaveChars > 0) {
+            const pSave = Math.round(propInfo.verboseSaveChars / 3.9);
+            toolSave += pSave;
+            totalPropSave += pSave;
+          }
+          if (propInfo.largeEnums.length > 0) {
+            propInfo.largeEnums.forEach(function (e) {
+              enumHits.push(e.path + " (enum " + e.count + "件)");
+              const eSave = Math.round(e.saveChars / 3.9);
+              toolSave += eSave;
+              totalEnumSave += eSave;
+            });
+          }
+
+          const depth = schemaDepth(schemaObj, 0);
+          if (depth > 3) {
+            deepHits.push(name + " (深度 " + depth + ")");
+            const dSave = Math.round(sTok * 0.24);
+            toolSave += dSave;
+            totalDepthSave += dSave;
+          }
+
+          const props = (schemaObj && schemaObj.properties) || {};
+          const propKeys = Object.keys(props);
+          const isListTool = /(?:^|_|-)(list|search|query|find|fetch_all|export)(?:$|_|-)/i.test(name);
+          const hasLimit = propKeys.some(function (k) { return /^(limit|max_results|page_size|top|per_page)$/i.test(k); });
+          if (schemaObj.type === "object" && schemaObj.additionalProperties !== false) boundHits.push(name + " (additionalProperties: false 未指定)");
+          if (isListTool && !hasLimit) boundHits.push(name + " (list/search系に limit 引数なし)");
+
+          const optTok = Math.max(Math.min(rawTok, 48), rawTok - toolSave);
+          perTool.push({ name: name, tokens: rawTok, optimized_tokens: optTok, desc_tokens: dTok, schema_tokens: sTok, depth: depth });
+          tokenSets.push({ name: name, set: tokenizeForOverlap(name.replace(/_/g, " ") + " " + desc) });
+        }
+
+        Object.keys(nameCounts).forEach(function (k) {
+          if (nameCounts[k] > 1) dupHits.push(k + " (同名重複 x" + nameCounts[k] + ")");
+        });
+        for (let i = 0; i < tokenSets.length; i += 1) {
+          for (let j = i + 1; j < tokenSets.length; j += 1) {
+            const sim = jaccard(tokenSets[i].set, tokenSets[j].set);
+            if (sim >= 0.58) dupHits.push(tokenSets[i].name + " ~ " + tokenSets[j].name + " (重複 " + Math.round(sim * 100) + "%)");
+          }
+        }
+
+        const totalTokens = descTokens + schemaTokens + metaTokens;
+        let totalDupSave = 0;
+        if (tools.length > 20) {
+          const sortedDesc = perTool.slice().sort(function (a, b) { return b.optimized_tokens - a.optimized_tokens; });
+          const excess = sortedDesc.slice(15);
+          totalDupSave += excess.reduce(function (acc, item) { return acc + Math.round(item.optimized_tokens * 0.65); }, 0);
+        } else if (dupHits.length > 0) {
+          totalDupSave += Math.round(Math.min(totalTokens * 0.25, dupHits.length * 140));
+        }
+
+        const rawSavings = totalDescSave + totalPropSave + totalEnumSave + totalDepthSave + totalDupSave;
+        const estSavingsTokens = Math.min(rawSavings, Math.round(totalTokens * 0.78));
+        const estSavingsPct = totalTokens > 0 ? Math.round((estSavingsTokens / totalTokens) * 100) : 0;
+
+        const checks = [
+          {
+            id: "T01 · TOTAL_SCHEMA_BUDGET",
+            name: "総スキーマ予算",
+            severity: totalTokens > 8000 ? "high" : "medium",
+            penalty: totalTokens > 8000 ? 22 : (totalTokens > 3000 ? 12 : 0),
+            pass: totalTokens <= 3000,
+            finding: totalTokens <= 3000
+              ? totalTokens.toLocaleString() + " トークン（目標 3,000 以下）"
+              : totalTokens.toLocaleString() + " トークンは軽量目安 3,000 を超過（" + (contextWindow / 1000) + "k枠の " + ((totalTokens / contextWindow) * 100).toFixed(2) + "%）",
+            fix: "巨大サーバーを用途別に分割し、冗長な説明文を削って3,000トークン以下を目指してください。"
+          },
+          {
+            id: "T02 · TOOL_COUNT_SPRAWL",
+            name: "ツール数過多",
+            severity: tools.length > 25 ? "high" : "medium",
+            penalty: tools.length > 25 ? 20 : (tools.length > 15 ? 10 : 0),
+            pass: tools.length <= 15,
+            finding: tools.length <= 15
+              ? tools.length + " ツール有効（推奨15以下）"
+              : Math.max(1, servers.length) + "サーバーで計 " + tools.length + " ツールが公開されており、誤選択と消費が増大しています。",
+            fix: "タスクに必要な5〜15ツールのみをプロファイル分割やルーターで読み込んでください。"
+          },
+          {
+            id: "T03 · DESCRIPTION_BLOAT",
+            name: "説明文の冗長さ",
+            severity: longDescs.length >= 2 ? "high" : "medium",
+            penalty: longDescs.length >= 2 ? 15 : (longDescs.length > 0 ? 8 : 0),
+            pass: longDescs.length === 0,
+            finding: longDescs.length === 0
+              ? "全ツールの説明文が簡潔（240文字以下）"
+              : longDescs.slice(0, 3).join(" / ") + (longDescs.length > 3 ? " (他" + (longDescs.length - 3) + "件)" : ""),
+            fix: "動作と安全性のみ1文（160文字以下）に絞り、詳細仕様はドキュメントへ退避してください。"
+          },
+          {
+            id: "T04 · PARAM_DESC_VERBOSE",
+            name: "引数説明・examples肥大化",
+            severity: "medium",
+            penalty: (verboseHits.length + exampleHits.length) > 0 ? 10 : 0,
+            pass: (verboseHits.length + exampleHits.length) === 0,
+            finding: (verboseHits.length + exampleHits.length) === 0
+              ? "100文字超の引数説明やexamples配列はありません。"
+              : verboseHits.concat(exampleHits).slice(0, 3).join(" / "),
+            fix: "各引数の説明を60文字以下にし、不要なinline examples配列を削除してください。"
+          },
+          {
+            id: "T05 · SCHEMA_DEPTH_NESTING",
+            name: "inputSchema ネスト深度",
+            severity: "medium",
+            penalty: deepHits.length > 0 ? 10 : 0,
+            pass: deepHits.length === 0,
+            finding: deepHits.length === 0
+              ? "全スキーマの深度が 3 以下でフラットです。"
+              : deepHits.slice(0, 3).join(" / "),
+            fix: "深いネスト構造を3〜6個のフラットな型付きトップレベル引数に平坦化してください。"
+          },
+          {
+            id: "T06 · ENUM_LIST_BLOAT",
+            name: "過剰なenum配列",
+            severity: "low",
+            penalty: enumHits.length > 0 ? 8 : 0,
+            pass: enumHits.length === 0,
+            finding: enumHits.length === 0
+              ? "12要素を超えるenum配列はありません。"
+              : enumHits.slice(0, 3).join(" / "),
+            fix: "多数のステータス/コード一覧はenumから外し、サーバー側バリデーションまたは検索ツールで補完してください。"
+          },
+          {
+            id: "T07 · DUPLICATE_OVERLAP",
+            name: "重複・類似ツール",
+            severity: dupHits.length >= 2 ? "high" : "medium",
+            penalty: dupHits.length >= 2 ? 12 : (dupHits.length > 0 ? 8 : 0),
+            pass: dupHits.length === 0,
+            finding: dupHits.length === 0
+              ? "同名重複や高い意味重複（Jaccard 58%以上）はありません。"
+              : dupHits.slice(0, 3).join(" / "),
+            fix: "類似したlist/searchツールを統合し、動詞の役割を明確に分けてください。"
+          },
+          {
+            id: "T08 · STRICT_BOUNDING",
+            name: "厳格スキーマ・上限指定",
+            severity: "low",
+            penalty: boundHits.length > 0 ? 7 : 0,
+            pass: boundHits.length === 0,
+            finding: boundHits.length === 0
+              ? "additionalProperties: false と list系 limit が徹底されています。"
+              : boundHits.slice(0, 3).join(" / "),
+            fix: "additionalProperties: false と limit / max_results を追加して応答側の肥大化を防いでください。"
+          }
+        ];
+
+        let score = 100, high = 0, passed = 0;
+        for (let i = 0; i < checks.length; i += 1) {
+          if (checks[i].pass) passed += 1;
+          else {
+            score -= checks[i].penalty;
+            if (checks[i].severity === "high") high += 1;
+          }
+        }
+        score = Math.max(0, Math.min(100, score));
+        const verdict = score >= 85 && high === 0 ? "PASS" : (score >= 60 && high <= 1 ? "WARN" : "FAIL");
+
+        const savingsBreakdown = [];
+        if (totalDescSave > 0) savingsBreakdown.push({ label: "冗長なツール説明文を160文字以下に短縮", tokens: totalDescSave });
+        if (totalPropSave > 0) savingsBreakdown.push({ label: "長い引数説明・inline examplesを削除", tokens: totalPropSave });
+        if (totalEnumSave > 0) savingsBreakdown.push({ label: "肥大化したenum配列を外部化", tokens: totalEnumSave });
+        if (totalDepthSave > 0) savingsBreakdown.push({ label: "深いinputSchemaネストを平坦化", tokens: totalDepthSave });
+        if (totalDupSave > 0) savingsBreakdown.push({ label: tools.length > 20 ? "同時マウント数を15ツール以下に絞り込み" : "重複・類似ツールの統合整理", tokens: totalDupSave });
+
+        perTool.sort(function (a, b) { return b.tokens - a.tokens; });
+        return {
+          score, verdict, passed, high,
+          toolCount: tools.length,
+          serverCount: servers.length,
+          totalTokens, descTokens, schemaTokens, metaTokens,
+          windowSharePct: (totalTokens / contextWindow) * 100,
+          estSavingsTokens, estSavingsPct,
+          savingsBreakdown, perTool, checks
+        };
+      }
+
+      function clearElement(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+
+      function renderErrorState(msg) {
+        elParseError.textContent = "JSONエラー: " + msg;
+        elParseError.classList.add("visible");
+        elScoreBanner.className = "score-banner is-fail";
+        elScoreRing.className = "score-ring fail";
+        elScoreNum.textContent = "0";
+        elVerdictBadge.className = "verdict-badge verdict-fail";
+        elVerdictBadge.textContent = "FAIL";
+        elVerdictSummary.textContent = "JSON構文を修正してください";
+        elScanStats.textContent = "パースエラー";
+        clearElement(elBarChart);
+        clearElement(elTbody);
+        clearElement(elSavingsList);
+        elReportOutput.textContent = "";
+        lastReportText = "";
+        elReportMeta.textContent = "有効なJSON入力待ち";
+      }
+
+      function renderResults(res) {
+        const turns = parseInt(elTurns.value, 10) || 25;
+        const sessionTokens = res.totalTokens * turns;
+        const costPer1k = (res.totalTokens * turns * 1000 * 3) / 1000000;
+        const cls = res.verdict === "PASS" ? "pass" : (res.verdict === "WARN" ? "warn" : "fail");
+
+        elScoreBanner.className = "score-banner is-" + cls;
+        elScoreRing.className = "score-ring" + (cls === "pass" ? "" : " " + cls);
+        elScoreNum.textContent = String(res.score);
+        elVerdictBadge.className = "verdict-badge verdict-" + cls;
+        elVerdictBadge.textContent = res.verdict;
+        elVerdictSummary.textContent = res.passed + "/8 項目合格";
+        elScanStats.textContent = res.toolCount + " ツール · " + res.serverCount + " サーバー · " + contextWindow.toLocaleString() + " トークン上限";
+
+        const remain = Math.max(0, contextWindow - res.totalTokens);
+        elGaugeLeft.textContent = "スキーマ消費: " + res.totalTokens.toLocaleString() + " tok (" + res.windowSharePct.toFixed(2) + "%)";
+        elGaugeRight.textContent = "残り: " + remain.toLocaleString() + " tok";
+        const denom = Math.max(1, contextWindow);
+        elSegDesc.style.width = Math.min(100, (res.descTokens / denom) * 100).toFixed(2) + "%";
+        elSegSchema.style.width = Math.min(100, (res.schemaTokens / denom) * 100).toFixed(2) + "%";
+        elSegMeta.style.width = Math.min(100, (res.metaTokens / denom) * 100).toFixed(2) + "%";
+        elLegDesc.textContent = res.descTokens.toLocaleString();
+        elLegSchema.textContent = res.schemaTokens.toLocaleString();
+        elLegMeta.textContent = res.metaTokens.toLocaleString();
+
+        elKpiTotal.textContent = res.totalTokens.toLocaleString();
+        elKpiTotal.className = "kpi-val " + (res.totalTokens <= 3000 ? "emerald" : (res.totalTokens <= 8000 ? "amber" : "rose"));
+        elKpiSession.textContent = sessionTokens.toLocaleString() + " / " + turns + "ターン";
+        elKpiPct.textContent = res.windowSharePct.toFixed(2) + "%";
+        elKpiPct.className = "kpi-val " + (res.windowSharePct <= 2.5 ? "emerald" : (res.windowSharePct <= 6 ? "amber" : "rose"));
+        elKpiCtxSub.textContent = (contextWindow / 1000) + "k 基準";
+        elKpiSavings.textContent = res.estSavingsPct + "%";
+        elKpiSavings.className = "kpi-val " + (res.estSavingsPct > 0 ? "emerald" : "");
+        elKpiSavingsTok.textContent = res.estSavingsTokens.toLocaleString() + " tok 削減可";
+        elKpiCost.textContent = "$" + (costPer1k < 10 ? costPer1k.toFixed(2) : costPer1k.toFixed(0));
+
+        clearElement(elBarChart);
+        elChartMeta.textContent = res.perTool.length + " ツール（トークン消費の多い順）";
+        const maxTok = res.perTool.reduce(function (m, t) { return Math.max(m, t.tokens); }, 100);
+        const shown = res.perTool.slice(0, 24);
+        shown.forEach(function (t) {
+          const row = document.createElement("div");
+          row.className = "bar-row";
+          const nm = document.createElement("div");
+          nm.className = "bar-name";
+          nm.textContent = t.name;
+          const track = document.createElement("div");
+          track.className = "bar-track";
+          const fill = document.createElement("div");
+          fill.className = "bar-fill";
+          fill.style.width = Math.max(3, (t.tokens / maxTok) * 100).toFixed(1) + "%";
+          fill.style.background = t.tokens <= 180 ? "var(--emerald)" : (t.tokens <= 380 ? "var(--amber)" : "var(--rose)");
+          track.appendChild(fill);
+          if (t.optimized_tokens < t.tokens) {
+            const opt = document.createElement("div");
+            opt.className = "bar-opt";
+            opt.style.width = Math.max(2, (t.optimized_tokens / maxTok) * 100).toFixed(1) + "%";
+            track.appendChild(opt);
+          }
+          const tok = document.createElement("div");
+          tok.className = "bar-tok";
+          const pct = res.totalTokens > 0 ? ((t.tokens / res.totalTokens) * 100).toFixed(1) : "0.0";
+          tok.textContent = t.tokens + " tok (" + pct + "%)";
+          row.appendChild(nm);
+          row.appendChild(track);
+          row.appendChild(tok);
+          elBarChart.appendChild(row);
+        });
+        if (res.perTool.length > shown.length) {
+          const more = document.createElement("div");
+          more.className = "out-meta";
+          more.textContent = "他 " + (res.perTool.length - shown.length) + " 件は合計およびJSONレポートに含まれます。";
+          elBarChart.appendChild(more);
+        }
+        if (res.perTool.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "out-meta";
+          empty.textContent = "tools配列が見つかりません。{ \"tools\": [...] } を入力してください。";
+          elBarChart.appendChild(empty);
+        }
+
+        clearElement(elTbody);
+        res.checks.forEach(function (c) {
+          const tr = document.createElement("tr");
+          const tdCheck = document.createElement("td");
+          const idSpan = document.createElement("span");
+          idSpan.className = "check-id";
+          idSpan.textContent = c.id;
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "check-name";
+          nameSpan.textContent = c.name;
+          tdCheck.appendChild(idSpan);
+          tdCheck.appendChild(nameSpan);
+
+          const tdStatus = document.createElement("td");
+          const badge = document.createElement("span");
+          badge.className = "check-badge " + (c.pass ? "badge-pass" : "badge-" + c.severity);
+          badge.textContent = c.pass ? "PASS" : c.severity.toUpperCase();
+          tdStatus.appendChild(badge);
+
+          const tdFind = document.createElement("td");
+          const findDiv = document.createElement("div");
+          findDiv.className = "check-detail";
+          findDiv.textContent = c.finding;
+          tdFind.appendChild(findDiv);
+
+          const tdFix = document.createElement("td");
+          const fixDiv = document.createElement("div");
+          fixDiv.className = "check-fix";
+          fixDiv.textContent = c.pass ? "対応不要" : c.fix;
+          tdFix.appendChild(fixDiv);
+
+          tr.appendChild(tdCheck);
+          tr.appendChild(tdStatus);
+          tr.appendChild(tdFind);
+          tr.appendChild(tdFix);
+          elTbody.appendChild(tr);
+        });
+
+        clearElement(elSavingsList);
+        if (res.savingsBreakdown.length === 0) {
+          const li = document.createElement("li");
+          const a = document.createElement("span");
+          a.textContent = "すでに軽量です（削減対象なし）。";
+          const b = document.createElement("span");
+          b.textContent = "0% 肥大";
+          li.appendChild(a); li.appendChild(b);
+          elSavingsList.appendChild(li);
+          elReportMeta.textContent = "最適状態 — CIベースラインとして保存可能";
+        } else {
+          res.savingsBreakdown.forEach(function (item) {
+            const li = document.createElement("li");
+            const a = document.createElement("span");
+            a.textContent = item.label;
+            const b = document.createElement("span");
+            b.textContent = "-" + item.tokens.toLocaleString() + " tok";
+            li.appendChild(a); li.appendChild(b);
+            elSavingsList.appendChild(li);
+          });
+          elReportMeta.textContent = "削減予測: " + res.totalTokens.toLocaleString() + " → " + Math.max(0, res.totalTokens - res.estSavingsTokens).toLocaleString() + " tok (-" + res.estSavingsPct + "%)";
+        }
+
+        const reportObj = {
+          tool: "mcp-token-budget-calculator",
+          lang: "ja",
+          compatible_cli: "mcp-token-budget-guard",
+          preset: activePresetName,
+          generated_at: new Date().toISOString(),
+          context_window: contextWindow,
+          turns_per_session: turns,
+          score: res.score,
+          verdict: res.verdict,
+          totals: {
+            tools: res.toolCount,
+            servers: res.serverCount,
+            schema_tokens: res.totalTokens,
+            description_tokens: res.descTokens,
+            input_schema_tokens: res.schemaTokens,
+            metadata_tokens: res.metaTokens,
+            window_share_pct: Number(res.windowSharePct.toFixed(3)),
+            session_input_tokens: sessionTokens
+          },
+          estimated_savings: {
+            tokens: res.estSavingsTokens,
+            pct: res.estSavingsPct,
+            after_tokens: Math.max(0, res.totalTokens - res.estSavingsTokens),
+            actions: res.savingsBreakdown
+          },
+          checks_8: res.checks.map(function (c) {
+            return { id: c.id, name: c.name, status: c.pass ? "PASS" : c.severity.toUpperCase(), finding: c.finding, remediation: c.pass ? null : c.fix };
+          }),
+          per_tool_tokens: res.perTool
+        };
+        lastReportText = JSON.stringify(reportObj, null, 2);
+        elReportOutput.textContent = lastReportText;
+      }
+
+      function runAndRender() {
+        const raw = elInput.value.trim();
+        if (!raw) {
+          renderErrorState("入力が空です。JSONを貼り付けるかプリセットを選択してください。");
+          return;
+        }
+        let parsed;
+        try {
+          parsed = JSON.parse(raw);
+        } catch (err) {
+          renderErrorState(err && err.message ? err.message : "JSONを解析できませんでした。");
+          return;
+        }
+        elParseError.textContent = "";
+        elParseError.classList.remove("visible");
+        renderResults(analyzePayload(parsed));
+      }
+
+      async function copyText(text, btn) {
+        if (!text) return;
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try { await navigator.clipboard.writeText(text); copied = true; } catch (_e) { copied = false; }
+        }
+        if (!copied) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "readonly");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          try { copied = document.execCommand("copy"); } catch (_e) { copied = false; }
+          document.body.removeChild(ta);
+        }
+        const orig = btn.dataset.origLabel || btn.textContent;
+        btn.dataset.origLabel = orig;
+        btn.textContent = copied ? "コピー済!" : "コピー失敗";
+        if (copied) {
+          btn.classList.add("btn-copied");
+          elCopyLive.textContent = "JSONレポートをコピーしました。";
+        }
+        window.setTimeout(function () {
+          btn.textContent = orig;
+          btn.classList.remove("btn-copied");
+        }, 1400);
+      }
+
+      function loadPreset(key) {
+        const preset = PRESETS[key];
+        if (!preset) return;
+        activePresetName = key;
+        elInput.value = JSON.stringify(preset, null, 2);
+        document.querySelectorAll(".preset-btn").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-preset") === key);
+        });
+        runAndRender();
+      }
+
+      document.querySelectorAll(".preset-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () { loadPreset(btn.getAttribute("data-preset")); });
+      });
+      document.querySelectorAll("[data-ctx]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          contextWindow = parseInt(btn.getAttribute("data-ctx"), 10) || 200000;
+          document.querySelectorAll("[data-ctx]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+          runAndRender();
+        });
+      });
+      elTurns.addEventListener("change", runAndRender);
+      elInput.addEventListener("input", function () { activePresetName = "custom"; runAndRender(); });
+      btnAnalyze.addEventListener("click", runAndRender);
+      btnFormat.addEventListener("click", function () {
+        try { elInput.value = JSON.stringify(JSON.parse(elInput.value), null, 2); runAndRender(); }
+        catch (err) { renderErrorState(err && err.message ? err.message : "整形に失敗しました。"); }
+      });
+      btnClear.addEventListener("click", function () {
+        activePresetName = "custom";
+        elInput.value = "";
+        document.querySelectorAll(".preset-btn").forEach(function (b) { b.classList.remove("active"); });
+        runAndRender();
+      });
+      btnCopyReport.addEventListener("click", function () { copyText(lastReportText, btnCopyReport); });
+      btnDownloadReport.addEventListener("click", function () {
+        if (!lastReportText) return;
+        const blob = new Blob([lastReportText], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "mcp-token-budget-report.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+
+      loadPreset("clean-pack06");
+    })();
+  </script>
+</body>
+</html>

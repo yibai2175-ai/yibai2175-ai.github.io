@@ -127,6 +127,21 @@
     ul.guides { list-style:none; padding:0; margin:0; display:grid; gap:10px; }
     ul.guides li { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px 16px; font-size:14px; min-width:0; overflow-wrap:anywhere; }
     footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    html, body { max-width:100%; overflow-x:clip; }
+    .promo-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 14px; background:linear-gradient(135deg,#0d1f3e 0%,#08142b 100%); border:1px solid rgba(245,158,11,0.45); border-radius:14px; padding:12px 16px; margin:20px 0 16px; }
+    .promo-bar-title { font-size:13px; font-weight:700; color:#fef3c7; }
+    .promo-chips { display:flex; flex-wrap:wrap; gap:8px; }
+    .promo-chip { display:inline-flex; align-items:center; gap:6px; background:#030a18; border:1px solid var(--border); color:#f8fafc; border-radius:9px; padding:6px 10px; font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; cursor:pointer; max-width:100%; }
+    .promo-chip:hover { border-color:var(--amber); }
+    .promo-chip strong { color:var(--amber); }
+    .promo-chip.copied { border-color:var(--emerald); color:var(--emerald); background:#06281e; }
+    .compare-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px, 100%),1fr)); gap:14px; margin:14px 0 32px; }
+    .compare-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; min-width:0; overflow-wrap:anywhere; }
+    .compare-card.featured { border-color:rgba(245,158,11,0.65); background:linear-gradient(160deg,#122244 0%,#0a1529 100%); }
+    .compare-card h3 { margin:4px 0 6px; font-size:16.5px; color:#fff; }
+    .compare-list { list-style:none; padding:0; margin:8px 0 14px; display:grid; gap:5px; font-size:13px; color:#cbd5e1; }
+    .compare-list li::before { content:"✓ "; color:var(--emerald); font-weight:700; }
+    .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
     @media (max-width:600px) { .wrap { padding:24px 16px 56px; } .track-card { padding:18px; } .code-box { font-size:12px; padding:12px 14px; } }
   </style>
 </head>
@@ -136,7 +151,7 @@
       <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
       <nav>
         <a href="/jp/">JPハブ</a>
-        <a href="/tools/">無料ツール19種</a>
+        <a href="/jp/tools/">日本語ツール5種</a>
         <a href="/jp/guides/mcp-schema-diff-bibtex-ci/">Schema/BibTeX</a>
         <a href="/jp/guides/foucault-pendulum-coriolis/">フーコー</a>
         <a href="/jp/guides/karman-vortex-street-lbm/">カルマン渦</a>
@@ -153,7 +168,62 @@
         MCP <code>tools/list</code>破壊的変更＆インジェクション検知・<code>p50/p95/p99</code>遅延計測・9項目クライアント設定自動修復・トークン予算最適化と、BibTeX偽DOI監査・SI単位自動修復・arXiv投稿前検査・Pack 01/02 <code>v3.0</code>・24モデル60fps実験室<code>v6.5</code>をログイン不要で試せます。
       </p>
       <div class="note-box">
-        <strong>価格表記について：</strong> Gumroadでの決済通貨は米ドル（USD）です。本ページの日本円表記（例：<code>約¥2,900 ($19)</code>・<code>約¥4,400 ($29)</code>・<code>約¥6,800 ($45)</code>・<code>約¥22,500 ($149)</code>）は参考目安です。
+        <strong>価格表記について：</strong> Gumroadでの決済通貨は米ドル（USD）です。本ページの日本円表記（例：<code>約¥2,900 ($19)</code>・<code>約¥4,400 ($29)</code>・<code>約¥6,800 ($45)</code>・<code>約¥22,500 ($149)</code>）は参考目安です。BOOTH円建て展開（<strong>¥2,980〜¥14,800</strong>）の案内にも対応しています。
+      </div>
+    </section>
+
+    <section aria-label="プロモーションコードと3プラン比較">
+      <div class="promo-bar">
+        <div class="promo-bar-title">1クリック割引コード（Gumroad決済時）</div>
+        <div class="promo-chips">
+          <button type="button" class="promo-chip" data-copy-code="MCP19"><strong>MCP19</strong> <span>Pack 06 $19（通常 $29）· コピー</span></button>
+          <button type="button" class="promo-chip" data-copy-code="BUNDLE45"><strong>BUNDLE45</strong> <span>Bundle $45（通常 $59）· コピー</span></button>
+          <button type="button" class="promo-chip" data-copy-code="CALC14"><strong>CALC14</strong> <span>Pack 04 $14（通常 $19）· コピー</span></button>
+        </div>
+      </div>
+
+      <div class="compare-grid">
+        <div class="compare-card">
+          <div>
+            <span class="tag">セルフサーブ · PACK 06</span>
+            <h3>Pack 06 本番MCPキット</h3>
+            <div class="price">$19 <span>コード MCP19（通常 $29 / BOOTH目安 ¥2,980）</span></div>
+            <ul class="compare-list">
+              <li>Node 22＋Cloudflare Worker OAuth 2.1テンプレート</li>
+              <li>RFC 9728・PKCE S256・CORS/308修正済</li>
+              <li>Schema Diff CI＆BibTeX監査テンプレート収録</li>
+            </ul>
+          </div>
+          <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06を入手（$19）→</a>
+        </div>
+
+        <div class="compare-card featured">
+          <div>
+            <span class="tag tag-amber">最推奨 · 全収録バンドル</span>
+            <h3>All-Access Bundle（01–06）</h3>
+            <div class="price">$45 <span>コード BUNDLE45（通常 $59 / BOOTH目安 ¥6,800）</span></div>
+            <ul class="compare-list">
+              <li>Pack 06＋Pack 02（$24）＋Pack 04（$14 w/ CALC14）同梱</li>
+              <li>純Python物理アニメ＆SymPy検証スイート一式</li>
+              <li>無料スターターColab＆全キットまとめて最安</li>
+            </ul>
+          </div>
+          <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Bundleを入手（$45）→</a>
+        </div>
+
+        <div class="compare-card">
+          <div>
+            <span class="tag tag-emerald">伴走代行 · 48時間納品</span>
+            <h3>48h MCP移行代行スプリント</h3>
+            <div class="price">$149 <span>固定価格（約¥22,500）</span></div>
+            <ul class="compare-list">
+              <li>Custom GPT / OpenAPIをOAuth 2.1 MCPへ移行</li>
+              <li>RFC 9728 7/7検査＆トークン予算最適化</li>
+              <li>リポジトリ・テスト・CI・設定ファイル一式納品</li>
+            </ul>
+          </div>
+          <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/tzjabr">48hスプリントを予約（$149）→</a>
+        </div>
       </div>
     </section>
 
@@ -303,8 +373,42 @@
 
     <footer>
       <span>© 2026 Yibai Studio × ActionBridge Labs</span>
-      <span>お問い合わせ: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/tools/">無料ツール19種</a> · <a href="/claim/">注文受取ポータル</a> · <a href="/llms.txt">llms.txt</a> · <a href="/" hreflang="en" lang="en">English Hub</a></span>
+      <span>お問い合わせ: <a href="mailto:yibai2175@gmail.com">yibai2175@gmail.com</a> · <a href="/jp/tools/">日本語ツール5種</a> · <a href="/claim/">注文受取ポータル</a> · <a href="/llms.txt">llms.txt</a> · <a href="/" hreflang="en" lang="en">English Hub</a></span>
     </footer>
   </div>
+  <script>
+    (function () {
+      "use strict";
+      document.querySelectorAll("[data-copy-code]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var code = btn.getAttribute("data-copy-code") || "";
+          var span = btn.querySelector("span");
+          var orig = span ? (btn.dataset.origLabel || span.textContent) : "";
+          if (span && !btn.dataset.origLabel) btn.dataset.origLabel = orig;
+          function done() {
+            btn.classList.add("copied");
+            if (span) span.textContent = "コピー済!";
+            window.setTimeout(function () {
+              btn.classList.remove("copied");
+              if (span) span.textContent = orig;
+            }, 1400);
+          }
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(code).then(done).catch(function () {
+              var ta = document.createElement("textarea");
+              ta.value = code; document.body.appendChild(ta); ta.select();
+              try { document.execCommand("copy"); } catch (_e) {}
+              document.body.removeChild(ta); done();
+            });
+          } else {
+            var ta = document.createElement("textarea");
+            ta.value = code; document.body.appendChild(ta); ta.select();
+            try { document.execCommand("copy"); } catch (_e) {}
+            document.body.removeChild(ta); done();
+          }
+        });
+      });
+    })();
+  </script>
 </body>
 </html>

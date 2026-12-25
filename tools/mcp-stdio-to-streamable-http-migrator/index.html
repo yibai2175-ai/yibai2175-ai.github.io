@@ -86,10 +86,10 @@
       },
       {
         "@type": "Question",
-        "name": "Why do the generated server scaffolds include HTTP 308 and Access-Control-Expose-Headers: Mcp-Session-Id?",
+        "name": "Why do the generated server scaffolds include HTTP 308 and Access-Control-Expose-Headers: Mcp-Session-Id, WWW-Authenticate?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "In our 52-server 2026 live MCP benchmark, 84.6% of servers omitted Mcp-Session-Id from CORS Access-Control-Expose-Headers, 57.7% failed on trailing-slash /mcp/ requests, and 53.8% failed OPTIONS preflight. Explicit HTTP 308 redirects preserve POST bodies while enforcing a single canonical RFC 8707 resource URI, and exposing Mcp-Session-Id lets browser-based MCP clients maintain sessions."
+          "text": "In our 52-server 2026 live MCP benchmark, 84.6% of servers omitted Mcp-Session-Id from CORS Access-Control-Expose-Headers, 57.7% failed on trailing-slash /mcp/ requests, and 53.8% failed OPTIONS preflight. Explicit relative HTTP 308 redirects preserve POST bodies and HTTPS scheme while enforcing a single canonical RFC 8707 resource URI, and exposing both Mcp-Session-Id and WWW-Authenticate lets browser-based MCP clients maintain sessions and read OAuth 2.1 PRM challenges."
         }
       }
     ]
@@ -418,8 +418,8 @@
       <p>When using JSON configuration in <code>claude_desktop_config.json</code> without native HTTP transport support, the generated config uses the <code>npx -y mcp-remote</code> bridge pointing to your canonical HTTPS endpoint. It runs the OAuth 2.1 browser authorization flow without storing static API keys in the local <code>env</code> block.</p>
     </details>
     <details class="faq">
-      <summary>Why do the generated server scaffolds include HTTP <code>308</code> and <code>Access-Control-Expose-Headers: Mcp-Session-Id</code>?</summary>
-      <p>In our 52-server 2026 live MCP benchmark, 84.6% of servers omitted <code>Mcp-Session-Id</code> from CORS <code>Access-Control-Expose-Headers</code>, 57.7% failed on trailing-slash <code>/mcp/</code> requests, and 53.8% failed <code>OPTIONS</code> preflight. Explicit HTTP <code>308</code> redirects preserve <code>POST</code> bodies while enforcing a single canonical RFC 8707 resource URI, and exposing <code>Mcp-Session-Id</code> lets browser-based MCP clients maintain sessions.</p>
+      <summary>Why do the generated server scaffolds include relative HTTP <code>308</code> and <code>Access-Control-Expose-Headers: Mcp-Session-Id, WWW-Authenticate</code>?</summary>
+      <p>In our 52-server 2026 live MCP benchmark, 84.6% of servers omitted <code>Mcp-Session-Id</code> from CORS <code>Access-Control-Expose-Headers</code>, 57.7% failed on trailing-slash <code>/mcp/</code> requests, and 53.8% failed <code>OPTIONS</code> preflight. Explicit relative HTTP <code>308</code> redirects preserve <code>POST</code> bodies and HTTPS scheme while enforcing a single canonical RFC 8707 resource URI, and exposing both <code>Mcp-Session-Id</code> and <code>WWW-Authenticate</code> lets browser-based MCP clients maintain sessions and read OAuth 2.1 PRM challenges.</p>
     </details>
 
     <h2>Related Tools &amp; Guides</h2>
@@ -885,7 +885,7 @@
           return "  " + k + ": process.env." + k + ",";
         }).join("\n");
         return {
-          meta: "Express / Node 22 (server.mjs — CORS + HTTP 308 + RFC 9728 PRM)",
+          meta: "Express / Node 22 (server.mjs — CORS + ALLOWED_ORIGINS + Relative 308 + RFC 9728 PRM)",
           code: [
             "// server.mjs (Node 22 + Express 5)",
             "import express from \"express\";",
@@ -895,25 +895,42 @@
             "const ISSUER = \"" + safeIssuer + "\";",
             "const REQUIRED_SCOPE = \"" + safeScope + "\";",
             "const PRM_URL = \"" + prmUrl + "\";",
+            "const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || \"\")",
+            "  .split(\",\")",
+            "  .map((s) => s.trim().replace(/\\/+$/, \"\"))",
+            "  .filter(Boolean);",
             "",
             "// Migrated server-side secrets (never shipped in client .mcp.json):",
             "const SECRETS = {",
             envLines,
             "};",
             "",
-            "// 1. Enforce CORS incl. Mcp-Session-Id & OPTIONS 204 preflight",
+            "// 1. Enforce CORS (Mcp-Session-Id + WWW-Authenticate), optional ALLOWED_ORIGINS & OPTIONS 204 preflight",
             "app.use((req, res, next) => {",
-            "  res.setHeader(\"Access-Control-Allow-Origin\", req.headers.origin || \"*\");",
             "  res.setHeader(\"Access-Control-Allow-Methods\", \"GET, POST, DELETE, OPTIONS\");",
-            "  res.setHeader(\"Access-Control-Allow-Headers\", \"Authorization, Content-Type, Accept, Mcp-Session-Id, Last-Event-ID\");",
-            "  res.setHeader(\"Access-Control-Expose-Headers\", \"Mcp-Session-Id\");",
+            "  res.setHeader(\"Access-Control-Allow-Headers\", \"Authorization, Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id, Last-Event-ID\");",
+            "  res.setHeader(\"Access-Control-Expose-Headers\", \"Mcp-Session-Id, WWW-Authenticate\");",
+            "  const origin = req.headers.origin || \"\";",
+            "  const allowAll = ALLOWED_ORIGINS.length === 0 || ALLOWED_ORIGINS.includes(\"*\");",
+            "  if (allowAll) {",
+            "    res.setHeader(\"Access-Control-Allow-Origin\", \"*\");",
+            "  } else {",
+            "    res.setHeader(\"Vary\", \"Origin\");",
+            "    if (origin) {",
+            "      const allowed = ALLOWED_ORIGINS.some((o) => o.toLowerCase() === origin.toLowerCase());",
+            "      if (!allowed) return res.status(403).json({ error: \"origin_not_allowed\" });",
+            "      res.setHeader(\"Access-Control-Allow-Origin\", origin);",
+            "    }",
+            "  }",
             "  if (req.method === \"OPTIONS\") return res.status(204).end();",
             "  next();",
             "});",
             "",
-            "// 2. Canonical trailing-slash fix (HTTP 308 preserves POST body)",
+            "// 2. Relative HTTP 308 trailing-slash redirect (preserves POST body, query string & HTTPS scheme)",
             "app.all(\"" + slashPath + "\", (req, res) => {",
-            "  res.redirect(308, \"" + safePath + "\");",
+            "  const qIdx = req.originalUrl.indexOf(\"?\");",
+            "  const search = qIdx >= 0 ? req.originalUrl.slice(qIdx) : \"\";",
+            "  res.redirect(308, \"" + safePath + "\" + search);",
             "});",
             "",
             "// 3. RFC 9728 Protected Resource Metadata (exact resource URI)",
@@ -950,11 +967,12 @@
           return "  " + k + ": string; // npx wrangler secret put " + k;
         }).join("\n");
         return {
-          meta: "Cloudflare Worker TS (src/index.ts — CORS + HTTP 308 + RFC 9728 PRM)",
+          meta: "Cloudflare Worker TS (src/index.ts — CORS + ALLOWED_ORIGINS + Relative 308 + RFC 9728 PRM)",
           code: [
             "// src/index.ts (Cloudflare Workers TypeScript)",
             "export interface Env {",
             ifaceLines,
+            "  ALLOWED_ORIGINS?: string; // Optional comma-separated allowlist (unset = '*')",
             "}",
             "",
             "const RESOURCE = \"" + canonical + "\";",
@@ -962,25 +980,47 @@
             "const REQUIRED_SCOPE = \"" + safeScope + "\";",
             "const PRM_URL = \"" + prmUrl + "\";",
             "",
-            "const CORS_HEADERS: Record<string, string> = {",
-            "  \"Access-Control-Allow-Origin\": \"*\",",
+            "const BASE_CORS_HEADERS: Record<string, string> = {",
             "  \"Access-Control-Allow-Methods\": \"GET, POST, DELETE, OPTIONS\",",
-            "  \"Access-Control-Allow-Headers\": \"Authorization, Content-Type, Accept, Mcp-Session-Id, Last-Event-ID\",",
-            "  \"Access-Control-Expose-Headers\": \"Mcp-Session-Id\",",
+            "  \"Access-Control-Allow-Headers\": \"Authorization, Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id, Last-Event-ID\",",
+            "  \"Access-Control-Expose-Headers\": \"Mcp-Session-Id, WWW-Authenticate\",",
             "};",
+            "",
+            "function resolveCors(request: Request, env: Env): { allowed: boolean; headers: Record<string, string> } {",
+            "  const allowList = (env.ALLOWED_ORIGINS ?? \"\").split(\",\").map((s) => s.trim().replace(/\\/+$/, \"\")).filter(Boolean);",
+            "  const headers: Record<string, string> = { ...BASE_CORS_HEADERS };",
+            "  if (allowList.length === 0 || allowList.includes(\"*\")) {",
+            "    headers[\"Access-Control-Allow-Origin\"] = \"*\";",
+            "    return { allowed: true, headers };",
+            "  }",
+            "  headers[\"Vary\"] = \"Origin\";",
+            "  const origin = request.headers.get(\"origin\") ?? \"\";",
+            "  if (!origin) return { allowed: true, headers };",
+            "  if (!allowList.some((o) => o.toLowerCase() === origin.toLowerCase())) {",
+            "    return { allowed: false, headers };",
+            "  }",
+            "  headers[\"Access-Control-Allow-Origin\"] = origin;",
+            "  return { allowed: true, headers };",
+            "}",
             "",
             "export default {",
             "  async fetch(request: Request, env: Env): Promise<Response> {",
             "    const url = new URL(request.url);",
-            "",
-            "    if (request.method === \"OPTIONS\") {",
-            "      return new Response(null, { status: 204, headers: CORS_HEADERS });",
+            "    const cors = resolveCors(request, env);",
+            "    if (!cors.allowed) {",
+            "      return Response.json({ error: \"origin_not_allowed\" }, { status: 403, headers: cors.headers });",
             "    }",
             "",
-            "    // HTTP 308 trailing-slash canonicalization (preserves POST body)",
+            "    if (request.method === \"OPTIONS\") {",
+            "      return new Response(null, { status: 204, headers: cors.headers });",
+            "    }",
+            "",
+            "    // Relative HTTP 308 trailing-slash canonicalization (preserves POST body, query & HTTPS scheme)",
             "    if (url.pathname === \"" + slashPath + "\") {",
-            "      url.pathname = \"" + safePath + "\";",
-            "      return Response.redirect(url.toString(), 308);",
+            "      return new Response(null, {",
+            "        status: 308,",
+            "        headers: { ...cors.headers, Location: \"" + safePath + "\" + url.search },",
+            "      });",
             "    }",
             "",
             "    // RFC 9728 Protected Resource Metadata",
@@ -990,7 +1030,7 @@
             "        authorization_servers: [ISSUER],",
             "        scopes_supported: [REQUIRED_SCOPE],",
             "        bearer_methods_supported: [\"header\"],",
-            "      }, { headers: CORS_HEADERS });",
+            "      }, { headers: cors.headers });",
             "    }",
             "",
             "    if (url.pathname === \"" + safePath + "\" && request.method === \"POST\") {",
@@ -999,7 +1039,7 @@
             "        return new Response(JSON.stringify({ error: \"unauthorized\" }), {",
             "          status: 401,",
             "          headers: {",
-            "            ...CORS_HEADERS,",
+            "            ...cors.headers,",
             "            \"Content-Type\": \"application/json\",",
             "            \"WWW-Authenticate\": `Bearer resource_metadata=\"${PRM_URL}\", scope=\"${REQUIRED_SCOPE}\"`,",
             "          },",
@@ -1009,11 +1049,11 @@
             "      // Access migrated secrets strictly via `env.*` inside Worker runtime.",
             "      void env;",
             "      return Response.json({ jsonrpc: \"2.0\", id: 1, result: { ok: true } }, {",
-            "        headers: { ...CORS_HEADERS, \"Mcp-Session-Id\": crypto.randomUUID() },",
+            "        headers: { ...cors.headers, \"Mcp-Session-Id\": crypto.randomUUID() },",
             "      });",
             "    }",
             "",
-            "    return new Response(\"Not Found\", { status: 404, headers: CORS_HEADERS });",
+            "    return new Response(\"Not Found\", { status: 404, headers: cors.headers });",
             "  },",
             "};"
           ].join("\n")
@@ -1024,7 +1064,7 @@
         return "    \"" + k + "\": os.environ.get(\"" + k + "\", \"\"),";
       }).join("\n");
       return {
-        meta: "FastAPI / Pure ASGI (app.py — avoids redirect_slashes 307 trap)",
+        meta: "FastAPI / Pure ASGI (app.py — ALLOWED_ORIGINS + relative 308, avoids redirect_slashes 307 trap)",
         code: [
           "# app.py (FastAPI + Pure ASGI middleware)",
           "import os",
@@ -1036,6 +1076,7 @@
           "ISSUER = \"" + safeIssuer + "\"",
           "REQUIRED_SCOPE = \"" + safeScope + "\"",
           "PRM_URL = \"" + prmUrl + "\"",
+          "ALLOWED_ORIGINS = [s.strip().rstrip(\"/\") for s in os.environ.get(\"ALLOWED_ORIGINS\", \"\").split(\",\") if s.strip()]",
           "",
           "# Migrated server-side secrets (bind via Cloud Run Secret Manager / Vault):",
           "SECRETS = {",
@@ -1044,12 +1085,24 @@
           "",
           "app = FastAPI(redirect_slashes=False)  # Prevents 307 redirect trap on POST /mcp/",
           "",
-          "CORS_HEADERS = [",
-          "    (b\"access-control-allow-origin\", b\"*\"),",
+          "BASE_CORS_HEADERS = [",
           "    (b\"access-control-allow-methods\", b\"GET, POST, DELETE, OPTIONS\"),",
-          "    (b\"access-control-allow-headers\", b\"Authorization, Content-Type, Accept, Mcp-Session-Id, Last-Event-ID\"),",
-          "    (b\"access-control-expose-headers\", b\"Mcp-Session-Id\"),",
+          "    (b\"access-control-allow-headers\", b\"Authorization, Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id, Last-Event-ID\"),",
+          "    (b\"access-control-expose-headers\", b\"Mcp-Session-Id, WWW-Authenticate\"),",
           "]",
+          "",
+          "def resolve_cors(req_origin: str):",
+          "    headers = list(BASE_CORS_HEADERS)",
+          "    if not ALLOWED_ORIGINS or \"*\" in ALLOWED_ORIGINS:",
+          "        headers.append((b\"access-control-allow-origin\", b\"*\"))",
+          "        return True, headers",
+          "    headers.append((b\"vary\", b\"Origin\"))",
+          "    if not req_origin:",
+          "        return True, headers",
+          "    if any(o.lower() == req_origin.lower() for o in ALLOWED_ORIGINS):",
+          "        headers.append((b\"access-control-allow-origin\", req_origin.encode(\"latin-1\")))",
+          "        return True, headers",
+          "    return False, headers",
           "",
           "class McpTransportMiddleware:",
           "    def __init__(self, asgi_app):",
@@ -1059,21 +1112,32 @@
           "        if scope[\"type\"] != \"http\":",
           "            await self.asgi_app(scope, receive, send)",
           "            return",
+          "        req_headers = dict(scope.get(\"headers\", []))",
+          "        origin = req_headers.get(b\"origin\", b\"\").decode(\"latin-1\")",
+          "        allowed, cors_headers = resolve_cors(origin)",
+          "        if not allowed:",
+          "            body = b'{\"error\":\"origin_not_allowed\"}'",
+          "            headers = cors_headers + [(b\"content-type\", b\"application/json\")]",
+          "            await send({\"type\": \"http.response.start\", \"status\": 403, \"headers\": headers})",
+          "            await send({\"type\": \"http.response.body\", \"body\": body})",
+          "            return",
           "        method = scope.get(\"method\", \"\")",
           "        path = scope.get(\"path\", \"\")",
           "        if method == \"OPTIONS\":",
-          "            await send({\"type\": \"http.response.start\", \"status\": 204, \"headers\": CORS_HEADERS})",
+          "            await send({\"type\": \"http.response.start\", \"status\": 204, \"headers\": cors_headers})",
           "            await send({\"type\": \"http.response.body\", \"body\": b\"\"})",
           "            return",
           "        if path == \"" + slashPath + "\":",
-          "            headers = list(CORS_HEADERS) + [(b\"location\", b\"" + safePath + "\")]",
+          "            qs = scope.get(\"query_string\", b\"\")",
+          "            loc = b\"" + safePath + "\" + (b\"?\" + qs if qs else b\"\")",
+          "            headers = cors_headers + [(b\"location\", loc)]",
           "            await send({\"type\": \"http.response.start\", \"status\": 308, \"headers\": headers})",
           "            await send({\"type\": \"http.response.body\", \"body\": b\"\"})",
           "            return",
           "        async def send_with_cors(message):",
           "            if message[\"type\"] == \"http.response.start\":",
           "                existing = list(message.get(\"headers\", []))",
-          "                message[\"headers\"] = existing + CORS_HEADERS",
+          "                message[\"headers\"] = existing + cors_headers",
           "            await send(message)",
           "        await self.asgi_app(scope, receive, send_with_cors)",
           "",
@@ -1130,8 +1194,9 @@
       }
       lines.push("");
       lines.push("## Endpoint & Protocol Verification");
-      lines.push("- [ ] Serve HTTPS only with zero trailing-slash mismatch (`308` `/mcp/` -> `/mcp`).");
-      lines.push("- [ ] Return `Access-Control-Expose-Headers: Mcp-Session-Id` and `OPTIONS 204`.");
+      lines.push("- [ ] Serve HTTPS only with relative `308` trailing-slash redirect (`/mcp/` -> `/mcp`, preserving query string & scheme).");
+      lines.push("- [ ] Return `Access-Control-Expose-Headers: Mcp-Session-Id, WWW-Authenticate` and `OPTIONS 204`.");
+      lines.push("- [ ] Optionally configure `ALLOWED_ORIGINS` (`Vary: Origin`, HTTP `403` `origin_not_allowed` for disallowed browser origins; non-browser CLI allowed).");
       lines.push("- [ ] Publish RFC 9728 PRM JSON with exact `resource` URI.");
       lines.push("- [ ] Validate JWT `aud`, `iss`, `exp`, `nbf`, and `" + scope + "` server-side.");
       lines.push("- [ ] Rotate any credential previously stored in local stdio config files.");

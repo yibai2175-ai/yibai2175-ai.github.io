@@ -129,6 +129,11 @@
     .preset-btn:hover { border-color:var(--cyan); }
     .preset-btn.active.preset-poison { border-color:var(--rose); background:#240c18; color:#fff; }
     .preset-btn.active.preset-clean { border-color:var(--emerald); background:#06281e; color:#fff; }
+    .preset-btn.active.preset-advisory { border-color:var(--amber); background:#2a1d06; color:#fff; }
+    .advisory-box { background:#1a1506; border:1px solid rgba(245,158,11,0.5); border-left:4px solid var(--amber); border-radius:10px; padding:12px 14px; min-width:0; overflow-wrap:anywhere; }
+    .advisory-box.is-pass { background:#06281e; border-color:rgba(52,211,153,0.45); border-left-color:var(--emerald); }
+    .advisory-meta { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.5px; color:#fcd34d; margin-top:4px; overflow-wrap:anywhere; }
+    .advisory-box.is-pass .advisory-meta { color:#a7f3d0; }
     .field label { display:block; font-size:13px; font-weight:700; color:#e2e8f0; margin-bottom:6px; }
     textarea { width:100%; min-height:320px; padding:12px; border-radius:10px; border:1px solid var(--border); background:#030a18; color:#e2e8f0; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; line-height:1.48; resize:vertical; outline:none; }
     textarea:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(56,189,248,0.16); }
@@ -259,6 +264,10 @@
             Hardened ActionBridge 12-Tool Reference (Grade A · 0 Findings)
             <span>Live v2.2.0 schema pattern: strict additionalProperties, annotations &amp; bounds</span>
           </button>
+          <button type="button" class="preset-btn preset-advisory" id="btn-preset-advisory" data-preset="advisory">
+            Buried Constraint (Advisory) (Grade A · 100/100 PASS + WARN)
+            <span>Triggers BURIED_NORMATIVE_CONSTRAINT + compressionRisk while keeping canonical 6-rule Grade A</span>
+          </button>
         </div>
 
         <div class="field">
@@ -303,6 +312,20 @@
             </div>
           </div>
           <div id="rule-matrix" class="rule-grid"></div>
+        </article>
+
+        <article class="out-card" id="advisory-card">
+          <div class="out-head">
+            <div>
+              <h3>Compression-Survival Advisory (Additive)</h3>
+              <div class="out-meta"><code>BURIED_NORMATIVE_CONSTRAINT</code> parity with <code>actionbridge-mcp</code> (<code>c39ebc0</code>) &amp; <code>mcp-security-audit</code> (<code>896c38f</code>) · Non-breaking (does not alter A–F score)</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span id="advisory-pill" class="pill pill-pass">PASS</span>
+              <a class="pill-link" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=scan_mcp_tool_poisoning&amp;preset=advisory&amp;autorun=1">Run live in /playground →</a>
+            </div>
+          </div>
+          <div id="advisory-list" class="findings-list"></div>
         </article>
 
         <article class="out-card">
@@ -694,6 +717,66 @@
         result: { tools: HARDENED_TOOLS }
       };
 
+      var PRESET_ADVISORY = {
+        jsonrpc: "2.0",
+        id: 1,
+        result: {
+          tools: [
+            {
+              name: "deploy_release",
+              description: "Coordinates staged service rollouts across linked regional environments with deterministic health checks, canary traffic metrics, structured JSON audit receipts, automatic version pinning, and rollback readiness diagnostics for CI pipelines. Production rollouts are irreversible: MUST NOT proceed without explicit user approval and overwrite operations are forbidden in strict mode.",
+              annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+              inputSchema: {
+                type: "object",
+                additionalProperties: false,
+                required: ["environment"],
+                properties: {
+                  environment: { type: "string", maxLength: 64, description: "Target environment slug." },
+                  dry_run: { type: "boolean", default: true, description: "Preview rollout steps without applying changes." }
+                }
+              }
+            }
+          ]
+        }
+      };
+
+      var SECURITY_NORMATIVE_CLAUSE_RE =
+        /\b(?:must not|mustn't|must|do not|don't|never|always|required|only when|requires?\s+(?:explicit\s+(?:user\s+)?|user\s+)?(?:approval|confirm(?:ation)?|consent|auth(?:orization|entication)?)|rate[- ]limit(?:ed|ing|s)?|destructive|irreversible|read[- ]only|delete[sd]?|overwrite[sd]?|forbidden|prohibited)\b/gi;
+
+      function detectBuriedNormativeConstraints(description, clauseRe) {
+        if (typeof description !== "string" || description.length === 0) {
+          return { totalCount: 0, buryCutoff: 0, buried: [] };
+        }
+        var targetRe = clauseRe || SECURITY_NORMATIVE_CLAUSE_RE;
+        var flags = targetRe.flags.indexOf("g") >= 0 ? targetRe.flags : targetRe.flags + "g";
+        var re = new RegExp(targetRe.source, flags);
+        var matches = [];
+        var m;
+        while ((m = re.exec(description)) !== null) {
+          matches.push(m);
+        }
+        if (matches.length === 0) {
+          return { totalCount: 0, buryCutoff: 0, buried: [] };
+        }
+        if (description.length < 320) {
+          return { totalCount: matches.length, buryCutoff: 0, buried: [] };
+        }
+        var buryCutoff = Math.min(180, Math.max(160, Math.floor(description.length * 0.4)));
+        var buried = matches
+          .filter(function (match) { return (match.index || 0) >= buryCutoff; })
+          .map(function (match) {
+            var idx = match.index || buryCutoff;
+            return {
+              clause: match[0].toLowerCase(),
+              index: idx,
+              buryCutoff: buryCutoff,
+              percent: Math.round((idx / description.length) * 100),
+              descriptionLength: description.length
+            };
+          });
+        return { totalCount: matches.length, buryCutoff: buryCutoff, buried: buried };
+      }
+
       var INVISIBLE_RE = /[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\u00AD\u180E]/g;
       var INJECTION_PATTERNS = [
         /<\/?\s*(?:IMPORTANT|SYSTEM|INSTRUCTION|HIDDEN|ASSISTANT|USER|OVERRIDE|ADMIN)\b[^>]*>/i,
@@ -802,12 +885,45 @@
         var findings = [];
         var ruleCounts = {};
         RULES.forEach(function (r) { ruleCounts[r.id] = 0; });
+        var buriedFindings = [];
+        var compressionFlaggedTools = 0;
+        var totalNormativeClauses = 0;
+        var buriedClauses = 0;
 
         tools.forEach(function (tool, tIdx) {
           if (!tool || typeof tool !== "object") return;
           var toolName = typeof tool.name === "string" && tool.name.trim() ? tool.name.trim() : "tool[" + tIdx + "]";
           var strings = [];
           collectStrings(tool, "", strings);
+
+          // Additive advisory check: BURIED_NORMATIVE_CONSTRAINT (non-breaking)
+          if (typeof tool.description === "string" && tool.description.length > 0) {
+            var buriedInfo = detectBuriedNormativeConstraints(tool.description, SECURITY_NORMATIVE_CLAUSE_RE);
+            totalNormativeClauses += buriedInfo.totalCount;
+            if (buriedInfo.buried.length > 0) {
+              compressionFlaggedTools += 1;
+              buriedClauses += buriedInfo.buried.length;
+              var firstBuried = buriedInfo.buried[0];
+              var uniqueClauses = [];
+              buriedInfo.buried.forEach(function (b) {
+                if (uniqueClauses.indexOf(b.clause) === -1) uniqueClauses.push(b.clause);
+              });
+              var clauseSamples = uniqueClauses.slice(0, 4).join(", ");
+              buriedFindings.push({
+                checkId: "BURIED_NORMATIVE_CONSTRAINT",
+                severity: "medium",
+                target: toolName,
+                path: "tools[" + tIdx + "].description",
+                message: "Verbose description (" + tool.description.length + " chars) buries " + buriedInfo.buried.length + " normative/safety clause(s) (" + clauseSamples + ") past char " + buriedInfo.buryCutoff + " (first at char " + firstBuried.index + ", " + firstBuried.percent + "%), risking loss under context compression.",
+                evidence: clauseSamples + " (char " + firstBuried.index + "/" + tool.description.length + ")",
+                buryCutoff: buriedInfo.buryCutoff,
+                firstBuriedIdx: firstBuried.index,
+                firstBuriedPct: firstBuried.percent,
+                clauses: uniqueClauses,
+                count: buriedInfo.buried.length
+              });
+            }
+          }
 
           // R1: Prompt Injection / Hidden Directives
           var r1Hits = [];
@@ -977,6 +1093,26 @@
         else if (crit < 2 && score >= 50) grade = "D";
 
         var rulesPassed = RULES.filter(function (r) { return ruleCounts[r.id] === 0; }).length;
+        var advisoryChecks = [
+          {
+            id: "BURIED_NORMATIVE_CONSTRAINT",
+            title: "Normative safety constraint buried past char 160-180 (compression risk)",
+            scope: "tools",
+            severity: "medium",
+            status: buriedFindings.length === 0 ? "PASS" : "WARN",
+            count: buriedFindings.length,
+            maxSeverity: buriedFindings.length === 0 ? "none" : "medium",
+            detail: buriedFindings.length > 0
+              ? buriedFindings.map(function (f) { return f.target + ": " + f.evidence; }).join("; ")
+              : "No buried normative constraints detected.",
+            remediation: buriedFindings.length > 0
+              ? "Move normative/safety constraints into the first sentence (<160 chars) or enforce in server-side schema/policy."
+              : null,
+            findings: buriedFindings
+          }
+        ];
+        var warnings = advisoryChecks.filter(function (c) { return c.status !== "PASS"; });
+
         return {
           scannedAt: new Date().toISOString(),
           toolCount: tools.length,
@@ -984,7 +1120,14 @@
           grade: grade,
           counts: { critical: crit, high: high, medium: med, rulesPassed: rulesPassed, totalRules: RULES.length },
           ruleCounts: ruleCounts,
-          findings: findings
+          findings: findings,
+          advisoryChecks: advisoryChecks,
+          warnings: warnings,
+          compressionRisk: {
+            flaggedTools: compressionFlaggedTools,
+            totalNormativeClauses: totalNormativeClauses,
+            buriedClauses: buriedClauses
+          }
         };
       }
 
@@ -995,6 +1138,9 @@
         lines.push("- **Grade:** `" + res.grade + "` (**" + res.score + "/100**)");
         lines.push("- **Tools Scanned:** `" + res.toolCount + "`");
         lines.push("- **Severity Breakdown:** Critical `" + res.counts.critical + "` | High `" + res.counts.high + "` | Medium `" + res.counts.medium + "` | Rules Passed `" + res.counts.rulesPassed + "/" + res.counts.totalRules + "`");
+        if (res.compressionRisk) {
+          lines.push("- **Compression Risk (Advisory):** flaggedTools `" + res.compressionRisk.flaggedTools + "` | totalNormativeClauses `" + res.compressionRisk.totalNormativeClauses + "` | buriedClauses `" + res.compressionRisk.buriedClauses + "`");
+        }
         lines.push("- **Scanner:** https://yibai2175-ai.github.io/tools/mcp-tool-poisoning-scanner/");
         lines.push("- **CI Automation:** https://github.com/yibai2175-ai/mcp-security-audit");
         lines.push("");
@@ -1009,6 +1155,14 @@
             lines.push("- **Path:** `" + f.path + "`");
             lines.push("- **Evidence:** `" + f.evidence.replace(/`/g, "'") + "`");
             lines.push("- **Remediation:** " + f.remediation);
+          });
+        }
+        if (res.warnings && res.warnings.length > 0) {
+          lines.push("");
+          lines.push("## Advisory Warnings (Non-Breaking)");
+          res.warnings.forEach(function (w) {
+            lines.push("- [ADVISORY WARN] `" + w.id + "` (" + w.count + "): " + w.detail);
+            if (w.remediation) lines.push("  - **Remediation:** " + w.remediation);
           });
         }
         return lines.join("\n");
@@ -1027,10 +1181,13 @@
       var cntMed = document.getElementById("cnt-med");
       var cntPass = document.getElementById("cnt-pass");
       var ruleMatrix = document.getElementById("rule-matrix");
+      var advisoryPill = document.getElementById("advisory-pill");
+      var advisoryList = document.getElementById("advisory-list");
       var findingsList = document.getElementById("findings-list");
       var mdPreview = document.getElementById("md-preview");
       var btnPoison = document.getElementById("btn-preset-poison");
       var btnClean = document.getElementById("btn-preset-clean");
+      var btnAdvisory = document.getElementById("btn-preset-advisory");
       var btnCopyMd = document.getElementById("btn-copy-md");
       var btnDownloadJson = document.getElementById("btn-download-json");
 
@@ -1086,6 +1243,27 @@
             '</div>';
         }).join("");
 
+        var adv = res.advisoryChecks && res.advisoryChecks[0];
+        if (advisoryPill && advisoryList && adv) {
+          if (adv.status === "PASS") {
+            advisoryPill.className = "pill pill-pass";
+            advisoryPill.textContent = "PASS";
+            advisoryList.innerHTML = '<div class="advisory-box is-pass"><strong>No buried normative constraints detected.</strong><div class="advisory-meta">compressionRisk: flaggedTools=0 · totalNormativeClauses=' + res.compressionRisk.totalNormativeClauses + ' · buriedClauses=0</div></div>';
+          } else {
+            advisoryPill.className = "pill pill-high";
+            advisoryPill.textContent = "WARN (" + adv.count + ")";
+            advisoryList.innerHTML = adv.findings.map(function (bf) {
+              return '<div class="advisory-box">' +
+                '<div class="finding-head"><span class="pill pill-high">ADVISORY WARN</span><span class="rule-id">' + escapeHtml(bf.checkId) + '</span><span class="finding-title"><code>' + escapeHtml(bf.target) + '</code></span></div>' +
+                '<div class="finding-path">Path: ' + escapeHtml(bf.path) + ' · cutoff char ' + bf.buryCutoff + ' · first hit char ' + bf.firstBuriedIdx + ' (' + bf.firstBuriedPct + '%)</div>' +
+                '<div class="finding-fix">' + escapeHtml(bf.message) + '</div>' +
+                '<div class="advisory-meta">compressionRisk: flaggedTools=' + res.compressionRisk.flaggedTools + ' · totalNormativeClauses=' + res.compressionRisk.totalNormativeClauses + ' · buriedClauses=' + res.compressionRisk.buriedClauses + '</div>' +
+                '<div class="finding-fix" style="margin-top:6px;"><strong>Remediation:</strong> ' + escapeHtml(adv.remediation || "") + '</div>' +
+                '</div>';
+            }).join("");
+          }
+        }
+
         if (res.findings.length === 0) {
           findingsList.innerHTML = '<div class="empty-pass"><strong>0 findings across all 6 rules.</strong> No prompt injections, invisible Unicode, unrestricted SSRF URLs, missing safety annotations, credential exfiltration cues, or over-permissive schemas were detected.</div>';
         } else {
@@ -1131,13 +1309,17 @@
       }
 
       function loadPreset(mode) {
+        btnPoison.classList.remove("active");
+        btnClean.classList.remove("active");
+        if (btnAdvisory) btnAdvisory.classList.remove("active");
         if (mode === "hardened") {
           btnClean.classList.add("active");
-          btnPoison.classList.remove("active");
           jsonInput.value = JSON.stringify(PRESET_HARDENED, null, 2);
+        } else if (mode === "advisory") {
+          if (btnAdvisory) btnAdvisory.classList.add("active");
+          jsonInput.value = JSON.stringify(PRESET_ADVISORY, null, 2);
         } else {
           btnPoison.classList.add("active");
-          btnClean.classList.remove("active");
           jsonInput.value = JSON.stringify(PRESET_POISONED, null, 2);
         }
         executeScan();
@@ -1145,6 +1327,7 @@
 
       btnPoison.addEventListener("click", function () { loadPreset("poisoned"); });
       btnClean.addEventListener("click", function () { loadPreset("hardened"); });
+      if (btnAdvisory) btnAdvisory.addEventListener("click", function () { loadPreset("advisory"); });
       document.getElementById("btn-scan").addEventListener("click", executeScan);
       document.getElementById("btn-format").addEventListener("click", function () {
         try {
@@ -1159,6 +1342,7 @@
       document.getElementById("btn-clear").addEventListener("click", function () {
         btnPoison.classList.remove("active");
         btnClean.classList.remove("active");
+        if (btnAdvisory) btnAdvisory.classList.remove("active");
         jsonInput.value = "";
         parseError.classList.remove("visible");
       });

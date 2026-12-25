@@ -87,10 +87,10 @@
       },
       {
         "@type": "Question",
-        "name": "生成されるサーバー雛形に HTTP 308 と Access-Control-Expose-Headers: Mcp-Session-Id が含まれる理由は？",
+        "name": "生成されるサーバー雛形に HTTP 308 と Access-Control-Expose-Headers: Mcp-Session-Id, WWW-Authenticate が含まれる理由は？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "当ラボの52サーバー2026年実測ベンチマークでは、84.6%がCORSでMcp-Session-Idを公開しておらず、57.7%が末尾スラッシュ/mcp/で失敗、53.8%がOPTIONSプリフライトに失敗していました。HTTP 308はPOSTボディを保持しつつ正規URIへリダイレクトし、Mcp-Session-Idの公開でブラウザMCPクライアントのセッション維持が可能になります。"
+          "text": "当ラボの52サーバー2026年実測ベンチマークでは、84.6%がCORSでMcp-Session-Idを公開しておらず、57.7%が末尾スラッシュ/mcp/で失敗、53.8%がOPTIONSプリフライトに失敗していました。相対HTTP 308リダイレクトはPOSTボディとHTTPSスキームを保持しつつ正規URIへ誘導し、Mcp-Session-IdとWWW-Authenticateの両方を公開することでブラウザMCPクライアントがセッション維持およびOAuth 2.1 PRMチャレンジの読み取りを行えます。"
         }
       }
     ]
@@ -419,8 +419,8 @@
       <p><code>claude_desktop_config.json</code> でHTTPトランスポートを直接扱わない構成では、生成される <code>npx -y mcp-remote</code> ブリッジを使用します。ローカル<code>env</code>に静的APIキーを保存せず、ブラウザ経由のOAuth 2.1 + PKCE <code>S256</code>フローで安全に認証できます。</p>
     </details>
     <details class="faq">
-      <summary>生成されるサーバー雛形に HTTP <code>308</code> と <code>Access-Control-Expose-Headers: Mcp-Session-Id</code> が含まれる理由は？</summary>
-      <p>当ラボの52サーバー2026年実測ベンチマークでは、84.6%がCORSで<code>Mcp-Session-Id</code>を公開しておらず、57.7%が末尾スラッシュ<code>/mcp/</code>で失敗、53.8%が<code>OPTIONS</code>プリフライトに失敗していました。HTTP <code>308</code>は<code>POST</code>ボディを保持しつつ正規URIへリダイレクトし、<code>Mcp-Session-Id</code>の公開でブラウザMCPクライアントのセッション維持が可能になります。</p>
+      <summary>生成されるサーバー雛形に相対 HTTP <code>308</code> と <code>Access-Control-Expose-Headers: Mcp-Session-Id, WWW-Authenticate</code> が含まれる理由は？</summary>
+      <p>当ラボの52サーバー2026年実測ベンチマークでは、84.6%がCORSで<code>Mcp-Session-Id</code>を公開しておらず、57.7%が末尾スラッシュ<code>/mcp/</code>で失敗、53.8%が<code>OPTIONS</code>プリフライトに失敗していました。相対HTTP <code>308</code>は<code>POST</code>ボディとHTTPSスキームを保持しつつ正規URIへリダイレクトし、<code>Mcp-Session-Id</code>と<code>WWW-Authenticate</code>の両方を公開することでブラウザMCPクライアントのセッション維持およびOAuth 2.1 PRMチャレンジの読み取りが可能になります。</p>
     </details>
 
     <h2>関連ツール＆ガイド</h2>
@@ -886,7 +886,7 @@
           return "  " + k + ": process.env." + k + ",";
         }).join("\n");
         return {
-          meta: "Express / Node 22（server.mjs — CORS＋HTTP 308＋RFC 9728 PRM）",
+          meta: "Express / Node 22（server.mjs — CORS＋ALLOWED_ORIGINS＋相対HTTP 308＋RFC 9728 PRM）",
           code: [
             "// server.mjs (Node 22 + Express 5)",
             "import express from \"express\";",
@@ -896,25 +896,42 @@
             "const ISSUER = \"" + safeIssuer + "\";",
             "const REQUIRED_SCOPE = \"" + safeScope + "\";",
             "const PRM_URL = \"" + prmUrl + "\";",
+            "const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || \"\")",
+            "  .split(\",\")",
+            "  .map((s) => s.trim().replace(/\\/+$/, \"\"))",
+            "  .filter(Boolean);",
             "",
             "// サーバー側へ移行したシークレット（クライアント .mcp.json には置かない）",
             "const SECRETS = {",
             envLines,
             "};",
             "",
-            "// 1. Mcp-Session-Id を公開する CORS 設定と OPTIONS 204 応答",
+            "// 1. Mcp-Session-Id / WWW-Authenticate を公開する CORS、任意 ALLOWED_ORIGINS、OPTIONS 204 応答",
             "app.use((req, res, next) => {",
-            "  res.setHeader(\"Access-Control-Allow-Origin\", req.headers.origin || \"*\");",
             "  res.setHeader(\"Access-Control-Allow-Methods\", \"GET, POST, DELETE, OPTIONS\");",
-            "  res.setHeader(\"Access-Control-Allow-Headers\", \"Authorization, Content-Type, Accept, Mcp-Session-Id, Last-Event-ID\");",
-            "  res.setHeader(\"Access-Control-Expose-Headers\", \"Mcp-Session-Id\");",
+            "  res.setHeader(\"Access-Control-Allow-Headers\", \"Authorization, Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id, Last-Event-ID\");",
+            "  res.setHeader(\"Access-Control-Expose-Headers\", \"Mcp-Session-Id, WWW-Authenticate\");",
+            "  const origin = req.headers.origin || \"\";",
+            "  const allowAll = ALLOWED_ORIGINS.length === 0 || ALLOWED_ORIGINS.includes(\"*\");",
+            "  if (allowAll) {",
+            "    res.setHeader(\"Access-Control-Allow-Origin\", \"*\");",
+            "  } else {",
+            "    res.setHeader(\"Vary\", \"Origin\");",
+            "    if (origin) {",
+            "      const allowed = ALLOWED_ORIGINS.some((o) => o.toLowerCase() === origin.toLowerCase());",
+            "      if (!allowed) return res.status(403).json({ error: \"origin_not_allowed\" });",
+            "      res.setHeader(\"Access-Control-Allow-Origin\", origin);",
+            "    }",
+            "  }",
             "  if (req.method === \"OPTIONS\") return res.status(204).end();",
             "  next();",
             "});",
             "",
-            "// 2. 末尾スラッシュ正規化（HTTP 308 で POST ボディを保持）",
+            "// 2. 相対 HTTP 308 末尾スラッシュ正規化（POST ボディ・クエリ文字列・HTTPS スキームを保持）",
             "app.all(\"" + slashPath + "\", (req, res) => {",
-            "  res.redirect(308, \"" + safePath + "\");",
+            "  const qIdx = req.originalUrl.indexOf(\"?\");",
+            "  const search = qIdx >= 0 ? req.originalUrl.slice(qIdx) : \"\";",
+            "  res.redirect(308, \"" + safePath + "\" + search);",
             "});",
             "",
             "// 3. RFC 9728 Protected Resource Metadata",
@@ -950,11 +967,12 @@
           return "  " + k + ": string; // npx wrangler secret put " + k;
         }).join("\n");
         return {
-          meta: "Cloudflare Worker TS（src/index.ts — CORS＋HTTP 308＋RFC 9728 PRM）",
+          meta: "Cloudflare Worker TS（src/index.ts — CORS＋ALLOWED_ORIGINS＋相対HTTP 308＋RFC 9728 PRM）",
           code: [
             "// src/index.ts (Cloudflare Workers TypeScript)",
             "export interface Env {",
             ifaceLines,
+            "  ALLOWED_ORIGINS?: string; // 任意のカンマ区切り許可オリジン（未指定時は '*'）",
             "}",
             "",
             "const RESOURCE = \"" + canonical + "\";",
@@ -962,25 +980,47 @@
             "const REQUIRED_SCOPE = \"" + safeScope + "\";",
             "const PRM_URL = \"" + prmUrl + "\";",
             "",
-            "const CORS_HEADERS: Record<string, string> = {",
-            "  \"Access-Control-Allow-Origin\": \"*\",",
+            "const BASE_CORS_HEADERS: Record<string, string> = {",
             "  \"Access-Control-Allow-Methods\": \"GET, POST, DELETE, OPTIONS\",",
-            "  \"Access-Control-Allow-Headers\": \"Authorization, Content-Type, Accept, Mcp-Session-Id, Last-Event-ID\",",
-            "  \"Access-Control-Expose-Headers\": \"Mcp-Session-Id\",",
+            "  \"Access-Control-Allow-Headers\": \"Authorization, Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id, Last-Event-ID\",",
+            "  \"Access-Control-Expose-Headers\": \"Mcp-Session-Id, WWW-Authenticate\",",
             "};",
+            "",
+            "function resolveCors(request: Request, env: Env): { allowed: boolean; headers: Record<string, string> } {",
+            "  const allowList = (env.ALLOWED_ORIGINS ?? \"\").split(\",\").map((s) => s.trim().replace(/\\/+$/, \"\")).filter(Boolean);",
+            "  const headers: Record<string, string> = { ...BASE_CORS_HEADERS };",
+            "  if (allowList.length === 0 || allowList.includes(\"*\")) {",
+            "    headers[\"Access-Control-Allow-Origin\"] = \"*\";",
+            "    return { allowed: true, headers };",
+            "  }",
+            "  headers[\"Vary\"] = \"Origin\";",
+            "  const origin = request.headers.get(\"origin\") ?? \"\";",
+            "  if (!origin) return { allowed: true, headers };",
+            "  if (!allowList.some((o) => o.toLowerCase() === origin.toLowerCase())) {",
+            "    return { allowed: false, headers };",
+            "  }",
+            "  headers[\"Access-Control-Allow-Origin\"] = origin;",
+            "  return { allowed: true, headers };",
+            "}",
             "",
             "export default {",
             "  async fetch(request: Request, env: Env): Promise<Response> {",
             "    const url = new URL(request.url);",
-            "",
-            "    if (request.method === \"OPTIONS\") {",
-            "      return new Response(null, { status: 204, headers: CORS_HEADERS });",
+            "    const cors = resolveCors(request, env);",
+            "    if (!cors.allowed) {",
+            "      return Response.json({ error: \"origin_not_allowed\" }, { status: 403, headers: cors.headers });",
             "    }",
             "",
-            "    // 末尾スラッシュ正規化（HTTP 308）",
+            "    if (request.method === \"OPTIONS\") {",
+            "      return new Response(null, { status: 204, headers: cors.headers });",
+            "    }",
+            "",
+            "    // 相対 HTTP 308 末尾スラッシュ正規化（POST ボディ・クエリ文字列・HTTPS スキームを保持）",
             "    if (url.pathname === \"" + slashPath + "\") {",
-            "      url.pathname = \"" + safePath + "\";",
-            "      return Response.redirect(url.toString(), 308);",
+            "      return new Response(null, {",
+            "        status: 308,",
+            "        headers: { ...cors.headers, Location: \"" + safePath + "\" + url.search },",
+            "      });",
             "    }",
             "",
             "    // RFC 9728 Protected Resource Metadata",
@@ -990,7 +1030,7 @@
             "        authorization_servers: [ISSUER],",
             "        scopes_supported: [REQUIRED_SCOPE],",
             "        bearer_methods_supported: [\"header\"],",
-            "      }, { headers: CORS_HEADERS });",
+            "      }, { headers: cors.headers });",
             "    }",
             "",
             "    if (url.pathname === \"" + safePath + "\" && request.method === \"POST\") {",
@@ -999,7 +1039,7 @@
             "        return new Response(JSON.stringify({ error: \"unauthorized\" }), {",
             "          status: 401,",
             "          headers: {",
-            "            ...CORS_HEADERS,",
+            "            ...cors.headers,",
             "            \"Content-Type\": \"application/json\",",
             "            \"WWW-Authenticate\": `Bearer resource_metadata=\"${PRM_URL}\", scope=\"${REQUIRED_SCOPE}\"`,",
             "          },",
@@ -1008,11 +1048,11 @@
             "      // JWKS署名、aud === RESOURCE、iss、exp、nbf、scope を検証",
             "      void env;",
             "      return Response.json({ jsonrpc: \"2.0\", id: 1, result: { ok: true } }, {",
-            "        headers: { ...CORS_HEADERS, \"Mcp-Session-Id\": crypto.randomUUID() },",
+            "        headers: { ...cors.headers, \"Mcp-Session-Id\": crypto.randomUUID() },",
             "      });",
             "    }",
             "",
-            "    return new Response(\"Not Found\", { status: 404, headers: CORS_HEADERS });",
+            "    return new Response(\"Not Found\", { status: 404, headers: cors.headers });",
             "  },",
             "};"
           ].join("\n")
@@ -1023,7 +1063,7 @@
         return "    \"" + k + "\": os.environ.get(\"" + k + "\", \"\"),";
       }).join("\n");
       return {
-        meta: "FastAPI / Pure ASGI（app.py — redirect_slashesの307問題を回避）",
+        meta: "FastAPI / Pure ASGI（app.py — ALLOWED_ORIGINS＋相対HTTP 308、redirect_slashesの307問題を回避）",
         code: [
           "# app.py (FastAPI + Pure ASGI ミドルウェア)",
           "import os",
@@ -1035,6 +1075,7 @@
           "ISSUER = \"" + safeIssuer + "\"",
           "REQUIRED_SCOPE = \"" + safeScope + "\"",
           "PRM_URL = \"" + prmUrl + "\"",
+          "ALLOWED_ORIGINS = [s.strip().rstrip(\"/\") for s in os.environ.get(\"ALLOWED_ORIGINS\", \"\").split(\",\") if s.strip()]",
           "",
           "# 移行したサーバー側シークレット（Cloud Run Secret Manager / Vault等で注入）",
           "SECRETS = {",
@@ -1043,12 +1084,24 @@
           "",
           "app = FastAPI(redirect_slashes=False)  # POST /mcp/ での307リダイレクトを防止",
           "",
-          "CORS_HEADERS = [",
-          "    (b\"access-control-allow-origin\", b\"*\"),",
+          "BASE_CORS_HEADERS = [",
           "    (b\"access-control-allow-methods\", b\"GET, POST, DELETE, OPTIONS\"),",
-          "    (b\"access-control-allow-headers\", b\"Authorization, Content-Type, Accept, Mcp-Session-Id, Last-Event-ID\"),",
-          "    (b\"access-control-expose-headers\", b\"Mcp-Session-Id\"),",
+          "    (b\"access-control-allow-headers\", b\"Authorization, Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id, Last-Event-ID\"),",
+          "    (b\"access-control-expose-headers\", b\"Mcp-Session-Id, WWW-Authenticate\"),",
           "]",
+          "",
+          "def resolve_cors(req_origin: str):",
+          "    headers = list(BASE_CORS_HEADERS)",
+          "    if not ALLOWED_ORIGINS or \"*\" in ALLOWED_ORIGINS:",
+          "        headers.append((b\"access-control-allow-origin\", b\"*\"))",
+          "        return True, headers",
+          "    headers.append((b\"vary\", b\"Origin\"))",
+          "    if not req_origin:",
+          "        return True, headers",
+          "    if any(o.lower() == req_origin.lower() for o in ALLOWED_ORIGINS):",
+          "        headers.append((b\"access-control-allow-origin\", req_origin.encode(\"latin-1\")))",
+          "        return True, headers",
+          "    return False, headers",
           "",
           "class McpTransportMiddleware:",
           "    def __init__(self, asgi_app):",
@@ -1058,21 +1111,32 @@
           "        if scope[\"type\"] != \"http\":",
           "            await self.asgi_app(scope, receive, send)",
           "            return",
+          "        req_headers = dict(scope.get(\"headers\", []))",
+          "        origin = req_headers.get(b\"origin\", b\"\").decode(\"latin-1\")",
+          "        allowed, cors_headers = resolve_cors(origin)",
+          "        if not allowed:",
+          "            body = b'{\"error\":\"origin_not_allowed\"}'",
+          "            headers = cors_headers + [(b\"content-type\", b\"application/json\")]",
+          "            await send({\"type\": \"http.response.start\", \"status\": 403, \"headers\": headers})",
+          "            await send({\"type\": \"http.response.body\", \"body\": body})",
+          "            return",
           "        method = scope.get(\"method\", \"\")",
           "        path = scope.get(\"path\", \"\")",
           "        if method == \"OPTIONS\":",
-          "            await send({\"type\": \"http.response.start\", \"status\": 204, \"headers\": CORS_HEADERS})",
+          "            await send({\"type\": \"http.response.start\", \"status\": 204, \"headers\": cors_headers})",
           "            await send({\"type\": \"http.response.body\", \"body\": b\"\"})",
           "            return",
           "        if path == \"" + slashPath + "\":",
-          "            headers = list(CORS_HEADERS) + [(b\"location\", b\"" + safePath + "\")]",
+          "            qs = scope.get(\"query_string\", b\"\")",
+          "            loc = b\"" + safePath + "\" + (b\"?\" + qs if qs else b\"\")",
+          "            headers = cors_headers + [(b\"location\", loc)]",
           "            await send({\"type\": \"http.response.start\", \"status\": 308, \"headers\": headers})",
           "            await send({\"type\": \"http.response.body\", \"body\": b\"\"})",
           "            return",
           "        async def send_with_cors(message):",
           "            if message[\"type\"] == \"http.response.start\":",
           "                existing = list(message.get(\"headers\", []))",
-          "                message[\"headers\"] = existing + CORS_HEADERS",
+          "                message[\"headers\"] = existing + cors_headers",
           "            await send(message)",
           "        await self.asgi_app(scope, receive, send_with_cors)",
           "",
@@ -1129,8 +1193,9 @@
       }
       lines.push("");
       lines.push("## エンドポイント＆プロトコル検証");
-      lines.push("- [ ] HTTPS専用で公開し、末尾スラッシュを `308` リダイレクトで正規化（`/mcp/` -> `/mcp`）。");
-      lines.push("- [ ] `Access-Control-Expose-Headers: Mcp-Session-Id` と `OPTIONS 204` を返す。");
+      lines.push("- [ ] HTTPS専用で公開し、末尾スラッシュを相対 `308` リダイレクトで正規化（`/mcp/` -> `/mcp`、クエリ文字列・スキーム保持）。");
+      lines.push("- [ ] `Access-Control-Expose-Headers: Mcp-Session-Id, WWW-Authenticate` と `OPTIONS 204` を返す。");
+      lines.push("- [ ] 必要に応じて `ALLOWED_ORIGINS` を設定（`Vary: Origin`・未許可ブラウザOriginに HTTP `403` `origin_not_allowed`、Origin無しCLIは許可）。");
       lines.push("- [ ] 正規 `resource` URI を持つ RFC 9728 PRM JSON を公開する。");
       lines.push("- [ ] サーバー側でJWTの `aud`・`iss`・`exp`・`nbf`・`" + scope + "` を厳格検証する。");
       lines.push("- [ ] ローカルstdio設定に保存していた認証情報をローテーションする。");

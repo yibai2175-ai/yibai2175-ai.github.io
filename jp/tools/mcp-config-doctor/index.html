@@ -265,6 +265,7 @@
 
         <div class="presets" role="group" aria-label="サンプルプリセット">
           <button type="button" class="preset-btn active" data-preset="clean-multi-client">正常なマルチクライアント</button>
+          <button type="button" class="preset-btn" data-preset="remote-url-advisory">末尾スラッシュ・平文HTTP</button>
           <button type="button" class="preset-btn" data-preset="broken-claude-cursor">壊れたClaude/Cursor設定</button>
           <button type="button" class="preset-btn" data-preset="legacy-sse-secrets">旧SSE＆直書きキー</button>
         </div>
@@ -325,6 +326,31 @@
                 </tr>
               </thead>
               <tbody id="checks-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="out-card out-card-accent">
+          <div class="out-head">
+            <div>
+              <h3>リモートURL アドバイザリ検査（<code>4f563c6</code>）</h3>
+              <div class="out-meta"><code>mcp-client-config-doctor</code> 追加ルール互換：<code>TRAILING_SLASH_REMOTE_URL</code>・<code>NON_LOOPBACK_HTTP_REMOTE_URL</code>（<code>url</code> / <code>serverUrl</code> / <code>httpUrl</code> / <code>baseUrl</code> / <code>endpoint</code> 対応、<code>localhost</code>・<code>127.0.0.1</code>・<code>[::1]</code> のループバックは許可）</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a class="btn" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_http_headers&amp;preset=advisory&amp;autorun=1" target="_blank" rel="noopener">ライブHTTPヘッダー監査を実行 →</a>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:34%;">アドバイザリID</th>
+                  <th style="width:12%;">判定</th>
+                  <th style="width:30%;">検出内容</th>
+                  <th style="width:24%;">対策 / 自動修復</th>
+                </tr>
+              </thead>
+              <tbody id="advisory-tbody"></tbody>
             </table>
           </div>
         </article>
@@ -494,6 +520,29 @@
           }, null, 2),
           client: "claude-code"
         },
+        "remote-url-advisory": {
+          raw: JSON.stringify({
+            mcpServers: {
+              "trailing-slash-api": {
+                type: "http",
+                endpoint: "https://api.example.com/mcp/"
+              },
+              "insecure-remote-http": {
+                type: "http",
+                serverUrl: "http://remote.example.com/mcp"
+              },
+              "local-dev-ipv4": {
+                type: "http",
+                url: "http://127.0.0.1:8080/mcp"
+              },
+              "local-dev-ipv6": {
+                type: "http",
+                url: "http://[::1]:8081/mcp"
+              }
+            }
+          }, null, 2),
+          client: "claude-code"
+        },
         "broken-claude-cursor": {
           raw: [
             "{",
@@ -553,6 +602,13 @@
         "@notionhq/notion-mcp-server": "@notionhq/notion-mcp-server@1.8.0"
       };
 
+      const URL_KEYS = ["url", "serverUrl", "httpUrl", "baseUrl", "endpoint"];
+      const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
+      function isLoopbackHost(hostname) {
+        const lower = String(hostname || "").toLowerCase();
+        return LOOPBACK_HOSTS.has(lower) || lower.endsWith(".localhost");
+      }
+
       const SECRET_KEY_RE = /^(authorization|api[_-]?key|x-api-key|client_secret|access_token|auth_token|password|private_key|secret|token)$/i;
       const SECRET_ENV_RE = /(API_KEY|ACCESS_TOKEN|AUTH_TOKEN|CLIENT_SECRET|PRIVATE_KEY|PASSWORD|SECRET|_TOKEN|^TOKEN$)/i;
       const TOKEN_VALUE_RE = /(?:^Bearer\s+[A-Za-z0-9._\-]{12,}|(?:^|[^A-Za-z0-9])(?:sk|pk)[-_][A-Za-z0-9_\-]{12,}|(?:ghp|gho|xoxb|xoxp|AKIA|AIza)[_-]?[A-Za-z0-9_\-]{10,})/i;
@@ -574,6 +630,7 @@
       const elCountLow = document.getElementById("count-low");
       const elCountPass = document.getElementById("count-pass");
       const elTbody = document.getElementById("checks-tbody");
+      const elAdvisoryTbody = document.getElementById("advisory-tbody");
       const elFixMeta = document.getElementById("fix-meta");
       const elFixChanges = document.getElementById("fix-changes");
       const elFixedOutput = document.getElementById("fixed-output");
@@ -909,17 +966,62 @@
           fix: "自動修復で type \"sse\" → \"http\"、/sse → /mcp へ移行します。"
         });
 
-        // C04
+        // C04 + additive remote URL advisory checks (4f563c6)
         const httpRemoteHits = [];
         const httpLocalHits = [];
+        const trailingSlashHits = [];
+        const nonLoopbackHttpHits = [];
+        const allowedLoopbackHttp = [];
         for (let i = 0; i < entries.length; i += 1) {
           const s = entries[i];
-          const u = String(s.cfg.url || s.cfg.serverUrl || "");
-          if (/^http:\/\//i.test(u)) {
-            if (/^http:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?:[:\/?#]|$)/i.test(u)) {
-              httpLocalHits.push(s.name + " (" + u + ")");
-            } else {
-              httpRemoteHits.push(s.name + " (" + u + ")");
+          for (let k = 0; k < URL_KEYS.length; k += 1) {
+            const urlKey = URL_KEYS[k];
+            if (typeof s.cfg[urlKey] !== "string" || !s.cfg[urlKey].trim()) continue;
+            const rawUrl = s.cfg[urlKey].trim();
+            let parsedUrl = null;
+            try {
+              parsedUrl = new URL(rawUrl);
+            } catch (_err) {
+              continue;
+            }
+            if (
+              (parsedUrl.protocol === "http:" || parsedUrl.protocol === "https:" || parsedUrl.protocol === "ws:" || parsedUrl.protocol === "wss:") &&
+              parsedUrl.pathname.length > 1 &&
+              parsedUrl.pathname.endsWith("/")
+            ) {
+              const canonicalPath = parsedUrl.pathname.replace(/\/+$/, "") || "/";
+              const canonicalUrl = parsedUrl.origin + canonicalPath + parsedUrl.search + parsedUrl.hash;
+              trailingSlashHits.push({
+                server: s.name,
+                field: "mcpServers." + s.name + "." + urlKey,
+                url: rawUrl,
+                canonicalUrl: canonicalUrl,
+                message: "サーバー \"" + s.name + "\" の \"" + urlKey + "\" が末尾スラッシュ付きURL \"" + parsedUrl.origin + parsedUrl.pathname + "\" です。307ダウングレードリダイレクトやセッション重複の原因になり得ます（実測 26/36 = 72.2%）。",
+                suggestion: "末尾スラッシュを削除（\"" + canonicalUrl + "\"）し、307リダイレクトやセッション重複を防止してください。"
+              });
+            }
+            if (parsedUrl.protocol === "http:") {
+              if (isLoopbackHost(parsedUrl.hostname)) {
+                httpLocalHits.push(s.name + " (" + rawUrl + ")");
+                allowedLoopbackHttp.push({
+                  server: s.name,
+                  field: "mcpServers." + s.name + "." + urlKey,
+                  hostname: parsedUrl.hostname,
+                  url: rawUrl
+                });
+              } else {
+                const upgradedUrl = "https://" + parsedUrl.host + parsedUrl.pathname + parsedUrl.search + parsedUrl.hash;
+                httpRemoteHits.push(s.name + " (" + rawUrl + ")");
+                nonLoopbackHttpHits.push({
+                  server: s.name,
+                  field: "mcpServers." + s.name + "." + urlKey,
+                  hostname: parsedUrl.hostname,
+                  url: rawUrl,
+                  suggestedUrl: upgradedUrl,
+                  message: "サーバー \"" + s.name + "\" が非ループバックの平文 http://（" + parsedUrl.hostname + " / " + urlKey + "）を使用しています。平文 http:// はループバック（localhost・127.0.0.1・[::1]）のみ許可されます。",
+                  suggestion: "\"" + urlKey + "\" を \"" + upgradedUrl + "\" へ切り替えてください。"
+                });
+              }
             }
           }
         }
@@ -938,7 +1040,7 @@
               ? "開発メモ: ローカルHTTPを許容中 — " + httpLocalHits.join(" / ")
               : "すべてのリモートMCP URLがHTTPSを使用しています。",
           fix: !c4Pass
-            ? "自動修復でリモート http:// を https:// へ昇格（localhostは維持）。"
+            ? "自動修復でリモート http:// を https:// へ昇格（localhost・127.0.0.1・[::1]は維持）。"
             : c4HasLocal
               ? "チーム共有前にHTTPSへ切り替えてください。"
               : "対応不要です。"
@@ -991,9 +1093,8 @@
         for (let i = 0; i < entries.length; i += 1) {
           const s = entries[i];
           const hasCmd = typeof s.cfg.command === "string" && s.cfg.command.trim().length > 0;
-          const hasUrl = typeof s.cfg.url === "string" && s.cfg.url.trim().length > 0;
-          const hasSrvUrl = typeof s.cfg.serverUrl === "string" && s.cfg.serverUrl.trim().length > 0;
-          if (!hasCmd && !hasUrl && !hasSrvUrl) {
+          const hasUrl = URL_KEYS.some(function (uk) { return typeof s.cfg[uk] === "string" && s.cfg[uk].trim().length > 0; });
+          if (!hasCmd && !hasUrl) {
             missingHits.push(s.name + " (command/url未設定)");
           }
         }
@@ -1071,8 +1172,36 @@
             else low += 1;
           }
         }
+        const advisoryChecks = [
+          {
+            id: "TRAILING_SLASH_REMOTE_URL",
+            title: "末尾スラッシュ付きリモートMCP URL",
+            status: trailingSlashHits.length > 0 ? "WARN" : "PASS",
+            severity: "medium",
+            count: trailingSlashHits.length,
+            findings: trailingSlashHits
+          },
+          {
+            id: "NON_LOOPBACK_HTTP_REMOTE_URL",
+            title: "非ループバックの平文 http:// リモートMCP URL",
+            status: nonLoopbackHttpHits.length > 0 ? "FAIL" : "PASS",
+            severity: "high",
+            count: nonLoopbackHttpHits.length,
+            allowedLoopback: allowedLoopbackHttp,
+            findings: nonLoopbackHttpHits
+          }
+        ];
+        const warnings = advisoryChecks
+          .filter(function (chk) { return chk.status !== "PASS"; })
+          .map(function (chk) { return chk.id; });
+
+        if (trailingSlashHits.length > 0) {
+          score -= Math.min(20, trailingSlashHits.length * 10);
+        }
         score = Math.max(0, Math.min(100, score));
-        const verdict = score >= 85 && high === 0 ? "PASS" : "FAIL";
+        const verdict = (score >= 85 && high === 0)
+          ? (warnings.length > 0 ? "WARN" : "PASS")
+          : "FAIL";
 
         return {
           ok: true,
@@ -1087,6 +1216,8 @@
           secretCount: secretHits.length,
           client: clientKey,
           checks: checks,
+          advisoryChecks: advisoryChecks,
+          warnings: warnings,
           parsed: parsed
         };
       }
@@ -1139,16 +1270,35 @@
             else cfg.transport = "http";
             changes.push(name + " のトランスポートを \"sse\" から \"http\"（Streamable HTTP）へ移行しました。");
           }
-          const urlField = typeof cfg.url === "string" ? "url" : (typeof cfg.serverUrl === "string" ? "serverUrl" : null);
-          if (urlField) {
-            let nextUrl = cfg[urlField];
+          for (let uk = 0; uk < URL_KEYS.length; uk += 1) {
+            const urlField = URL_KEYS[uk];
+            if (typeof cfg[urlField] !== "string" || !cfg[urlField].trim()) continue;
+            let nextUrl = cfg[urlField].trim();
             if (/\/sse(?:[?#]|$)/i.test(nextUrl)) {
               nextUrl = nextUrl.replace(/\/sse([?#]|$)/i, "/mcp$1");
               changes.push(name + "." + urlField + " を /sse から /mcp へ更新しました。");
             }
-            if (/^http:\/\/(?!localhost|127\.0\.0\.1|\[::1\])/i.test(nextUrl)) {
-              nextUrl = nextUrl.replace(/^http:\/\//i, "https://");
-              changes.push(name + "." + urlField + " を http:// から https:// へ昇格しました。");
+            try {
+              const parsedFixUrl = new URL(nextUrl);
+              if (
+                (parsedFixUrl.protocol === "http:" || parsedFixUrl.protocol === "https:" || parsedFixUrl.protocol === "ws:" || parsedFixUrl.protocol === "wss:") &&
+                parsedFixUrl.pathname.length > 1 &&
+                parsedFixUrl.pathname.endsWith("/")
+              ) {
+                const canonicalPath = parsedFixUrl.pathname.replace(/\/+$/, "") || "/";
+                nextUrl = parsedFixUrl.origin + canonicalPath + parsedFixUrl.search + parsedFixUrl.hash;
+                changes.push(name + "." + urlField + " の末尾スラッシュを削除しました (" + nextUrl + ")。");
+              }
+              const reparsed = new URL(nextUrl);
+              if (reparsed.protocol === "http:" && !isLoopbackHost(reparsed.hostname)) {
+                nextUrl = "https://" + reparsed.host + reparsed.pathname + reparsed.search + reparsed.hash;
+                changes.push(name + "." + urlField + " を http:// から https:// へ昇格しました。");
+              }
+            } catch (_err) {
+              if (/^http:\/\//i.test(nextUrl)) {
+                nextUrl = nextUrl.replace(/^http:\/\//i, "https://");
+                changes.push(name + "." + urlField + " を http:// から https:// へ昇格しました。");
+              }
             }
             cfg[urlField] = nextUrl;
           }
@@ -1183,7 +1333,7 @@
           });
 
           const hasCmd = typeof cfg.command === "string" && cfg.command.trim().length > 0;
-          const hasUrl = (typeof cfg.url === "string" && cfg.url.trim().length > 0) || (typeof cfg.serverUrl === "string" && cfg.serverUrl.trim().length > 0);
+          const hasUrl = URL_KEYS.some(function (uk) { return typeof cfg[uk] === "string" && cfg[uk].trim().length > 0; });
           if (!hasCmd && !hasUrl) {
             cfg.type = "http";
             cfg.url = "https://mcp.example.com/" + name.replace(/[^a-z0-9\-]/gi, "").toLowerCase() + "/mcp";
@@ -1293,6 +1443,68 @@
         }
       }
 
+      function renderAdvisoryChecks(advisoryChecks) {
+        if (!elAdvisoryTbody) return;
+        clearElement(elAdvisoryTbody);
+        const list = Array.isArray(advisoryChecks) ? advisoryChecks : [];
+        for (let i = 0; i < list.length; i += 1) {
+          const chk = list[i];
+          const tr = document.createElement("tr");
+
+          const tdCheck = document.createElement("td");
+          const idSpan = document.createElement("span");
+          idSpan.className = "check-id";
+          idSpan.textContent = chk.id;
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "check-name";
+          nameSpan.textContent = chk.title;
+          tdCheck.appendChild(idSpan);
+          tdCheck.appendChild(nameSpan);
+
+          const tdStatus = document.createElement("td");
+          const badge = document.createElement("span");
+          if (chk.status === "PASS") {
+            badge.className = "check-badge badge-pass";
+          } else if (chk.status === "WARN") {
+            badge.className = "check-badge badge-medium";
+          } else {
+            badge.className = "check-badge badge-high";
+          }
+          badge.textContent = chk.status;
+          tdStatus.appendChild(badge);
+
+          const tdFind = document.createElement("td");
+          const findDiv = document.createElement("div");
+          findDiv.className = "check-detail";
+          if (chk.findings && chk.findings.length > 0) {
+            findDiv.textContent = chk.findings.map(function (h) { return h.field + ": " + h.message; }).join(" | ");
+          } else if (chk.id === "NON_LOOPBACK_HTTP_REMOTE_URL" && chk.allowedLoopback && chk.allowedLoopback.length > 0) {
+            findDiv.textContent = "全リモートURLがHTTPSです。許可されたループバック http://: " + chk.allowedLoopback.map(function (h) { return h.server; }).join(", ");
+          } else if (chk.id === "TRAILING_SLASH_REMOTE_URL") {
+            findDiv.textContent = "末尾スラッシュ付きのリモートMCP URLは検出されませんでした。";
+          } else {
+            findDiv.textContent = "非ループバックの平文 http:// リモートMCP URLは検出されませんでした。";
+          }
+          tdFind.appendChild(findDiv);
+
+          const tdFix = document.createElement("td");
+          const fixDiv = document.createElement("div");
+          fixDiv.className = "check-fix";
+          if (chk.findings && chk.findings.length > 0) {
+            fixDiv.textContent = chk.findings.map(function (h) { return h.suggestion; }).join(" | ");
+          } else {
+            fixDiv.textContent = "対応不要です。";
+          }
+          tdFix.appendChild(fixDiv);
+
+          tr.appendChild(tdCheck);
+          tr.appendChild(tdStatus);
+          tr.appendChild(tdFind);
+          tr.appendChild(tdFix);
+          elAdvisoryTbody.appendChild(tr);
+        }
+      }
+
       function runAndRender() {
         updateClientUI();
         const raw = elInput.value;
@@ -1312,6 +1524,7 @@
           elCountLow.textContent = "0";
           elCountPass.textContent = "0";
           clearElement(elTbody);
+          if (elAdvisoryTbody) clearElement(elAdvisoryTbody);
           clearElement(elFixChanges);
           elFixMeta.textContent = "有効なJSON入力を待機中";
           elFixedOutput.textContent = "";
@@ -1324,12 +1537,14 @@
         lastReport = report;
 
         const isPass = report.verdict === "PASS";
+        const isWarn = report.verdict === "WARN";
         elScoreBanner.className = "score-banner " + (isPass ? "is-pass" : "is-fail");
         elScoreRing.className = "score-ring" + (isPass ? "" : " fail");
         elScoreNum.textContent = String(report.score);
         elVerdictBadge.className = "verdict-badge " + (isPass ? "verdict-pass" : "verdict-fail");
         elVerdictBadge.textContent = report.verdict;
-        elVerdictSummary.textContent = report.passed + "/9項目 合格";
+        elVerdictSummary.textContent = report.passed + "/9項目 合格" +
+          (report.warnings && report.warnings.length > 0 ? " · アドバイザリ: " + report.warnings.join(", ") : (isWarn ? " · アドバイザリ警告" : ""));
         elScanStats.textContent = report.serverCount + "サーバー検査済み · 末尾カンマ" + report.trailingCommas + "件 · 直書きキー" + report.secretCount + "件";
         elCountHigh.textContent = String(report.high);
         elCountMedium.textContent = String(report.medium);
@@ -1345,6 +1560,7 @@
         }
 
         renderChecks(report.checks);
+        renderAdvisoryChecks(report.advisoryChecks);
 
         const fix = buildAutoFix(raw, clientKey);
         clearElement(elFixChanges);
@@ -1534,7 +1750,9 @@
               finding: c.finding,
               guidance: c.fix
             };
-          })
+          }),
+          warnings: lastReport.warnings || [],
+          advisory_checks: lastReport.advisoryChecks || []
         };
         downloadJson(JSON.stringify(payload, null, 2), "mcp-config-doctor-report.json");
       });

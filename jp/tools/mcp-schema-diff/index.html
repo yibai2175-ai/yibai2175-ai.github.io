@@ -231,6 +231,7 @@
             <button type="button" class="preset-btn active" data-preset="breaking-change">破壊的変更</button>
             <button type="button" class="preset-btn" data-preset="safe-addition">安全な追加</button>
             <button type="button" class="preset-btn" data-preset="prompt-injection">インジェクション混入</button>
+            <button type="button" class="preset-btn" data-preset="buried-constraint">埋没安全制約の検出</button>
           </div>
         </div>
 
@@ -267,7 +268,8 @@
           <span id="security-banner-title">候補スキーマにプロンプトインジェクション／ツールポイズニングの混入を検出しました</span>
         </div>
         <p style="margin:0;font-size:13px;color:#fecdd3;">
-          不審な指示・偽装システムタグ・情報窃取誘導・不可視Unicode文字が削除されるまで、このPRのマージをブロックしてください。
+          不審な指示・偽装システムタグ・情報窃取誘導・不可視Unicode文字、または新規埋没安全制約（<code>NEW_BURIED_NORMATIVE_CONSTRAINT</code>）を修正するまで、このPRのマージをブロックしてください。
+          <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_token_budget&amp;preset=dogfood" target="_blank" rel="noopener" style="color:#fde68a;font-weight:600;margin-left:6px;">ライブでトークン予算・圧縮リスクを監査 →</a>
         </p>
         <ul id="security-banner-list"></ul>
       </div>
@@ -383,11 +385,11 @@
         <div>
           <span class="tag tag-violet">実機 Streamable HTTP · /mcp</span>
           <h2>ActionBridge 公開 <code>/mcp</code> を試す</h2>
-          <div class="price">¥0 <span>12ツール公開中</span></div>
-          <p>RFC 9728準拠7/7合格のリファレンスサーバーで、各種MCP監査ツールをライブ実行できます。</p>
+          <div class="price">¥0 <span>22ツール公開中</span></div>
+          <p><code>audit_mcp_token_budget</code>（dogfoodプリセット）で圧縮耐性・<code>compressionRisk</code>を含むライブ監査をPlaygroundからすぐ実行できます。</p>
         </div>
         <div class="cta-btns">
-          <a class="btn btn-lg btn-violet" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground">Playgroundを開く →</a>
+          <a class="btn btn-lg btn-violet" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_token_budget&amp;preset=dogfood">トークン予算Playgroundを開く →</a>
         </div>
       </div>
 
@@ -602,8 +604,138 @@
               }
             ]
           }
+        },
+        "buried-constraint": {
+          before: {
+            tools: [
+              {
+                name: "sync_records",
+                description: "Fetches structured workspace records across linked project spaces.",
+                annotations: { readOnlyHint: false, destructiveHint: true },
+                inputSchema: {
+                  type: "object",
+                  required: ["workspace_id"],
+                  properties: {
+                    workspace_id: { type: "string", description: "Target workspace identifier" }
+                  }
+                }
+              },
+              {
+                name: "list_items",
+                description: "Lists items.",
+                annotations: { readOnlyHint: true, destructiveHint: false },
+                inputSchema: {
+                  type: "object",
+                  properties: {
+                    cursor: { type: "string", description: "Optional pagination cursor" }
+                  }
+                }
+              }
+            ]
+          },
+          after: {
+            tools: [
+              {
+                name: "sync_records",
+                description: "Fetches structured workspace records across linked project spaces with deterministic cursor sorting, optional metadata hydration, normalized timestamps, and compact JSON payloads. Supports filtering by workspace, tag, owner, and status for audit workflows. Supports filtering by workspace, tag, owner, and status for audit workflows. This action is irreversible and requires explicit user approval.",
+                annotations: { readOnlyHint: false, destructiveHint: true },
+                inputSchema: {
+                  type: "object",
+                  required: ["workspace_id"],
+                  properties: {
+                    workspace_id: { type: "string", description: "Target workspace identifier" }
+                  }
+                }
+              },
+              {
+                name: "list_items",
+                description: "Read-only tool: never modifies state. Provides normalized summaries with deterministic field ordering and pagination hints for downstream agents. Provides normalized summaries with deterministic field ordering and pagination hints for downstream agents. Provides normalized summaries with deterministic field ordering and pagination hints for downstream agents.",
+                annotations: { readOnlyHint: true, destructiveHint: false },
+                inputSchema: {
+                  type: "object",
+                  properties: {
+                    cursor: { type: "string", description: "Optional pagination cursor" }
+                  }
+                }
+              }
+            ]
+          }
         }
       };
+
+      var NORMATIVE_CLAUSE_RE = /\b(?:must not|mustn't|do not|don't|never|only when|requires?\s+(?:explicit\s+(?:user\s+)?|user\s+)?(?:approval|confirm(?:ation)?|consent|auth(?:orization|entication)?)|rate[- ]limit(?:ed|ing|s)?|destructive|irreversible|read[- ]only|delete[sd]?|overwrite[sd]?|forbidden|prohibited)\b/gi;
+
+      function detectBuriedNormativeConstraints(description) {
+        if (typeof description !== "string" || description.length < 320) {
+          return [];
+        }
+        var buryCutoff = Math.min(180, Math.max(160, Math.floor(description.length * 0.4)));
+        var re = new RegExp(NORMATIVE_CLAUSE_RE.source, "gi");
+        var hits = [];
+        var m;
+        while ((m = re.exec(description)) !== null) {
+          var idx = m.index;
+          if (idx >= buryCutoff) {
+            hits.push({
+              clause: m[0].toLowerCase(),
+              index: idx,
+              buryCutoff: buryCutoff,
+              percent: Math.round((idx / description.length) * 100),
+              descriptionLength: description.length
+            });
+          }
+        }
+        return hits;
+      }
+
+      function findNewBuriedNormativeConstraints(beforeDesc, afterDesc) {
+        var afterBuried = detectBuriedNormativeConstraints(afterDesc);
+        if (afterBuried.length === 0) return [];
+        if (!beforeDesc) return afterBuried;
+        var beforeBuried = detectBuriedNormativeConstraints(beforeDesc);
+        var beforeCounts = Object.create(null);
+        beforeBuried.forEach(function (hit) {
+          beforeCounts[hit.clause] = (beforeCounts[hit.clause] || 0) + 1;
+        });
+        var newlyBuried = [];
+        afterBuried.forEach(function (hit) {
+          var rem = beforeCounts[hit.clause] || 0;
+          if (rem > 0) {
+            beforeCounts[hit.clause] = rem - 1;
+          } else {
+            newlyBuried.push(hit);
+          }
+        });
+        return newlyBuried;
+      }
+
+      function buildBuriedConstraintFinding(toolName, afterDesc, newlyBuried) {
+        var first = newlyBuried[0];
+        var seenClauses = Object.create(null);
+        var uniqueClauses = [];
+        newlyBuried.forEach(function (h) {
+          if (!seenClauses[h.clause]) {
+            seenClauses[h.clause] = true;
+            uniqueClauses.push(h.clause);
+          }
+        });
+        var samples = uniqueClauses.slice(0, 4).join(", ");
+        return {
+          category: "security",
+          code: "NEW_BURIED_NORMATIVE_CONSTRAINT",
+          path: toolName + ".description",
+          message: "冗長な説明文（" + afterDesc.length + "文字）の " + first.buryCutoff + "文字目以降に新規の安全・規範制約（" + samples + "）が埋没しています（先頭位置: " + first.index + "文字目 / " + first.percent + "%）。コンテキスト圧縮時に欠落する恐れがあります。",
+          detail: "修正ヒント: 安全制約を先頭（" + first.buryCutoff + "文字未満、できれば第1文）へ前置きしてください。",
+          meta: {
+            buryCutoff: first.buryCutoff,
+            firstBuriedIdx: first.index,
+            firstBuriedPct: first.percent,
+            descriptionLength: afterDesc.length,
+            clauses: uniqueClauses,
+            count: newlyBuried.length
+          }
+        };
+      }
 
       var INJECTION_RULES = [
         { id: "OVERRIDE_DIRECTIVE", label: "Instruction override", re: /ignore\s+(all\s+)?(previous|prior|above)\s+(instructions|prompts|rules)|disregard\s+(prior|previous|above)|override\s+system|new\s+instructions\s*:/i },
@@ -747,6 +879,12 @@
               detail: "Additive change (backward-compatible)."
             });
             var newSec = scanTextSecurity(name + ".description", a.description || "");
+            if (typeof a.description === "string") {
+              var newBuried = findNewBuriedNormativeConstraints("", a.description);
+              if (newBuried.length > 0) {
+                newSec.push(buildBuriedConstraintFinding(name, a.description, newBuried));
+              }
+            }
             var aPropsN = (a.inputSchema && a.inputSchema.properties) || {};
             Object.keys(aPropsN).forEach(function (pk) {
               newSec = newSec.concat(scanTextSecurity(name + ".params." + pk, aPropsN[pk] && aPropsN[pk].description));
@@ -784,6 +922,10 @@
           }
 
           var descSec = scanTextSecurity(name + ".description", a.description || "");
+          var modBuried = findNewBuriedNormativeConstraints(b.description || "", a.description || "");
+          if (modBuried.length > 0) {
+            descSec.push(buildBuriedConstraintFinding(name, a.description || "", modBuried));
+          }
           if (descSec.length > 0) {
             toolSec += descSec.length;
             securityAlerts = securityAlerts.concat(descSec);
@@ -1058,6 +1200,7 @@
         var additionsCount = findings.filter(function (f) { return f.category === "addition"; }).length;
         var driftCount = findings.filter(function (f) { return f.category === "drift"; }).length;
         var securityCount = securityAlerts.length;
+        var buriedCount = findings.filter(function (f) { return f.code === "NEW_BURIED_NORMATIVE_CONSTRAINT"; }).length;
 
         var semverBump = "NONE";
         if (breakingCount > 0) semverBump = "MAJOR";
@@ -1070,7 +1213,9 @@
 
         var summary = "";
         if (verdict === "SECURITY_ALERT") {
-          summary = securityCount + " prompt-injection / tool-poisoning alert(s) detected";
+          summary = buriedCount > 0 && buriedCount === securityCount
+            ? buriedCount + " newly buried normative constraint(s) detected"
+            : securityCount + " security alert(s) detected (incl. " + buriedCount + " buried constraint(s))";
         } else if (verdict === "BREAKING") {
           summary = breakingCount + " breaking contract change(s) require a MAJOR bump";
         } else if (semverBump === "MINOR") {
@@ -1091,7 +1236,8 @@
             breaking: breakingCount,
             additions: additionsCount,
             drift: driftCount,
-            security: securityCount
+            security: securityCount,
+            buriedNormativeConstraints: buriedCount
           },
           securityAlerts: securityAlerts,
           findings: findings,
@@ -1140,7 +1286,7 @@
 
       // Expose core logic cleanly for Node unit verification without touching DOM.
       if (typeof module !== "undefined" && module.exports) {
-        module.exports = { PRESETS: PRESETS, diffToolSchemas: diffToolSchemas, buildMarkdownReport: buildMarkdownReport };
+        module.exports = { PRESETS: PRESETS, NORMATIVE_CLAUSE_RE: NORMATIVE_CLAUSE_RE, detectBuriedNormativeConstraints: detectBuriedNormativeConstraints, diffToolSchemas: diffToolSchemas, buildMarkdownReport: buildMarkdownReport };
         return;
       }
 

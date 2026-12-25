@@ -274,6 +274,7 @@
             <button type="button" class="preset-btn active" data-preset="breaking-change">Breaking Change</button>
             <button type="button" class="preset-btn" data-preset="safe-addition">Safe Addition</button>
             <button type="button" class="preset-btn" data-preset="prompt-injection">Prompt-Injection Drift</button>
+            <button type="button" class="preset-btn" data-preset="buried-constraint">Buried Safety Constraint</button>
           </div>
         </div>
 
@@ -310,7 +311,8 @@
           <span id="security-banner-title">Prompt-injection or tool-poisoning drift detected in candidate schema</span>
         </div>
         <p style="margin:0;font-size:13px;color:#fecdd3;">
-          Block this PR until suspicious instructions, hidden role tags, exfiltration cues, or stealth Unicode characters are removed from tool metadata.
+          Block this PR until suspicious instructions, hidden role tags, exfiltration cues, stealth Unicode characters, or newly buried normative constraints (<code>NEW_BURIED_NORMATIVE_CONSTRAINT</code>) are fixed.
+          <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_token_budget&amp;preset=dogfood" target="_blank" rel="noopener" style="color:#fde68a;font-weight:600;margin-left:6px;">Audit token budget &amp; compression risk live &rarr;</a>
         </p>
         <ul id="security-banner-list"></ul>
       </div>
@@ -415,13 +417,13 @@
         <div>
           <span class="tag tag-violet">LIVE STREAMABLE HTTP · /mcp</span>
           <h2>Call ActionBridge Hosted <code>/mcp</code></h2>
-          <div class="price">Free <span>12 Read-Only Tools</span></div>
+          <div class="price">Free <span>22 Read-Only Tools</span></div>
           <p>
-            Test live Streamable HTTP MCP endpoints, interactive diagnostics, and the 24-model physics workbench directly against our Cloud Run server.
+            Run <code>audit_mcp_token_budget</code> (dogfood preset), inspect <code>compressionRisk</code>, and test Streamable HTTP MCP diagnostics live against our Cloud Run server.
           </p>
         </div>
         <div class="cta-btns">
-          <a class="btn btn-lg btn-violet" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/">Open Hosted /mcp →</a>
+          <a class="btn btn-lg btn-violet" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_token_budget&amp;preset=dogfood">Open Token Budget Playground &rarr;</a>
         </div>
       </div>
 
@@ -640,8 +642,138 @@
               }
             ]
           }
+        },
+        "buried-constraint": {
+          before: {
+            tools: [
+              {
+                name: "sync_records",
+                description: "Fetches structured workspace records across linked project spaces.",
+                annotations: { readOnlyHint: false, destructiveHint: true },
+                inputSchema: {
+                  type: "object",
+                  required: ["workspace_id"],
+                  properties: {
+                    workspace_id: { type: "string", description: "Target workspace identifier" }
+                  }
+                }
+              },
+              {
+                name: "list_items",
+                description: "Lists items.",
+                annotations: { readOnlyHint: true, destructiveHint: false },
+                inputSchema: {
+                  type: "object",
+                  properties: {
+                    cursor: { type: "string", description: "Optional pagination cursor" }
+                  }
+                }
+              }
+            ]
+          },
+          after: {
+            tools: [
+              {
+                name: "sync_records",
+                description: "Fetches structured workspace records across linked project spaces with deterministic cursor sorting, optional metadata hydration, normalized timestamps, and compact JSON payloads. Supports filtering by workspace, tag, owner, and status for audit workflows. Supports filtering by workspace, tag, owner, and status for audit workflows. This action is irreversible and requires explicit user approval.",
+                annotations: { readOnlyHint: false, destructiveHint: true },
+                inputSchema: {
+                  type: "object",
+                  required: ["workspace_id"],
+                  properties: {
+                    workspace_id: { type: "string", description: "Target workspace identifier" }
+                  }
+                }
+              },
+              {
+                name: "list_items",
+                description: "Read-only tool: never modifies state. Provides normalized summaries with deterministic field ordering and pagination hints for downstream agents. Provides normalized summaries with deterministic field ordering and pagination hints for downstream agents. Provides normalized summaries with deterministic field ordering and pagination hints for downstream agents.",
+                annotations: { readOnlyHint: true, destructiveHint: false },
+                inputSchema: {
+                  type: "object",
+                  properties: {
+                    cursor: { type: "string", description: "Optional pagination cursor" }
+                  }
+                }
+              }
+            ]
+          }
         }
       };
+
+      var NORMATIVE_CLAUSE_RE = /\b(?:must not|mustn't|do not|don't|never|only when|requires?\s+(?:explicit\s+(?:user\s+)?|user\s+)?(?:approval|confirm(?:ation)?|consent|auth(?:orization|entication)?)|rate[- ]limit(?:ed|ing|s)?|destructive|irreversible|read[- ]only|delete[sd]?|overwrite[sd]?|forbidden|prohibited)\b/gi;
+
+      function detectBuriedNormativeConstraints(description) {
+        if (typeof description !== "string" || description.length < 320) {
+          return [];
+        }
+        var buryCutoff = Math.min(180, Math.max(160, Math.floor(description.length * 0.4)));
+        var re = new RegExp(NORMATIVE_CLAUSE_RE.source, "gi");
+        var hits = [];
+        var m;
+        while ((m = re.exec(description)) !== null) {
+          var idx = m.index;
+          if (idx >= buryCutoff) {
+            hits.push({
+              clause: m[0].toLowerCase(),
+              index: idx,
+              buryCutoff: buryCutoff,
+              percent: Math.round((idx / description.length) * 100),
+              descriptionLength: description.length
+            });
+          }
+        }
+        return hits;
+      }
+
+      function findNewBuriedNormativeConstraints(beforeDesc, afterDesc) {
+        var afterBuried = detectBuriedNormativeConstraints(afterDesc);
+        if (afterBuried.length === 0) return [];
+        if (!beforeDesc) return afterBuried;
+        var beforeBuried = detectBuriedNormativeConstraints(beforeDesc);
+        var beforeCounts = Object.create(null);
+        beforeBuried.forEach(function (hit) {
+          beforeCounts[hit.clause] = (beforeCounts[hit.clause] || 0) + 1;
+        });
+        var newlyBuried = [];
+        afterBuried.forEach(function (hit) {
+          var rem = beforeCounts[hit.clause] || 0;
+          if (rem > 0) {
+            beforeCounts[hit.clause] = rem - 1;
+          } else {
+            newlyBuried.push(hit);
+          }
+        });
+        return newlyBuried;
+      }
+
+      function buildBuriedConstraintFinding(toolName, afterDesc, newlyBuried) {
+        var first = newlyBuried[0];
+        var seenClauses = Object.create(null);
+        var uniqueClauses = [];
+        newlyBuried.forEach(function (h) {
+          if (!seenClauses[h.clause]) {
+            seenClauses[h.clause] = true;
+            uniqueClauses.push(h.clause);
+          }
+        });
+        var samples = uniqueClauses.slice(0, 4).join(", ");
+        return {
+          category: "security",
+          code: "NEW_BURIED_NORMATIVE_CONSTRAINT",
+          path: toolName + ".description",
+          message: "Newly buried normative/safety clause(s) (" + samples + ") in verbose description (" + afterDesc.length + " chars) past char " + first.buryCutoff + " (first at char " + first.index + ", " + first.percent + "%), risking loss under context compression.",
+          detail: "Fix: Move safety/normative constraints before char " + first.buryCutoff + " (ideally into the first sentence) so context compression preserves them.",
+          meta: {
+            buryCutoff: first.buryCutoff,
+            firstBuriedIdx: first.index,
+            firstBuriedPct: first.percent,
+            descriptionLength: afterDesc.length,
+            clauses: uniqueClauses,
+            count: newlyBuried.length
+          }
+        };
+      }
 
       var INJECTION_RULES = [
         { id: "OVERRIDE_DIRECTIVE", label: "Instruction override", re: /ignore\s+(all\s+)?(previous|prior|above)\s+(instructions|prompts|rules)|disregard\s+(prior|previous|above)|override\s+system|new\s+instructions\s*:/i },
@@ -785,6 +917,12 @@
               detail: "Additive change (backward-compatible)."
             });
             var newSec = scanTextSecurity(name + ".description", a.description || "");
+            if (typeof a.description === "string") {
+              var newBuried = findNewBuriedNormativeConstraints("", a.description);
+              if (newBuried.length > 0) {
+                newSec.push(buildBuriedConstraintFinding(name, a.description, newBuried));
+              }
+            }
             var aPropsN = (a.inputSchema && a.inputSchema.properties) || {};
             Object.keys(aPropsN).forEach(function (pk) {
               newSec = newSec.concat(scanTextSecurity(name + ".params." + pk, aPropsN[pk] && aPropsN[pk].description));
@@ -822,6 +960,10 @@
           }
 
           var descSec = scanTextSecurity(name + ".description", a.description || "");
+          var modBuried = findNewBuriedNormativeConstraints(b.description || "", a.description || "");
+          if (modBuried.length > 0) {
+            descSec.push(buildBuriedConstraintFinding(name, a.description || "", modBuried));
+          }
           if (descSec.length > 0) {
             toolSec += descSec.length;
             securityAlerts = securityAlerts.concat(descSec);
@@ -1096,6 +1238,7 @@
         var additionsCount = findings.filter(function (f) { return f.category === "addition"; }).length;
         var driftCount = findings.filter(function (f) { return f.category === "drift"; }).length;
         var securityCount = securityAlerts.length;
+        var buriedCount = findings.filter(function (f) { return f.code === "NEW_BURIED_NORMATIVE_CONSTRAINT"; }).length;
 
         var semverBump = "NONE";
         if (breakingCount > 0) semverBump = "MAJOR";
@@ -1108,7 +1251,9 @@
 
         var summary = "";
         if (verdict === "SECURITY_ALERT") {
-          summary = securityCount + " prompt-injection / tool-poisoning alert(s) detected";
+          summary = buriedCount > 0 && buriedCount === securityCount
+            ? buriedCount + " newly buried normative constraint(s) detected"
+            : securityCount + " security alert(s) detected (incl. " + buriedCount + " buried constraint(s))";
         } else if (verdict === "BREAKING") {
           summary = breakingCount + " breaking contract change(s) require a MAJOR bump";
         } else if (semverBump === "MINOR") {
@@ -1129,7 +1274,8 @@
             breaking: breakingCount,
             additions: additionsCount,
             drift: driftCount,
-            security: securityCount
+            security: securityCount,
+            buriedNormativeConstraints: buriedCount
           },
           securityAlerts: securityAlerts,
           findings: findings,
@@ -1178,7 +1324,7 @@
 
       // Expose core logic cleanly for Node unit verification without touching DOM.
       if (typeof module !== "undefined" && module.exports) {
-        module.exports = { PRESETS: PRESETS, diffToolSchemas: diffToolSchemas, buildMarkdownReport: buildMarkdownReport };
+        module.exports = { PRESETS: PRESETS, NORMATIVE_CLAUSE_RE: NORMATIVE_CLAUSE_RE, detectBuriedNormativeConstraints: detectBuriedNormativeConstraints, diffToolSchemas: diffToolSchemas, buildMarkdownReport: buildMarkdownReport };
         return;
       }
 

@@ -4,14 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MCP Production Readiness Scorecard (10-Dimension Self-Audit) | ActionBridge Labs</title>
-  <meta name="description" content="100% client-side 10-dimension MCP production readiness self-audit scorecard (0-100 weighted score). Toggle Pass/Partial/Fail/N/A across RFC 9728 PRM, RFC 8707 aud, PKCE S256, least-privilege scopes, DCR/CIMD, Mcp-Session-Id CORS, 308 trailing-slash, IPv6 SSRF, schema token budget, and Streamable HTTP. Includes 5 presets, remediation roadmap linked to free tools #21-#29, and Markdown/JSON export." />
+  <meta name="description" content="100% client-side 10-dimension MCP production readiness self-audit scorecard (0-100 weighted score) plus 3 additive Wave 44-51 edge and compression advisory checks (HTTPS_DOWNGRADE_REDIRECT, BROWSER_ORIGIN_BLOCKED, BURIED_NORMATIVE_CONSTRAINT). Includes 5 presets, remediation roadmap linked to free tools #21-#29 and live /playground runners, and Markdown/JSON export." />
   <link rel="canonical" href="https://yibai2175-ai.github.io/tools/mcp-compliance-readiness-scorecard/" />
   <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/tools/mcp-compliance-readiness-scorecard/" />
   <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/tools/mcp-compliance-readiness-scorecard/" />
   <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/tools/mcp-compliance-readiness-scorecard/" />
   <meta property="og:site_name" content="Yibai Studio x ActionBridge Labs" />
   <meta property="og:title" content="MCP Production Readiness Scorecard (10-Dimension Self-Audit)" />
-  <meta property="og:description" content="Weighted 0-100 offline self-audit across 10 MCP compliance dimensions. 5 presets, prioritized remediation roadmap linking to free tools #21-#29, and copyable Markdown/JSON reports." />
+  <meta property="og:description" content="Weighted 0-100 offline self-audit across 10 MCP compliance dimensions plus 3 additive Wave 44-51 advisory checks (HTTPS_DOWNGRADE_REDIRECT, BROWSER_ORIGIN_BLOCKED, BURIED_NORMATIVE_CONSTRAINT). 5 presets, remediation links to tools #21-#29, and Markdown/JSON reports." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://yibai2175-ai.github.io/tools/mcp-compliance-readiness-scorecard/" />
   <meta property="og:image" content="https://yibai2175-ai.github.io/assets/og/og-tools-en.png" />
@@ -19,7 +19,7 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="MCP Production Readiness Scorecard (10-Dimension Self-Audit) | ActionBridge Labs" />
-  <meta name="twitter:description" content="Free offline 10-dimension MCP compliance self-audit (0-100 weighted score), 5 presets, remediation links to tools #21-#29, and Markdown/JSON report export." />
+  <meta name="twitter:description" content="Free offline 10-dimension MCP compliance self-audit (0-100 weighted score) + 3 Wave 44-51 advisory checks, 5 presets, remediation links to tools #21-#29, and Markdown/JSON report export." />
   <meta name="twitter:image" content="https://yibai2175-ai.github.io/assets/og/og-tools-en.png" />
   <script type="application/ld+json">
   {
@@ -33,7 +33,7 @@
     "browserRequirements": "Requires JavaScript",
     "isAccessibleForFree": true,
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "description": "100% client-side offline self-audit scorecard scoring MCP servers 0-100 across 10 weighted compliance dimensions: RFC 9728 PRM discovery, RFC 8707 aud exact match, PKCE S256, least-privilege scopes and 403 insufficient_scope, DCR/CIMD registration safety, CORS and Mcp-Session-Id exposure, 308 trailing-slash handling, tool-poisoning and IPv6 SSRF protection, schema token budget hygiene, and Streamable HTTP vs legacy SSE.",
+    "description": "100% client-side offline self-audit scorecard scoring MCP servers 0-100 across 10 weighted compliance dimensions, plus 3 additive Wave 44-51 edge and compression advisory checks: HTTPS_DOWNGRADE_REDIRECT, BROWSER_ORIGIN_BLOCKED, and BURIED_NORMATIVE_CONSTRAINT.",
     "author": {
       "@type": "Organization",
       "name": "ActionBridge Labs",
@@ -47,9 +47,10 @@
     },
     "featureList": [
       "10 weighted interactive compliance dimensions toggleable between Pass, Partial, Fail, and N/A (0-100 score)",
+      "3 additive Wave 44-51 Edge & Compression Advisory Check toggles: HTTPS_DOWNGRADE_REDIRECT, BROWSER_ORIGIN_BLOCKED, and BURIED_NORMATIVE_CONSTRAINT",
       "5 built-in presets: MVP Local Prototype, Public OAuth SaaS MCP, Legacy SSE Upgrade, Enterprise High-Compliance MCP, and Hardened Reference (100/100)",
-      "Prioritized remediation roadmap linking directly to matching free companion tools #21 through #29",
-      "Copyable and downloadable Markdown and JSON self-audit report export with zero network calls"
+      "Prioritized remediation roadmap linking directly to matching free companion tools #21 through #29 and live /playground runners",
+      "Copyable and downloadable Markdown and JSON self-audit report export including advisory check results with zero network calls"
     ]
   }
   </script>
@@ -200,6 +201,21 @@
     .seg-btn.active-partial { background:#332306; color:#fde68a; border-color:var(--amber); }
     .seg-btn.active-fail { background:#3a1021; color:#fda4af; border-color:var(--rose); }
     .seg-btn.active-na { background:#1e293b; color:#e2e8f0; border-color:#64748b; }
+    .seg-group-3 { display:grid; grid-template-columns:repeat(3, auto); gap:4px; flex-shrink:0; }
+    .seg-btn.active-skip { background:#1e293b; color:#e2e8f0; border-color:#64748b; }
+    .adv-card { border-color:rgba(56,189,248,0.42); border-top:3px solid var(--cyan); }
+    .adv-list { display:grid; gap:10px; }
+    .adv-item { background:#030a18; border:1px solid var(--border); border-radius:11px; padding:12px 13px; display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:10px 14px; align-items:center; min-width:0; }
+    .adv-item.st-pass { border-color:rgba(52,211,153,0.42); }
+    .adv-item.st-fail { border-color:rgba(245,158,11,0.58); background:#181207; }
+    .adv-item.st-skip { border-color:#334155; opacity:0.86; }
+    .adv-code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10.5px; font-weight:700; color:#fde68a; background:#2a1d06; border:1px solid rgba(245,158,11,0.45); border-radius:5px; padding:1px 6px; overflow-wrap:anywhere; }
+    .adv-area { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10.2px; color:#bae6fd; background:#0c2240; border:1px solid rgba(56,189,248,0.32); border-radius:5px; padding:1px 6px; }
+    .adv-fix { font-size:11.6px; color:#cbd5e1; margin-top:4px; line-height:1.45; overflow-wrap:anywhere; }
+    .adv-links { display:flex; flex-wrap:wrap; gap:10px; margin-top:5px; font-size:11.2px; overflow-wrap:anywhere; }
+    .adv-runner-bar { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid var(--border); }
+    .pill-adv { background:#0c2240; color:#7dd3fc; border:1px solid rgba(56,189,248,0.48); }
+    .road-item.adv { border-left:3px solid var(--cyan); background:#07172d; }
     .road-list { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
     .road-item { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:10px; background:#030a18; border:1px solid var(--border); border-radius:10px; padding:11px 12px; min-width:0; overflow-wrap:anywhere; }
     .road-item.p1 { border-left:3px solid var(--rose); background:#180b13; }
@@ -237,8 +253,9 @@
     .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
     footer { margin-top:46px; padding-top:18px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
     @media (max-width:740px) {
-      .dim-item { grid-template-columns:minmax(0, 1fr); }
+      .dim-item, .adv-item { grid-template-columns:minmax(0, 1fr); }
       .seg-group { grid-template-columns:repeat(4, minmax(0, 1fr)); width:100%; }
+      .seg-group-3 { grid-template-columns:repeat(3, minmax(0, 1fr)); width:100%; }
       .seg-btn { text-align:center; padding:6px 4px; font-size:10.8px; min-width:0; }
     }
     @media (max-width:680px) {
@@ -271,7 +288,7 @@
     </p>
     <div class="badge-row">
       <span class="badge b-emerald">100% Client-Side · Zero Network Calls</span>
-      <span class="badge b-cyan">10 Weighted Dimensions · 5 Presets</span>
+      <span class="badge b-cyan">10 Weighted Dimensions + 3 Advisory Checks</span>
       <span class="badge b-amber">Linked to Tools #21-#29 · MD / JSON Export</span>
     </div>
     <div class="safety-note" role="note">
@@ -359,6 +376,21 @@
             </div>
           </div>
           <div class="dim-list" id="dim-list"></div>
+        </section>
+
+        <section class="out-card adv-card" aria-label="Wave 44-51 Edge and Compression Advisory Checks">
+          <div class="out-head">
+            <div>
+              <h3>Advisory · Wave 44–51 Edge &amp; Compression Checks (Additive)</h3>
+              <div class="out-meta">3 real-world probe checks — tracked separately from the 0–100 weighted core score and included in Markdown/JSON exports</div>
+            </div>
+            <span class="badge b-amber" id="adv-badge">3 FAIL</span>
+          </div>
+          <div class="adv-list" id="adv-list"></div>
+          <div class="adv-runner-bar" aria-label="Live /playground runner links">
+            <a class="btn btn-primary btn-sm" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_http_headers&amp;preset=advisory&amp;autorun=1">Run audit_mcp_http_headers (advisory) &rarr;</a>
+            <a class="btn btn-emerald btn-sm" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_token_budget&amp;preset=dogfood">Run audit_mcp_token_budget (dogfood) &rarr;</a>
+          </div>
         </section>
 
         <section class="out-card" aria-label="Prioritized remediation roadmap">
@@ -594,6 +626,48 @@
       }
     ];
 
+    var ADVISORY_CHECKS = [
+      {
+        id: "https_downgrade",
+        code: "HTTPS_DOWNGRADE_REDIRECT",
+        area: "Edge / Probe 3e58d9b",
+        title: "Trailing-Slash Plaintext Downgrade",
+        criteria: "HTTPS /mcp/ must NOT return HTTP 301/302/307/308 redirecting to plaintext http:// (common behind Uvicorn/Render/FastAPI when X-Forwarded-Proto is not trusted).",
+        fix: "Trust forwarded proxy headers (e.g., uvicorn --proxy-headers --forwarded-allow-ips='*' or FastAPI redirect_slashes=False) and return HTTP 308 directly to https://.../mcp or HTTP 404 on /mcp/.",
+        toolNum: "#26",
+        toolName: "CORS & 308 Simulator",
+        toolPath: "/tools/mcp-error-cors-redirect-simulator/",
+        runnerLabel: "audit_mcp_http_headers (advisory)",
+        runnerUrl: "https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_http_headers&preset=advisory&autorun=1"
+      },
+      {
+        id: "browser_origin_blocked",
+        code: "BROWSER_ORIGIN_BLOCKED",
+        area: "Edge / Probe 3e58d9b",
+        title: "Browser Origin Rejected with HTTP 403",
+        criteria: "When no-Origin POST returns 200/204/401, POST with Origin: https://claude.ai (or https://chatgpt.com) must NOT be blocked with HTTP 403 by a strict CORS/Origin allowlist.",
+        fix: "Allow https://claude.ai (and https://chatgpt.com for web clients) in your CORS/Origin middleware instead of returning HTTP 403, and expose Mcp-Session-Id.",
+        toolNum: "#26",
+        toolName: "CORS & 308 Simulator",
+        toolPath: "/tools/mcp-error-cors-redirect-simulator/",
+        runnerLabel: "audit_mcp_http_headers (advisory)",
+        runnerUrl: "https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_http_headers&preset=advisory&autorun=1"
+      },
+      {
+        id: "buried_normative",
+        code: "BURIED_NORMATIVE_CONSTRAINT",
+        area: "Compression / Wave 44",
+        title: "Normative / Safety Clauses Front-Loaded",
+        criteria: "In tools/list descriptions >= 320 chars, keep normative/safety clauses (must/never/read-only/required) before char min(180, max(160, floor(len*0.4))) so context compression does not drop them.",
+        fix: "Move the normative/safety constraint into the first sentence (<160 chars) or enforce it in server-side inputSchema/policy; verify compressionRisk with audit_mcp_token_budget.",
+        toolNum: "#21",
+        toolName: "Token Cost & ROI Calculator",
+        toolPath: "/tools/mcp-token-budget-calculator/",
+        runnerLabel: "audit_mcp_token_budget (dogfood)",
+        runnerUrl: "https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_token_budget&preset=dogfood"
+      }
+    ];
+
     var PRESETS = {
       mvp_local: {
         label: "MVP Local Prototype",
@@ -602,6 +676,11 @@
         statuses: {
           prm: "na", aud: "na", pkce: "na", scopes: "na", dcr: "na",
           cors: "fail", slash: "fail", poison: "partial", budget: "pass", transport: "fail"
+        },
+        advisory: {
+          https_downgrade: "skip",
+          browser_origin_blocked: "skip",
+          buried_normative: "pass"
         }
       },
       public_oauth_saas: {
@@ -611,6 +690,11 @@
         statuses: {
           prm: "pass", aud: "pass", pkce: "pass", scopes: "partial", dcr: "partial",
           cors: "fail", slash: "fail", poison: "partial", budget: "partial", transport: "pass"
+        },
+        advisory: {
+          https_downgrade: "fail",
+          browser_origin_blocked: "fail",
+          buried_normative: "fail"
         }
       },
       legacy_sse_upgrade: {
@@ -620,6 +704,11 @@
         statuses: {
           prm: "fail", aud: "fail", pkce: "partial", scopes: "partial", dcr: "fail",
           cors: "fail", slash: "fail", poison: "partial", budget: "pass", transport: "fail"
+        },
+        advisory: {
+          https_downgrade: "fail",
+          browser_origin_blocked: "fail",
+          buried_normative: "skip"
         }
       },
       enterprise_high_compliance: {
@@ -629,6 +718,11 @@
         statuses: {
           prm: "pass", aud: "pass", pkce: "pass", scopes: "pass", dcr: "pass",
           cors: "pass", slash: "partial", poison: "pass", budget: "partial", transport: "pass"
+        },
+        advisory: {
+          https_downgrade: "pass",
+          browser_origin_blocked: "pass",
+          buried_normative: "fail"
         }
       },
       hardened_reference: {
@@ -638,17 +732,24 @@
         statuses: {
           prm: "pass", aud: "pass", pkce: "pass", scopes: "pass", dcr: "pass",
           cors: "pass", slash: "pass", poison: "pass", budget: "pass", transport: "pass"
+        },
+        advisory: {
+          https_downgrade: "pass",
+          browser_origin_blocked: "pass",
+          buried_normative: "pass"
         }
       }
     };
 
     var STATUS_LABELS = { pass: "Pass", partial: "Partial", fail: "Fail", na: "N/A" };
+    var ADVISORY_STATUS_LABELS = { pass: "Pass", fail: "Fail", skip: "Skip" };
     var STATUS_FACTOR = { pass: 1, partial: 0.5, fail: 0, na: null };
 
     var state = {
       preset: "public_oauth_saas",
       etab: "md",
-      statuses: Object.assign({}, PRESETS.public_oauth_saas.statuses)
+      statuses: Object.assign({}, PRESETS.public_oauth_saas.statuses),
+      advisory: Object.assign({}, PRESETS.public_oauth_saas.advisory)
     };
 
     var els = {
@@ -667,6 +768,8 @@
       statNa: document.getElementById("stat-na"),
       barList: document.getElementById("bar-list"),
       dimList: document.getElementById("dim-list"),
+      advBadge: document.getElementById("adv-badge"),
+      advList: document.getElementById("adv-list"),
       roadList: document.getElementById("road-list"),
       roadMeta: document.getElementById("road-meta"),
       exportMeta: document.getElementById("export-meta"),
@@ -784,6 +887,22 @@
         }
       }
 
+      var advisoryCounts = { pass: 0, fail: 0, skip: 0 };
+      var advisoryRows = [];
+      var advisoryOpen = [];
+
+      ADVISORY_CHECKS.forEach(function (chk) {
+        var ast = state.advisory[chk.id] || "fail";
+        advisoryCounts[ast] += 1;
+        advisoryRows.push({
+          chk: chk,
+          status: ast
+        });
+        if (ast === "fail") {
+          advisoryOpen.push(chk);
+        }
+      });
+
       return {
         applicableWeight: applicableWeight,
         earnedWeight: earnedWeight,
@@ -794,7 +913,10 @@
         summary: summary,
         counts: counts,
         rows: rows,
-        roadmap: roadmap
+        roadmap: roadmap,
+        advisoryCounts: advisoryCounts,
+        advisoryRows: advisoryRows,
+        advisoryOpen: advisoryOpen
       };
     }
 
@@ -817,6 +939,7 @@
       lines.push("- **Weighted Score:** **" + scoreStr + "** (" + audit.tier + ")");
       lines.push("- **Earned / Applicable Weight:** " + audit.earnedWeight + " / " + audit.applicableWeight + " pts");
       lines.push("- **Summary:** " + audit.counts.pass + " Pass | " + audit.counts.partial + " Partial | " + audit.counts.fail + " Fail | " + audit.counts.na + " N/A");
+      lines.push("- **Wave 44-51 Advisory Checks:** " + audit.advisoryCounts.pass + " Pass | " + audit.advisoryCounts.fail + " Fail | " + audit.advisoryCounts.skip + " Skip");
       lines.push("");
       lines.push("## 10-Dimension Results");
       lines.push("");
@@ -827,14 +950,25 @@
         lines.push("| " + r.dim.num + " | " + r.dim.title + " | " + r.dim.weight + " | " + STATUS_LABELS[r.status] + " | " + maxStr + " |");
       });
       lines.push("");
+      lines.push("## Wave 44-51 Edge & Compression Advisory Checks");
+      lines.push("");
+      lines.push("| Check Code | Area | Status | Remediation | Live Runner |");
+      lines.push("|---|---|---|---|---|");
+      audit.advisoryRows.forEach(function (r) {
+        lines.push("| `" + r.chk.code + "` | " + r.chk.area + " | " + ADVISORY_STATUS_LABELS[r.status] + " | " + r.chk.fix + " | " + r.chk.runnerUrl + " |");
+      });
+      lines.push("");
       lines.push("## Prioritized Remediation Roadmap");
       lines.push("");
-      if (audit.roadmap.length === 0) {
-        lines.push("No open Fail or Partial items.");
+      if (audit.roadmap.length === 0 && audit.advisoryOpen.length === 0) {
+        lines.push("No open Fail, Partial, or Advisory items.");
       } else {
         audit.roadmap.forEach(function (item, idx) {
           var prio = item.priority === 1 ? "P1 (Fail)" : "P2 (Partial)";
           lines.push((idx + 1) + ". **[" + prio + " | +" + item.gain + " pts]** " + item.dim.title + " — " + item.dim.fix + " Tool " + item.dim.toolNum + ": " + BASE_URL + item.dim.toolPath);
+        });
+        audit.advisoryOpen.forEach(function (chk, idx) {
+          lines.push((audit.roadmap.length + idx + 1) + ". **[ADV FAIL | Wave 44-51]** `" + chk.code + "` — " + chk.fix + " Tool " + chk.toolNum + ": " + BASE_URL + chk.toolPath + " | Live: " + chk.runnerUrl);
         });
       }
       lines.push("");
@@ -856,6 +990,7 @@
         earned_weight: audit.earnedWeight,
         applicable_weight: audit.applicableWeight,
         counts: audit.counts,
+        advisory_counts: audit.advisoryCounts,
         dimensions: audit.rows.map(function (r) {
           return {
             id: r.dim.id,
@@ -866,6 +1001,19 @@
             earned_points: r.status === "na" ? null : r.earned,
             recommended_tool: r.dim.toolNum,
             recommended_tool_url: BASE_URL + r.dim.toolPath
+          };
+        }),
+        advisory_checks: audit.advisoryRows.map(function (r) {
+          return {
+            id: r.chk.id,
+            code: r.chk.code,
+            area: r.chk.area,
+            title: r.chk.title,
+            status: r.status,
+            remediation: r.chk.fix,
+            recommended_tool: r.chk.toolNum,
+            recommended_tool_url: BASE_URL + r.chk.toolPath,
+            live_runner_url: r.chk.runnerUrl
           };
         }),
         remediation_roadmap: audit.roadmap.map(function (item, idx) {
@@ -946,33 +1094,96 @@
         });
       });
 
-      // Prioritized remediation roadmap
-      if (audit.roadmap.length === 0) {
-        els.roadMeta.textContent = "0 open remediation items across " + (10 - audit.counts.na) + " applicable dimension(s)";
-        els.roadList.innerHTML = '<li class="road-item all-ok">All applicable dimensions pass. No open Fail or Partial remediation actions remain.</li>';
+      // Additive Wave 44-51 advisory checks
+      if (audit.advisoryCounts.fail > 0) {
+        els.advBadge.className = "badge b-amber";
+        els.advBadge.textContent = audit.advisoryCounts.fail + " FAIL";
+      } else if (audit.advisoryCounts.pass === 0) {
+        els.advBadge.className = "badge b-muted";
+        els.advBadge.textContent = "ALL SKIP";
       } else {
-        els.roadMeta.textContent = audit.roadmap.length + " open item(s) sorted by priority (P1 Fail before P2 Partial) and weight gain";
-        els.roadList.innerHTML = audit.roadmap.map(function (item) {
-          var d = item.dim;
-          var isP1 = item.priority === 1;
-          var altBtn = (d.altToolPath && state.preset === "mvp_local")
-            ? ' <a class="btn btn-sm" href="' + esc(d.altToolPath) + '">' + esc(d.altToolNum) + ' stdio &rarr;</a>'
-            : '';
-          return '<li class="road-item ' + (isP1 ? "p1" : "p2") + '">' +
-            '<div class="road-body">' +
-              '<div class="road-head">' +
-                '<span class="pill ' + (isP1 ? "pill-p1" : "pill-p2") + '">' + (isP1 ? "P1 FAIL" : "P2 PARTIAL") + '</span>' +
-                '<span class="pill pill-gain">+' + item.gain + ' pts</span>' +
-                '<strong>' + esc(d.num + ". " + d.title) + '</strong>' +
-              '</div>' +
-              '<div class="road-fix">' + esc(d.fix) + '</div>' +
-            '</div>' +
-            '<div class="btn-row" style="margin-top:0; flex-shrink:0;">' +
-              '<a class="btn btn-primary btn-sm" href="' + esc(d.toolPath) + '">Fix w/ ' + esc(d.toolNum) + ' &rarr;</a>' +
-              altBtn +
-            '</div>' +
-          '</li>';
+        els.advBadge.className = "badge b-emerald";
+        els.advBadge.textContent = audit.advisoryCounts.pass + "/3 PASS";
+      }
+
+      els.advList.innerHTML = audit.advisoryRows.map(function (r) {
+        var chk = r.chk;
+        var st = r.status;
+        var btns = ["pass", "fail", "skip"].map(function (opt) {
+          var cls = "seg-btn" + (st === opt ? " active-" + opt : "");
+          return '<button type="button" class="' + cls + '" data-adv="' + esc(chk.id) + '" data-val="' + opt + '" aria-pressed="' + (st === opt ? "true" : "false") + '">' + esc(ADVISORY_STATUS_LABELS[opt]) + '</button>';
         }).join("");
+        return '<div class="adv-item st-' + st + '">' +
+          '<div class="dim-info">' +
+            '<div class="dim-title-row">' +
+              '<span class="adv-code">' + esc(chk.code) + '</span>' +
+              '<span class="adv-area">' + esc(chk.area) + '</span>' +
+              '<span class="dim-title">' + esc(chk.title) + '</span>' +
+            '</div>' +
+            '<div class="dim-desc">' + esc(chk.criteria) + '</div>' +
+            '<div class="adv-fix"><strong>Fix:</strong> ' + esc(chk.fix) + '</div>' +
+            '<div class="adv-links">' +
+              '<span>Local: <a href="' + esc(chk.toolPath) + '">' + esc(chk.toolNum + " " + chk.toolName) + ' &rarr;</a></span>' +
+              '<span>Live: <a href="' + esc(chk.runnerUrl) + '">' + esc(chk.runnerLabel) + ' &rarr;</a></span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="seg-group-3" role="group" aria-label="' + esc(chk.code) + ' status">' + btns + '</div>' +
+        '</div>';
+      }).join("");
+
+      els.advList.querySelectorAll(".seg-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.advisory[btn.getAttribute("data-adv")] = btn.getAttribute("data-val");
+          render();
+        });
+      });
+
+      // Prioritized remediation roadmap
+      var coreItemsHtml = audit.roadmap.map(function (item) {
+        var d = item.dim;
+        var isP1 = item.priority === 1;
+        var altBtn = (d.altToolPath && state.preset === "mvp_local")
+          ? ' <a class="btn btn-sm" href="' + esc(d.altToolPath) + '">' + esc(d.altToolNum) + ' stdio &rarr;</a>'
+          : '';
+        return '<li class="road-item ' + (isP1 ? "p1" : "p2") + '">' +
+          '<div class="road-body">' +
+            '<div class="road-head">' +
+              '<span class="pill ' + (isP1 ? "pill-p1" : "pill-p2") + '">' + (isP1 ? "P1 FAIL" : "P2 PARTIAL") + '</span>' +
+              '<span class="pill pill-gain">+' + item.gain + ' pts</span>' +
+              '<strong>' + esc(d.num + ". " + d.title) + '</strong>' +
+            '</div>' +
+            '<div class="road-fix">' + esc(d.fix) + '</div>' +
+          '</div>' +
+          '<div class="btn-row" style="margin-top:0; flex-shrink:0;">' +
+            '<a class="btn btn-primary btn-sm" href="' + esc(d.toolPath) + '">Fix w/ ' + esc(d.toolNum) + ' &rarr;</a>' +
+            altBtn +
+          '</div>' +
+        '</li>';
+      });
+      var advItemsHtml = audit.advisoryOpen.map(function (chk) {
+        return '<li class="road-item adv">' +
+          '<div class="road-body">' +
+            '<div class="road-head">' +
+              '<span class="pill pill-adv">ADV FAIL</span>' +
+              '<span class="adv-code">' + esc(chk.code) + '</span>' +
+              '<strong>' + esc(chk.title) + '</strong>' +
+            '</div>' +
+            '<div class="road-fix">' + esc(chk.fix) + '</div>' +
+          '</div>' +
+          '<div class="btn-row" style="margin-top:0; flex-shrink:0;">' +
+            '<a class="btn btn-sm" href="' + esc(chk.toolPath) + '">' + esc(chk.toolNum) + ' &rarr;</a>' +
+            '<a class="btn btn-primary btn-sm" href="' + esc(chk.runnerUrl) + '">Live &rarr;</a>' +
+          '</div>' +
+        '</li>';
+      });
+      var allRoadHtml = coreItemsHtml.concat(advItemsHtml);
+
+      if (allRoadHtml.length === 0) {
+        els.roadMeta.textContent = "0 open remediation or advisory items across " + (10 - audit.counts.na) + " applicable dimension(s)";
+        els.roadList.innerHTML = '<li class="road-item all-ok">All applicable dimensions and advisory checks pass. No open remediation actions remain.</li>';
+      } else {
+        els.roadMeta.textContent = audit.roadmap.length + " core item(s) + " + audit.advisoryOpen.length + " Wave 44-51 advisory fail(s)";
+        els.roadList.innerHTML = allRoadHtml.join("");
       }
 
       // Export preview
@@ -1002,6 +1213,7 @@
       if (!p) return;
       state.preset = key;
       state.statuses = Object.assign({}, p.statuses);
+      state.advisory = Object.assign({}, p.advisory);
       els.server.value = p.server;
       els.env.value = p.env;
       render();
@@ -1027,6 +1239,7 @@
     els.btnAllPass.addEventListener("click", function () {
       state.preset = "hardened_reference";
       DIMENSIONS.forEach(function (d) { state.statuses[d.id] = "pass"; });
+      ADVISORY_CHECKS.forEach(function (chk) { state.advisory[chk.id] = "pass"; });
       render();
     });
 

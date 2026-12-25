@@ -12,7 +12,7 @@
   <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
   <meta property="og:locale" content="ja_JP" />
   <meta property="og:title" content="MCP 307/308リダイレクト・CORSプリフライト・JSON-RPCエラー診断シミュレーター" />
-  <meta property="og:description" content="6つのMCP障害シナリオをブラウザ完結で再現・診断。原因、影響クライアント、違反RFC、Express/Cloudflare Worker/FastAPI純ASGI/Nginx修正コードを即出力。" />
+  <meta property="og:description" content="mcp-rfc9728-probe（3e58d9b）準拠の7障害シナリオをブラウザ完結で再現・診断。HTTPS_DOWNGRADE_REDIRECT（307 https→http）・BROWSER_ORIGIN_BLOCKED（Origin: https://claude.ai 403 vs no-Origin 401）を含む原因・違反RFC・5スタック（Express/Cloudflare Worker/FastAPI純ASGI/Nginx/Caddy）修正コードを即出力。" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://yibai2175-ai.github.io/jp/tools/mcp-error-cors-redirect-simulator/" />
   <meta property="og:image" content="https://yibai2175-ai.github.io/assets/og/og-tools-jp.png" />
@@ -47,11 +47,11 @@
       "url": "https://yibai2175-ai.github.io/"
     },
     "featureList": [
-      "本番頻発のMCP障害6シナリオをワンクリックで再現",
+      "本番頻発のMCP障害7シナリオをワンクリックで再現（mcp-rfc9728-probe 3e58d9bのHTTPS_DOWNGRADE_REDIRECT・BROWSER_ORIGIN_BLOCKED対応）",
       "生のHTTPステータス行・ヘッダー・JSON-RPC 2.0ボディの編集対応インスペクター",
       "原因・影響MCPクライアント・重要度バッジ・違反RFC/仕様をライブ診断",
       "JSON-RPCエラーコード（-32600, -32601, -32602, -32001, -32700, isError: true）のクイック切替チップ",
-      "4スタック修正コードタブ：Express / Node 22、Cloudflare Worker TS、FastAPI / Pure ASGI、Nginxリバースプロキシ",
+      "5スタック修正コードタブ：Express / Node 22、Cloudflare Worker TS、FastAPI / Pure ASGI、Nginx、Caddyリバースプロキシ",
       "検証用 curl -i コマンド生成と診断レポートMarkdownコピー"
     ]
   }
@@ -141,6 +141,17 @@
     .field { margin-bottom:13px; min-width:0; }
     .field label { display:block; font-size:12.5px; font-weight:700; color:#e2e8f0; margin-bottom:5px; }
     .field-row-2 { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(130px, 100%), 1fr)); gap:10px; }
+    .field-row-3 { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(110px, 100%), 1fr)); gap:8px; }
+    .advisory-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap:10px; margin-bottom:12px; }
+    .adv-card { background:#030a18; border:1px solid var(--border); border-radius:10px; padding:10px 12px; min-width:0; overflow-wrap:anywhere; }
+    .adv-card.pass { border-color:rgba(52,211,153,0.45); }
+    .adv-card.fail { border-color:rgba(251,113,133,0.55); background:#1d0b14; }
+    .adv-card.skip { border-color:rgba(148,163,184,0.35); }
+    .adv-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:5px; }
+    .adv-id { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; font-weight:700; color:#e2e8f0; }
+    .adv-detail { font-size:11.5px; color:var(--muted); line-height:1.45; margin:0; }
+    .adv-rem { font-size:11px; color:#bae6fd; line-height:1.4; margin:5px 0 0; }
+    .pill-skip { background:#111c30; color:#94a3b8; border:1px solid rgba(148,163,184,0.35); }
     input[type="text"], input[type="url"], select, textarea { width:100%; max-width:100%; min-width:0; padding:9px 11px; border-radius:9px; border:1px solid var(--border); background:#030a18; color:#f8fafc; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; outline:none; }
     textarea { resize:vertical; min-height:220px; line-height:1.45; overflow-wrap:anywhere; }
     input[type="text"]:focus, input[type="url"]:focus, select:focus, textarea:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(56,189,248,0.16); }
@@ -228,7 +239,7 @@
       <a class="brand" href="/jp/">Yibai Studio × ActionBridge Labs</a>
       <nav aria-label="メインナビゲーション">
         <a href="/jp/">JPハブ</a>
-        <a href="/jp/tools/">日本語ツール26種</a>
+        <a href="/jp/tools/">日本語ツール30種</a>
         <a href="/jp/tools/rfc9728-prm-json-generator/">ツール#23 PRM</a>
         <a href="/jp/tools/mcp-jwt-aud-pkce-inspector/">ツール#24 JWT</a>
         <a href="/jp/tools/mcp-stdio-to-streamable-http-migrator/">ツール#25 移行</a>
@@ -238,14 +249,14 @@
 
     <div class="breadcrumb"><a href="/jp/">JPハブ</a> / <a href="/jp/tools/">ツール一覧</a> / MCP 307/308・CORS・JSON-RPCエラー診断シミュレーター</div>
 
-    <div class="kicker">ツール #26 · 26/26 EN/JPパリティ達成 · 全52ページ · 外部送信ゼロ</div>
+    <div class="kicker">ツール #26 · 30/30 EN/JPパリティ達成 · 全60ページ · mcp-rfc9728-probe 3e58d9b</div>
     <h1>MCP <code>307/308</code>リダイレクト・CORSプリフライト &amp; JSON-RPCエラー診断シミュレーター</h1>
     <p class="lead">
       Streamable HTTP MCPの本番障害6パターン（<code>307</code>末尾スラッシュHTTPS→HTTPダウングレード、<code>Access-Control-Expose-Headers: Mcp-Session-Id</code>欠落、<code>OPTIONS</code> 401/405ブロック、<code>WWW-Authenticate: Bearer,</code> カンマ構文バグ、JSON-RPCエラー <code>-32600</code>/<code>-32601</code>/<code>-32602</code>/<code>-32001</code>/<code>-32700</code>/<code>isError: true</code>、Nginx SSEバッファリング）を再現・解析し、4スタックの修正コードを即生成します。
     </p>
     <div class="badge-row">
       <span class="badge b-emerald">完全クライアントサイド・外部送信ゼロ</span>
-      <span class="badge b-cyan">6障害シナリオ・4スタック修正タブ</span>
+      <span class="badge b-cyan">7障害シナリオ・5スタック修正タブ・追加警告2項目</span>
       <span class="badge b-amber">RFC 9110 · CORS · RFC 9728 · JSON-RPC 2.0</span>
     </div>
     <div class="safety-note" role="note">
@@ -256,12 +267,13 @@
       <section class="panel panel-sticky" aria-label="障害シナリオとHTTPインスペクター">
         <span class="section-lbl">1. 障害シナリオを読み込む（ワンクリック）</span>
         <div class="scenario-grid" role="group" aria-label="MCP障害シナリオ">
-          <button type="button" class="preset-btn active" data-scenario="redirect_307"><span>1. 307 末尾スラッシュ HTTPS→HTTP ダウングレード</span><span class="sc-tag">CRITICAL</span></button>
+          <button type="button" class="preset-btn active" data-scenario="redirect_307"><span>1. 307 Uvicorn/Render HTTPS→HTTP ダウングレード</span><span class="sc-tag">HTTPS_DOWNGRADE_REDIRECT</span></button>
           <button type="button" class="preset-btn" data-scenario="missing_expose"><span>2. Mcp-Session-Id の CORS 公開ヘッダー欠落</span><span class="sc-tag">HIGH</span></button>
           <button type="button" class="preset-btn" data-scenario="options_blocked"><span>3. OPTIONS プリフライト遮断（401 / 405）</span><span class="sc-tag">CRITICAL</span></button>
           <button type="button" class="preset-btn" data-scenario="www_auth_comma"><span>4. WWW-Authenticate: Bearer, カンマ構文バグ</span><span class="sc-tag">CRITICAL</span></button>
           <button type="button" class="preset-btn" data-scenario="jsonrpc_triage"><span>5. JSON-RPC エラーコード切り分け（-32600..-32700 / isError）</span><span class="sc-tag">HIGH</span></button>
           <button type="button" class="preset-btn" data-scenario="sse_buffering"><span>6. リバースプロキシ SSE バッファリング・タイムアウト</span><span class="sc-tag">HIGH</span></button>
+          <button type="button" class="preset-btn" data-scenario="browser_origin_blocked"><span>7. Origin: claude.ai 403 vs Originなし 401</span><span class="sc-tag">BROWSER_ORIGIN_BLOCKED</span></button>
         </div>
 
         <span class="section-lbl">JSON-RPC エラーコード切替（シナリオ5）</span>
@@ -287,6 +299,22 @@
           <div class="field">
             <label for="inp-endpoint">正規エンドポイントURL</label>
             <input type="url" id="inp-endpoint" value="https://mcp.example.com/mcp" spellcheck="false" />
+          </div>
+        </div>
+
+        <span class="section-lbl">追加警告チェック入力（mcp-rfc9728-probe 3e58d9b）</span>
+        <div class="field-row-3">
+          <div class="field">
+            <label for="inp-origin">テスト Origin</label>
+            <input type="text" id="inp-origin" value="https://claude.ai" spellcheck="false" />
+          </div>
+          <div class="field">
+            <label for="inp-no-origin-status">Originなし Status</label>
+            <input type="text" id="inp-no-origin-status" value="401" placeholder="auto" spellcheck="false" />
+          </div>
+          <div class="field">
+            <label for="inp-origin-status">Originあり Status</label>
+            <input type="text" id="inp-origin-status" value="401" placeholder="auto" spellcheck="false" />
           </div>
         </div>
 
@@ -355,13 +383,14 @@
               <div class="client-pills" id="diag-clients"></div>
             </div>
           </div>
+          <div class="advisory-grid" id="advisory-grid" aria-label="mcp-rfc9728-probe 追加警告チェック"></div>
           <ul class="chk-list" id="chk-list"></ul>
         </section>
 
         <section class="out-card" aria-label="スタック別修正コード">
           <div class="out-head">
             <div>
-              <h3>2. コピー可能な修正コード（4スタック）</h3>
+              <h3>2. コピー可能な修正コード（5スタック）</h3>
               <div class="out-meta" id="fix-meta">Express / Node 22 (server.mjs)</div>
             </div>
             <button type="button" class="btn btn-primary btn-sm" id="btn-copy-fix">修正コードをコピー</button>
@@ -371,6 +400,7 @@
             <button type="button" class="tab-btn" data-stack="worker">Cloudflare Worker TS</button>
             <button type="button" class="tab-btn" data-stack="fastapi">FastAPI / Pure ASGI</button>
             <button type="button" class="tab-btn" data-stack="nginx">Nginx リバースプロキシ</button>
+            <button type="button" class="tab-btn" data-stack="caddy">Caddy リバースプロキシ</button>
           </div>
           <pre class="code-box" id="out-fix"></pre>
         </section>
@@ -457,7 +487,7 @@
       <a class="pill-link" href="/jp/tools/mcp-cors-308-middleware-generator/">ツール#20: CORS &amp; 308生成 →</a>
       <a class="pill-link" href="/jp/guides/fix-mcp-session-id-cors-308/">Mcp-Session-Id / 308 修正ガイド →</a>
       <a class="pill-link" href="/jp/reports/mcp-2026-compliance-benchmark/">52社ベンチマーク報告書 →</a>
-      <a class="pill-link" href="/jp/tools/">日本語ツール全26種 →</a>
+      <a class="pill-link" href="/jp/tools/">日本語ツール全30種 →</a>
       <a class="pill-link" href="/tools/mcp-error-cors-redirect-simulator/" hreflang="en" lang="en">English Version →</a>
     </div>
 
@@ -475,9 +505,12 @@
       redirect_307: {
         method: "POST",
         endpoint: "https://mcp.example.com/mcp",
+        origin: "https://claude.ai",
+        noOriginStatus: "401",
+        originStatus: "401",
         raw: [
           "HTTP/1.1 307 Temporary Redirect",
-          "Server: nginx/1.26.2",
+          "Server: uvicorn",
           "Location: http://mcp.example.com/mcp",
           "Content-Type: text/plain; charset=utf-8",
           "Content-Length: 0",
@@ -488,6 +521,9 @@
       missing_expose: {
         method: "POST",
         endpoint: "https://mcp.example.com/mcp",
+        origin: "https://claude.ai",
+        noOriginStatus: "200",
+        originStatus: "200",
         raw: [
           "HTTP/1.1 200 OK",
           "Content-Type: application/json",
@@ -502,6 +538,9 @@
       options_blocked: {
         method: "OPTIONS",
         endpoint: "https://mcp.example.com/mcp",
+        origin: "https://claude.ai",
+        noOriginStatus: "405",
+        originStatus: "405",
         raw: [
           "HTTP/1.1 405 Method Not Allowed",
           "Allow: POST",
@@ -514,6 +553,9 @@
       www_auth_comma: {
         method: "POST",
         endpoint: "https://mcp.example.com/mcp",
+        origin: "https://claude.ai",
+        noOriginStatus: "401",
+        originStatus: "401",
         raw: [
           "HTTP/1.1 401 Unauthorized",
           "Content-Type: application/json",
@@ -526,6 +568,9 @@
       jsonrpc_triage: {
         method: "POST",
         endpoint: "https://mcp.example.com/mcp",
+        origin: "https://claude.ai",
+        noOriginStatus: "200",
+        originStatus: "200",
         raw: [
           "HTTP/1.1 200 OK",
           "Content-Type: application/json",
@@ -539,6 +584,9 @@
       sse_buffering: {
         method: "GET",
         endpoint: "https://mcp.example.com/mcp",
+        origin: "https://claude.ai",
+        noOriginStatus: "200",
+        originStatus: "200",
         raw: [
           "HTTP/1.1 200 OK",
           "Server: nginx/1.26.2",
@@ -550,12 +598,29 @@
           "",
           ": buffered chunk waiting for proxy buffer flush..."
         ].join("\n")
+      },
+      browser_origin_blocked: {
+        method: "POST",
+        endpoint: "https://mcp.example.com/mcp",
+        origin: "https://claude.ai",
+        noOriginStatus: "401",
+        originStatus: "403",
+        raw: [
+          "HTTP/1.1 403 Forbidden",
+          "Content-Type: application/json",
+          "Vary: Origin",
+          "",
+          '{"error":"origin_not_allowed","message":"Origin https://claude.ai rejected while no-Origin POST returned 401"}'
+        ].join("\n")
       }
     };
 
     var CLEAN_SAMPLE = {
       method: "POST",
       endpoint: "https://mcp.example.com/mcp",
+      origin: "https://claude.ai",
+      noOriginStatus: "200",
+      originStatus: "200",
       raw: [
         "HTTP/1.1 200 OK",
         "Content-Type: application/json",
@@ -630,7 +695,8 @@
       express: "Express / Node 22 (server.mjs)",
       worker: "Cloudflare Worker TS (src/index.ts)",
       fastapi: "FastAPI / Pure ASGI (app.py)",
-      nginx: "Nginx リバースプロキシ (/etc/nginx/conf.d/mcp.conf)"
+      nginx: "Nginx リバースプロキシ (/etc/nginx/conf.d/mcp.conf)",
+      caddy: "Caddy リバースプロキシ (Caddyfile)"
     };
 
     var state = {
@@ -643,6 +709,9 @@
     var els = {
       method: document.getElementById("inp-method"),
       endpoint: document.getElementById("inp-endpoint"),
+      origin: document.getElementById("inp-origin"),
+      noOriginStatus: document.getElementById("inp-no-origin-status"),
+      originStatus: document.getElementById("inp-origin-status"),
       raw: document.getElementById("inp-raw"),
       banner: document.getElementById("status-banner"),
       statusTitle: document.getElementById("status-title"),
@@ -657,6 +726,7 @@
       diagRoot: document.getElementById("diag-root-cause"),
       diagSpec: document.getElementById("diag-spec"),
       diagClients: document.getElementById("diag-clients"),
+      advisoryGrid: document.getElementById("advisory-grid"),
       chkList: document.getElementById("chk-list"),
       fixMeta: document.getElementById("fix-meta"),
       outFix: document.getElementById("out-fix"),
@@ -728,7 +798,118 @@
       return res;
     }
 
-    function diagnose(method, endpointRaw, rawText) {
+    var REDIRECT_STATUSES = [301, 302, 303, 307, 308];
+    var ALLOWED_NO_ORIGIN_STATUSES = [200, 204, 401];
+
+    function evaluateHttpsDowngradeRedirect(params) {
+      var targetProtocol = params.targetProtocol || "";
+      var status = params.status;
+      var location = typeof params.location === "string" ? params.location.trim() : "";
+      var trailingSlashUrl = params.trailingSlashUrl;
+      var canonicalUrl = params.canonicalUrl;
+      var trailingPath = params.trailingPath || "/mcp/";
+
+      if (targetProtocol !== "https:") {
+        return {
+          id: "HTTPS_DOWNGRADE_REDIRECT",
+          title: "末尾スラッシュでの HTTPS → HTTP ダウングレード",
+          status: "SKIP",
+          severity: "warning",
+          detail: "対象URLが " + (targetProtocol || "非HTTPS") + " のため HTTPS ダウングレード検査をスキップしました。",
+          remediation: null,
+          evidence: { sourceProtocol: targetProtocol || null, status: status == null ? null : status, location: location || null }
+        };
+      }
+
+      var isRedirect = REDIRECT_STATUSES.indexOf(status) >= 0;
+      var isHttpDowngrade = isRedirect && /^http:\/\//i.test(location);
+
+      if (isHttpDowngrade) {
+        return {
+          id: "HTTPS_DOWNGRADE_REDIRECT",
+          title: "末尾スラッシュでの HTTPS → HTTP ダウングレード",
+          status: "FAIL",
+          severity: "warning",
+          detail: "HTTPS 末尾スラッシュURL " + trailingSlashUrl + " が HTTP " + status + " で平文 \"" + location + "\" へリダイレクトしました。Uvicorn/Render/FastAPI が X-Forwarded-Proto を信頼していない場合に発生します。",
+          remediation: "転送ヘッダーを信頼（例: uvicorn --proxy-headers --forwarded-allow-ips='*' や FastAPI redirect_slashes=False）し、" + canonicalUrl + " への HTTP 308 または " + trailingPath + " で HTTP 404 を返してください。",
+          evidence: { sourceProtocol: targetProtocol, status: status, location: location, trailingSlashUrl: trailingSlashUrl }
+        };
+      }
+
+      return {
+        id: "HTTPS_DOWNGRADE_REDIRECT",
+        title: "末尾スラッシュでの HTTPS → HTTP ダウングレード",
+        status: "PASS",
+        severity: "warning",
+        detail: isRedirect
+          ? "末尾スラッシュ HTTP " + status + " リダイレクトで平文 http:// への降格はありません（Location: \"" + (location || "none") + "\"）。"
+          : trailingSlashUrl + " で HTTPS → HTTP ダウングレードは検出されませんでした（HTTP " + (status == null ? "none" : status) + "）。",
+        remediation: null,
+        evidence: { sourceProtocol: targetProtocol, status: status == null ? null : status, location: location || null }
+      };
+    }
+
+    function evaluateBrowserOriginBlocked(params) {
+      var origin = params.origin || "https://claude.ai";
+      var noOriginStatus = params.noOriginStatus;
+      var originStatus = params.originStatus;
+      var originError = params.originError || null;
+
+      if (ALLOWED_NO_ORIGIN_STATUSES.indexOf(noOriginStatus) === -1) {
+        return {
+          id: "BROWSER_ORIGIN_BLOCKED",
+          title: "ブラウザ Origin ヘッダーを HTTP 403 で拒否",
+          status: "SKIP",
+          severity: "warning",
+          detail: "OriginなしPOSTが HTTP " + (noOriginStatus == null ? "none" : noOriginStatus) + "（比較基準 200/204/401 以外）のためブラウザ Origin 検査をスキップしました。",
+          remediation: null,
+          evidence: { origin: origin, noOriginStatus: noOriginStatus == null ? null : noOriginStatus, originStatus: originStatus == null ? null : originStatus }
+        };
+      }
+
+      if (originError) {
+        return {
+          id: "BROWSER_ORIGIN_BLOCKED",
+          title: "ブラウザ Origin ヘッダーを HTTP 403 で拒否",
+          status: "SKIP",
+          severity: "warning",
+          detail: "Origin: " + origin + " の検証が失敗しました: " + originError,
+          remediation: null,
+          evidence: { origin: origin, noOriginStatus: noOriginStatus, originStatus: null }
+        };
+      }
+
+      if (originStatus === 403) {
+        return {
+          id: "BROWSER_ORIGIN_BLOCKED",
+          title: "ブラウザ Origin ヘッダーを HTTP 403 で拒否",
+          status: "FAIL",
+          severity: "warning",
+          detail: "OriginなしPOSTは HTTP " + noOriginStatus + " ですが、Origin: " + origin + " 付きPOSTが HTTP 403 で遮断されました。厳格な CORS/Origin 許可リストが Web MCP クライアントを締め出します。",
+          remediation: "HTTP 403 を返すのではなく、CORS/Origin ミドルウェアで \"" + origin + "\"（Webクライアント対応時は \"https://chatgpt.com\" も）を許可してください。",
+          evidence: { origin: origin, noOriginStatus: noOriginStatus, originStatus: originStatus }
+        };
+      }
+
+      return {
+        id: "BROWSER_ORIGIN_BLOCKED",
+        title: "ブラウザ Origin ヘッダーを HTTP 403 で拒否",
+        status: "PASS",
+        severity: "warning",
+        detail: "Origin: " + origin + " 付きPOSTは HTTP " + (originStatus == null ? "none" : originStatus) + "（Originなし基準: HTTP " + noOriginStatus + "）。",
+        remediation: null,
+        evidence: { origin: origin, noOriginStatus: noOriginStatus, originStatus: originStatus == null ? null : originStatus }
+      };
+    }
+
+    function parseStatusOpt(val, fallback) {
+      var trimmed = String(val == null ? "" : val).trim();
+      if (!trimmed) return fallback;
+      var n = parseInt(trimmed, 10);
+      return isNaN(n) ? fallback : n;
+    }
+
+    function diagnose(method, endpointRaw, rawText, advOpts) {
       var ep = parseEndpoint(endpointRaw);
       var parsed = parseRawInput(rawText);
       var h = parsed.headers;
@@ -963,6 +1144,41 @@
         }
       }
 
+      advOpts = advOpts || {};
+      var targetProtocol = "";
+      try { targetProtocol = new URL(ep.full).protocol; } catch (e) {}
+      var probeOrigin = String(advOpts.origin || "https://claude.ai").trim() || "https://claude.ai";
+      var noOriginStatus = parseStatusOpt(advOpts.noOriginStatus, status);
+      var originStatus = parseStatusOpt(advOpts.originStatus, status);
+      var httpsDowngradeCheck = evaluateHttpsDowngradeRedirect({
+        targetProtocol: targetProtocol,
+        status: status,
+        location: location,
+        trailingSlashUrl: ep.full + "/",
+        canonicalUrl: ep.full,
+        trailingPath: ep.path + "/"
+      });
+      var browserOriginCheck = evaluateBrowserOriginBlocked({
+        origin: probeOrigin,
+        noOriginStatus: noOriginStatus,
+        originStatus: originStatus,
+        originError: null
+      });
+      var advisoryChecks = [httpsDowngradeCheck, browserOriginCheck];
+
+      if (httpsDowngradeCheck.status === "FAIL") {
+        pushCheck("fail", "[HTTPS_DOWNGRADE_REDIRECT] " + httpsDowngradeCheck.title, httpsDowngradeCheck.detail + " 修正: " + httpsDowngradeCheck.remediation, "CRITICAL");
+        addSpec("mcp-rfc9728-probe (3e58d9b) HTTPS_DOWNGRADE_REDIRECT");
+        addRoot("HTTPS_DOWNGRADE_REDIRECT: " + ep.full + "/ が HTTP " + status + " で平文 " + location + " へリダイレクトしました。");
+        addClients(["Claude Code", "Claude Desktop", "Cursor", "VS Code Copilot", "Browser Clients"], "CRITICAL");
+      }
+      if (browserOriginCheck.status === "FAIL") {
+        pushCheck("fail", "[BROWSER_ORIGIN_BLOCKED] " + browserOriginCheck.title, browserOriginCheck.detail + " 修正: " + browserOriginCheck.remediation, "HIGH");
+        addSpec("mcp-rfc9728-probe (3e58d9b) BROWSER_ORIGIN_BLOCKED & Fetch CORS Origin Policy");
+        addRoot("BROWSER_ORIGIN_BLOCKED: OriginなしPOSTは HTTP " + noOriginStatus + " ですが、Origin: " + probeOrigin + " は HTTP 403 でした。");
+        addClients(["Browser Clients", "Claude Desktop", "VS Code Copilot (Web)"], "HIGH");
+      }
+
       if (checks.length === 0) {
         pushCheck("warn", "HTTPステータス行またはJSON-RPCボディが未検出です", "curl -i の出力全体（HTTP/1.1 ... で始まる形式）またはJSON-RPC 2.0 JSONを貼り付けてください。", "LOW");
       }
@@ -989,7 +1205,8 @@
         rootCause: rootCauses.length ? rootCauses.join(" ") : "リダイレクト・CORS・RFC 9728・SSEバッファリング・JSON-RPCエラーの問題は検出されませんでした。",
         spec: specs.length ? specs.join(" · ") : "RFC 9110, Fetch CORS, RFC 9728, JSON-RPC 2.0, MCP 2025-03-26 — 検査項目すべて合格。",
         clientImpact: clientImpact,
-        checks: checks
+        checks: checks,
+        advisoryChecks: advisoryChecks
       };
     }
 
@@ -1003,7 +1220,7 @@
         "",
         "const CANONICAL_URL = \"" + ep.full + "\";",
         "const PRM_URL = \"" + ep.prmUrl + "\";",
-        "const ALLOWED_ORIGINS = new Set([\"https://app.example.com\"]);",
+        "const ALLOWED_ORIGINS = new Set([\"https://claude.ai\", \"https://chatgpt.com\", \"https://app.example.com\"]);",
         "",
         "// 1. CORS & Mcp-Session-Id 公開ヘッダー（認証・ルーティングより前に配置）",
         "app.use(\"" + ep.path + "\", (req, res, next) => {",
@@ -1065,9 +1282,12 @@
         "const CANONICAL_URL = \"" + ep.full + "\";",
         "const PRM_URL = \"" + ep.prmUrl + "\";",
         "",
+        "const ALLOWED_ORIGINS = new Set([\"https://claude.ai\", \"https://chatgpt.com\", \"https://app.example.com\"]);",
+        "",
         "function corsHeaders(origin: string | null): Headers {",
         "  const h = new Headers();",
-        "  h.set(\"Access-Control-Allow-Origin\", origin || \"*\");",
+        "  const allowOrigin = origin && ALLOWED_ORIGINS.has(origin) ? origin : (origin ? \"null\" : \"*\");",
+        "  h.set(\"Access-Control-Allow-Origin\", allowOrigin === \"null\" ? \"https://claude.ai\" : allowOrigin);",
         "  if (origin) h.set(\"Vary\", \"Origin\");",
         "  h.set(\"Access-Control-Allow-Methods\", \"GET, POST, DELETE, OPTIONS\");",
         "  h.set(\"Access-Control-Allow-Headers\", \"Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID\");",
@@ -1145,8 +1365,13 @@
         "",
         "        path = scope[\"path\"]",
         "        method = scope[\"method\"]",
+        "        allowed_origins = {b\"https://claude.ai\", b\"https://chatgpt.com\", b\"https://app.example.com\"}",
+        "        req_headers = dict(scope.get(\"headers\", []))",
+        "        origin = req_headers.get(b\"origin\")",
+        "        # Web MCPクライアントの Origin（claude.ai / chatgpt.com）だけで403を返さない",
+        "        allow_origin = origin if origin in allowed_origins else b\"https://claude.ai\"",
         "        cors = [",
-        "            (b\"access-control-allow-origin\", b\"https://app.example.com\"),",
+        "            (b\"access-control-allow-origin\", allow_origin),",
         "            (b\"access-control-allow-methods\", b\"GET, POST, DELETE, OPTIONS\"),",
         "            (b\"access-control-allow-headers\", b\"Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID\"),",
         "            (b\"access-control-expose-headers\", b\"Mcp-Session-Id, MCP-Protocol-Version\"),",
@@ -1205,6 +1430,13 @@
         "    keepalive 32;",
         "}",
         "",
+        "map $http_origin $mcp_cors_origin {",
+        "    default \"\";",
+        "    \"https://claude.ai\" $http_origin;",
+        "    \"https://chatgpt.com\" $http_origin;",
+        "    \"https://app.example.com\" $http_origin;",
+        "}",
+        "",
         "server {",
         "    listen 443 ssl http2;",
         "    server_name " + ep.host + ";",
@@ -1218,7 +1450,7 @@
         "    location = " + ep.path + " {",
         "        # 上流認証より前に OPTIONS プリフライトへ直接応答",
         "        if ($request_method = OPTIONS) {",
-        "            add_header Access-Control-Allow-Origin $http_origin always;",
+        "            add_header Access-Control-Allow-Origin $mcp_cors_origin always;",
         "            add_header Access-Control-Allow-Methods \"GET, POST, DELETE, OPTIONS\" always;",
         "            add_header Access-Control-Allow-Headers \"Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID\" always;",
         "            add_header Access-Control-Expose-Headers \"Mcp-Session-Id, MCP-Protocol-Version\" always;",
@@ -1250,12 +1482,48 @@
         "}"
       ].join("\n");
 
-      return { express: express, worker: worker, fastapi: fastapi, nginx: nginx };
+      var caddy = [
+        "# Caddyfile — HTTPS_DOWNGRADE_REDIRECT / BROWSER_ORIGIN_BLOCKED / SSEバッファリング対策",
+        ep.host + " {",
+        "    # 1. 恒久 HTTPS 308 で末尾スラッシュ正規化（POSTボディ保持）",
+        "    @trailing path " + ep.path + "/",
+        "    redir @trailing " + ep.full + " 308",
+        "",
+        "    # 2. Web MCP クライアント Origin を許可（claude.ai, chatgpt.com）",
+        "    @allowed_origin header Origin https://claude.ai https://chatgpt.com https://app.example.com",
+        "    header @allowed_origin {",
+        "        Access-Control-Allow-Origin {http.request.header.Origin}",
+        "        Vary Origin",
+        "    }",
+        "    header " + ep.path + " {",
+        "        Access-Control-Allow-Methods \"GET, POST, DELETE, OPTIONS\"",
+        "        Access-Control-Allow-Headers \"Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID\"",
+        "        Access-Control-Expose-Headers \"Mcp-Session-Id, MCP-Protocol-Version\"",
+        "        Cache-Control \"no-cache, no-transform\"",
+        "        X-Accel-Buffering \"no\"",
+        "    }",
+        "",
+        "    # 3. 認証前に OPTIONS プリフライトへ 204 応答",
+        "    @preflight {",
+        "        path " + ep.path,
+        "        method OPTIONS",
+        "    }",
+        "    respond @preflight 204",
+        "",
+        "    # 4. X-Forwarded-Proto=https 伝達 & SSEバッファリング無効化",
+        "    reverse_proxy " + ep.path + " 127.0.0.1:8080 {",
+        "        header_up X-Forwarded-Proto https",
+        "        flush_interval -1",
+        "    }",
+        "}"
+      ].join("\n");
+
+      return { express: express, worker: worker, fastapi: fastapi, nginx: nginx, caddy: caddy };
     }
 
     function buildCurlProbe(ep) {
       return [
-        "# 1. 末尾スラッシュリダイレクト確認（HTTP 308 -> https://... が正常、307 http:// はNG）",
+        "# 1. HTTPS_DOWNGRADE_REDIRECT: 末尾スラッシュ確認（308 https://... または 404 が正常、307 http:// はNG）",
         "curl -sS -i -X POST \"" + ep.full + "/\" -H \"Content-Type: application/json\" -d '{}'",
         "",
         "# 2. OPTIONS プリフライト確認（HTTP 204 + Access-Control-Allow-* + Mcp-Session-Id）",
@@ -1268,12 +1536,19 @@
         "curl -sS -i -X POST \"" + ep.full + "\" -H \"Content-Type: application/json\" -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\"}'",
         "",
         "# 4. SSE ストリームヘッダー確認（X-Accel-Buffering: no & Cache-Control: no-cache, no-transform）",
-        "curl -sS -N --max-time 5 -D - -o /dev/null -H \"Accept: text/event-stream\" \"" + ep.full + "\""
+        "curl -sS -N --max-time 5 -D - -o /dev/null -H \"Accept: text/event-stream\" \"" + ep.full + "\"",
+        "",
+        "# 5. BROWSER_ORIGIN_BLOCKED: Origin: https://claude.ai 付きとOriginなしを比較（基準200/204/401時に403を返さないこと）",
+        "curl -sS -i -X POST \"" + ep.full + "\" -H \"Origin: https://claude.ai\" -H \"Content-Type: application/json\" -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\"}'"
       ].join("\n");
     }
 
     function render() {
-      var d = diagnose(els.method.value, els.endpoint.value, els.raw.value);
+      var d = diagnose(els.method.value, els.endpoint.value, els.raw.value, {
+        origin: els.origin.value,
+        noOriginStatus: els.noOriginStatus.value,
+        originStatus: els.originStatus.value
+      });
       state.lastDiag = d;
 
       els.scoreNum.textContent = d.score + "/100";
@@ -1315,6 +1590,37 @@
         els.diagClients.appendChild(span);
       });
 
+      if (els.advisoryGrid) {
+        els.advisoryGrid.innerHTML = "";
+        (d.advisoryChecks || []).forEach(function (ac) {
+          var card = document.createElement("div");
+          var cls = ac.status.toLowerCase();
+          card.className = "adv-card " + cls;
+          var head = document.createElement("div");
+          head.className = "adv-head";
+          var idEl = document.createElement("span");
+          idEl.className = "adv-id";
+          idEl.textContent = ac.id;
+          var pill = document.createElement("span");
+          pill.className = "pill pill-" + cls;
+          pill.textContent = ac.status;
+          head.appendChild(idEl);
+          head.appendChild(pill);
+          var det = document.createElement("p");
+          det.className = "adv-detail";
+          det.textContent = ac.detail;
+          card.appendChild(head);
+          card.appendChild(det);
+          if (ac.remediation) {
+            var rem = document.createElement("p");
+            rem.className = "adv-rem";
+            rem.textContent = "修正: " + ac.remediation;
+            card.appendChild(rem);
+          }
+          els.advisoryGrid.appendChild(card);
+        });
+      }
+
       els.chkList.innerHTML = "";
       d.checks.forEach(function (c) {
         var li = document.createElement("li");
@@ -1348,6 +1654,9 @@
       state.rpcChip = key === "jsonrpc_triage" ? "-32600" : null;
       els.method.value = sc.method;
       els.endpoint.value = sc.endpoint;
+      els.origin.value = sc.origin || "https://claude.ai";
+      els.noOriginStatus.value = sc.noOriginStatus != null ? String(sc.noOriginStatus) : "";
+      els.originStatus.value = sc.originStatus != null ? String(sc.originStatus) : "";
       els.raw.value = sc.raw;
       document.querySelectorAll(".preset-btn").forEach(function (b) {
         b.classList.toggle("active", b.getAttribute("data-scenario") === key);
@@ -1438,6 +1747,9 @@
 
     els.method.addEventListener("change", render);
     els.endpoint.addEventListener("input", render);
+    els.origin.addEventListener("input", render);
+    els.noOriginStatus.addEventListener("input", render);
+    els.originStatus.addEventListener("input", render);
     els.raw.addEventListener("input", render);
 
     els.btnReset.addEventListener("click", function () {
@@ -1447,6 +1759,9 @@
       state.rpcChip = null;
       els.method.value = CLEAN_SAMPLE.method;
       els.endpoint.value = CLEAN_SAMPLE.endpoint;
+      els.origin.value = CLEAN_SAMPLE.origin || "https://claude.ai";
+      els.noOriginStatus.value = CLEAN_SAMPLE.noOriginStatus || "200";
+      els.originStatus.value = CLEAN_SAMPLE.originStatus || "200";
       els.raw.value = CLEAN_SAMPLE.raw;
       document.querySelectorAll(".preset-btn, .subchip").forEach(function (el) {
         el.classList.remove("active");
@@ -1476,6 +1791,13 @@
       d.checks.forEach(function (c) {
         lines.push("- **[" + c.status.toUpperCase() + "]** " + c.title + " — " + c.detail);
       });
+      if (d.advisoryChecks && d.advisoryChecks.length) {
+        lines.push("");
+        lines.push("### 追加警告チェック (mcp-rfc9728-probe 3e58d9b)");
+        d.advisoryChecks.forEach(function (ac) {
+          lines.push("- **[" + ac.status + "]** `" + ac.id + "` — " + ac.detail);
+        });
+      }
       copyText(els.btnCopyMd, lines.join("\n"), "コピー済み");
     });
 

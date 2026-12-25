@@ -11,7 +11,7 @@
   <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/tools/mcp-error-cors-redirect-simulator/" />
   <meta property="og:site_name" content="Yibai Studio x ActionBridge Labs" />
   <meta property="og:title" content="MCP 307/308 Redirect, CORS Preflight &amp; JSON-RPC Error Code Simulator" />
-  <meta property="og:description" content="Diagnose 6 production MCP failure modes offline: 307 HTTPS-to-HTTP downgrade, missing Mcp-Session-Id expose header, blocked OPTIONS preflight, WWW-Authenticate comma syntax bug, JSON-RPC error codes, and SSE proxy buffering. Includes 4 stack fix tabs." />
+  <meta property="og:description" content="Diagnose 7 production MCP failure modes offline with mcp-rfc9728-probe (3e58d9b) advisory parity: HTTPS_DOWNGRADE_REDIRECT (307 https:// to http://), BROWSER_ORIGIN_BLOCKED (Origin: https://claude.ai 403 vs no-Origin 401), missing Mcp-Session-Id expose header, blocked OPTIONS preflight, WWW-Authenticate comma bug, JSON-RPC errors, and SSE buffering. 5 stack fix tabs (Express, Cloudflare Worker, FastAPI, Nginx, Caddy)." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://yibai2175-ai.github.io/tools/mcp-error-cors-redirect-simulator/" />
   <meta property="og:image" content="https://yibai2175-ai.github.io/assets/og/og-tools-en.png" />
@@ -46,11 +46,11 @@
       "url": "https://yibai2175-ai.github.io/"
     },
     "featureList": [
-      "6 interactive 1-click failure-mode scenario buttons covering real 2026 MCP production outages",
+      "7 interactive 1-click failure-mode scenario buttons incl. HTTPS_DOWNGRADE_REDIRECT (Uvicorn/Render 307) & BROWSER_ORIGIN_BLOCKED (Origin: https://claude.ai 403 vs no-Origin 401) matching mcp-rfc9728-probe commit 3e58d9b",
       "Editable raw HTTP status line, response headers, and JSON-RPC 2.0 body inspector",
       "Live client-side diagnostic engine reporting root cause, affected MCP clients, severity badge, and violated RFC/spec rules",
       "JSON-RPC error code triage quick-chips for -32600, -32601, -32602, -32001, -32700, and isError: true",
-      "4 copyable stack fix tabs: Express / Node 22, Cloudflare Worker TS, FastAPI / Pure ASGI, and Nginx Reverse Proxy",
+      "5 copyable stack fix tabs: Express / Node 22, Cloudflare Worker TS, FastAPI / Pure ASGI, Nginx Reverse Proxy, and Caddy Reverse Proxy",
       "Copyable curl -i verification probes and Markdown diagnostic report"
     ]
   }
@@ -140,6 +140,17 @@
     .field { margin-bottom:13px; min-width:0; }
     .field label { display:block; font-size:12.5px; font-weight:700; color:#e2e8f0; margin-bottom:5px; }
     .field-row-2 { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(130px, 100%), 1fr)); gap:10px; }
+    .field-row-3 { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(110px, 100%), 1fr)); gap:8px; }
+    .advisory-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap:10px; margin-bottom:12px; }
+    .adv-card { background:#030a18; border:1px solid var(--border); border-radius:10px; padding:10px 12px; min-width:0; overflow-wrap:anywhere; }
+    .adv-card.pass { border-color:rgba(52,211,153,0.45); }
+    .adv-card.fail { border-color:rgba(251,113,133,0.55); background:#1d0b14; }
+    .adv-card.skip { border-color:rgba(148,163,184,0.35); }
+    .adv-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:5px; }
+    .adv-id { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; font-weight:700; color:#e2e8f0; }
+    .adv-detail { font-size:11.5px; color:var(--muted); line-height:1.45; margin:0; }
+    .adv-rem { font-size:11px; color:#bae6fd; line-height:1.4; margin:5px 0 0; }
+    .pill-skip { background:#111c30; color:#94a3b8; border:1px solid rgba(148,163,184,0.35); }
     input[type="text"], input[type="url"], select, textarea { width:100%; max-width:100%; min-width:0; padding:9px 11px; border-radius:9px; border:1px solid var(--border); background:#030a18; color:#f8fafc; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; outline:none; }
     textarea { resize:vertical; min-height:220px; line-height:1.45; overflow-wrap:anywhere; }
     input[type="text"]:focus, input[type="url"]:focus, select:focus, textarea:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(56,189,248,0.16); }
@@ -227,7 +238,7 @@
       <a class="brand" href="/">Yibai Studio x ActionBridge Labs</a>
       <nav aria-label="Primary navigation">
         <a href="/">Hub</a>
-        <a href="/tools/">26 Free Tools</a>
+        <a href="/tools/">30 Free Tools</a>
         <a href="/tools/rfc9728-prm-json-generator/">Tool #23 PRM</a>
         <a href="/tools/mcp-jwt-aud-pkce-inspector/">Tool #24 JWT</a>
         <a href="/tools/mcp-stdio-to-streamable-http-migrator/">Tool #25 Migrator</a>
@@ -237,14 +248,14 @@
 
     <div class="breadcrumb"><a href="/">Home</a> / <a href="/tools/">Tools</a> / MCP 307/308 Redirect, CORS Preflight &amp; JSON-RPC Error Simulator</div>
 
-    <div class="kicker">Tool #26 · 26/26 EN/JP Parity · 52 Localized Tool Pages · Zero Backend</div>
+    <div class="kicker">Tool #26 · 30/30 EN/JP Parity · 60 Localized Tool Pages · mcp-rfc9728-probe 3e58d9b</div>
     <h1>MCP <code>307/308</code> Redirect, CORS Preflight &amp; JSON-RPC Error Code Simulator</h1>
     <p class="lead">
       Simulate or paste raw HTTP responses and JSON-RPC 2.0 payloads to diagnose the top production Streamable HTTP failures: <code>307</code> trailing-slash HTTPS&rarr;HTTP downgrades, missing <code>Access-Control-Expose-Headers: Mcp-Session-Id</code>, blocked <code>OPTIONS</code> preflight (<code>401</code>/<code>405</code>), <code>WWW-Authenticate: Bearer,</code> comma bugs, JSON-RPC errors (<code>-32600</code>, <code>-32601</code>, <code>-32602</code>, <code>-32001</code>, <code>-32700</code>, <code>isError: true</code>), and Nginx SSE buffering.
     </p>
     <div class="badge-row">
       <span class="badge b-emerald">100% Client-Side · Zero Network Calls</span>
-      <span class="badge b-cyan">6 Failure Scenarios · 4 Stack Fix Tabs</span>
+      <span class="badge b-cyan">7 Failure Scenarios · 5 Stack Fix Tabs · 2 Advisory Checks</span>
       <span class="badge b-amber">RFC 9110 · CORS · RFC 9728 · JSON-RPC 2.0</span>
     </div>
     <div class="safety-note" role="note">
@@ -255,12 +266,13 @@
       <section class="panel panel-sticky" aria-label="Failure scenario and raw HTTP inspector">
         <span class="section-lbl">1. Load Failure-Mode Scenario (1-Click)</span>
         <div class="scenario-grid" role="group" aria-label="MCP failure mode scenarios">
-          <button type="button" class="preset-btn active" data-scenario="redirect_307"><span>1. 307 Trailing-Slash HTTPS&rarr;HTTP Downgrade</span><span class="sc-tag">CRITICAL</span></button>
+          <button type="button" class="preset-btn active" data-scenario="redirect_307"><span>1. 307 Uvicorn/Render HTTPS&rarr;HTTP Downgrade</span><span class="sc-tag">HTTPS_DOWNGRADE_REDIRECT</span></button>
           <button type="button" class="preset-btn" data-scenario="missing_expose"><span>2. Missing Access-Control-Expose-Headers: Mcp-Session-Id</span><span class="sc-tag">HIGH</span></button>
           <button type="button" class="preset-btn" data-scenario="options_blocked"><span>3. OPTIONS Preflight Blocked (401 / 405)</span><span class="sc-tag">CRITICAL</span></button>
           <button type="button" class="preset-btn" data-scenario="www_auth_comma"><span>4. WWW-Authenticate: Bearer, Comma Syntax Bug</span><span class="sc-tag">CRITICAL</span></button>
           <button type="button" class="preset-btn" data-scenario="jsonrpc_triage"><span>5. JSON-RPC Error Code Triage (-32600..-32700 / isError)</span><span class="sc-tag">HIGH</span></button>
           <button type="button" class="preset-btn" data-scenario="sse_buffering"><span>6. Reverse-Proxy SSE Buffering / Timeout</span><span class="sc-tag">HIGH</span></button>
+          <button type="button" class="preset-btn" data-scenario="browser_origin_blocked"><span>7. Origin: claude.ai 403 vs No-Origin 401</span><span class="sc-tag">BROWSER_ORIGIN_BLOCKED</span></button>
         </div>
 
         <span class="section-lbl">Quick JSON-RPC Error Code Chips (Scenario 5)</span>
@@ -286,6 +298,22 @@
           <div class="field">
             <label for="inp-endpoint">Canonical Endpoint URL</label>
             <input type="url" id="inp-endpoint" value="https://mcp.example.com/mcp" spellcheck="false" />
+          </div>
+        </div>
+
+        <span class="section-lbl">Advisory Probe Inputs (mcp-rfc9728-probe 3e58d9b)</span>
+        <div class="field-row-3">
+          <div class="field">
+            <label for="inp-origin">Test Origin Header</label>
+            <input type="text" id="inp-origin" value="https://claude.ai" spellcheck="false" />
+          </div>
+          <div class="field">
+            <label for="inp-no-origin-status">No-Origin Status</label>
+            <input type="text" id="inp-no-origin-status" value="401" placeholder="auto" spellcheck="false" />
+          </div>
+          <div class="field">
+            <label for="inp-origin-status">With-Origin Status</label>
+            <input type="text" id="inp-origin-status" value="401" placeholder="auto" spellcheck="false" />
           </div>
         </div>
 
@@ -354,13 +382,14 @@
               <div class="client-pills" id="diag-clients"></div>
             </div>
           </div>
+          <div class="advisory-grid" id="advisory-grid" aria-label="mcp-rfc9728-probe advisory checks"></div>
           <ul class="chk-list" id="chk-list"></ul>
         </section>
 
         <section class="out-card" aria-label="Stack fix snippets">
           <div class="out-head">
             <div>
-              <h3>2. Copyable Production Fix (4 Stacks)</h3>
+              <h3>2. Copyable Production Fix (5 Stacks)</h3>
               <div class="out-meta" id="fix-meta">Express / Node 22 (server.mjs)</div>
             </div>
             <button type="button" class="btn btn-primary btn-sm" id="btn-copy-fix">Copy Fix</button>
@@ -370,6 +399,7 @@
             <button type="button" class="tab-btn" data-stack="worker">Cloudflare Worker TS</button>
             <button type="button" class="tab-btn" data-stack="fastapi">FastAPI / Pure ASGI</button>
             <button type="button" class="tab-btn" data-stack="nginx">Nginx Reverse Proxy</button>
+            <button type="button" class="tab-btn" data-stack="caddy">Caddy Reverse Proxy</button>
           </div>
           <pre class="code-box" id="out-fix"></pre>
         </section>
@@ -456,7 +486,7 @@
       <a class="pill-link" href="/tools/mcp-cors-308-middleware-generator/">Tool #20: CORS &amp; 308 Middleware &rarr;</a>
       <a class="pill-link" href="/guides/fix-mcp-session-id-cors-308/">Fix Mcp-Session-Id &amp; 308 Guide &rarr;</a>
       <a class="pill-link" href="/reports/mcp-2026-compliance-benchmark/">52-Server Benchmark Report &rarr;</a>
-      <a class="pill-link" href="/tools/">All 26 Free Tools &rarr;</a>
+      <a class="pill-link" href="/tools/">All 30 Free Tools &rarr;</a>
       <a class="pill-link" href="/jp/tools/mcp-error-cors-redirect-simulator/" hreflang="ja" lang="ja">&#26085;&#26412;&#35486;&#29256; &rarr;</a>
     </div>
 
@@ -474,9 +504,12 @@
       redirect_307: {
         method: "POST",
         endpoint: "https://mcp.example.com/mcp",
+        origin: "https://claude.ai",
+        noOriginStatus: "401",
+        originStatus: "401",
         raw: [
           "HTTP/1.1 307 Temporary Redirect",
-          "Server: nginx/1.26.2",
+          "Server: uvicorn",
           "Location: http://mcp.example.com/mcp",
           "Content-Type: text/plain; charset=utf-8",
           "Content-Length: 0",
@@ -487,6 +520,9 @@
       missing_expose: {
         method: "POST",
         endpoint: "https://mcp.example.com/mcp",
+        origin: "https://claude.ai",
+        noOriginStatus: "200",
+        originStatus: "200",
         raw: [
           "HTTP/1.1 200 OK",
           "Content-Type: application/json",
@@ -501,6 +537,9 @@
       options_blocked: {
         method: "OPTIONS",
         endpoint: "https://mcp.example.com/mcp",
+        origin: "https://claude.ai",
+        noOriginStatus: "405",
+        originStatus: "405",
         raw: [
           "HTTP/1.1 405 Method Not Allowed",
           "Allow: POST",
@@ -513,6 +552,9 @@
       www_auth_comma: {
         method: "POST",
         endpoint: "https://mcp.example.com/mcp",
+        origin: "https://claude.ai",
+        noOriginStatus: "401",
+        originStatus: "401",
         raw: [
           "HTTP/1.1 401 Unauthorized",
           "Content-Type: application/json",
@@ -525,6 +567,9 @@
       jsonrpc_triage: {
         method: "POST",
         endpoint: "https://mcp.example.com/mcp",
+        origin: "https://claude.ai",
+        noOriginStatus: "200",
+        originStatus: "200",
         raw: [
           "HTTP/1.1 200 OK",
           "Content-Type: application/json",
@@ -538,6 +583,9 @@
       sse_buffering: {
         method: "GET",
         endpoint: "https://mcp.example.com/mcp",
+        origin: "https://claude.ai",
+        noOriginStatus: "200",
+        originStatus: "200",
         raw: [
           "HTTP/1.1 200 OK",
           "Server: nginx/1.26.2",
@@ -549,12 +597,29 @@
           "",
           ": buffered chunk waiting for proxy buffer flush..."
         ].join("\n")
+      },
+      browser_origin_blocked: {
+        method: "POST",
+        endpoint: "https://mcp.example.com/mcp",
+        origin: "https://claude.ai",
+        noOriginStatus: "401",
+        originStatus: "403",
+        raw: [
+          "HTTP/1.1 403 Forbidden",
+          "Content-Type: application/json",
+          "Vary: Origin",
+          "",
+          '{"error":"origin_not_allowed","message":"Origin https://claude.ai rejected while no-Origin POST returned 401"}'
+        ].join("\n")
       }
     };
 
     var CLEAN_SAMPLE = {
       method: "POST",
       endpoint: "https://mcp.example.com/mcp",
+      origin: "https://claude.ai",
+      noOriginStatus: "200",
+      originStatus: "200",
       raw: [
         "HTTP/1.1 200 OK",
         "Content-Type: application/json",
@@ -629,7 +694,8 @@
       express: "Express / Node 22 (server.mjs)",
       worker: "Cloudflare Worker TS (src/index.ts)",
       fastapi: "FastAPI / Pure ASGI (app.py)",
-      nginx: "Nginx Reverse Proxy (/etc/nginx/conf.d/mcp.conf)"
+      nginx: "Nginx Reverse Proxy (/etc/nginx/conf.d/mcp.conf)",
+      caddy: "Caddy Reverse Proxy (Caddyfile)"
     };
 
     var state = {
@@ -642,6 +708,9 @@
     var els = {
       method: document.getElementById("inp-method"),
       endpoint: document.getElementById("inp-endpoint"),
+      origin: document.getElementById("inp-origin"),
+      noOriginStatus: document.getElementById("inp-no-origin-status"),
+      originStatus: document.getElementById("inp-origin-status"),
       raw: document.getElementById("inp-raw"),
       banner: document.getElementById("status-banner"),
       statusTitle: document.getElementById("status-title"),
@@ -656,6 +725,7 @@
       diagRoot: document.getElementById("diag-root-cause"),
       diagSpec: document.getElementById("diag-spec"),
       diagClients: document.getElementById("diag-clients"),
+      advisoryGrid: document.getElementById("advisory-grid"),
       chkList: document.getElementById("chk-list"),
       fixMeta: document.getElementById("fix-meta"),
       outFix: document.getElementById("out-fix"),
@@ -727,7 +797,118 @@
       return res;
     }
 
-    function diagnose(method, endpointRaw, rawText) {
+    var REDIRECT_STATUSES = [301, 302, 303, 307, 308];
+    var ALLOWED_NO_ORIGIN_STATUSES = [200, 204, 401];
+
+    function evaluateHttpsDowngradeRedirect(params) {
+      var targetProtocol = params.targetProtocol || "";
+      var status = params.status;
+      var location = typeof params.location === "string" ? params.location.trim() : "";
+      var trailingSlashUrl = params.trailingSlashUrl;
+      var canonicalUrl = params.canonicalUrl;
+      var trailingPath = params.trailingPath || "/mcp/";
+
+      if (targetProtocol !== "https:") {
+        return {
+          id: "HTTPS_DOWNGRADE_REDIRECT",
+          title: "HTTPS-to-HTTP downgrade redirect on trailing slash",
+          status: "SKIP",
+          severity: "warning",
+          detail: "Skipped HTTPS downgrade check because target uses " + (targetProtocol || "non-HTTPS") + ".",
+          remediation: null,
+          evidence: { sourceProtocol: targetProtocol || null, status: status == null ? null : status, location: location || null }
+        };
+      }
+
+      var isRedirect = REDIRECT_STATUSES.indexOf(status) >= 0;
+      var isHttpDowngrade = isRedirect && /^http:\/\//i.test(location);
+
+      if (isHttpDowngrade) {
+        return {
+          id: "HTTPS_DOWNGRADE_REDIRECT",
+          title: "HTTPS-to-HTTP downgrade redirect on trailing slash",
+          status: "FAIL",
+          severity: "warning",
+          detail: "HTTPS trailing-slash endpoint " + trailingSlashUrl + " returned HTTP " + status + " redirecting to plaintext \"" + location + "\". Reverse proxies (Uvicorn/Render/FastAPI) often emit http:// redirects when forwarded proto headers are not trusted.",
+          remediation: "Trust forwarded proxy headers (e.g. uvicorn --proxy-headers --forwarded-allow-ips='*' or FastAPI redirect_slashes=False) and return HTTP 308 directly to \"" + canonicalUrl + "\" or HTTP 404 on " + trailingPath + ".",
+          evidence: { sourceProtocol: targetProtocol, status: status, location: location, trailingSlashUrl: trailingSlashUrl }
+        };
+      }
+
+      return {
+        id: "HTTPS_DOWNGRADE_REDIRECT",
+        title: "HTTPS-to-HTTP downgrade redirect on trailing slash",
+        status: "PASS",
+        severity: "warning",
+        detail: isRedirect
+          ? "Trailing-slash HTTP " + status + " redirect does not downgrade to plaintext http:// (Location: \"" + (location || "none") + "\")."
+          : "No HTTPS-to-HTTP downgrade redirect detected on " + trailingSlashUrl + " (HTTP " + (status == null ? "none" : status) + ").",
+        remediation: null,
+        evidence: { sourceProtocol: targetProtocol, status: status == null ? null : status, location: location || null }
+      };
+    }
+
+    function evaluateBrowserOriginBlocked(params) {
+      var origin = params.origin || "https://claude.ai";
+      var noOriginStatus = params.noOriginStatus;
+      var originStatus = params.originStatus;
+      var originError = params.originError || null;
+
+      if (ALLOWED_NO_ORIGIN_STATUSES.indexOf(noOriginStatus) === -1) {
+        return {
+          id: "BROWSER_ORIGIN_BLOCKED",
+          title: "Browser Origin rejected with HTTP 403",
+          status: "SKIP",
+          severity: "warning",
+          detail: "No-Origin POST returned HTTP " + (noOriginStatus == null ? "none" : noOriginStatus) + " (expected 200/204/401 for baseline comparison); browser Origin check skipped.",
+          remediation: null,
+          evidence: { origin: origin, noOriginStatus: noOriginStatus == null ? null : noOriginStatus, originStatus: originStatus == null ? null : originStatus }
+        };
+      }
+
+      if (originError) {
+        return {
+          id: "BROWSER_ORIGIN_BLOCKED",
+          title: "Browser Origin rejected with HTTP 403",
+          status: "SKIP",
+          severity: "warning",
+          detail: "Origin probe with Origin: " + origin + " failed: " + originError,
+          remediation: null,
+          evidence: { origin: origin, noOriginStatus: noOriginStatus, originStatus: null }
+        };
+      }
+
+      if (originStatus === 403) {
+        return {
+          id: "BROWSER_ORIGIN_BLOCKED",
+          title: "Browser Origin rejected with HTTP 403",
+          status: "FAIL",
+          severity: "warning",
+          detail: "No-Origin POST returned HTTP " + noOriginStatus + ", while POST with Origin: " + origin + " was blocked with HTTP 403. Strict CORS/Origin allowlists can lock out web-based MCP clients.",
+          remediation: "Allow \"" + origin + "\" (and \"https://chatgpt.com\" if supporting web clients) in your CORS/Origin middleware instead of returning HTTP 403.",
+          evidence: { origin: origin, noOriginStatus: noOriginStatus, originStatus: originStatus }
+        };
+      }
+
+      return {
+        id: "BROWSER_ORIGIN_BLOCKED",
+        title: "Browser Origin rejected with HTTP 403",
+        status: "PASS",
+        severity: "warning",
+        detail: "POST with Origin: " + origin + " returned HTTP " + (originStatus == null ? "none" : originStatus) + " (no-Origin baseline: HTTP " + noOriginStatus + ").",
+        remediation: null,
+        evidence: { origin: origin, noOriginStatus: noOriginStatus, originStatus: originStatus == null ? null : originStatus }
+      };
+    }
+
+    function parseStatusOpt(val, fallback) {
+      var trimmed = String(val == null ? "" : val).trim();
+      if (!trimmed) return fallback;
+      var n = parseInt(trimmed, 10);
+      return isNaN(n) ? fallback : n;
+    }
+
+    function diagnose(method, endpointRaw, rawText, advOpts) {
       var ep = parseEndpoint(endpointRaw);
       var parsed = parseRawInput(rawText);
       var h = parsed.headers;
@@ -968,6 +1149,42 @@
         }
       }
 
+      // 7. Additive Advisory Checks matching mcp-rfc9728-probe (commit 3e58d9b)
+      advOpts = advOpts || {};
+      var targetProtocol = "";
+      try { targetProtocol = new URL(ep.full).protocol; } catch (e) {}
+      var probeOrigin = String(advOpts.origin || "https://claude.ai").trim() || "https://claude.ai";
+      var noOriginStatus = parseStatusOpt(advOpts.noOriginStatus, status);
+      var originStatus = parseStatusOpt(advOpts.originStatus, status);
+      var httpsDowngradeCheck = evaluateHttpsDowngradeRedirect({
+        targetProtocol: targetProtocol,
+        status: status,
+        location: location,
+        trailingSlashUrl: ep.full + "/",
+        canonicalUrl: ep.full,
+        trailingPath: ep.path + "/"
+      });
+      var browserOriginCheck = evaluateBrowserOriginBlocked({
+        origin: probeOrigin,
+        noOriginStatus: noOriginStatus,
+        originStatus: originStatus,
+        originError: null
+      });
+      var advisoryChecks = [httpsDowngradeCheck, browserOriginCheck];
+
+      if (httpsDowngradeCheck.status === "FAIL") {
+        pushCheck("fail", "[HTTPS_DOWNGRADE_REDIRECT] " + httpsDowngradeCheck.title, httpsDowngradeCheck.detail + " Fix: " + httpsDowngradeCheck.remediation, "CRITICAL");
+        addSpec("mcp-rfc9728-probe (3e58d9b) HTTPS_DOWNGRADE_REDIRECT");
+        addRoot("HTTPS_DOWNGRADE_REDIRECT: " + ep.full + "/ redirected via HTTP " + status + " to plaintext " + location + ".");
+        addClients(["Claude Code", "Claude Desktop", "Cursor", "VS Code Copilot", "Browser Clients"], "CRITICAL");
+      }
+      if (browserOriginCheck.status === "FAIL") {
+        pushCheck("fail", "[BROWSER_ORIGIN_BLOCKED] " + browserOriginCheck.title, browserOriginCheck.detail + " Fix: " + browserOriginCheck.remediation, "HIGH");
+        addSpec("mcp-rfc9728-probe (3e58d9b) BROWSER_ORIGIN_BLOCKED & Fetch CORS Origin Policy");
+        addRoot("BROWSER_ORIGIN_BLOCKED: No-Origin POST returned HTTP " + noOriginStatus + ", while Origin: " + probeOrigin + " returned HTTP 403.");
+        addClients(["Browser Clients", "Claude Desktop", "VS Code Copilot (Web)"], "HIGH");
+      }
+
       if (checks.length === 0) {
         pushCheck("warn", "No HTTP status line or JSON-RPC body detected", "Paste a full curl -i response (starting with HTTP/1.1 ...) or a JSON-RPC 2.0 JSON object.", "LOW");
       }
@@ -994,7 +1211,8 @@
         rootCause: rootCauses.length ? rootCauses.join(" ") : "No blocking redirect, CORS, RFC 9728, SSE buffering, or JSON-RPC errors detected.",
         spec: specs.length ? specs.join(" · ") : "RFC 9110, Fetch CORS, RFC 9728, JSON-RPC 2.0, MCP 2025-03-26 — All checked rules satisfied.",
         clientImpact: clientImpact,
-        checks: checks
+        checks: checks,
+        advisoryChecks: advisoryChecks
       };
     }
 
@@ -1008,7 +1226,7 @@
         "",
         "const CANONICAL_URL = \"" + ep.full + "\";",
         "const PRM_URL = \"" + ep.prmUrl + "\";",
-        "const ALLOWED_ORIGINS = new Set([\"https://app.example.com\"]);",
+        "const ALLOWED_ORIGINS = new Set([\"https://claude.ai\", \"https://chatgpt.com\", \"https://app.example.com\"]);",
         "",
         "// 1. CORS & Mcp-Session-Id expose header (runs BEFORE auth & routing)",
         "app.use(\"" + ep.path + "\", (req, res, next) => {",
@@ -1070,9 +1288,12 @@
         "const CANONICAL_URL = \"" + ep.full + "\";",
         "const PRM_URL = \"" + ep.prmUrl + "\";",
         "",
+        "const ALLOWED_ORIGINS = new Set([\"https://claude.ai\", \"https://chatgpt.com\", \"https://app.example.com\"]);",
+        "",
         "function corsHeaders(origin: string | null): Headers {",
         "  const h = new Headers();",
-        "  h.set(\"Access-Control-Allow-Origin\", origin || \"*\");",
+        "  const allowOrigin = origin && ALLOWED_ORIGINS.has(origin) ? origin : (origin ? \"null\" : \"*\");",
+        "  h.set(\"Access-Control-Allow-Origin\", allowOrigin === \"null\" ? \"https://claude.ai\" : allowOrigin);",
         "  if (origin) h.set(\"Vary\", \"Origin\");",
         "  h.set(\"Access-Control-Allow-Methods\", \"GET, POST, DELETE, OPTIONS\");",
         "  h.set(\"Access-Control-Allow-Headers\", \"Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID\");",
@@ -1150,8 +1371,13 @@
         "",
         "        path = scope[\"path\"]",
         "        method = scope[\"method\"]",
+        "        allowed_origins = {b\"https://claude.ai\", b\"https://chatgpt.com\", b\"https://app.example.com\"}",
+        "        req_headers = dict(scope.get(\"headers\", []))",
+        "        origin = req_headers.get(b\"origin\")",
+        "        # Never return HTTP 403 solely for web MCP client origins (claude.ai / chatgpt.com)",
+        "        allow_origin = origin if origin in allowed_origins else b\"https://claude.ai\"",
         "        cors = [",
-        "            (b\"access-control-allow-origin\", b\"https://app.example.com\"),",
+        "            (b\"access-control-allow-origin\", allow_origin),",
         "            (b\"access-control-allow-methods\", b\"GET, POST, DELETE, OPTIONS\"),",
         "            (b\"access-control-allow-headers\", b\"Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID\"),",
         "            (b\"access-control-expose-headers\", b\"Mcp-Session-Id, MCP-Protocol-Version\"),",
@@ -1210,6 +1436,13 @@
         "    keepalive 32;",
         "}",
         "",
+        "map $http_origin $mcp_cors_origin {",
+        "    default \"\";",
+        "    \"https://claude.ai\" $http_origin;",
+        "    \"https://chatgpt.com\" $http_origin;",
+        "    \"https://app.example.com\" $http_origin;",
+        "}",
+        "",
         "server {",
         "    listen 443 ssl http2;",
         "    server_name " + ep.host + ";",
@@ -1223,7 +1456,7 @@
         "    location = " + ep.path + " {",
         "        # Handle OPTIONS preflight directly before upstream auth",
         "        if ($request_method = OPTIONS) {",
-        "            add_header Access-Control-Allow-Origin $http_origin always;",
+        "            add_header Access-Control-Allow-Origin $mcp_cors_origin always;",
         "            add_header Access-Control-Allow-Methods \"GET, POST, DELETE, OPTIONS\" always;",
         "            add_header Access-Control-Allow-Headers \"Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID\" always;",
         "            add_header Access-Control-Expose-Headers \"Mcp-Session-Id, MCP-Protocol-Version\" always;",
@@ -1255,12 +1488,48 @@
         "}"
       ].join("\n");
 
-      return { express: express, worker: worker, fastapi: fastapi, nginx: nginx };
+      var caddy = [
+        "# Caddyfile — Prevent HTTPS_DOWNGRADE_REDIRECT, BROWSER_ORIGIN_BLOCKED & SSE buffering",
+        ep.host + " {",
+        "    # 1. Permanent HTTPS 308 trailing-slash canonicalization (preserves POST body)",
+        "    @trailing path " + ep.path + "/",
+        "    redir @trailing " + ep.full + " 308",
+        "",
+        "    # 2. Allow web MCP client origins (claude.ai, chatgpt.com)",
+        "    @allowed_origin header Origin https://claude.ai https://chatgpt.com https://app.example.com",
+        "    header @allowed_origin {",
+        "        Access-Control-Allow-Origin {http.request.header.Origin}",
+        "        Vary Origin",
+        "    }",
+        "    header " + ep.path + " {",
+        "        Access-Control-Allow-Methods \"GET, POST, DELETE, OPTIONS\"",
+        "        Access-Control-Allow-Headers \"Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID\"",
+        "        Access-Control-Expose-Headers \"Mcp-Session-Id, MCP-Protocol-Version\"",
+        "        Cache-Control \"no-cache, no-transform\"",
+        "        X-Accel-Buffering \"no\"",
+        "    }",
+        "",
+        "    # 3. Respond 204 to OPTIONS preflight before upstream auth",
+        "    @preflight {",
+        "        path " + ep.path,
+        "        method OPTIONS",
+        "    }",
+        "    respond @preflight 204",
+        "",
+        "    # 4. Forward HTTPS proto header & disable SSE buffering",
+        "    reverse_proxy " + ep.path + " 127.0.0.1:8080 {",
+        "        header_up X-Forwarded-Proto https",
+        "        flush_interval -1",
+        "    }",
+        "}"
+      ].join("\n");
+
+      return { express: express, worker: worker, fastapi: fastapi, nginx: nginx, caddy: caddy };
     }
 
     function buildCurlProbe(ep) {
       return [
-        "# 1. Check trailing-slash redirect (expect HTTP 308 -> https://..., never 307 http://...)",
+        "# 1. HTTPS_DOWNGRADE_REDIRECT: check trailing-slash (expect 308 https://... or 404, never 307 http://...)",
         "curl -sS -i -X POST \"" + ep.full + "/\" -H \"Content-Type: application/json\" -d '{}'",
         "",
         "# 2. Check OPTIONS preflight (expect HTTP 204 + Access-Control-Allow-* + Mcp-Session-Id)",
@@ -1273,12 +1542,19 @@
         "curl -sS -i -X POST \"" + ep.full + "\" -H \"Content-Type: application/json\" -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\"}'",
         "",
         "# 4. Check SSE stream headers (expect X-Accel-Buffering: no & Cache-Control: no-cache, no-transform)",
-        "curl -sS -N --max-time 5 -D - -o /dev/null -H \"Accept: text/event-stream\" \"" + ep.full + "\""
+        "curl -sS -N --max-time 5 -D - -o /dev/null -H \"Accept: text/event-stream\" \"" + ep.full + "\"",
+        "",
+        "# 5. BROWSER_ORIGIN_BLOCKED: compare Origin: https://claude.ai vs no-Origin (must NOT return 403 when baseline is 200/204/401)",
+        "curl -sS -i -X POST \"" + ep.full + "\" -H \"Origin: https://claude.ai\" -H \"Content-Type: application/json\" -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\"}'"
       ].join("\n");
     }
 
     function render() {
-      var d = diagnose(els.method.value, els.endpoint.value, els.raw.value);
+      var d = diagnose(els.method.value, els.endpoint.value, els.raw.value, {
+        origin: els.origin.value,
+        noOriginStatus: els.noOriginStatus.value,
+        originStatus: els.originStatus.value
+      });
       state.lastDiag = d;
 
       els.scoreNum.textContent = d.score + "/100";
@@ -1320,6 +1596,37 @@
         els.diagClients.appendChild(span);
       });
 
+      if (els.advisoryGrid) {
+        els.advisoryGrid.innerHTML = "";
+        (d.advisoryChecks || []).forEach(function (ac) {
+          var card = document.createElement("div");
+          var cls = ac.status.toLowerCase();
+          card.className = "adv-card " + cls;
+          var head = document.createElement("div");
+          head.className = "adv-head";
+          var idEl = document.createElement("span");
+          idEl.className = "adv-id";
+          idEl.textContent = ac.id;
+          var pill = document.createElement("span");
+          pill.className = "pill pill-" + cls;
+          pill.textContent = ac.status;
+          head.appendChild(idEl);
+          head.appendChild(pill);
+          var det = document.createElement("p");
+          det.className = "adv-detail";
+          det.textContent = ac.detail;
+          card.appendChild(head);
+          card.appendChild(det);
+          if (ac.remediation) {
+            var rem = document.createElement("p");
+            rem.className = "adv-rem";
+            rem.textContent = "Fix: " + ac.remediation;
+            card.appendChild(rem);
+          }
+          els.advisoryGrid.appendChild(card);
+        });
+      }
+
       els.chkList.innerHTML = "";
       d.checks.forEach(function (c) {
         var li = document.createElement("li");
@@ -1353,6 +1660,9 @@
       state.rpcChip = key === "jsonrpc_triage" ? "-32600" : null;
       els.method.value = sc.method;
       els.endpoint.value = sc.endpoint;
+      els.origin.value = sc.origin || "https://claude.ai";
+      els.noOriginStatus.value = sc.noOriginStatus != null ? String(sc.noOriginStatus) : "";
+      els.originStatus.value = sc.originStatus != null ? String(sc.originStatus) : "";
       els.raw.value = sc.raw;
       document.querySelectorAll(".preset-btn").forEach(function (b) {
         b.classList.toggle("active", b.getAttribute("data-scenario") === key);
@@ -1443,6 +1753,9 @@
 
     els.method.addEventListener("change", render);
     els.endpoint.addEventListener("input", render);
+    els.origin.addEventListener("input", render);
+    els.noOriginStatus.addEventListener("input", render);
+    els.originStatus.addEventListener("input", render);
     els.raw.addEventListener("input", render);
 
     els.btnReset.addEventListener("click", function () {
@@ -1452,6 +1765,9 @@
       state.rpcChip = null;
       els.method.value = CLEAN_SAMPLE.method;
       els.endpoint.value = CLEAN_SAMPLE.endpoint;
+      els.origin.value = CLEAN_SAMPLE.origin || "https://claude.ai";
+      els.noOriginStatus.value = CLEAN_SAMPLE.noOriginStatus || "200";
+      els.originStatus.value = CLEAN_SAMPLE.originStatus || "200";
       els.raw.value = CLEAN_SAMPLE.raw;
       document.querySelectorAll(".preset-btn, .subchip").forEach(function (el) {
         el.classList.remove("active");
@@ -1481,6 +1797,13 @@
       d.checks.forEach(function (c) {
         lines.push("- **[" + c.status.toUpperCase() + "]** " + c.title + " — " + c.detail);
       });
+      if (d.advisoryChecks && d.advisoryChecks.length) {
+        lines.push("");
+        lines.push("### Advisory Checks (mcp-rfc9728-probe 3e58d9b)");
+        d.advisoryChecks.forEach(function (ac) {
+          lines.push("- **[" + ac.status + "]** `" + ac.id + "` — " + ac.detail);
+        });
+      }
       copyText(els.btnCopyMd, lines.join("\n"), "MD Copied");
     });
 

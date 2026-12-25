@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MCP OAuth 2.1 JWT aud/iss/scope &amp; PKCE S256 インスペクター（無料）| ActionBridge Labs</title>
-  <meta name="description" content="完全クライアントサイド・外部送信ゼロの合成JWTデコーダー＆RFC 8707 aud/iss/scope検証ツール。末尾スラッシュaud不一致・トークンパススルー・期限切れ・mcp:tools:callスコープ不足を検出し、Web Crypto PKCE S256生成・照合とNode 22／Python FastAPI検証コードを即出力。" />
+  <meta name="description" content="完全クライアントサイド・外部送信ゼロの合成JWTデコーダー＆RFC 8707 aud/iss/scope検証ツール。末尾スラッシュaud不一致・トークンパススルー・期限切れ・スコープ不足に加え、非採点のadvisoryChecks（ワイルドカードスコープ・3600秒超TTL・機密PIIキー）を検出し、Web Crypto PKCE S256生成・照合とExpress／Cloudflare Worker／FastAPI検証コードを即出力。" />
   <link rel="canonical" href="https://yibai2175-ai.github.io/jp/tools/mcp-jwt-aud-pkce-inspector/" />
   <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/tools/mcp-jwt-aud-pkce-inspector/" />
   <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/tools/mcp-jwt-aud-pkce-inspector/" />
@@ -12,7 +12,7 @@
   <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
   <meta property="og:locale" content="ja_JP" />
   <meta property="og:title" content="MCP OAuth 2.1 JWT aud/iss/scope &amp; PKCE S256 インスペクター" />
-  <meta property="og:description" content="オフライン合成JWTデコード、RFC 8707正規リソース完全一致aud検証、5種プリセット（Auth0/WorkOS）、Web Crypto PKCE S256生成・検証、Node 22／FastAPI実装コードをブラウザ完結で提供。" />
+  <meta property="og:description" content="オフライン合成JWTデコード、RFC 8707正規リソース完全一致aud検証、advisoryChecks（ワイルドカード／TTL 3600s超／機密PII）、5種プリセット、Web Crypto PKCE S256検証、Express／Cloudflare Worker／FastAPI JWKS実装コードをブラウザ完結で提供。" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://yibai2175-ai.github.io/jp/tools/mcp-jwt-aud-pkce-inspector/" />
   <meta property="og:image" content="https://yibai2175-ai.github.io/assets/og/og-tools-jp.png" />
@@ -20,7 +20,7 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="MCP OAuth 2.1 JWT aud/iss/scope &amp; PKCE S256 インスペクター | ActionBridge Labs" />
-  <meta name="twitter:description" content="完全日本語UI・サーバー送信ゼロ。MCP OAuth 2.1のJWT aud/iss/exp/nbf/scope 6項目検証とWeb Crypto PKCE S256照合をブラウザ内で実行。" />
+  <meta name="twitter:description" content="完全日本語UI・サーバー送信ゼロ。RFC 8707 6項目検証、非採点advisoryChecks 3項目、Web Crypto PKCE S256照合、Express／Cloudflare／FastAPI JWKS検証コードをブラウザ内で実行。" />
   <meta name="twitter:image" content="https://yibai2175-ai.github.io/assets/og/og-tools-jp.png" />
   <script type="application/ld+json">
   {
@@ -34,7 +34,7 @@
     "browserRequirements": "Requires JavaScript and Web Crypto API",
     "isAccessibleForFree": true,
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "description": "ブラウザ内で100%ローカル動作するMCP OAuth 2.1向け合成JWTデコーダー＆RFC 8707 aud/iss/scope検証ツール。3セグメント構造・alg!=none、正規MCPリソースURLとのaud完全一致（末尾スラッシュ不一致・トークンパススルー検出）、iss一致、exp/nbf時刻検証、必須スコープ、Web Crypto PKCE S256生成・照合、Node 22／Python FastAPI検証コード出力に対応。",
+    "description": "ブラウザ内で100%ローカル動作するMCP OAuth 2.1向け合成JWTデコーダー＆RFC 8707 aud/iss/scope検証ツール。3セグメント構造・alg!=none、正規MCPリソースURLとのaud完全一致（末尾スラッシュ不一致・トークンパススルー検出）、iss一致、exp/nbf時刻検証、必須スコープ、非採点advisoryChecks（OVERBROAD_SCOPE_WILDCARD、LONG_LIVED_ACCESS_TOKEN、SENSITIVE_PII_IN_JWT_PAYLOAD）、Web Crypto PKCE S256生成・照合、Express／Cloudflare Worker／Python FastAPI JWKS検証コード出力に対応。",
     "author": {
       "@type": "Organization",
       "name": "ActionBridge Labs",
@@ -49,10 +49,11 @@
     "featureList": [
       "オフライン合成Base64URL JWTヘッダー・ペイロードデコード（外部送信ゼロ）",
       "6項目RFC 8707検証：3セグメント構造・alg!=none、aud完全一致、iss一致、exp期限＆クロックスキュー、nbf有効開始、必須スコープ確認",
+      "非採点advisoryChecks 3項目：OVERBROAD_SCOPE_WILDCARD、LONG_LIVED_ACCESS_TOKEN（TTL > 3600秒）、SENSITIVE_PII_IN_JWT_PAYLOAD",
       "5種ワンクリック合成プリセット：正常Auth0、末尾スラッシュaudバグ、別API宛トークンパススルー、スコープ不足、正常WorkOS AuthKit",
       "固定基準時刻（決定的モード）と現在時刻の切替・クロックスキュー許容秒数設定",
       "Web Crypto SHA-256によるPKCE S256 code_verifier生成・code_challenge導出・一致検証",
-      "入力値に連動するNode 22（jose）およびPython FastAPI（PyJWT）の検証コード出力"
+      "入力値に連動する3スタック非対称JWKS検証コード（Express / Node 22・Cloudflare Worker TS・Python FastAPI）— ALLOWED_ORIGINS・Cache-Control: no-store・Access-Control-Expose-Headers対応"
     ]
   }
   </script>
@@ -66,7 +67,7 @@
         "name": "このツールはJWTの電子署名を検証したり、サーバーにトークンを送信しますか？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "いいえ。完全にブラウザメモリ内で動作し、外部通信およびJWKSによる署名検証は行いません。必ずテスト用の合成JWTのみを使用し、本番のアクセストークンやシークレットは絶対に入力しないでください。署名検証は出力されるNode 22（jose）やPython FastAPI（PyJWT）のコードでサーバー側に実装してください。"
+          "text": "いいえ。完全にブラウザメモリ内で動作し、外部通信およびJWKSによる署名検証は行いません。必ずテスト用の合成JWTのみを使用し、本番のアクセストークンやシークレットは絶対に入力しないでください。署名検証は出力されるExpress / Node 22（jose）、Cloudflare Worker（TypeScript）、またはPython FastAPI（PyJWT）のJWKS検証コードでサーバー側に実装してください。"
         }
       },
       {
@@ -179,6 +180,25 @@
     .chk-body { min-width:0; flex:1 1 auto; }
     .chk-body strong { color:#fff; display:block; font-size:12.5px; }
     .chk-body span { color:var(--muted); font-size:11.8px; overflow-wrap:anywhere; }
+    .pill-skip { background:#101c33; color:var(--muted); border:1px solid var(--border); }
+    .pill-sev-high { background:#2e0f1c; color:#fda4af; border:1px solid rgba(251,113,133,0.45); font-size:9.5px; padding:1px 6px; border-radius:999px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:700; text-transform:uppercase; }
+    .pill-sev-medium { background:#2a1d06; color:#fcd34d; border:1px solid rgba(245,158,11,0.45); font-size:9.5px; padding:1px 6px; border-radius:999px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:700; text-transform:uppercase; }
+    .adv-summary-pill { display:inline-block; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:700; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    .adv-summary-pill.ok { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.4); }
+    .adv-summary-pill.warn { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.5); }
+    .adv-list { display:grid; gap:10px; }
+    .adv-card { background:#030a18; border:1px solid var(--border); border-radius:10px; padding:11px 13px; min-width:0; overflow-wrap:anywhere; }
+    .adv-card.pass { border-color:rgba(52,211,153,0.35); }
+    .adv-card.fail { border-color:rgba(245,158,11,0.55); background:#1a1306; }
+    .adv-card.fail.sev-high { border-color:rgba(251,113,133,0.55); background:#1d0b14; }
+    .adv-card.skip { border-style:dashed; border-color:var(--border); opacity:0.9; }
+    .adv-head { display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin-bottom:5px; }
+    .adv-id { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.2px; font-weight:700; color:#e2e8f0; }
+    .adv-title { font-size:12.8px; font-weight:700; color:#fff; margin-bottom:3px; }
+    .adv-detail { font-size:11.9px; color:var(--muted); line-height:1.48; }
+    .adv-remedy { margin-top:6px; font-size:11.6px; color:#fde68a; background:rgba(245,158,11,0.08); border-left:3px solid var(--amber); padding:5px 9px; border-radius:0 6px 6px 0; }
+    .adv-findings { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
+    .adv-chip { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; padding:2px 7px; border-radius:6px; background:#2e0f1c; color:#fecdd3; border:1px solid rgba(251,113,133,0.45); }
     .pkce-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap:16px; min-width:0; }
     .pkce-status { margin-top:10px; padding:10px 12px; border-radius:10px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; font-weight:700; border:1px solid var(--border); background:#030a18; color:var(--muted); overflow-wrap:anywhere; }
     .pkce-status.match { background:#06281e; color:var(--emerald); border-color:rgba(52,211,153,0.5); }
@@ -224,12 +244,12 @@
     <div class="kicker">ツール #24 · RFC 8707 &amp; PKCE S256 · 外部送信ゼロ · 24/24 EN/JPパリティ</div>
     <h1>MCP OAuth 2.1 JWT <code>aud</code> / <code>iss</code> / <code>scope</code> &amp; PKCE <code>S256</code> インスペクター</h1>
     <p class="lead">
-      Streamable HTTP MCPサーバー向けのオフライン合成JWTデコーダー＆RFC 8707クレーム6項目検証ツール。末尾スラッシュ<code>aud</code>不一致、トークンパススルー（別API宛audience）、<code>iss</code>不一致、<code>exp</code>/<code>nbf</code>期限切れ、<code>mcp:tools:call</code>スコープ不足を即検出し、<strong>Web Crypto PKCE <code>S256</code></strong>生成・照合および<strong>Node 22</strong>／<strong>Python FastAPI</strong>検証コードを出力します。
+      Streamable HTTP MCPサーバー向けのオフライン合成JWTデコーダー＆RFC 8707クレーム6項目検証ツール。末尾スラッシュ<code>aud</code>不一致、トークンパススルー（別API宛audience）、<code>iss</code>不一致、<code>exp</code>/<code>nbf</code>期限切れ、<code>mcp:tools:call</code>スコープ不足に加え、非採点の<strong><code>advisoryChecks</code></strong>（ワイルドカードスコープ・3600秒超TTL・機密PIIキー）、<strong>Web Crypto PKCE <code>S256</code></strong>照合、<strong>Express</strong>／<strong>Cloudflare Worker</strong>／<strong>Python FastAPI</strong> JWKS検証コードを出力します。
     </p>
     <div class="badge-row">
       <span class="badge b-emerald">完全クライアントサイド・外部送信ゼロ</span>
-      <span class="badge b-cyan">5種合成プリセット・RFC 8707 6項目検証</span>
-      <span class="badge b-amber">Web Crypto PKCE S256・Node 22 / FastAPI</span>
+      <span class="badge b-cyan">RFC 8707 6項目 + 非採点Advisory 3項目</span>
+      <span class="badge b-amber">PKCE S256 · Express / Cloudflare / FastAPI</span>
     </div>
     <div class="safety-note" role="note">
       <strong>オフライン合成JWTデコーダー：</strong> Base64URLヘッダー／ペイロードをブラウザのメモリ内でのみ解析し、<strong>電子署名の暗号検証およびサーバー送信は一切行いません</strong>。本番のアクセストークンやシークレットは絶対に入力しないでください。
@@ -305,6 +325,17 @@
           <ul class="chk-list" id="checklist"></ul>
         </section>
 
+        <section class="out-card" id="advisory-section" aria-label="追加セキュリティAdvisoryチェック">
+          <div class="out-head">
+            <div>
+              <h3>追加セキュリティ Advisory（<code>advisoryChecks</code> · 非採点）</h3>
+              <div class="out-meta"><code>inspect_mcp_jwt_pkce</code> 準拠 — 上記のRFC 8707コア6項目スコアは<strong>変更しません</strong></div>
+            </div>
+            <span class="adv-summary-pill ok" id="adv-summary-pill">評価中...</span>
+          </div>
+          <div class="adv-list" id="advisory-list"></div>
+        </section>
+
         <section class="out-card">
           <div class="out-head">
             <div>
@@ -329,16 +360,18 @@
         <section class="out-card">
           <div class="out-head">
             <div>
-              <h3>3. サーバー側 <code>aud</code> / <code>iss</code> / <code>scope</code> 検証コード</h3>
-              <div class="out-meta" id="snippet-meta">Node 22 (jose — jwt-verify-mcp.mjs)</div>
+              <h3>3. サーバー側JWKS検証コード（<code>verification_snippets</code>）</h3>
+              <div class="out-meta" id="snippet-meta">Express / Node 22 (jose) — RS256/ES256限定・no-store・ALLOWED_ORIGINS対応</div>
             </div>
             <button type="button" class="btn btn-primary btn-sm" id="btn-copy-snippet">コードコピー</button>
           </div>
           <div class="tabs" role="tablist" aria-label="サーバー側検証スタック">
-            <button type="button" class="tab-btn active" data-snippet="node">Node 22 (jose)</button>
+            <button type="button" class="tab-btn active" data-snippet="express">Express / Node 22 (jose)</button>
+            <button type="button" class="tab-btn" data-snippet="cloudflare">Cloudflare Worker (TS)</button>
             <button type="button" class="tab-btn" data-snippet="fastapi">Python FastAPI (PyJWT)</button>
           </div>
           <pre class="code-box" id="out-snippet"></pre>
+          <div class="note-inline"><code>alg: none</code>・<code>HS256</code>拒否、RFC 8707 <code>aud</code>完全一致、<code>exp</code>/<code>nbf</code>検証、スコープ確認、<code>Cache-Control: no-store</code>、任意<code>ALLOWED_ORIGINS</code>（<code>Vary: Origin</code>・<code>403 origin_not_allowed</code>・<code>Origin</code>なしCLI許可）、<code>Access-Control-Expose-Headers: Mcp-Session-Id, WWW-Authenticate, MCP-Protocol-Version</code> を実装。</div>
         </section>
       </div>
     </main>
@@ -423,7 +456,7 @@
     <h2>よくある質問（FAQ）</h2>
     <details class="faq" open>
       <summary>このツールはJWTの電子署名を検証したり、サーバーにトークンを送信しますか？</summary>
-      <p>いいえ。ブラウザメモリ内で100%ローカル実行され、外部通信やJWKS署名検証は行いません。必ず合成テストJWTのみを使い、署名検証はNode 22（<code>jose</code>）やPython FastAPI（<code>PyJWT</code>）のコードでサーバー側に実装してください。</p>
+      <p>いいえ。ブラウザメモリ内で100%ローカル実行され、外部通信やJWKS署名検証は行いません。必ず合成テストJWTのみを使い、署名検証はExpress / Node 22（<code>jose</code>）、Cloudflare Worker（TypeScript）、またはPython FastAPI（<code>PyJWT</code>）のJWKS検証コードでサーバー側に実装してください。</p>
     </details>
     <details class="faq">
       <summary>JWTの<code>aud</code>クレームの末尾スラッシュ（<code>/</code>）はなぜエラーになりますか？</summary>
@@ -589,7 +622,7 @@
 
     var activePreset = "valid_auth0";
     var clockMode = "ref";
-    var activeSnippet = "node";
+    var activeSnippet = "express";
     var lastPayloadText = "";
     var lastSnippetText = "";
     var lastDerivedChallenge = "";
@@ -607,6 +640,8 @@
     var elStatusSub = document.getElementById("status-sub");
     var elScoreNum = document.getElementById("score-num");
     var elChecklist = document.getElementById("checklist");
+    var elAdvisoryList = document.getElementById("advisory-list");
+    var elAdvSummaryPill = document.getElementById("adv-summary-pill");
     var elDecodeMeta = document.getElementById("decode-meta");
     var elOutHeader = document.getElementById("out-header");
     var elOutPayload = document.getElementById("out-payload");
@@ -649,80 +684,497 @@
       return list;
     }
 
-    function buildNodeSnippet(resource, issuer, reqScopes) {
-      var jwksUrl = issuer.replace(/\/+$/, "") + "/.well-known/jwks.json";
-      var reqArr = reqScopes.length ? reqScopes : ["mcp:tools:call"];
-      return [
-        "// Node 22 — 厳格な MCP OAuth 2.1 JWT 検証 (jose)",
-        "import { createRemoteJWKSet, jwtVerify } from \"jose\";",
-        "",
-        "const EXPECTED_ISS = " + JSON.stringify(issuer) + ";",
-        "const CANONICAL_RESOURCE = " + JSON.stringify(resource) + ";",
-        "const REQUIRED_SCOPES = " + JSON.stringify(reqArr) + ";",
-        "const JWKS = createRemoteJWKSet(new URL(" + JSON.stringify(jwksUrl) + "));",
-        "",
-        "export async function verifyMcpBearer(authHeader) {",
-        "  if (!authHeader || !authHeader.startsWith(\"Bearer \")) {",
-        "    throw new Error(\"missing_bearer_token\");",
-        "  }",
-        "  const token = authHeader.slice(7).trim();",
-        "  const { payload } = await jwtVerify(token, JWKS, {",
-        "    issuer: EXPECTED_ISS,",
-        "    audience: CANONICAL_RESOURCE, // RFC 8707 完全一致（末尾 / なし）",
-        "    algorithms: [\"RS256\", \"ES256\", \"PS256\", \"EdDSA\"],",
-        "    clockTolerance: 60,",
-        "  });",
-        "  const audList = Array.isArray(payload.aud) ? payload.aud : [payload.aud];",
-        "  if (!audList.includes(CANONICAL_RESOURCE)) {",
-        "    throw new Error(\"invalid_audience_exact_match\");",
-        "  }",
-        "  const scopes = new Set(String(payload.scope || \"\").split(/\\s+/).filter(Boolean));",
-        "  for (const needed of REQUIRED_SCOPES) {",
-        "    if (!scopes.has(needed)) throw new Error(\"insufficient_scope:\" + needed);",
-        "  }",
-        "  return payload;",
-        "}"
-      ].join("\n");
+    function canonicalizeResourceForCompare(uri) {
+      const trimmed = String(uri || '').trim();
+      if (!trimmed) return { canonical: '', hadTrailingSlash: false };
+      try {
+        const u = new URL(trimmed);
+        const hasPathSlash = u.pathname.length > 1 && u.pathname.endsWith('/');
+        const strippedPath = hasPathSlash ? u.pathname.replace(/\/+$/, '') : (u.pathname === '/' ? '' : u.pathname);
+        return {
+          canonical: `${u.origin}${strippedPath}${u.search}${u.hash}`,
+          hadTrailingSlash: hasPathSlash || (u.pathname === '/' && trimmed.endsWith('/'))
+        };
+      } catch {
+        const hasSlash = trimmed.length > 1 && trimmed.endsWith('/');
+        return {
+          canonical: hasSlash ? trimmed.replace(/\/+$/, '') : trimmed,
+          hadTrailingSlash: hasSlash
+        };
+      }
     }
 
-    function buildFastApiSnippet(resource, issuer, reqScopes) {
-      var jwksUrl = issuer.replace(/\/+$/, "") + "/.well-known/jwks.json";
-      var reqArr = reqScopes.length ? reqScopes : ["mcp:tools:call"];
+    const SENSITIVE_JWT_KEY_RE = /^(password|passwd|secret|api_?key|private_?key|ssn|credit_?card|cvv)$/i;
+
+    function buildJwtVerificationSnippets({ resource, issuer, requiredScopes = [] }) {
+      const safeResource = (typeof resource === 'string' && resource.trim())
+        ? canonicalizeResourceForCompare(resource.trim()).canonical
+        : 'https://your-mcp-server.example.com/mcp';
+      const safeIssuer = (typeof issuer === 'string' && issuer.trim())
+        ? issuer.trim()
+        : 'https://auth.example.com';
+      const jwksUri = `${safeIssuer.replace(/\/+$/, '')}/.well-known/jwks.json`;
+      let prmUrl = 'https://your-mcp-server.example.com/.well-known/oauth-protected-resource';
+      try {
+        prmUrl = `${new URL(safeResource).origin}/.well-known/oauth-protected-resource`;
+      } catch {
+        // Keep fallback PRM URL
+      }
+      const wwwAuth = `Bearer resource_metadata="${prmUrl}"`;
+      const scopesList = Array.isArray(requiredScopes) ? requiredScopes.filter((s) => typeof s === 'string' && s.trim()) : [];
+
+      const resJson = JSON.stringify(safeResource);
+      const issJson = JSON.stringify(safeIssuer);
+      const jwksJson = JSON.stringify(jwksUri);
+      const wwwAuthJson = JSON.stringify(wwwAuth);
+      const scopesJson = JSON.stringify(scopesList);
+
+      const express = [
+        '// Express / Node 22 (ESM) — Asymmetric JWKS JWT verification (jose)',
+        "import { createRemoteJWKSet, jwtVerify } from 'jose';",
+        '',
+        `const EXPECTED_RESOURCE = ${resJson}; // Exact RFC 8707 aud (no trailing-slash ambiguity)`,
+        `const EXPECTED_ISSUER = ${issJson};`,
+        `const JWKS = createRemoteJWKSet(new URL(${jwksJson}));`,
+        "const ALLOWED_ALGS = ['RS256', 'ES256']; // Explicitly reject alg: none & HS256 symmetric confusion",
+        `const REQUIRED_SCOPES = ${scopesJson};`,
+        `const WWW_AUTH = ${wwwAuthJson};`,
+        "const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || '')",
+        "  .split(',')",
+        "  .map((s) => s.trim().replace(/\\/+$/, ''))",
+        '  .filter(Boolean);',
+        '',
+        'function decodeHeaderAlg(token) {',
+        "  const first = typeof token === 'string' ? token.split('.')[0] : '';",
+        "  if (!first) return '';",
+        '  try {',
+        "    const hdr = JSON.parse(Buffer.from(first, 'base64url').toString('utf8'));",
+        "    return typeof hdr?.alg === 'string' ? hdr.alg : '';",
+        '  } catch {',
+        "    return '';",
+        '  }',
+        '}',
+        '',
+        'export function mcpCorsMiddleware(req, res, next) {',
+        "  res.setHeader('Cache-Control', 'no-store');",
+        "  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');",
+        "  res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id, Last-Event-ID');",
+        "  res.setHeader('Access-Control-Expose-Headers', 'Mcp-Session-Id, WWW-Authenticate, MCP-Protocol-Version');",
+        "  const allowAll = ALLOWED_ORIGINS.length === 0 || ALLOWED_ORIGINS.includes('*');",
+        '  if (allowAll) {',
+        "    res.setHeader('Access-Control-Allow-Origin', '*');",
+        '  } else {',
+        "    res.setHeader('Vary', 'Origin');",
+        "    const origin = req.headers.origin || '';",
+        '    if (origin) { // CLI requests without Origin are allowed',
+        "      const normalized = origin.replace(/\\/+$/, '').toLowerCase();",
+        '      if (!ALLOWED_ORIGINS.some((o) => o.toLowerCase() === normalized)) {',
+        "        return res.status(403).json({ error: 'origin_not_allowed' });",
+        '      }',
+        "      res.setHeader('Access-Control-Allow-Origin', origin);",
+        '    }',
+        '  }',
+        "  if (req.method === 'OPTIONS') return res.status(204).end();",
+        '  return next();',
+        '}',
+        '',
+        'export async function requireMcpJwt(req, res, next) {',
+        "  res.setHeader('Cache-Control', 'no-store');",
+        "  const auth = req.headers.authorization || '';",
+        "  if (!auth.startsWith('Bearer ')) {",
+        "    res.setHeader('WWW-Authenticate', WWW_AUTH);",
+        "    return res.status(401).json({ error: 'unauthorized' });",
+        '  }',
+        "  const token = auth.slice(7).trim();",
+        '  const alg = decodeHeaderAlg(token);',
+        "  if (!ALLOWED_ALGS.includes(alg)) { // Reject alg: none and HS256",
+        "    res.setHeader('WWW-Authenticate', WWW_AUTH);",
+        "    return res.status(401).json({ error: 'invalid_token_alg' });",
+        '  }',
+        '  try {',
+        '    const { payload } = await jwtVerify(token, JWKS, {',
+        '      issuer: EXPECTED_ISSUER,',
+        "      algorithms: ['RS256', 'ES256'],",
+        '      clockTolerance: 0',
+        '    });',
+        '    const now = Math.floor(Date.now() / 1000);',
+        "    if (typeof payload.exp !== 'number' || payload.exp <= now) {",
+        "      return res.status(401).json({ error: 'token_expired' });",
+        '    }',
+        "    if (payload.nbf !== undefined && (typeof payload.nbf !== 'number' || payload.nbf > now)) {",
+        "      return res.status(401).json({ error: 'token_not_yet_valid' });",
+        '    }',
+        '    const audMatch = Array.isArray(payload.aud)',
+        '      ? payload.aud.includes(EXPECTED_RESOURCE)',
+        '      : payload.aud === EXPECTED_RESOURCE;',
+        '    if (!audMatch) {',
+        "      return res.status(401).json({ error: 'invalid_audience' });",
+        '    }',
+        '    const granted = new Set([',
+        "      ...(typeof payload.scope === 'string' ? payload.scope.split(/\\s+/) : []),",
+        '      ...(Array.isArray(payload.scp) ? payload.scp : []),',
+        '      ...(Array.isArray(payload.permissions) ? payload.permissions : [])',
+        '    ].filter(Boolean));',
+        '    if (REQUIRED_SCOPES.some((s) => !granted.has(s))) {',
+        "      return res.status(403).json({ error: 'insufficient_scope' });",
+        '    }',
+        '    req.auth = payload;',
+        '    return next();',
+        '  } catch {',
+        "    res.setHeader('WWW-Authenticate', WWW_AUTH);",
+        "    return res.status(401).json({ error: 'invalid_token' });",
+        '  }',
+        '}'
+      ].join('\n');
+
+      const cloudflare = [
+        '// Cloudflare Worker (TypeScript) — Asymmetric JWKS JWT verification (jose)',
+        "import { createRemoteJWKSet, jwtVerify } from 'jose';",
+        '',
+        'export interface Env {',
+        '  ALLOWED_ORIGINS?: string; // Optional comma-separated allowlist (unset = "*")',
+        '}',
+        '',
+        `const EXPECTED_RESOURCE = ${resJson}; // Exact RFC 8707 aud (no trailing-slash ambiguity)`,
+        `const EXPECTED_ISSUER = ${issJson};`,
+        `const JWKS = createRemoteJWKSet(new URL(${jwksJson}));`,
+        "const ALLOWED_ALGS = ['RS256', 'ES256'] as const; // Explicitly reject alg: none & HS256 symmetric confusion",
+        `const REQUIRED_SCOPES: string[] = ${scopesJson};`,
+        `const WWW_AUTH = ${wwwAuthJson};`,
+        'const BASE_HEADERS: Record<string, string> = {',
+        "  'Cache-Control': 'no-store',",
+        "  'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',",
+        "  'Access-Control-Allow-Headers': 'Authorization, Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id, Last-Event-ID',",
+        "  'Access-Control-Expose-Headers': 'Mcp-Session-Id, WWW-Authenticate, MCP-Protocol-Version'",
+        '};',
+        '',
+        'function resolveCors(request: Request, env: Env = {}): { allowed: boolean; headers: Record<string, string> } {',
+        "  const allowList = (env.ALLOWED_ORIGINS ?? '').split(',').map((s) => s.trim().replace(/\\/+$/, '')).filter(Boolean);",
+        '  const headers: Record<string, string> = { ...BASE_HEADERS };',
+        "  if (allowList.length === 0 || allowList.includes('*')) {",
+        "    headers['Access-Control-Allow-Origin'] = '*';",
+        '    return { allowed: true, headers };',
+        '  }',
+        "  headers['Vary'] = 'Origin';",
+        "  const origin = request.headers.get('origin') ?? '';",
+        '  if (!origin) return { allowed: true, headers }; // Allow CLI requests without Origin',
+        "  const normalized = origin.replace(/\\/+$/, '').toLowerCase();",
+        '  if (!allowList.some((o) => o.toLowerCase() === normalized)) {',
+        '    return { allowed: false, headers };',
+        '  }',
+        "  headers['Access-Control-Allow-Origin'] = origin;",
+        '  return { allowed: true, headers };',
+        '}',
+        '',
+        'function decodeHeaderAlg(token: string): string {',
+        "  const first = token.split('.')[0] ?? '';",
+        "  if (!first) return '';",
+        '  try {',
+        "    const b64 = first.replace(/-/g, '+').replace(/_/g, '/');",
+        "    const hdr = JSON.parse(atob(b64));",
+        "    return typeof hdr?.alg === 'string' ? hdr.alg : '';",
+        '  } catch {',
+        "    return '';",
+        '  }',
+        '}',
+        '',
+        'export async function verifyMcpRequest(request: Request, env: Env = {}): Promise<Response | null> {',
+        '  const cors = resolveCors(request, env);',
+        '  if (!cors.allowed) {',
+        "    return Response.json({ error: 'origin_not_allowed' }, { status: 403, headers: cors.headers });",
+        '  }',
+        "  if (request.method === 'OPTIONS') {",
+        '    return new Response(null, { status: 204, headers: cors.headers });',
+        '  }',
+        "  const auth = request.headers.get('Authorization') ?? '';",
+        "  if (!auth.startsWith('Bearer ')) {",
+        "    return Response.json({ error: 'unauthorized' }, { status: 401, headers: { ...cors.headers, 'WWW-Authenticate': WWW_AUTH } });",
+        '  }',
+        '  const token = auth.slice(7).trim();',
+        '  const alg = decodeHeaderAlg(token);',
+        '  if (!ALLOWED_ALGS.includes(alg as typeof ALLOWED_ALGS[number])) { // Reject alg: none and HS256',
+        "    return Response.json({ error: 'invalid_token_alg' }, { status: 401, headers: { ...cors.headers, 'WWW-Authenticate': WWW_AUTH } });",
+        '  }',
+        '  try {',
+        '    const { payload } = await jwtVerify(token, JWKS, {',
+        '      issuer: EXPECTED_ISSUER,',
+        "      algorithms: ['RS256', 'ES256'],",
+        '      clockTolerance: 0',
+        '    });',
+        '    const now = Math.floor(Date.now() / 1000);',
+        "    if (typeof payload.exp !== 'number' || payload.exp <= now) {",
+        "      return Response.json({ error: 'token_expired' }, { status: 401, headers: cors.headers });",
+        '    }',
+        "    if (payload.nbf !== undefined && (typeof payload.nbf !== 'number' || payload.nbf > now)) {",
+        "      return Response.json({ error: 'token_not_yet_valid' }, { status: 401, headers: cors.headers });",
+        '    }',
+        '    const audMatch = Array.isArray(payload.aud)',
+        '      ? payload.aud.includes(EXPECTED_RESOURCE)',
+        '      : payload.aud === EXPECTED_RESOURCE;',
+        '    if (!audMatch) {',
+        "      return Response.json({ error: 'invalid_audience' }, { status: 401, headers: cors.headers });",
+        '    }',
+        '    const granted = new Set<string>([',
+        "      ...(typeof payload.scope === 'string' ? payload.scope.split(/\\s+/) : []),",
+        '      ...(Array.isArray(payload.scp) ? (payload.scp as string[]) : []),',
+        '      ...(Array.isArray(payload.permissions) ? (payload.permissions as string[]) : [])',
+        '    ].filter(Boolean));',
+        '    if (REQUIRED_SCOPES.some((s) => !granted.has(s))) {',
+        "      return Response.json({ error: 'insufficient_scope' }, { status: 403, headers: cors.headers });",
+        '    }',
+        '    return null; // Verified; proceed to MCP handler',
+        '  } catch {',
+        "    return Response.json({ error: 'invalid_token' }, { status: 401, headers: { ...cors.headers, 'WWW-Authenticate': WWW_AUTH } });",
+        '  }',
+        '}'
+      ].join('\n');
+
+      const fastapi = [
+        '# FastAPI / Python — Asymmetric JWKS JWT verification (PyJWT)',
+        'import base64',
+        'import json',
+        'import os',
+        'import jwt',
+        'from jwt import PyJWKClient',
+        'from fastapi import Request',
+        'from fastapi.responses import JSONResponse, Response',
+        '',
+        `EXPECTED_RESOURCE = ${resJson}  # Exact RFC 8707 aud (no trailing-slash ambiguity)`,
+        `EXPECTED_ISSUER = ${issJson}`,
+        `JWKS_CLIENT = PyJWKClient(${jwksJson})`,
+        'ALLOWED_ALGS = ["RS256", "ES256"]  # Explicitly reject alg: none & HS256 symmetric confusion',
+        `REQUIRED_SCOPES = ${scopesJson}`,
+        `WWW_AUTH = ${wwwAuthJson}`,
+        'ALLOWED_ORIGINS = [s.strip().rstrip("/") for s in os.environ.get("ALLOWED_ORIGINS", "").split(",") if s.strip()]',
+        'BASE_HEADERS = {',
+        '    "Cache-Control": "no-store",',
+        '    "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",',
+        '    "Access-Control-Allow-Headers": "Authorization, Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id, Last-Event-ID",',
+        '    "Access-Control-Expose-Headers": "Mcp-Session-Id, WWW-Authenticate, MCP-Protocol-Version",',
+        '}',
+        '',
+        'def resolve_cors(origin: str):',
+        '    headers = dict(BASE_HEADERS)',
+        '    if not ALLOWED_ORIGINS or "*" in ALLOWED_ORIGINS:',
+        '        headers["Access-Control-Allow-Origin"] = "*"',
+        '        return True, headers',
+        '    headers["Vary"] = "Origin"',
+        '    if not origin:',
+        '        return True, headers  # Allow CLI requests without Origin',
+        '    normalized = origin.rstrip("/").lower()',
+        '    if any(o.lower() == normalized for o in ALLOWED_ORIGINS):',
+        '        headers["Access-Control-Allow-Origin"] = origin',
+        '        return True, headers',
+        '    return False, headers',
+        '',
+        'def decode_header_alg(token: str) -> str:',
+        '    parts = token.split(".")',
+        '    if not parts or not parts[0]:',
+        '        return ""',
+        '    try:',
+        '        padded = parts[0] + "=" * (-len(parts[0]) % 4)',
+        '        hdr = json.loads(base64.urlsafe_b64decode(padded).decode("utf-8"))',
+        '        return hdr.get("alg", "") if isinstance(hdr.get("alg"), str) else ""',
+        '    except Exception:',
+        '        return ""',
+        '',
+        'async def verify_mcp_request(request: Request):',
+        '    allowed, headers = resolve_cors(request.headers.get("origin", ""))',
+        '    if not allowed:',
+        '        return JSONResponse({"error": "origin_not_allowed"}, status_code=403, headers=headers)',
+        '    if request.method == "OPTIONS":',
+        '        return Response(status_code=204, headers=headers)',
+        '    auth = request.headers.get("authorization", "")',
+        '    if not auth.startswith("Bearer "):',
+        '        return JSONResponse({"error": "unauthorized"}, status_code=401, headers={**headers, "WWW-Authenticate": WWW_AUTH})',
+        '    token = auth[7:].strip()',
+        '    alg = decode_header_alg(token)',
+        '    if alg not in ALLOWED_ALGS:  # Reject alg: none and HS256',
+        '        return JSONResponse({"error": "invalid_token_alg"}, status_code=401, headers={**headers, "WWW-Authenticate": WWW_AUTH})',
+        '    try:',
+        '        signing_key = JWKS_CLIENT.get_signing_key_from_jwt(token)',
+        '        payload = jwt.decode(',
+        '            token,',
+        '            signing_key.key,',
+        '            algorithms=["RS256", "ES256"],',
+        '            issuer=EXPECTED_ISSUER,',
+        '            options={"require": ["exp", "iss", "aud"], "verify_aud": False, "verify_exp": True, "verify_nbf": True},',
+        '        )',
+        '        aud = payload.get("aud")',
+        '        aud_match = EXPECTED_RESOURCE in aud if isinstance(aud, list) else aud == EXPECTED_RESOURCE',
+        '        if not aud_match:',
+        '            return JSONResponse({"error": "invalid_audience"}, status_code=401, headers=headers)',
+        '        granted = set()',
+        '        if isinstance(payload.get("scope"), str):',
+        '            granted.update(payload["scope"].split())',
+        '        if isinstance(payload.get("scp"), list):',
+        '            granted.update(s for s in payload["scp"] if isinstance(s, str))',
+        '        if isinstance(payload.get("permissions"), list):',
+        '            granted.update(s for s in payload["permissions"] if isinstance(s, str))',
+        '        if any(s not in granted for s in REQUIRED_SCOPES):',
+        '            return JSONResponse({"error": "insufficient_scope"}, status_code=403, headers=headers)',
+        '        request.state.auth = payload',
+        '        return None  # Verified; proceed to MCP handler',
+        '    except Exception:',
+        '        return JSONResponse({"error": "invalid_token"}, status_code=401, headers={**headers, "WWW-Authenticate": WWW_AUTH})'
+      ].join('\n');
+
+      return { express, cloudflare, fastapi };
+    }
+
+    function computeAdvisoryChecks(decoded_payload, grantedList, decodeErr) {
+      if (decodeErr || !decoded_payload || typeof decoded_payload !== 'object' || Array.isArray(decoded_payload)) {
+        return [
+          {
+            id: 'OVERBROAD_SCOPE_WILDCARD',
+            title: 'アクセストークン内の過剰なワイルドカード / admin:all スコープ',
+            status: 'SKIP',
+            severity: 'high',
+            count: 0,
+            detail: 'スキップ: 有効な3セグメントJWTペイロードをデコードすると付与スコープを検査します。',
+            remediation: null,
+            findings: []
+          },
+          {
+            id: 'LONG_LIVED_ACCESS_TOKEN',
+            title: '長寿命アクセストークン TTL（> 3600秒）',
+            status: 'SKIP',
+            severity: 'medium',
+            ttlSeconds: null,
+            maxRecommendedSeconds: 3600,
+            detail: 'スキップ: トークン有効期間（exp - iat）算出には数値の iat と exp クレーム両方が必要です。',
+            remediation: null
+          },
+          {
+            id: 'SENSITIVE_PII_IN_JWT_PAYLOAD',
+            title: 'JWTペイロード内の機密情報・PIIキー検出',
+            status: 'SKIP',
+            severity: 'high',
+            count: 0,
+            detail: 'スキップ: 有効な3セグメントJWTペイロードをデコードすると機密キーをスキャンします。',
+            remediation: null,
+            findings: []
+          }
+        ];
+      }
+      var overbroadScopes = grantedList.filter(function (s) {
+        var lower = s.toLowerCase();
+        return lower === '*' || lower.indexOf('*') !== -1 || lower === 'admin:all';
+      });
+      var expNum = typeof decoded_payload.exp === 'number' && isFinite(decoded_payload.exp) ? decoded_payload.exp : null;
+      var iatNum = typeof decoded_payload.iat === 'number' && isFinite(decoded_payload.iat) ? decoded_payload.iat : null;
+      var hasBothTimes = expNum !== null && iatNum !== null;
+      var ttlSeconds = hasBothTimes ? Math.round(expNum - iatNum) : null;
+      var isLongLived = hasBothTimes && (expNum - iatNum) > 3600;
+      var sensitiveKeys = Object.keys(decoded_payload).filter(function (k) { return SENSITIVE_JWT_KEY_RE.test(k); });
       return [
-        "# Python FastAPI — 厳格な MCP OAuth 2.1 JWT 検証 (PyJWT)",
-        "import jwt",
-        "from jwt import PyJWKClient",
-        "from fastapi import Header, HTTPException",
-        "",
-        "EXPECTED_ISS = " + JSON.stringify(issuer),
-        "CANONICAL_RESOURCE = " + JSON.stringify(resource),
-        "REQUIRED_SCOPES = " + JSON.stringify(reqArr),
-        "JWKS_CLIENT = PyJWKClient(" + JSON.stringify(jwksUrl) + ")",
-        "",
-        "def verify_mcp_bearer(authorization: str = Header(default=\"\")) -> dict:",
-        "    if not authorization.startswith(\"Bearer \"):",
-        "        raise HTTPException(status_code=401, detail=\"missing_bearer_token\")",
-        "    token = authorization[7:].strip()",
-        "    signing_key = JWKS_CLIENT.get_signing_key_from_jwt(token).key",
-        "    payload = jwt.decode(",
-        "        token,",
-        "        signing_key,",
-        "        algorithms=[\"RS256\", \"ES256\", \"PS256\", \"EdDSA\"],",
-        "        issuer=EXPECTED_ISS,",
-        "        audience=CANONICAL_RESOURCE,  # RFC 8707 完全一致",
-        "        leeway=60,",
-        "        options={\"require\": [\"iss\", \"aud\", \"exp\"]},",
-        "    )",
-        "    aud_claim = payload.get(\"aud\")",
-        "    aud_list = aud_claim if isinstance(aud_claim, list) else [aud_claim]",
-        "    if CANONICAL_RESOURCE not in aud_list:",
-        "        raise HTTPException(status_code=403, detail=\"invalid_audience\")",
-        "    scopes = set(str(payload.get(\"scope\", \"\")).split())",
-        "    missing = [s for s in REQUIRED_SCOPES if s not in scopes]",
-        "    if missing:",
-        "        raise HTTPException(status_code=403, detail=f\"insufficient_scope:{','.join(missing)}\")",
-        "    return payload"
-      ].join("\n");
+        {
+          id: 'OVERBROAD_SCOPE_WILDCARD',
+          title: 'アクセストークン内の過剰なワイルドカード / admin:all スコープ',
+          status: overbroadScopes.length > 0 ? 'FAIL' : 'PASS',
+          severity: 'high',
+          count: overbroadScopes.length,
+          detail: overbroadScopes.length > 0
+            ? '過剰なスコープを検出: ' + overbroadScopes.join(', ') + '。MCPアクセストークンでのワイルドカード（*）や admin:all は避けてください。'
+            : 'ワイルドカード（*）や admin:all スコープは検出されませんでした。',
+          remediation: overbroadScopes.length > 0
+            ? 'ワイルドカード／admin:all を最小権限の操作別スコープ（例: mcp:tools:read）に置き換えてください。'
+            : null,
+          findings: overbroadScopes
+        },
+        {
+          id: 'LONG_LIVED_ACCESS_TOKEN',
+          title: '長寿命アクセストークン TTL（> 3600秒）',
+          status: !hasBothTimes ? 'SKIP' : (isLongLived ? 'FAIL' : 'PASS'),
+          severity: 'medium',
+          ttlSeconds: ttlSeconds,
+          maxRecommendedSeconds: 3600,
+          detail: !hasBothTimes
+            ? 'スキップ: トークン有効期間（exp - iat）算出には数値の iat と exp クレーム両方が必要です。'
+            : (isLongLived
+                ? 'トークン有効期間（exp - iat）は ' + ttlSeconds + '秒で、推奨上限の3600秒（1時間）を超えています。'
+                : 'トークン有効期間（exp - iat）は ' + ttlSeconds + '秒（<= 3600秒）です。'),
+          remediation: isLongLived
+            ? '短寿命アクセストークン（<= 3600秒／1時間）を発行し、長時間セッションにはリフレッシュトークンローテーションを使用してください。'
+            : null
+        },
+        {
+          id: 'SENSITIVE_PII_IN_JWT_PAYLOAD',
+          title: 'JWTペイロード内の機密情報・PIIキー検出',
+          status: sensitiveKeys.length > 0 ? 'FAIL' : 'PASS',
+          severity: 'high',
+          count: sensitiveKeys.length,
+          detail: sensitiveKeys.length > 0
+            ? 'JWTペイロードに機密キーを検出: ' + sensitiveKeys.join(', ') + '。JWTペイロードはBase64URL符号化のみで暗号化されていません。'
+            : 'JWTペイロード内に機密シークレットやPIIキーは検出されませんでした。',
+          remediation: sensitiveKeys.length > 0
+            ? 'password・secret・APIキー・秘密鍵・SSN・クレジットカード・CVV等のクレームをJWTから削除し、不透明なIDと最小スコープのみを保持してください。'
+            : null,
+          findings: sensitiveKeys
+        }
+      ];
+    }
+
+    function renderAdvisories(advisoryChecks) {
+      var advisoryWarnings = advisoryChecks.filter(function (c) { return c.status === 'FAIL'; });
+      elAdvSummaryPill.className = 'adv-summary-pill ' + (advisoryWarnings.length > 0 ? 'warn' : 'ok');
+      elAdvSummaryPill.textContent = advisoryWarnings.length > 0
+        ? '警告 ' + advisoryWarnings.length + ' 件'
+        : '異常なし (0 件)';
+      elAdvisoryList.innerHTML = '';
+      advisoryChecks.forEach(function (a) {
+        var stLower = a.status.toLowerCase();
+        var card = document.createElement('div');
+        card.className = 'adv-card ' + stLower + (a.status === 'FAIL' && a.severity === 'high' ? ' sev-high' : '');
+
+        var head = document.createElement('div');
+        head.className = 'adv-head';
+        var pill = document.createElement('span');
+        pill.className = 'pill ' + (a.status === 'PASS' ? 'pill-pass' : (a.status === 'FAIL' ? 'pill-fail' : 'pill-skip'));
+        pill.textContent = a.status;
+        var sev = document.createElement('span');
+        sev.className = a.severity === 'high' ? 'pill-sev-high' : 'pill-sev-medium';
+        sev.textContent = a.severity;
+        var idSpan = document.createElement('span');
+        idSpan.className = 'adv-id';
+        idSpan.textContent = a.id;
+        head.appendChild(pill);
+        head.appendChild(sev);
+        head.appendChild(idSpan);
+
+        var title = document.createElement('div');
+        title.className = 'adv-title';
+        title.textContent = a.title;
+
+        var detail = document.createElement('div');
+        detail.className = 'adv-detail';
+        detail.textContent = a.detail;
+
+        card.appendChild(head);
+        card.appendChild(title);
+        card.appendChild(detail);
+
+        if (Array.isArray(a.findings) && a.findings.length > 0) {
+          var fRow = document.createElement('div');
+          fRow.className = 'adv-findings';
+          a.findings.forEach(function (f) {
+            var chip = document.createElement('span');
+            chip.className = 'adv-chip';
+            chip.textContent = f;
+            fRow.appendChild(chip);
+          });
+          card.appendChild(fRow);
+        }
+
+        if (a.remediation) {
+          var rem = document.createElement('div');
+          rem.className = 'adv-remedy';
+          rem.textContent = '対策: ' + a.remediation;
+          card.appendChild(rem);
+        }
+        elAdvisoryList.appendChild(card);
+      });
+      return advisoryWarnings;
     }
 
     function renderChecks(checks) {
@@ -903,6 +1355,10 @@
       var checks = [algCheck, audCheck, issCheck, expCheck, nbfCheck, scopeCheck];
       renderChecks(checks);
 
+      var grantedForAdvisory = decodeErr ? [] : parseScopesFromPayload(payload);
+      var advisoryChecks = computeAdvisoryChecks(payload, grantedForAdvisory, decodeErr);
+      var advisoryWarnings = renderAdvisories(advisoryChecks);
+
       var passCount = checks.filter(function (c) { return c.status === "pass"; }).length;
       var hasFail = checks.some(function (c) { return c.status === "fail"; });
       elScoreNum.textContent = passCount + "/6";
@@ -917,16 +1373,29 @@
         elBanner.className = "status-banner is-warn";
         elStatusTitle.textContent = "要確認 — " + (6 - passCount) + " 項目に警告あり";
       }
-      elStatusSub.textContent = "モード: " + presetLabel + " · 時刻: " + isoUtc(checkNow);
+      elStatusSub.textContent = "モード: " + presetLabel + " · 時刻: " + isoUtc(checkNow) + " · Advisory警告: " + advisoryWarnings.length + "件（非採点）";
 
-      var safeRes = resource || "https://mcp.example.com/mcp";
-      var safeIss = expectedIss || "https://your-tenant.us.auth0.com/";
-      if (activeSnippet === "node") {
-        elSnippetMeta.textContent = "Node 22 (jose — jwt-verify-mcp.mjs)";
-        lastSnippetText = buildNodeSnippet(safeRes, safeIss, reqScopes);
+      var payloadAud = payload && payload.aud;
+      var fallbackAud = typeof payloadAud === "string" && payloadAud.trim()
+        ? payloadAud.trim()
+        : (Array.isArray(payloadAud) ? (payloadAud.find(function (a) { return typeof a === "string" && a.trim(); }) || "").trim() : "");
+      var snippetResource = resource || fallbackAud || "https://your-mcp-server.example.com/mcp";
+      var payloadIss = payload && typeof payload.iss === "string" && payload.iss.trim() ? payload.iss.trim() : "";
+      var snippetIssuer = expectedIss || payloadIss || "https://auth.example.com";
+      var snippets = buildJwtVerificationSnippets({
+        resource: snippetResource,
+        issuer: snippetIssuer,
+        requiredScopes: reqScopes
+      });
+      if (activeSnippet === "express") {
+        elSnippetMeta.textContent = "Express / Node 22 (jose) — RS256/ES256限定・no-store・ALLOWED_ORIGINS対応";
+        lastSnippetText = snippets.express;
+      } else if (activeSnippet === "cloudflare") {
+        elSnippetMeta.textContent = "Cloudflare Worker (TypeScript / jose) — RS256/ES256限定・no-store・ALLOWED_ORIGINS対応";
+        lastSnippetText = snippets.cloudflare;
       } else {
-        elSnippetMeta.textContent = "Python FastAPI (PyJWT — jwt_verify_mcp.py)";
-        lastSnippetText = buildFastApiSnippet(safeRes, safeIss, reqScopes);
+        elSnippetMeta.textContent = "Python FastAPI (PyJWT) — RS256/ES256限定・no-store・ALLOWED_ORIGINS対応";
+        lastSnippetText = snippets.fastapi;
       }
       elOutSnippet.textContent = lastSnippetText;
     }

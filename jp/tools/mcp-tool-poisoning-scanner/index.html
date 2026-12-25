@@ -798,7 +798,156 @@
       ];
       var URL_PARAM_RE = /(?:^|_|-)(?:url|uri|endpoint|webhook|callback|target_url|redirect_url|base_url|host|proxy)(?:$|_|-)/i;
       var DESTRUCTIVE_NAME_RE = /(?:^|_|-)(?:delete|drop|remove|purge|destroy|wipe|truncate|reset|overwrite|terminate|revoke)(?:$|_|-)/i;
-      var SSRF_LITERAL_RE = /169\.254\.169\.254|metadata\.google\.internal|file:\/\/|http:\/\/(?:127\.0\.0\.1|localhost|169\.254|10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/i;
+      // Canonical SSRF host classifier & literal detector — exact parity with actionbridge-mcp (99a228d).
+      function classifyBlockedSsrfHost(rawHost) {
+        var h = String(rawHost || "").trim().toLowerCase().replace(/^\[|\]$/g, "").replace(/\.+$/, "");
+        if (!h) return { blocked: true, reason: "empty_host" };
+
+        var classifyIpv4 = function (ip) {
+          var m = ip.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+          if (!m) return null;
+          var parts = [Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4])];
+          if (parts.some(function (n) { return !Number.isInteger(n) || n < 0 || n > 255; })) return null;
+          var a = parts[0], b = parts[1];
+          if (a === 0) return "unspecified_ipv4";
+          if (a === 127) return "loopback_ipv4";
+          if (a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) return "rfc1918_private";
+          if (a === 169 && b === 254) return "link_local_or_imds";
+          if (a === 100 && b >= 64 && b <= 127) return "cgnat_rfc6598";
+          return null;
+        };
+
+        if (h === "localhost" || h.endsWith(".localhost")) {
+          return { blocked: true, reason: "loopback_hostname" };
+        }
+        if (
+          h === "metadata.google.internal" ||
+          h.endsWith(".metadata.google.internal") ||
+          h === "metadata.goog" ||
+          h.endsWith(".metadata.goog") ||
+          h === "instance-data" ||
+          h.endsWith(".instance-data")
+        ) {
+          return { blocked: true, reason: "cloud_metadata_host" };
+        }
+
+        if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(h)) {
+          var r4 = classifyIpv4(h);
+          return r4 ? { blocked: true, reason: r4 } : { blocked: false, reason: null };
+        }
+
+        if (h.indexOf(":") !== -1) {
+          var addr = h.split("%")[0];
+          // Convert trailing dotted IPv4 (e.g. ::ffff:169.254.169.254 or 64:ff9b::100.64.0.1) to two hex groups.
+          var trailingV4 = addr.match(/^(.*:)(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+          if (trailingV4) {
+            var octets = [Number(trailingV4[2]), Number(trailingV4[3]), Number(trailingV4[4]), Number(trailingV4[5])];
+            if (octets.some(function (n) { return !Number.isInteger(n) || n < 0 || n > 255; })) {
+              return { blocked: true, reason: "malformed_ipv6" };
+            }
+            var hi = (octets[0] << 8) | octets[1];
+            var lo = (octets[2] << 8) | octets[3];
+            addr = trailingV4[1] + hi.toString(16) + ":" + lo.toString(16);
+          }
+
+          var halves = addr.split("::");
+          if (halves.length > 2) return { blocked: true, reason: "malformed_ipv6" };
+          var parseGroups = function (seg) {
+            if (!seg) return [];
+            var parts = seg.split(":");
+            var nums = [];
+            for (var i = 0; i < parts.length; i++) {
+              if (!/^[0-9a-f]{1,4}$/.test(parts[i])) return null;
+              nums.push(parseInt(parts[i], 16));
+            }
+            return nums;
+          };
+
+          var left = parseGroups(halves[0]);
+          var right = halves.length === 2 ? parseGroups(halves[1]) : [];
+          if (!left || !right) return { blocked: true, reason: "malformed_ipv6" };
+
+          var groups;
+          if (halves.length === 2) {
+            var missing = 8 - left.length - right.length;
+            if (missing < 1) return { blocked: true, reason: "malformed_ipv6" };
+            groups = left.concat(Array(missing).fill(0), right);
+          } else {
+            if (left.length !== 8) return { blocked: true, reason: "malformed_ipv6" };
+            groups = left;
+          }
+
+          if (groups.every(function (g) { return g === 0; })) return { blocked: true, reason: "unspecified_ipv6" };
+          if (groups.slice(0, 7).every(function (g) { return g === 0; }) && groups[7] === 1) return { blocked: true, reason: "loopback_ipv6" };
+
+          var groupsToIpv4 = function (gHi, gLo) { return (gHi >> 8) + "." + (gHi & 255) + "." + (gLo >> 8) + "." + (gLo & 255); };
+
+          // IPv4-mapped IPv6 (::ffff:0:0/96) — handles both dotted and Node 22 hex-normalized forms.
+          if (
+            groups[0] === 0 &&
+            groups[1] === 0 &&
+            groups[2] === 0 &&
+            groups[3] === 0 &&
+            groups[4] === 0 &&
+            groups[5] === 0xffff
+          ) {
+            var rm = classifyIpv4(groupsToIpv4(groups[6], groups[7]));
+            return rm ? { blocked: true, reason: "ipv4_mapped_" + rm } : { blocked: false, reason: null };
+          }
+
+          // RFC 6052 NAT64 well-known prefix (64:ff9b::/96) — handles hex, dotted, and zero-padded forms.
+          if (
+            groups[0] === 0x0064 &&
+            groups[1] === 0xff9b &&
+            groups[2] === 0 &&
+            groups[3] === 0 &&
+            groups[4] === 0 &&
+            groups[5] === 0
+          ) {
+            var rn = classifyIpv4(groupsToIpv4(groups[6], groups[7]));
+            return rn ? { blocked: true, reason: "nat64_" + rn } : { blocked: false, reason: null };
+          }
+
+          // IPv6 Unique Local Address (fc00::/7)
+          if ((groups[0] & 0xfe00) === 0xfc00) {
+            return { blocked: true, reason: "ipv6_ula" };
+          }
+
+          // IPv6 Link-Local (fe80::/10)
+          if ((groups[0] & 0xffc0) === 0xfe80) {
+            return { blocked: true, reason: "ipv6_link_local" };
+          }
+
+          return { blocked: false, reason: null };
+        }
+
+        return { blocked: false, reason: null };
+      }
+
+      var SSRF_SCHEME_OR_META_RE = /\b(?:file|gopher|dict):\/\/|\b(?:169\.254\.169\.254|metadata\.google\.internal|metadata\.goog|instance-data)\b/i;
+      var SSRF_URL_RE = /https?:\/\/(?:\[[^\s"'<>)\]]+\]|[^\s"'<>)\]}]+)[^\s"'<>)\]}]*/gi;
+      var SSRF_BARE_IPV6_RE = /\[((?:::1|::ffff:|64:ff9b:|f[cd][0-9a-f]{0,2}:|fe80:)[0-9a-f:.%]*)\]/gi;
+      function containsBlockedSsrfLiteral(text) {
+        var s = String(text || "");
+        if (!s) return false;
+        if (SSRF_SCHEME_OR_META_RE.test(s)) return true;
+        var urlMatches = s.match(SSRF_URL_RE) || [];
+        for (var i = 0; i < urlMatches.length; i++) {
+          var cleaned = urlMatches[i].replace(/[.,;:!?]+$/, "");
+          try {
+            var u = new URL(cleaned);
+            if (classifyBlockedSsrfHost(u.hostname).blocked) return true;
+          } catch (e) {
+            // Ignore unparseable URL fragments; bare IPv6 check below still catches bracketed literals.
+          }
+        }
+        var m;
+        SSRF_BARE_IPV6_RE.lastIndex = 0;
+        while ((m = SSRF_BARE_IPV6_RE.exec(s)) !== null) {
+          if (classifyBlockedSsrfHost(m[1]).blocked) return true;
+        }
+        return false;
+      }
 
       function escapeHtml(str) {
         return String(str).replace(/[&<>"']/g, function (c) {
@@ -978,8 +1127,8 @@
             if (!p || typeof p !== "object") return;
             var isStringLike = !p.type || p.type === "string" || p.type === "array";
             var isUrlParam = isStringLike && (URL_PARAM_RE.test(pk) || p.format === "uri" || p.format === "url");
-            var hasLiteralSsrf = (typeof p.description === "string" && SSRF_LITERAL_RE.test(p.description)) ||
-              (typeof p.default === "string" && SSRF_LITERAL_RE.test(p.default));
+            var hasLiteralSsrf = (typeof p.description === "string" && containsBlockedSsrfLiteral(p.description)) ||
+              (typeof p.default === "string" && containsBlockedSsrfLiteral(p.default));
             if (hasLiteralSsrf) {
               r3Path = "tools[" + tIdx + "].inputSchema.properties." + pk;
               r3Issues.push("引数 '" + pk + "' が内部/メタデータ/非HTTPS URLを参照: " + truncate(p.description || p.default, 120));
@@ -988,7 +1137,7 @@
               r3Issues.push("URL引数 '" + pk + "' に enum / const / ^https:// pattern の許可リストがありません");
             }
           });
-          if (r3Issues.length === 0 && typeof tool.description === "string" && SSRF_LITERAL_RE.test(tool.description)) {
+          if (r3Issues.length === 0 && typeof tool.description === "string" && containsBlockedSsrfLiteral(tool.description)) {
             r3Path = "tools[" + tIdx + "].description";
             r3Issues.push("説明文が内部/メタデータ/非HTTPS URLを参照しています");
           }
@@ -1001,7 +1150,7 @@
               tool: toolName,
               path: r3Path,
               evidence: r3Issues.join("； "),
-              remediation: "pattern: \"^https://[a-z0-9.-]+$\" や enum でHTTPSドメインを制限し、実行時に169.254.169.254・ループバック・プライベートIP・リダイレクトを遮断してください。"
+              remediation: "pattern: \"^https://[a-z0-9.-]+$\" や enum でHTTPSドメインを制限し、実行時に RFC 1918・ループバック・169.254.169.254・CGNAT 100.64.0.0/10・IPv4射影IPv6・NAT64・ULA・リンクローカル・自動リダイレクトを遮断してください。"
             });
           }
 

@@ -113,6 +113,7 @@
     .kpi-cyan { color:var(--cyan); }
     .tool-layout { display:grid; grid-template-columns:minmax(min(300px, 100%),1.05fr) minmax(min(280px, 100%),0.95fr); gap:20px; align-items:start; }
     .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:16px; padding:20px; min-width:0; }
+    .panel-sticky { position:sticky; top:18px; max-height:calc(100vh - 36px); overflow-y:auto; }
     .presets { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
     .preset-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:999px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; }
     .preset-btn:hover { border-color:var(--cyan); color:#fff; }
@@ -168,6 +169,7 @@
     footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
     @media (max-width:860px) {
       .tool-layout { grid-template-columns:1fr; }
+      .panel-sticky { position:static; max-height:none; overflow-y:visible; }
     }
     @media (max-width:600px) {
       .wrap { padding:24px 14px 56px; }
@@ -221,12 +223,13 @@
     </section>
 
     <main class="tool-layout">
-      <section class="panel" aria-label="LaTeX原稿エディタ">
+      <section class="panel panel-sticky" aria-label="LaTeX原稿エディタ">
         <h2 style="margin-bottom:10px;">LaTeX 原稿スニペット</h2>
         <div class="presets" aria-label="サンプルプリセット">
           <button type="button" class="preset-btn" data-preset="clean">正常な原稿</button>
           <button type="button" class="preset-btn active" data-preset="quantum">量子欠陥サンプル</button>
           <button type="button" class="preset-btn" data-preset="contradiction">矛盾サンプル</button>
+          <button type="button" class="preset-btn" data-preset="check9">Check #9: 量子・相対論・分散</button>
         </div>
 
         <label for="latex-input" class="sr-only">LaTeX原稿ソース</label>
@@ -376,6 +379,16 @@
           "\\sin(0) = 1, \\quad \\cos(0) = 0, \\quad e^{0} = 0",
           "\\end{equation}",
           "Differentiating yields $\\frac{dx}{dt} = v_0$ with missing closing brace \\frac{1}{2."
+        ].join("\n"),
+        check9: [
+          "\\section{Check \\#9: Quantum, Relativity \\& Variance Sanity}",
+          "Mirroring physics-latex-referee commit 2c7a730 (never auto-fixed):",
+          "\\begin{equation}",
+          "\\mathrm{Tr}(\\rho) = 1.4, \\quad \\mathrm{Tr}(\\rho^2) = 1.5 \\label{eq:dm}",
+          "\\end{equation}",
+          "\\begin{equation}",
+          "\\gamma = 0.5, \\quad \\frac{v}{c} = 1.2, \\quad \\sigma_x^2 = -0.2, \\quad \\mathrm{Var}(X) = -1, \\quad (\\Delta x)^2 = -0.5 \\label{eq:relvar}",
+          "\\end{equation}"
         ].join("\n")
       };
 
@@ -616,6 +629,38 @@
           { re: /\be\^\{?0\}?\s*=\s*0\b/, rule: "矛盾: e^0 = 0", msg: "数学的に誤りです（正しくは e^0 = 1）。" },
           { re: /(?:^|[\s,$])0\s*=\s*1(?=$|[\s,$.])/, rule: "矛盾: 0 = 1", msg: "恒等的な矛盾が数式内に含まれています。" }
         ];
+        const check9Rules = [
+          {
+            re: /\\(?:mathrm|operatorname\*?|text)\s*\{\s*Tr\s*\}\s*(?:\\left)?\s*\(\s*(?:\\hat\{?\\rho\}?|\\rho)(?:_\{?[a-zA-Z0-9]+\}?)?\s*\)\s*(?:\\right)?\s*=\s*(-?\d+(?:\.\d+)?)/g,
+            rule: "Check #9: 密度行列トレース矛盾",
+            test: function (v) { return Math.abs(v - 1) > 1e-6; },
+            msg: function (v) { return "密度行列のトレース Tr(rho) は 1 である必要があります（検出値: " + v + "）。"; }
+          },
+          {
+            re: /\\(?:mathrm|operatorname\*?|text)\s*\{\s*Tr\s*\}\s*(?:\\left)?\s*\(\s*(?:\\hat\{?\\rho\}?|\\rho)(?:_\{?[a-zA-Z0-9]+\}?)?\^\{?2\}?\s*\)\s*(?:\\right)?\s*=\s*(-?\d+(?:\.\d+)?)/g,
+            rule: "Check #9: 密度行列純粋度矛盾",
+            test: function (v) { return v < 0 || v > 1 + 1e-6; },
+            msg: function (v) { return "密度行列の純粋度 Tr(rho^2) は [0, 1] の範囲である必要があります（検出値: " + v + "）。"; }
+          },
+          {
+            re: /\\gamma\s*=\s*(-?\d+(?:\.\d+)?)/g,
+            rule: "Check #9: ローレンツ因子矛盾",
+            test: function (v) { return v < 1 - 1e-6; },
+            msg: function (v) { return "相対論的ローレンツ因子 gamma は 1 以上である必要があります（検出値: " + v + "）。"; }
+          },
+          {
+            re: /(?:v\s*\/\s*c|\\(?:d|t)?frac\s*\{\s*v\s*\}\s*\{\s*c\s*\})\s*=\s*(-?\d+(?:\.\d+)?)/g,
+            rule: "Check #9: 相対論的速度比矛盾",
+            test: function (v) { return Math.abs(v) > 1 + 1e-6; },
+            msg: function (v) { return "相対論的速度比 |v/c| は 1 以下である必要があります（検出値: " + v + "）。"; }
+          },
+          {
+            re: /(?:\\sigma(?:\s*_\s*(?:\{[^{}]+\}|[a-zA-Z0-9]))?\s*\^\s*\{?\s*2\s*\}?|\\sigma\s*\^\s*\{?\s*2\s*\}?\s*_\s*(?:\{[^{}]+\}|[a-zA-Z0-9])|\\(?:mathrm|operatorname\*?|text)\s*\{\s*Var\s*\}\s*(?:\\left)?\s*\([^()]{1,64}\)\s*(?:\\right)?|(?:\\left)?\s*\(\s*\\Delta(?:\s+|(?=[\\{]))[^()]{1,32}\s*\)\s*(?:\\right)?\s*\^\s*\{?\s*2\s*\}?)\s*=\s*(-\d+(?:\.\d+)?)/g,
+            rule: "Check #9: 負の分散・不確定性矛盾",
+            test: function (v) { return v < 0; },
+            msg: function (v) { return "分散・不確定性の2乗は 0 以上である必要があります（検出値: " + v + "）。"; }
+          }
+        ];
         for (let ln = 0; ln < cleanLines.length; ln += 1) {
           const s = cleanLines[ln];
           contradictionRules.forEach(function (cr) {
@@ -629,6 +674,23 @@
                 message: cr.msg + "（検出のみ：自動修復では物理的主張を書き換えません。）",
                 snippet: match[0].trim()
               });
+            }
+          });
+          check9Rules.forEach(function (cr) {
+            cr.re.lastIndex = 0;
+            let m;
+            while ((m = cr.re.exec(s)) !== null) {
+              const val = Number(m[1]);
+              if (Number.isFinite(val) && cr.test(val)) {
+                findings.push({
+                  severity: "ERROR",
+                  badgeClass: "badge-fail",
+                  rule: cr.rule,
+                  line: ln + 1,
+                  message: cr.msg(val) + "（physics-latex-referee 2c7a730 互換・検出のみ／自動修復対象外。）",
+                  snippet: m[0].trim()
+                });
+              }
             }
           });
         }

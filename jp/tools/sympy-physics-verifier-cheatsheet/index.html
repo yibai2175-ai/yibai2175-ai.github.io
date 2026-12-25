@@ -183,8 +183,10 @@
     .cta-btns { display:flex; flex-wrap:wrap; gap:10px; }
     .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
     footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    .panel-sticky { position:sticky; top:18px; max-height:calc(100vh - 36px); overflow-y:auto; }
     @media (max-width:900px) {
       .detail-split { grid-template-columns:1fr; }
+      .panel-sticky { position:static; max-height:none; overflow-y:visible; }
     }
     @media (max-width:600px) {
       .wrap { padding:24px 14px 56px; }
@@ -235,7 +237,7 @@
         <div id="eq-cards" class="eq-grid"></div>
 
         <div class="detail-split">
-          <div class="sub-box">
+          <div class="sub-box panel-sticky">
             <div id="dim-verdict" class="verdict-banner verdict-pass" role="status" aria-live="polite">
               <div>
                 <div id="verdict-title" class="verdict-title">PASS — 次元が一致しています</div>
@@ -375,6 +377,7 @@
           <button type="button" class="tab-btn" role="tab" aria-selected="false" data-recipe="haldane">Haldane模型 (2D Chern)</button>
           <button type="button" class="tab-btn" role="tab" aria-selected="false" data-recipe="bloch">Bloch / Lindblad (開放量子)</button>
           <button type="button" class="tab-btn" role="tab" aria-selected="false" data-recipe="mohr">Mohr円 ＆ Euler座屈</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-recipe="residual">3状態記号残差エンジン (c08d273)</button>
         </div>
 
         <div class="recipe-meta">
@@ -731,6 +734,41 @@
             "P_cr = sp.solve(sp.simplify(ode_residual / y), P)[0]",
             "assert sp.simplify(P_cr - sp.pi**2 * E_mod * I_area / L**2) == 0",
             "print('PASS: Mohr invariants I1/I2/R & Euler P_cr = pi^2*E*I/L^2 verified')"
+          ].join("\n")
+        },
+        residual: {
+          title: "3状態記号残差エンジン（sympy-physics-verifier @ c08d273）",
+          filename: "verify_residual_3state.py",
+          desc: "Wave 95 の安全な AST ホワイトリスト型3状態残差エンジン（VERIFIED / REFUTED / UNDECIDED・raw eval 不使用・--strict 終了コード: 0=VERIFIED, 1=REFUTED または strict 時 UNDECIDED, 2=構文/禁止ASTエラー・40/40 テスト・Python 3.11–3.13 CI 51846930339）と完全同期。",
+          checks: ["VERIFIED (exit 0)", "REFUTED (exit 1)", "UNDECIDED + hint (exit 0 / --strict 1)", "AST許可リスト検証 (exit 2)"],
+          code: [
+            "# CLI実行例（sympy-physics-verifier >= c08d273, 40/40テスト）:",
+            "#   sympy-physics-verifier residual \"sin(x)**2 + cos(x)**2 - 1\"                  # VERIFIED  (exit 0)",
+            "#   sympy-physics-verifier residual \"sqrt(x**2) - x\" --assume x:positive --strict # VERIFIED  (exit 0)",
+            "#   sympy-physics-verifier residual \"sqrt(x**2) - x\" --probe x=-2                 # REFUTED   (exit 1)",
+            "#   sympy-physics-verifier residual \"sqrt(x**2) - x\"                              # UNDECIDED (exit 0)",
+            "#   sympy-physics-verifier residual \"sqrt(x**2) - x\" --strict                     # UNDECIDED (exit 1)",
+            "#   sympy-physics-verifier residual \"log(x*y) - log(x) - log(y)\" --json",
+            "",
+            "# Python API 呼び出し例:",
+            "from sympy_verifier import verify_symbolic_residual",
+            "",
+            "# 1. VERIFIED — 仮定を尊重した SymPy 簡約が厳密に 0",
+            "r_ok = verify_symbolic_residual(\"sin(x)**2 + cos(x)**2 - 1\")",
+            "assert r_ok[\"verdict\"] == \"VERIFIED\"",
+            "",
+            "r_pos = verify_symbolic_residual(\"sqrt(x**2) - x\", {\"x\": {\"positive\": True}})",
+            "assert r_pos[\"verdict\"] == \"VERIFIED\"",
+            "",
+            "# 2. REFUTED — 数値プローブが |residual| > tol の反例を検出",
+            "r_bad = verify_symbolic_residual(\"sqrt(x**2) - x\", probes=[{\"x\": -2}])",
+            "assert r_bad[\"verdict\"] == \"REFUTED\"  # point={'x': -2.0}, value=4.0",
+            "",
+            "# 3. UNDECIDED — 正領域プローブは一致するが仮定不足のため改善 hint を返却",
+            "r_und = verify_symbolic_residual(\"sqrt(x**2) - x\")",
+            "assert r_und[\"verdict\"] == \"UNDECIDED\"",
+            "print(\"PASS: 3-state verdicts =\", r_ok[\"verdict\"], r_bad[\"verdict\"], r_und[\"verdict\"])",
+            "print(\"hint:\", r_und.get(\"hint\", \"\"))"
           ].join("\n")
         }
       };

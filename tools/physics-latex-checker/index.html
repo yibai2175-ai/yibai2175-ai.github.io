@@ -86,6 +86,7 @@
     .kpi-cyan { color:var(--cyan); }
     .tool-layout { display:grid; grid-template-columns:minmax(min(300px, 100%),1.05fr) minmax(min(290px, 100%),0.95fr); gap:20px; align-items:start; }
     .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:16px; padding:20px; min-width:0; }
+    .panel-sticky { position:sticky; top:18px; max-height:calc(100vh - 36px); overflow-y:auto; }
     .presets { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
     .preset-btn { background:var(--panel-alt); border:1px solid var(--border); color:#cbd5e1; border-radius:999px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; }
     .preset-btn:hover { border-color:var(--cyan); color:#fff; }
@@ -140,6 +141,7 @@
     footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
     @media (max-width:860px) {
       .tool-layout { grid-template-columns:1fr; }
+      .panel-sticky { position:static; max-height:none; overflow-y:visible; }
     }
     @media (max-width:600px) {
       .wrap { padding:24px 14px 56px; }
@@ -194,12 +196,13 @@
     </section>
 
     <main class="tool-layout">
-      <section class="panel" aria-label="LaTeX manuscript editor">
+      <section class="panel panel-sticky" aria-label="LaTeX manuscript editor">
         <h2 style="margin-bottom:10px;">Manuscript Snippet</h2>
         <div class="presets" aria-label="Sample presets">
           <button type="button" class="preset-btn" data-preset="clean">Clean Manuscript</button>
           <button type="button" class="preset-btn active" data-preset="quantum">Flawed Quantum</button>
           <button type="button" class="preset-btn" data-preset="contradiction">Contradiction</button>
+          <button type="button" class="preset-btn" data-preset="check9">Check #9: Trace / γ / Var</button>
         </div>
 
         <label for="latex-input" class="sr-only">LaTeX manuscript source</label>
@@ -337,6 +340,16 @@
           "\\sin(0) = 1, \\quad \\cos(0) = 0, \\quad e^{0} = 0",
           "\\end{equation}",
           "Differentiating yields $\\frac{dx}{dt} = v_0$ with missing closing brace \\frac{1}{2."
+        ].join("\n"),
+        check9: [
+          "\\section{Check \\#9: Quantum, Relativity \\& Variance Sanity}",
+          "Mirroring physics-latex-referee commit 2c7a730 (never auto-fixed):",
+          "\\begin{equation}",
+          "\\mathrm{Tr}(\\rho) = 1.4, \\quad \\mathrm{Tr}(\\rho^2) = 1.5 \\label{eq:dm}",
+          "\\end{equation}",
+          "\\begin{equation}",
+          "\\gamma = 0.5, \\quad \\frac{v}{c} = 1.2, \\quad \\sigma_x^2 = -0.2, \\quad \\mathrm{Var}(X) = -1, \\quad (\\Delta x)^2 = -0.5 \\label{eq:relvar}",
+          "\\end{equation}"
         ].join("\n")
       };
 
@@ -583,6 +596,38 @@
           { re: /\be\^\{?0\}?\s*=\s*0\b/, rule: "Contradiction: e^0 = 0", msg: "Mathematically false: e^0 = 1, not 0." },
           { re: /(?:^|[\s,$])0\s*=\s*1(?=$|[\s,$.])/, rule: "Contradiction: 0 = 1", msg: "Identical contradiction detected in equation." }
         ];
+        const check9Rules = [
+          {
+            re: /\\(?:mathrm|operatorname\*?|text)\s*\{\s*Tr\s*\}\s*(?:\\left)?\s*\(\s*(?:\\hat\{?\\rho\}?|\\rho)(?:_\{?[a-zA-Z0-9]+\}?)?\s*\)\s*(?:\\right)?\s*=\s*(-?\d+(?:\.\d+)?)/g,
+            rule: "Check #9: Density-matrix trace",
+            test: function (v) { return Math.abs(v - 1) > 1e-6; },
+            msg: function (v) { return "Density-matrix trace must equal 1 (found " + v + ")."; }
+          },
+          {
+            re: /\\(?:mathrm|operatorname\*?|text)\s*\{\s*Tr\s*\}\s*(?:\\left)?\s*\(\s*(?:\\hat\{?\\rho\}?|\\rho)(?:_\{?[a-zA-Z0-9]+\}?)?\^\{?2\}?\s*\)\s*(?:\\right)?\s*=\s*(-?\d+(?:\.\d+)?)/g,
+            rule: "Check #9: Density-matrix purity",
+            test: function (v) { return v < 0 || v > 1 + 1e-6; },
+            msg: function (v) { return "Density-matrix purity Tr(rho^2) must lie in [0, 1] (found " + v + ")."; }
+          },
+          {
+            re: /\\gamma\s*=\s*(-?\d+(?:\.\d+)?)/g,
+            rule: "Check #9: Lorentz factor",
+            test: function (v) { return v < 1 - 1e-6; },
+            msg: function (v) { return "Relativistic Lorentz factor gamma must be >= 1 (found " + v + ")."; }
+          },
+          {
+            re: /(?:v\s*\/\s*c|\\(?:d|t)?frac\s*\{\s*v\s*\}\s*\{\s*c\s*\})\s*=\s*(-?\d+(?:\.\d+)?)/g,
+            rule: "Check #9: Relativistic speed ratio",
+            test: function (v) { return Math.abs(v) > 1 + 1e-6; },
+            msg: function (v) { return "Relativistic speed ratio |v/c| must be <= 1 (found " + v + ")."; }
+          },
+          {
+            re: /(?:\\sigma(?:\s*_\s*(?:\{[^{}]+\}|[a-zA-Z0-9]))?\s*\^\s*\{?\s*2\s*\}?|\\sigma\s*\^\s*\{?\s*2\s*\}?\s*_\s*(?:\{[^{}]+\}|[a-zA-Z0-9])|\\(?:mathrm|operatorname\*?|text)\s*\{\s*Var\s*\}\s*(?:\\left)?\s*\([^()]{1,64}\)\s*(?:\\right)?|(?:\\left)?\s*\(\s*\\Delta(?:\s+|(?=[\\{]))[^()]{1,32}\s*\)\s*(?:\\right)?\s*\^\s*\{?\s*2\s*\}?)\s*=\s*(-\d+(?:\.\d+)?)/g,
+            rule: "Check #9: Negative variance",
+            test: function (v) { return v < 0; },
+            msg: function (v) { return "Variance / squared uncertainty must be >= 0 (found " + v + ")."; }
+          }
+        ];
         for (let ln = 0; ln < cleanLines.length; ln += 1) {
           const s = cleanLines[ln];
           contradictionRules.forEach(function (cr) {
@@ -596,6 +641,23 @@
                 message: cr.msg + " (Flagged only — Auto-Fix will not alter physical claims.)",
                 snippet: match[0].trim()
               });
+            }
+          });
+          check9Rules.forEach(function (cr) {
+            cr.re.lastIndex = 0;
+            let m;
+            while ((m = cr.re.exec(s)) !== null) {
+              const val = Number(m[1]);
+              if (Number.isFinite(val) && cr.test(val)) {
+                findings.push({
+                  severity: "ERROR",
+                  badgeClass: "badge-fail",
+                  rule: cr.rule,
+                  line: ln + 1,
+                  message: cr.msg(val) + " (physics-latex-referee 2c7a730 — flagged only, never auto-fixed.)",
+                  snippet: m[0].trim()
+                });
+              }
             }
           });
         }

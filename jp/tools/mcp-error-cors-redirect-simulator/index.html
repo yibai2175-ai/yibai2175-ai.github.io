@@ -12,7 +12,7 @@
   <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
   <meta property="og:locale" content="ja_JP" />
   <meta property="og:title" content="MCP 307/308リダイレクト・CORSプリフライト・JSON-RPCエラー診断シミュレーター" />
-  <meta property="og:description" content="mcp-rfc9728-probe（3e58d9b）準拠の7障害シナリオをブラウザ完結で再現・診断。HTTPS_DOWNGRADE_REDIRECT（307 https→http）・BROWSER_ORIGIN_BLOCKED（Origin: https://claude.ai 403 vs no-Origin 401）を含む原因・違反RFC・5スタック（Express/Cloudflare Worker/FastAPI純ASGI/Nginx/Caddy）修正コードを即出力。" />
+  <meta property="og:description" content="mcp-rfc9728-probe（57e4675）準拠の8障害シナリオ＆追加警告3項目をブラウザ完結で再現・診断。HTTPS_DOWNGRADE_REDIRECT（307 https→http）・BROWSER_ORIGIN_BLOCKED（Origin: https://claude.ai 403 vs no-Origin 401）・SSRF_METADATA_TARGET（IMDS/プライベート/CGNAT/NAT64/IPv6リンクローカル）を含む原因・違反RFC・5スタック（Express/Cloudflare Worker/FastAPI純ASGI/Nginx/Caddy）修正コードを即出力。" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://yibai2175-ai.github.io/jp/tools/mcp-error-cors-redirect-simulator/" />
   <meta property="og:image" content="https://yibai2175-ai.github.io/assets/og/og-tools-jp.png" />
@@ -47,7 +47,7 @@
       "url": "https://yibai2175-ai.github.io/"
     },
     "featureList": [
-      "本番頻発のMCP障害7シナリオをワンクリックで再現（mcp-rfc9728-probe 3e58d9bのHTTPS_DOWNGRADE_REDIRECT・BROWSER_ORIGIN_BLOCKED対応）",
+      "本番頻発のMCP障害8シナリオをワンクリックで再現（mcp-rfc9728-probe 57e4675のHTTPS_DOWNGRADE_REDIRECT・BROWSER_ORIGIN_BLOCKED・SSRF_METADATA_TARGET対応）",
       "生のHTTPステータス行・ヘッダー・JSON-RPC 2.0ボディの編集対応インスペクター",
       "原因・影響MCPクライアント・重要度バッジ・違反RFC/仕様をライブ診断",
       "JSON-RPCエラーコード（-32600, -32601, -32602, -32001, -32700, isError: true）のクイック切替チップ",
@@ -142,7 +142,7 @@
     .field label { display:block; font-size:12.5px; font-weight:700; color:#e2e8f0; margin-bottom:5px; }
     .field-row-2 { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(130px, 100%), 1fr)); gap:10px; }
     .field-row-3 { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(110px, 100%), 1fr)); gap:8px; }
-    .advisory-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap:10px; margin-bottom:12px; }
+    .advisory-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap:10px; margin-bottom:12px; }
     .adv-card { background:#030a18; border:1px solid var(--border); border-radius:10px; padding:10px 12px; min-width:0; overflow-wrap:anywhere; }
     .adv-card.pass { border-color:rgba(52,211,153,0.45); }
     .adv-card.fail { border-color:rgba(251,113,133,0.55); background:#1d0b14; }
@@ -249,14 +249,14 @@
 
     <div class="breadcrumb"><a href="/jp/">JPハブ</a> / <a href="/jp/tools/">ツール一覧</a> / MCP 307/308・CORS・JSON-RPCエラー診断シミュレーター</div>
 
-    <div class="kicker">ツール #26 · 30/30 EN/JPパリティ達成 · 全60ページ · mcp-rfc9728-probe 3e58d9b</div>
+    <div class="kicker">ツール #26 · 30/30 EN/JPパリティ達成 · 全60ページ · mcp-rfc9728-probe 57e4675</div>
     <h1>MCP <code>307/308</code>リダイレクト・CORSプリフライト &amp; JSON-RPCエラー診断シミュレーター</h1>
     <p class="lead">
       Streamable HTTP MCPの本番障害6パターン（<code>307</code>末尾スラッシュHTTPS→HTTPダウングレード、<code>Access-Control-Expose-Headers: Mcp-Session-Id</code>欠落、<code>OPTIONS</code> 401/405ブロック、<code>WWW-Authenticate: Bearer,</code> カンマ構文バグ、JSON-RPCエラー <code>-32600</code>/<code>-32601</code>/<code>-32602</code>/<code>-32001</code>/<code>-32700</code>/<code>isError: true</code>、Nginx SSEバッファリング）を再現・解析し、4スタックの修正コードを即生成します。
     </p>
     <div class="badge-row">
       <span class="badge b-emerald">完全クライアントサイド・外部送信ゼロ</span>
-      <span class="badge b-cyan">7障害シナリオ・5スタック修正タブ・追加警告2項目</span>
+      <span class="badge b-cyan">8障害シナリオ・5スタック修正タブ・追加警告3項目</span>
       <span class="badge b-amber">RFC 9110 · CORS · RFC 9728 · JSON-RPC 2.0</span>
     </div>
     <div class="safety-note" role="note">
@@ -274,6 +274,7 @@
           <button type="button" class="preset-btn" data-scenario="jsonrpc_triage"><span>5. JSON-RPC エラーコード切り分け（-32600..-32700 / isError）</span><span class="sc-tag">HIGH</span></button>
           <button type="button" class="preset-btn" data-scenario="sse_buffering"><span>6. リバースプロキシ SSE バッファリング・タイムアウト</span><span class="sc-tag">HIGH</span></button>
           <button type="button" class="preset-btn" data-scenario="browser_origin_blocked"><span>7. Origin: claude.ai 403 vs Originなし 401</span><span class="sc-tag">BROWSER_ORIGIN_BLOCKED</span></button>
+          <button type="button" class="preset-btn" data-scenario="ssrf_metadata_target"><span>8. IMDS SSRF resource_metadata（169.254.169.254）</span><span class="sc-tag">SSRF_METADATA_TARGET</span></button>
         </div>
 
         <span class="section-lbl">JSON-RPC エラーコード切替（シナリオ5）</span>
@@ -302,7 +303,7 @@
           </div>
         </div>
 
-        <span class="section-lbl">追加警告チェック入力（mcp-rfc9728-probe 3e58d9b）</span>
+        <span class="section-lbl">追加警告チェック入力（mcp-rfc9728-probe 57e4675）</span>
         <div class="field-row-3">
           <div class="field">
             <label for="inp-origin">テスト Origin</label>
@@ -612,6 +613,21 @@
           "",
           '{"error":"origin_not_allowed","message":"Origin https://claude.ai rejected while no-Origin POST returned 401"}'
         ].join("\n")
+      },
+      ssrf_metadata_target: {
+        method: "POST",
+        endpoint: "https://mcp.example.com/mcp",
+        origin: "https://claude.ai",
+        noOriginStatus: "401",
+        originStatus: "401",
+        raw: [
+          "HTTP/1.1 401 Unauthorized",
+          "Content-Type: application/json",
+          "WWW-Authenticate: Bearer resource_metadata=\"http://169.254.169.254/latest/meta-data/\"",
+          "Access-Control-Allow-Origin: *",
+          "",
+          '{"jsonrpc":"2.0","id":null,"error":{"code":-32001,"message":"Unauthorized: inspect OAuth metadata endpoint"}}'
+        ].join("\n")
       }
     };
 
@@ -902,6 +918,321 @@
       };
     }
 
+    var CLOUD_METADATA_HOSTS = {
+      "metadata.google.internal": true,
+      "metadata.goog": true,
+      "instance-data": true,
+      "instance-data.ec2.internal": true
+    };
+
+    function parseDottedIpv4(value) {
+      var m = String(value || "").match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+      if (!m) return null;
+      var octets = [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10), parseInt(m[4], 10)];
+      for (var i = 0; i < 4; i++) {
+        if (isNaN(octets[i]) || octets[i] < 0 || octets[i] > 255) return null;
+      }
+      return octets;
+    }
+
+    function parseIpv6Hextets(value) {
+      var noZone = String(value || "").split("%")[0];
+      if (!noZone || noZone.indexOf(":") === -1) return null;
+      var doubleColonParts = noZone.split("::");
+      if (doubleColonParts.length > 2) return null;
+
+      function parseSide(side, allowIpv4Tail) {
+        if (!side) return [];
+        var tokens = side.split(":");
+        var out = [];
+        for (var i = 0; i < tokens.length; i++) {
+          var tok = tokens[i];
+          if (!tok) return null;
+          if (tok.indexOf(".") >= 0) {
+            if (!allowIpv4Tail || i !== tokens.length - 1) return null;
+            var v4 = parseDottedIpv4(tok);
+            if (!v4) return null;
+            out.push((v4[0] << 8) | v4[1], (v4[2] << 8) | v4[3]);
+          } else {
+            if (!/^[0-9a-f]{1,4}$/i.test(tok)) return null;
+            out.push(parseInt(tok, 16));
+          }
+        }
+        return out;
+      }
+
+      if (doubleColonParts.length === 2) {
+        var left = parseSide(doubleColonParts[0], false);
+        var right = parseSide(doubleColonParts[1], true);
+        if (!left || !right) return null;
+        var missing = 8 - (left.length + right.length);
+        if (missing < 1) return null;
+        var zeros = [];
+        for (var z = 0; z < missing; z++) zeros.push(0);
+        return left.concat(zeros, right);
+      }
+
+      var all = parseSide(doubleColonParts[0], true);
+      if (!all || all.length !== 8) return null;
+      return all;
+    }
+
+    function classifyBlockedIpv4Octets(octets, opts) {
+      var blockLoopback = Boolean(opts && opts.blockLoopback);
+      var a = octets[0];
+      var b = octets[1];
+      if (a === 0) return "unspecified-ipv4";
+      if (blockLoopback && a === 127) return "loopback-bypass";
+      if (a === 10) return "rfc1918-private";
+      if (a === 172 && b >= 16 && b <= 31) return "rfc1918-private";
+      if (a === 192 && b === 168) return "rfc1918-private";
+      if (a === 169 && b === 254) return "imds-link-local";
+      if (a === 100 && b >= 64 && b <= 127) return "cgnat-rfc6598";
+      return null;
+    }
+
+    function normalizeSsrfHostInput(hostOrUrl) {
+      if (typeof hostOrUrl !== "string") return "";
+      var raw = hostOrUrl.trim();
+      if (!raw) return "";
+
+      if (/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)) {
+        try {
+          raw = new URL(raw).hostname;
+        } catch (e) {
+          var zoneAbs = raw.match(/^[a-z][a-z0-9+.-]*:\/\/(\[[0-9a-f:.]+%(?:25)?[a-z0-9_.-]+\])(?::\d+)?(?:[/?#]|$)/i);
+          if (zoneAbs) raw = zoneAbs[1];
+          else return "";
+        }
+      } else if (raw.indexOf("[") !== 0 && /^[^:]+:\d+$/.test(raw)) {
+        raw = raw.slice(0, raw.lastIndexOf(":"));
+      }
+
+      if (raw.charAt(0) === "[" && raw.charAt(raw.length - 1) === "]") {
+        raw = raw.slice(1, -1);
+      }
+      raw = raw.replace(/\.+$/, "").toLowerCase();
+
+      if (raw.indexOf(":") >= 0) {
+        return raw;
+      }
+
+      if (!parseDottedIpv4(raw)) {
+        try {
+          var normalized = new URL("http://" + raw + "/").hostname.toLowerCase().replace(/\.+$/, "");
+          if (normalized) return normalized;
+        } catch (e) {
+          // Keep raw value for explicit cloud metadata hostname checks.
+        }
+      }
+
+      return raw;
+    }
+
+    function classifyBlockedSsrfHost(hostOrUrl) {
+      var host = normalizeSsrfHostInput(hostOrUrl);
+      if (!host) return null;
+
+      // Explicit dev loopback allowlist
+      if (host === "localhost" || host.endsWith(".localhost") || host === "127.0.0.1") {
+        return null;
+      }
+
+      // Cloud metadata hostnames
+      if (
+        CLOUD_METADATA_HOSTS[host] ||
+        host.endsWith(".metadata.google.internal") ||
+        host.endsWith(".metadata.goog") ||
+        host.endsWith(".instance-data")
+      ) {
+        return "cloud-metadata-host";
+      }
+
+      // IPv4 literal checks
+      var v4 = parseDottedIpv4(host);
+      if (v4) {
+        return classifyBlockedIpv4Octets(v4, { blockLoopback: false });
+      }
+
+      // IPv6 literal checks (handles both hex and dotted embedded IPv4 forms)
+      var h = parseIpv6Hextets(host);
+      if (h) {
+        var isAllZero = true;
+        for (var i = 0; i < 8; i++) {
+          if (h[i] !== 0) { isAllZero = false; break; }
+        }
+        if (isAllZero) return "unspecified-ipv6";
+
+        var isLoopbackV6 = h[0] === 0 && h[1] === 0 && h[2] === 0 && h[3] === 0 && h[4] === 0 && h[5] === 0 && h[6] === 0 && h[7] === 1;
+        if (isLoopbackV6) return null;
+
+        // IPv4-mapped IPv6 ::ffff:0:0/96
+        var isIpv4Mapped = h[0] === 0 && h[1] === 0 && h[2] === 0 && h[3] === 0 && h[4] === 0 && h[5] === 0xffff;
+        if (isIpv4Mapped) {
+          var embeddedMapped = [(h[6] >> 8) & 0xff, h[6] & 0xff, (h[7] >> 8) & 0xff, h[7] & 0xff];
+          var mappedReason = classifyBlockedIpv4Octets(embeddedMapped, { blockLoopback: true });
+          return mappedReason ? "ipv4-mapped-ipv6:" + mappedReason : null;
+        }
+
+        // RFC 6052 well-known NAT64 prefix 64:ff9b::/96
+        var isNat64 = h[0] === 0x0064 && h[1] === 0xff9b && h[2] === 0 && h[3] === 0 && h[4] === 0 && h[5] === 0;
+        if (isNat64) {
+          var embeddedNat64 = [(h[6] >> 8) & 0xff, h[6] & 0xff, (h[7] >> 8) & 0xff, h[7] & 0xff];
+          var nat64Reason = classifyBlockedIpv4Octets(embeddedNat64, { blockLoopback: true });
+          return nat64Reason ? "nat64-rfc6052:" + nat64Reason : null;
+        }
+
+        // IPv6 Unique Local Address fc00::/7
+        if ((h[0] & 0xfe00) === 0xfc00) return "ipv6-ula";
+
+        // IPv6 Link-Local fe80::/10
+        if ((h[0] & 0xffc0) === 0xfe80) return "ipv6-link-local";
+      }
+
+      return null;
+    }
+
+    function extractSsrfUrlHost(rawUrl, baseUrl) {
+      var s = String(rawUrl || "").trim();
+      if (!s) return null;
+
+      function tryResolve(candidate, base) {
+        try {
+          var u = base ? new URL(candidate, base) : new URL(candidate);
+          if (u.protocol !== "http:" && u.protocol !== "https:" && u.protocol !== "ws:" && u.protocol !== "wss:") {
+            return null;
+          }
+          return { url: u.toString(), host: u.hostname, protocol: u.protocol };
+        } catch (e) {
+          return null;
+        }
+      }
+
+      var direct = tryResolve(s, baseUrl || null);
+      if (direct) return direct;
+
+      if (!baseUrl && s.slice(0, 2) === "//") {
+        var schemeRel = tryResolve(s, "https://placeholder.invalid");
+        if (schemeRel) return { url: "https:" + s, host: schemeRel.host, protocol: schemeRel.protocol };
+      }
+
+      // WHATWG URL rejects IPv6 zone IDs (e.g. http://[fe80::1%eth0]/mcp).
+      var zoneMatch = s.match(/^(https?|wss?):\/\/(\[[0-9a-f:.]+%(?:25)?[a-z0-9_.-]+\])(?::\d+)?(?:[/?#]|$)/i);
+      if (zoneMatch) {
+        return { url: s, host: zoneMatch[2], protocol: zoneMatch[1].toLowerCase() + ":" };
+      }
+      var relZoneMatch = s.match(/^\/\/(\[[0-9a-f:.]+%(?:25)?[a-z0-9_.-]+\])(?::\d+)?(?:[/?#]|$)/i);
+      if (relZoneMatch) {
+        var baseProto = "https:";
+        if (baseUrl) {
+          var bpMatch = String(baseUrl).trim().match(/^(https?|wss?):\/\//i);
+          if (bpMatch) baseProto = bpMatch[1].toLowerCase() + ":";
+        }
+        return { url: baseProto + s, host: relZoneMatch[1], protocol: baseProto };
+      }
+      if (baseUrl && !/^[a-z][a-z0-9+.-]*:/i.test(s)) {
+        var baseZone = String(baseUrl).trim().match(/^(https?|wss?):\/\/(\[[0-9a-f:.]+%(?:25)?[a-z0-9_.-]+\])(?::\d+)?/i);
+        if (baseZone) {
+          var combined = baseZone[0] + (s.charAt(0) === "/" ? s : "/" + s);
+          return { url: combined, host: baseZone[2], protocol: baseZone[1].toLowerCase() + ":" };
+        }
+      }
+      return null;
+    }
+
+    function extractWwwAuthResourceMetadataUrls(headerValues) {
+      var urls = [];
+      var list = Array.isArray(headerValues) ? headerValues : (headerValues ? [headerValues] : []);
+      var re = /(?:^|[,\s])resource_metadata\s*=\s*(?:"((?:\\.|[^"\\])*)"|([^\s,;]+))/gi;
+      for (var i = 0; i < list.length; i++) {
+        var raw = String(list[i] || "");
+        re.lastIndex = 0;
+        var m;
+        while ((m = re.exec(raw)) !== null) {
+          var val = m[1] !== undefined ? m[1].replace(/\\(.)/g, "$1").trim() : String(m[2] || "").trim();
+          if (val) urls.push(val);
+        }
+      }
+      return urls;
+    }
+
+    function evaluateSsrfMetadataTarget(params) {
+      params = params || {};
+      var rmUrls = Array.isArray(params.rmUrls) ? params.rmUrls : [];
+      var prmResource = params.prmResource;
+      var prmAuthorizationServers = Array.isArray(params.prmAuthorizationServers) ? params.prmAuthorizationServers : [];
+      var redirectLocations = Array.isArray(params.redirectLocations) ? params.redirectLocations : [];
+      var baseUrl = params.baseUrl || null;
+      var findings = [];
+      var seenKeys = {};
+      var inspectedCount = 0;
+
+      function inspectSurface(field, rawCandidate, resolveBase) {
+        if (typeof rawCandidate !== "string") return;
+        var trimmed = rawCandidate.trim();
+        if (!trimmed) return;
+        var parsedUrl = extractSsrfUrlHost(trimmed, resolveBase);
+        if (!parsedUrl) return;
+        inspectedCount += 1;
+        var reason = classifyBlockedSsrfHost(parsedUrl.host);
+        if (!reason) return;
+        var key = field + "|" + trimmed;
+        if (seenKeys[key]) return;
+        seenKeys[key] = true;
+        findings.push({ field: field, url: trimmed, hostname: parsedUrl.host, reason: reason, fetchSkipped: true });
+      }
+
+      for (var i = 0; i < rmUrls.length; i++) {
+        inspectSurface("WWW-Authenticate.resource_metadata", rmUrls[i], baseUrl);
+      }
+      if (typeof prmResource === "string") {
+        inspectSurface("PRM.resource", prmResource, null);
+      }
+      for (var j = 0; j < prmAuthorizationServers.length; j++) {
+        inspectSurface("PRM.authorization_servers[" + j + "]", prmAuthorizationServers[j], null);
+      }
+      for (var k = 0; k < redirectLocations.length; k++) {
+        inspectSurface("Location", redirectLocations[k], baseUrl);
+      }
+
+      if (inspectedCount === 0) {
+        return {
+          id: "SSRF_METADATA_TARGET",
+          title: "メタデータ/ディスカバリーURLがブロック対象SSRF先を参照",
+          status: "SKIP",
+          severity: "warning",
+          detail: "検査対象のOAuthメタデータ・PRM・リダイレクトLocation URLが含まれていないためスキップしました。",
+          remediation: null,
+          evidence: { inspectedCount: 0, blockedTargets: [], fetchBlockedCount: 0 }
+        };
+      }
+
+      if (findings.length > 0) {
+        var summaryList = findings.map(function (f) {
+          return f.field + " -> \"" + f.url + "\" (" + f.reason + ", fetch blocked)";
+        }).join("; ");
+        return {
+          id: "SSRF_METADATA_TARGET",
+          title: "メタデータ/ディスカバリーURLがブロック対象SSRF先を参照",
+          status: "FAIL",
+          severity: "warning",
+          detail: "サーバーのメタデータ/ディスカバリー/リダイレクト先にブロック対象SSRF宛先を検出しました: " + summaryList + "。",
+          remediation: "WWW-Authenticate resource_metadata・PRM resource・PRM authorization_servers[]・Locationヘッダーには公開HTTPS URL（開発時ループバックは localhost / 127.0.0.1 / [::1] のみ）を使用してください。IMDS（169.254.0.0/16）・クラウドメタデータホスト（metadata.google.internal, metadata.goog, instance-data.ec2.internal）・RFC 1918・CGNAT（100.64.0.0/10）・IPv4射影IPv6（::ffff:0:0/96）・NAT64（64:ff9b::/96）・IPv6 ULA（fc00::/7）・リンクローカル（fe80::/10）は指定禁止です。",
+          evidence: { inspectedCount: inspectedCount, blockedTargets: findings, fetchBlockedCount: findings.length }
+        };
+      }
+
+      return {
+        id: "SSRF_METADATA_TARGET",
+        title: "メタデータ/ディスカバリーURLがブロック対象SSRF先を参照",
+        status: "PASS",
+        severity: "warning",
+        detail: inspectedCount + " 件のURL項目を検査し、WWW-Authenticate resource_metadata・PRM resource・authorization_servers[]・Location にブロック対象SSRF/IMDS/プライベート宛先は検出されませんでした。",
+        remediation: null,
+        evidence: { inspectedCount: inspectedCount, blockedTargets: [], fetchBlockedCount: 0 }
+      };
+    }
+
     function parseStatusOpt(val, fallback) {
       var trimmed = String(val == null ? "" : val).trim();
       if (!trimmed) return fallback;
@@ -1144,6 +1475,7 @@
         }
       }
 
+      // 7. mcp-rfc9728-probe (commit 57e4675) 追加警告チェック 3項目
       advOpts = advOpts || {};
       var targetProtocol = "";
       try { targetProtocol = new URL(ep.full).protocol; } catch (e) {}
@@ -1164,19 +1496,39 @@
         originStatus: originStatus,
         originError: null
       });
-      var advisoryChecks = [httpsDowngradeCheck, browserOriginCheck];
+      var wwwAuthRawValues = parsed.rawHeaders.filter(function (pair) { return pair[0] === "www-authenticate"; }).map(function (pair) { return pair[1]; });
+      var locationRawValues = parsed.rawHeaders.filter(function (pair) { return pair[0] === "location"; }).map(function (pair) { return pair[1]; });
+      var bodyObjForSsrf = null;
+      if (parsed.body && parsed.body.charAt(0) === "{") {
+        try { bodyObjForSsrf = JSON.parse(parsed.body); } catch (e) { bodyObjForSsrf = null; }
+      }
+      var ssrfBaseUrl = (endpointRaw || "").trim() || ep.full;
+      var ssrfMetadataCheck = evaluateSsrfMetadataTarget({
+        rmUrls: extractWwwAuthResourceMetadataUrls(wwwAuthRawValues),
+        prmResource: (bodyObjForSsrf && typeof bodyObjForSsrf.resource === "string") ? bodyObjForSsrf.resource : null,
+        prmAuthorizationServers: (bodyObjForSsrf && Array.isArray(bodyObjForSsrf.authorization_servers)) ? bodyObjForSsrf.authorization_servers : [],
+        redirectLocations: locationRawValues,
+        baseUrl: ssrfBaseUrl
+      });
+      var advisoryChecks = [httpsDowngradeCheck, browserOriginCheck, ssrfMetadataCheck];
 
       if (httpsDowngradeCheck.status === "FAIL") {
         pushCheck("fail", "[HTTPS_DOWNGRADE_REDIRECT] " + httpsDowngradeCheck.title, httpsDowngradeCheck.detail + " 修正: " + httpsDowngradeCheck.remediation, "CRITICAL");
-        addSpec("mcp-rfc9728-probe (3e58d9b) HTTPS_DOWNGRADE_REDIRECT");
+        addSpec("mcp-rfc9728-probe (57e4675) HTTPS_DOWNGRADE_REDIRECT");
         addRoot("HTTPS_DOWNGRADE_REDIRECT: " + ep.full + "/ が HTTP " + status + " で平文 " + location + " へリダイレクトしました。");
         addClients(["Claude Code", "Claude Desktop", "Cursor", "VS Code Copilot", "Browser Clients"], "CRITICAL");
       }
       if (browserOriginCheck.status === "FAIL") {
         pushCheck("fail", "[BROWSER_ORIGIN_BLOCKED] " + browserOriginCheck.title, browserOriginCheck.detail + " 修正: " + browserOriginCheck.remediation, "HIGH");
-        addSpec("mcp-rfc9728-probe (3e58d9b) BROWSER_ORIGIN_BLOCKED & Fetch CORS Origin Policy");
+        addSpec("mcp-rfc9728-probe (57e4675) BROWSER_ORIGIN_BLOCKED & Fetch CORS Origin Policy");
         addRoot("BROWSER_ORIGIN_BLOCKED: OriginなしPOSTは HTTP " + noOriginStatus + " ですが、Origin: " + probeOrigin + " は HTTP 403 でした。");
         addClients(["Browser Clients", "Claude Desktop", "VS Code Copilot (Web)"], "HIGH");
+      }
+      if (ssrfMetadataCheck.status === "FAIL") {
+        pushCheck("fail", "[SSRF_METADATA_TARGET] " + ssrfMetadataCheck.title, ssrfMetadataCheck.detail + " 修正: " + ssrfMetadataCheck.remediation, "CRITICAL");
+        addSpec("mcp-rfc9728-probe (57e4675) SSRF_METADATA_TARGET");
+        addRoot("SSRF_METADATA_TARGET: " + ssrfMetadataCheck.detail);
+        addClients(["Claude Code", "Claude Desktop", "Cursor", "VS Code Copilot", "Browser Clients"], "CRITICAL");
       }
 
       if (checks.length === 0) {
@@ -1632,7 +1984,9 @@
         "curl -sS -N --max-time 5 -D - -o /dev/null -H \"Accept: text/event-stream\" \"" + ep.full + "\"",
         "",
         "# 5. BROWSER_ORIGIN_BLOCKED: Origin: https://claude.ai 付きとOriginなしを比較（基準200/204/401時に403を返さないこと）",
-        "curl -sS -i -X POST \"" + ep.full + "\" -H \"Origin: https://claude.ai\" -H \"Content-Type: application/json\" -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\"}'"
+        "curl -sS -i -X POST \"" + ep.full + "\" -H \"Origin: https://claude.ai\" -H \"Content-Type: application/json\" -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\"}'",
+        "",
+        "# 6. SSRF_METADATA_TARGET: WWW-Authenticate resource_metadata / PRM resource・authorization_servers[] / Location が公開HTTPSであることを確認（IMDS/RFC1918/CGNAT/NAT64/リンクローカル禁止）"
       ].join("\n");
     }
 
@@ -1886,7 +2240,7 @@
       });
       if (d.advisoryChecks && d.advisoryChecks.length) {
         lines.push("");
-        lines.push("### 追加警告チェック (mcp-rfc9728-probe 3e58d9b)");
+        lines.push("### 追加警告チェック (mcp-rfc9728-probe 57e4675)");
         d.advisoryChecks.forEach(function (ac) {
           lines.push("- **[" + ac.status + "]** `" + ac.id + "` — " + ac.detail);
         });

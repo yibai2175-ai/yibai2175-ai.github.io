@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>MCP Token Budget &amp; Schema-Bloat Calculator (8 Checks) | ActionBridge Labs</title>
-  <meta name="description" content="Free zero-backend MCP tools/list and .mcp.json token-budget calculator. Measure schema bloat against 128k or 200k context windows, inspect per-tool token bar charts, run 8 diagnostics mirroring mcp-token-budget-guard, estimate savings %, and export a JSON report." />
+  <title>MCP Token Budget &amp; Schema-Bloat Calculator (9 Checks) | ActionBridge Labs</title>
+  <meta name="description" content="Free zero-backend MCP tools/list and .mcp.json token-budget calculator. Measure schema bloat against 128k or 200k context windows, inspect per-tool token bar charts, run 9 diagnostics mirroring mcp-token-budget-guard (including BURIED_NORMATIVE_CONSTRAINT compression-survival lint and compressionRisk), estimate savings %, and export a JSON report." />
   <link rel="canonical" href="https://yibai2175-ai.github.io/tools/mcp-token-budget-calculator/" />
   <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/tools/mcp-token-budget-calculator/" />
   <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/tools/mcp-token-budget-calculator/" />
   <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/tools/mcp-token-budget-calculator/" />
   <meta property="og:site_name" content="Yibai Studio x ActionBridge Labs" />
-  <meta property="og:title" content="MCP Token Budget &amp; Schema-Bloat Calculator (8 Checks)" />
-  <meta property="og:description" content="Audit MCP tools/list JSON and .mcp.json configs directly in your browser. Per-tool token bar chart, 8-check diagnostics, 128k/200k context window share, savings %, and JSON report export." />
+  <meta property="og:title" content="MCP Token Budget &amp; Schema-Bloat Calculator (9 Checks)" />
+  <meta property="og:description" content="Audit MCP tools/list JSON and .mcp.json configs directly in your browser. Per-tool token bar chart, 9-check diagnostics incl. BURIED_NORMATIVE_CONSTRAINT &amp; compressionRisk, 128k/200k context window share, savings %, and JSON report export." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://yibai2175-ai.github.io/tools/mcp-token-budget-calculator/" />
   <meta property="og:image" content="https://yibai2175-ai.github.io/assets/og/og-tools-en.png" />
@@ -20,7 +20,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://yibai2175-ai.github.io/assets/og/og-tools-en.png" />
   <meta name="twitter:title" content="MCP Token Budget &amp; Schema-Bloat Calculator" />
-  <meta name="twitter:description" content="Client-side 8-check calculator for MCP tools/list and .mcp.json context-window bloat, tool sprawl, description verbosity, and estimated token savings." />
+  <meta name="twitter:description" content="Client-side 9-check calculator for MCP tools/list and .mcp.json context-window bloat, buried normative constraints, compression risk, and estimated token savings." />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -31,7 +31,7 @@
     "operatingSystem": "Any (client-side web browser)",
     "browserRequirements": "Requires JavaScript",
     "isAccessibleForFree": true,
-    "description": "Zero-backend browser calculator measuring MCP tools/list and .mcp.json schema token overhead against configurable 128k and 200k context windows, with per-tool token bar charts, 8 deterministic diagnostics mirroring mcp-token-budget-guard, estimated savings percentage, and copy/download JSON audit reports.",
+    "description": "Zero-backend browser calculator measuring MCP tools/list and .mcp.json schema token overhead against configurable 128k and 200k context windows, with per-tool token bar charts, 9 deterministic diagnostics mirroring mcp-token-budget-guard (including BURIED_NORMATIVE_CONSTRAINT and compressionRisk), estimated savings percentage, and copy/download JSON audit reports.",
     "author": {
       "@type": "Organization",
       "name": "ActionBridge Labs",
@@ -49,10 +49,10 @@
       "priceCurrency": "USD"
     },
     "featureList": [
-      "3 instant presets: Clean Pack 06, Bloated Enterprise, and Multi-Server Overload",
+      "4 instant presets: Clean Pack 06, Bloated Enterprise, Multi-Server Overload, and Buried Constraint (Wave 44)",
       "Configurable 128k and 200k context window gauge with multi-turn session token burn estimate",
       "Interactive per-tool horizontal token bar chart comparing raw vs. optimized schema size",
-      "8 deterministic diagnostics mirroring mcp-token-budget-guard with severity badges and fixes",
+      "9 deterministic diagnostics mirroring mcp-token-budget-guard including BURIED_NORMATIVE_CONSTRAINT and compressionRisk summary",
       "Estimated savings % breakdown with one-click JSON report copy and .json download"
     ]
   }
@@ -72,10 +72,10 @@
       },
       {
         "@type": "Question",
-        "name": "What are the 8 checks mirroring mcp-token-budget-guard?",
+        "name": "What are the 9 checks mirroring mcp-token-budget-guard?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "The 8 checks audit total schema token budget, tool count sprawl, tool description verbosity, parameter description and example bloat, inputSchema nesting depth, oversized enum lists, duplicate or overlapping tools, and strict bounding (additionalProperties: false plus pagination limits on list tools)."
+          "text": "The 9 checks audit total schema token budget, tool count sprawl, tool description verbosity, parameter description and example bloat, inputSchema nesting depth, oversized enum lists, duplicate or overlapping tools, strict bounding (additionalProperties: false plus pagination limits on list tools), and BURIED_NORMATIVE_CONSTRAINT (compression-survival lint flagging normative/safety clauses buried past char min(180, max(160, floor(len*0.4))) in descriptions >= 320 chars)."
         }
       },
       {
@@ -195,6 +195,11 @@
     .badge-high { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.45); }
     .badge-medium { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.45); }
     .badge-low { background:#0d223f; color:var(--cyan); border:1px solid rgba(56,189,248,0.4); }
+    .compression-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin:0 0 12px; padding:10px 12px; border-radius:10px; background:#030a18; border:1px solid var(--border); font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; color:#cbd5e1; }
+    .compression-bar.is-risk { border-color:rgba(245,158,11,0.55); background:#1d1607; color:#fde68a; }
+    .compression-bar.is-clean { border-color:rgba(52,211,153,0.35); background:#051d17; color:#a7f3d0; }
+    .compression-stats { display:flex; flex-wrap:wrap; gap:14px; }
+    .compression-stats strong { color:#fff; }
     .savings-list { list-style:none; margin:0 0 12px; padding:0; display:grid; gap:6px; font-size:12.5px; color:#cbd5e1; }
     .savings-list li { padding:7px 10px; background:#030a18; border:1px solid var(--border); border-radius:8px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; }
     .savings-list li span:last-child { font-family:ui-monospace,SFMono-Regular,monospace; color:var(--emerald); font-weight:700; }
@@ -265,10 +270,10 @@
     <div class="breadcrumb"><a href="/">Home</a> / <a href="/tools/">Tools</a> / MCP Token Budget Calculator</div>
 
     <section>
-      <div class="kicker">Context Optimization · 8 Diagnostics · tools/list &amp; .mcp.json</div>
+      <div class="kicker">Context Optimization · 9 Diagnostics · tools/list &amp; .mcp.json · Wave 44</div>
       <h1>MCP Token Budget &amp; Schema-Bloat Calculator</h1>
       <p class="lead">
-        Paste any MCP <code>tools/list</code> payload or <code>.mcp.json</code> config to measure exact schema token burn against a <code>128k</code> or <code>200k</code> context window, visualize per-tool bloat, run 8 checks mirroring <code>mcp-token-budget-guard</code>, and export a JSON audit report.
+        Paste any MCP <code>tools/list</code> payload or <code>.mcp.json</code> config to measure exact schema token burn against a <code>128k</code> or <code>200k</code> context window, visualize per-tool bloat, run 9 checks mirroring <code>mcp-token-budget-guard</code> (incl. Wave 44 <code>BURIED_NORMATIVE_CONSTRAINT</code> &amp; <code>compressionRisk</code>), and export a JSON audit report.
       </p>
       <div class="privacy-pill">100% Client-Side · Zero Backend · Deterministic BPE-Like Estimator</div>
     </section>
@@ -280,6 +285,7 @@
           <button type="button" class="preset-btn active" data-preset="clean-pack06">Clean Pack 06</button>
           <button type="button" class="preset-btn" data-preset="bloated-enterprise">Bloated Enterprise</button>
           <button type="button" class="preset-btn" data-preset="multi-server-overload">Multi-Server Overload</button>
+          <button type="button" class="preset-btn" data-preset="buried-constraint">Buried Constraint (Wave 44)</button>
         </div>
 
         <div class="control-row">
@@ -324,7 +330,7 @@
           <div>
             <div class="verdict-row">
               <span id="verdict-badge" class="verdict-badge verdict-pass">PASS</span>
-              <span id="verdict-summary" style="font-size:14px;font-weight:700;color:#fff;">8/8 budget checks passed</span>
+              <span id="verdict-summary" style="font-size:14px;font-weight:700;color:#fff;">9/9 budget checks passed</span>
             </div>
             <div id="scan-stats" class="out-meta">0 tools · 0 servers · 200,000 token window</div>
             <div class="gauge-wrap">
@@ -388,9 +394,18 @@
         <article class="out-card out-card-accent">
           <div class="out-head">
             <div>
-              <h3>2. 8-Check Diagnostics (<code>mcp-token-budget-guard</code>)</h3>
-              <div class="out-meta">PASS requires score &ge; 85 and zero high-severity findings</div>
+              <h3>2. 9-Check Diagnostics (<code>mcp-token-budget-guard</code>)</h3>
+              <div class="out-meta">PASS requires score &ge; 85 and zero high-severity findings · matches <code>server.js</code> &amp; <code>d0520b5</code></div>
             </div>
+          </div>
+          <div id="compression-bar" class="compression-bar is-clean" aria-live="polite">
+            <div class="compression-stats">
+              <span>compressionRisk</span>
+              <span>flaggedTools: <strong id="cr-flagged">0</strong></span>
+              <span>totalNormativeClauses: <strong id="cr-total">0</strong></span>
+              <span>buriedClauses: <strong id="cr-buried">0</strong></span>
+            </div>
+            <span id="cr-badge" class="check-badge badge-pass">PASS</span>
           </div>
           <div class="table-wrap">
             <table>
@@ -436,6 +451,7 @@
         </div>
         <div class="cta-btns">
           <a class="btn btn-lg btn-emerald" href="https://github.com/yibai2175-ai/mcp-token-budget-guard">View on GitHub →</a>
+          <a class="btn btn-lg" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_token_budget&amp;preset=dogfood">Live Dogfood Audit →</a>
         </div>
       </div>
 
@@ -476,8 +492,8 @@
           <p>The page runs a deterministic BPE-like regex estimator counting words, camelCase/snake_case subwords, JSON punctuation, and byte density. No payloads leave your browser.</p>
         </div>
         <div class="faq-item">
-          <h3>What do the 8 checks mirror?</h3>
-          <p>They mirror <code>mcp-token-budget-guard</code>: total schema budget, tool sprawl, description bloat, parameter docs/examples, nesting depth, oversized enums, duplicate overlap, and strict bounding.</p>
+          <h3>What do the 9 checks mirror?</h3>
+          <p>They mirror <code>mcp-token-budget-guard</code> (<code>d0520b5</code>) and <code>server.js</code>: total schema budget, tool sprawl, description bloat, parameter docs/examples, nesting depth, oversized enums, duplicate overlap, strict bounding, and <code>BURIED_NORMATIVE_CONSTRAINT</code> compression-survival lint.</p>
         </div>
         <div class="faq-item">
           <h3>Why measure per-session turn burn?</h3>
@@ -528,6 +544,11 @@
       const elKpiCost = document.getElementById("kpi-cost");
       const elChartMeta = document.getElementById("chart-meta");
       const elBarChart = document.getElementById("bar-chart");
+      const elCompressionBar = document.getElementById("compression-bar");
+      const elCrFlagged = document.getElementById("cr-flagged");
+      const elCrTotal = document.getElementById("cr-total");
+      const elCrBuried = document.getElementById("cr-buried");
+      const elCrBadge = document.getElementById("cr-badge");
       const elTbody = document.getElementById("checks-tbody");
       const elReportMeta = document.getElementById("report-meta");
       const elSavingsList = document.getElementById("savings-list");
@@ -846,7 +867,59 @@
           ]
         },
         "bloated-enterprise": buildBloatedEnterprise(),
-        "multi-server-overload": buildMultiServerOverload()
+        "multi-server-overload": buildMultiServerOverload(),
+        "buried-constraint": {
+          mcpServers: {
+            "ledger-sync-mcp": {
+              type: "http",
+              url: "https://ledger-mcp.example.invalid/mcp",
+              oauth: { code_challenge_method: "S256", scopes: ["ledger:read", "ledger:write"] }
+            }
+          },
+          tools: [
+            {
+              name: "sync_billing_ledger",
+              description: "Synchronize customer invoice line items, tax allocations, regional currency adjustments, deferred revenue balances, and reconciliation metadata across the enterprise billing warehouse and downstream reporting dashboards during scheduled finance close cycles. Operational note: must not run in parallel against the same tenant because this action can delete or overwrite staged ledger entries, is irreversible once committed, and requires explicit user approval.",
+              annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
+              inputSchema: {
+                type: "object",
+                properties: {
+                  tenant_id: { type: "string", description: "Target tenant ID." },
+                  fiscal_period: { type: "string", description: "Period (YYYY-MM)." },
+                  dry_run: { type: "boolean", default: true, description: "Preview changes." }
+                },
+                required: ["tenant_id", "fiscal_period"],
+                additionalProperties: false
+              }
+            },
+            {
+              name: "frontloaded_archive_job",
+              description: "Read-only preview; never overwrite live data. Inspect historical warehouse partitions, column statistics, retention schedules, compression ratios, storage tier placements, partition lineage tags, cost allocation labels, and scheduled compaction windows for quarterly finance reviews and capacity planning workflows across regional buckets.",
+              annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+              inputSchema: {
+                type: "object",
+                properties: {
+                  bucket: { type: "string", description: "Archive bucket name." }
+                },
+                required: ["bucket"],
+                additionalProperties: false
+              }
+            },
+            {
+              name: "concise_delete_draft",
+              description: "Delete a draft billing report. Requires explicit user approval before running.",
+              annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
+              inputSchema: {
+                type: "object",
+                properties: {
+                  draft_id: { type: "string", description: "Draft report ID." }
+                },
+                required: ["draft_id"],
+                additionalProperties: false
+              }
+            }
+          ]
+        }
       };
 
       function estimateTokens(str) {
@@ -987,6 +1060,12 @@
           }
         }
 
+        const NORMATIVE_CLAUSE_RE = /\b(?:must not|mustn't|do not|don't|never|only when|requires?\s+(?:explicit\s+(?:user\s+)?|user\s+)?(?:approval|confirm(?:ation)?|consent|auth(?:orization|entication)?)|rate[- ]limit(?:ed|ing|s)?|destructive|irreversible|read[- ]only|delete[sd]?|overwrite[sd]?|forbidden|prohibited)\b/gi;
+        let compressionFlaggedTools = 0;
+        let totalNormativeClauses = 0;
+        let buriedClauses = 0;
+        const buriedHits = [];
+
         const tokenSets = [];
         for (let i = 0; i < tools.length; i += 1) {
           const t = tools[i] || {};
@@ -1011,6 +1090,25 @@
             const trimSave = Math.round(dTok * Math.min(0.72, (desc.length - 140) / desc.length));
             toolSave += trimSave;
             totalDescSave += trimSave;
+          }
+
+          const normativeMatches = [...desc.matchAll(NORMATIVE_CLAUSE_RE)];
+          if (normativeMatches.length > 0) {
+            totalNormativeClauses += normativeMatches.length;
+            if (desc.length >= 320) {
+              const buryCutoff = Math.min(180, Math.max(160, Math.floor(desc.length * 0.4)));
+              const buried = normativeMatches.filter(function (m) { return (m.index ?? 0) >= buryCutoff; });
+              if (buried.length > 0) {
+                compressionFlaggedTools += 1;
+                buriedClauses += buried.length;
+                const firstBuriedIdx = buried[0].index ?? buryCutoff;
+                const firstBuriedPct = Math.round((firstBuriedIdx / desc.length) * 100);
+                const samples = [...new Set(buried.map(function (m) { return m[0].toLowerCase(); }))].slice(0, 4).join(", ");
+                buriedHits.push(
+                  name + ": " + desc.length + " chars, " + buried.length + " clause(s) (" + samples + ") past char " + buryCutoff + " (first at char " + firstBuriedIdx + ", " + firstBuriedPct + "%)"
+                );
+              }
+            }
           }
 
           const propInfo = { verboseProps: [], exampleProps: [], largeEnums: [], verboseSaveChars: 0 };
@@ -1186,6 +1284,19 @@
               ? "All schemas declare additionalProperties: false and list tools cap results."
               : boundHits.slice(0, 3).join("; "),
             fix: "Add additionalProperties: false and explicit limit/max_results parameters to prevent response-side bloat."
+          },
+          {
+            id: "T09 · BURIED_NORMATIVE_CONSTRAINT",
+            name: "Compression-Survival Constraint Lint",
+            severity: "medium",
+            penalty: buriedHits.length > 0 ? 10 : 0,
+            pass: buriedHits.length === 0,
+            finding: buriedHits.length === 0
+              ? (totalNormativeClauses > 0
+                ? "0 buried clauses across " + totalNormativeClauses + " normative/safety clause(s) (front-loaded <160 chars or desc <320 chars)."
+                : "No normative/safety clauses buried past char cutoff in >=320-char descriptions.")
+              : buriedHits.slice(0, 3).join("; ") + (buriedHits.length > 3 ? " (+" + (buriedHits.length - 3) + " more)" : ""),
+            fix: "Move normative/safety constraint into the first sentence (<160 chars) or enforce in server-side schema/policy."
           }
         ];
 
@@ -1227,6 +1338,11 @@
           estSavingsTokens: estSavingsTokens,
           estSavingsPct: estSavingsPct,
           savingsBreakdown: savingsBreakdown,
+          compressionRisk: {
+            flaggedTools: compressionFlaggedTools,
+            totalNormativeClauses: totalNormativeClauses,
+            buriedClauses: buriedClauses
+          },
           perTool: perTool,
           checks: checks
         };
@@ -1244,8 +1360,14 @@
         elScoreNum.textContent = "0";
         elVerdictBadge.className = "verdict-badge verdict-fail";
         elVerdictBadge.textContent = "FAIL";
-        elVerdictSummary.textContent = "Fix JSON syntax to run 8-check budget audit";
+        elVerdictSummary.textContent = "Fix JSON syntax to run 9-check budget audit";
         elScanStats.textContent = "Parse error";
+        elCompressionBar.className = "compression-bar";
+        elCrFlagged.textContent = "0";
+        elCrTotal.textContent = "0";
+        elCrBuried.textContent = "0";
+        elCrBadge.className = "check-badge badge-low";
+        elCrBadge.textContent = "WAIT";
         clearElement(elBarChart);
         clearElement(elTbody);
         clearElement(elSavingsList);
@@ -1265,8 +1387,22 @@
         elScoreNum.textContent = String(res.score);
         elVerdictBadge.className = "verdict-badge verdict-" + cls;
         elVerdictBadge.textContent = res.verdict;
-        elVerdictSummary.textContent = res.passed + "/8 budget checks passed";
+        elVerdictSummary.textContent = res.passed + "/9 budget checks passed";
         elScanStats.textContent = res.toolCount + " tool" + (res.toolCount === 1 ? "" : "s") + " · " + res.serverCount + " server" + (res.serverCount === 1 ? "" : "s") + " · " + contextWindow.toLocaleString() + " token window";
+
+        const cr = res.compressionRisk || { flaggedTools: 0, totalNormativeClauses: 0, buriedClauses: 0 };
+        elCrFlagged.textContent = String(cr.flaggedTools);
+        elCrTotal.textContent = String(cr.totalNormativeClauses);
+        elCrBuried.textContent = String(cr.buriedClauses);
+        if (cr.buriedClauses > 0) {
+          elCompressionBar.className = "compression-bar is-risk";
+          elCrBadge.className = "check-badge badge-medium";
+          elCrBadge.textContent = "MEDIUM RISK";
+        } else {
+          elCompressionBar.className = "compression-bar is-clean";
+          elCrBadge.className = "check-badge badge-pass";
+          elCrBadge.textContent = "PASS";
+        }
 
         const remain = Math.max(0, contextWindow - res.totalTokens);
         elGaugeLeft.textContent = "Schema overhead: " + res.totalTokens.toLocaleString() + " tokens (" + res.windowSharePct.toFixed(2) + "% of window)";
@@ -1343,7 +1479,7 @@
           elBarChart.appendChild(empty);
         }
 
-        // 8 Checks table
+        // 9 Checks table
         clearElement(elTbody);
         res.checks.forEach(function (c) {
           const tr = document.createElement("tr");
@@ -1433,7 +1569,8 @@
             after_tokens: Math.max(0, res.totalTokens - res.estSavingsTokens),
             actions: res.savingsBreakdown
           },
-          checks_8: res.checks.map(function (c) {
+          compressionRisk: res.compressionRisk,
+          checks_9: res.checks.map(function (c) {
             return {
               id: c.id,
               name: c.name,

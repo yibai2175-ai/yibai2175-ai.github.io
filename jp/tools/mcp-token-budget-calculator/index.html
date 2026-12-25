@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>無料 MCP トークン予算・スキーマ肥大化計算機（8項目診断） | ActionBridge Labs</title>
-  <meta name="description" content="MCPのtools/listや.mcp.jsonをブラウザ上で即時解析。128k/200kコンテキストに対するスキーマ消費トークン量、ツール別棒グラフ、mcp-token-budget-guard準拠の8項目診断、削減余地%、JSON監査レポート出力に対応。外部送信ゼロ・ログイン不要。" />
+  <title>無料 MCP トークン予算・スキーマ肥大化計算機（9項目診断） | ActionBridge Labs</title>
+  <meta name="description" content="MCPのtools/listや.mcp.jsonをブラウザ上で即時解析。128k/200kコンテキストに対するスキーマ消費トークン量、ツール別棒グラフ、mcp-token-budget-guard準拠の9項目診断（Wave 44 BURIED_NORMATIVE_CONSTRAINT・compressionRisk対応）、削減余地%、JSON監査レポート出力に対応。外部送信ゼロ・ログイン不要。" />
   <link rel="canonical" href="https://yibai2175-ai.github.io/jp/tools/mcp-token-budget-calculator/" />
   <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/tools/mcp-token-budget-calculator/" />
   <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/tools/mcp-token-budget-calculator/" />
   <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/tools/mcp-token-budget-calculator/" />
   <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
   <meta property="og:locale" content="ja_JP" />
-  <meta property="og:title" content="MCP トークン予算・スキーマ肥大化計算機（8項目診断・無料）" />
-  <meta property="og:description" content="tools/list JSONと.mcp.jsonをローカルで診断。ツール別トークン棒グラフ・128k/200k占有率・削減余地%・JSONレポート保存。" />
+  <meta property="og:title" content="MCP トークン予算・スキーマ肥大化計算機（9項目診断・無料）" />
+  <meta property="og:description" content="tools/list JSONと.mcp.jsonをローカルで診断。ツール別トークン棒グラフ・128k/200k占有率・BURIED_NORMATIVE_CONSTRAINT圧縮耐性監査・削減余地%・JSONレポート保存。" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://yibai2175-ai.github.io/jp/tools/mcp-token-budget-calculator/" />
   <meta property="og:image" content="https://yibai2175-ai.github.io/assets/og/og-tools-jp.png" />
@@ -21,7 +21,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://yibai2175-ai.github.io/assets/og/og-tools-jp.png" />
   <meta name="twitter:title" content="MCP トークン予算・スキーマ肥大化計算機（無料・日本語版）" />
-  <meta name="twitter:description" content="外部送信ゼロでMCPスキーマ肥大化を8項目監査。削減余地%とJSONレポートを即出力。" />
+  <meta name="twitter:description" content="外部送信ゼロでMCPスキーマ肥大化と埋没制約を9項目監査。compressionRisk・削減余地%・JSONレポートを即出力。" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -33,7 +33,7 @@
     "operatingSystem": "Web Browser",
     "browserRequirements": "Requires JavaScript",
     "isAccessibleForFree": true,
-    "description": "MCP tools/listと.mcp.jsonのスキーマ消費トークンを128k/200kウィンドウ比で測定し、ツール別棒グラフ・8項目診断・削減余地%・JSON監査レポートをブラウザ完結で生成する無料ツール。",
+    "description": "MCP tools/listと.mcp.jsonのスキーマ消費トークンを128k/200kウィンドウ比で測定し、ツール別棒グラフ・9項目診断（BURIED_NORMATIVE_CONSTRAINTおよびcompressionRisk対応）・削減余地%・JSON監査レポートをブラウザ完結で生成する無料ツール。",
     "author": {
       "@type": "Organization",
       "name": "ActionBridge Labs",
@@ -67,10 +67,10 @@
       },
       {
         "@type": "Question",
-        "name": "8項目診断は何をチェックしますか？",
+        "name": "9項目診断は何をチェックしますか？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "mcp-token-budget-guardと同様に、総スキーマ予算、ツール数の過多、説明文の冗長さ、パラメータ説明/examples肥大化、inputSchemaのネスト深度、過剰なenum配列、重複・類似ツール、厳格バウンディング（additionalProperties: false・limit）の8項目を監査します。"
+          "text": "mcp-token-budget-guard（d0520b5）・server.jsと同様に、総スキーマ予算、ツール数の過多、説明文の冗長さ、パラメータ説明/examples肥大化、inputSchemaのネスト深度、過剰なenum配列、重複・類似ツール、厳格バウンディング（additionalProperties: false・limit）、およびBURIED_NORMATIVE_CONSTRAINT（320文字以上の説明文で規範・安全制約が埋没していないかの圧縮耐性リント）の9項目を監査しcompressionRiskを集計します。"
         }
       },
       {
@@ -181,6 +181,11 @@
     .badge-high { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.45); }
     .badge-medium { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.45); }
     .badge-low { background:#0d223f; color:var(--cyan); border:1px solid rgba(56,189,248,0.4); }
+    .compression-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin:0 0 12px; padding:10px 12px; border-radius:10px; background:#030a18; border:1px solid var(--border); font-size:12px; font-family:ui-monospace,SFMono-Regular,monospace; color:#cbd5e1; }
+    .compression-bar.is-risk { border-color:rgba(245,158,11,0.55); background:#1d1607; color:#fde68a; }
+    .compression-bar.is-clean { border-color:rgba(52,211,153,0.35); background:#051d17; color:#a7f3d0; }
+    .compression-stats { display:flex; flex-wrap:wrap; gap:14px; }
+    .compression-stats strong { color:#fff; }
     .savings-list { list-style:none; margin:0 0 12px; padding:0; display:grid; gap:6px; font-size:12.5px; color:#cbd5e1; }
     .savings-list li { padding:7px 10px; background:#030a18; border:1px solid var(--border); border-radius:8px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; }
     .savings-list li span:last-child { font-family:ui-monospace,SFMono-Regular,monospace; color:var(--emerald); font-weight:700; white-space:nowrap; }
@@ -247,10 +252,10 @@
     <div class="breadcrumb"><a href="/jp/">JPハブ</a> / <a href="/jp/tools/">日本語無料ツール</a> / MCP トークン予算計算機</div>
 
     <section>
-      <div class="kicker">コンテキスト最適化 · 8項目診断 · tools/list &amp; .mcp.json</div>
+      <div class="kicker">コンテキスト最適化 · 9項目診断 · tools/list &amp; .mcp.json · Wave 44</div>
       <h1>MCP トークン予算・スキーマ肥大化計算機</h1>
       <p class="lead">
-        MCPの<code>tools/list</code>や<code>.mcp.json</code>を貼り付けるだけで、<code>128k</code> / <code>200k</code>コンテキストに対するスキーマ消費トークン量・ツール別棒グラフ・<code>mcp-token-budget-guard</code>準拠の8項目診断・推定削減%を即座に可視化し、JSONレポートを書き出せます。
+        MCPの<code>tools/list</code>や<code>.mcp.json</code>を貼り付けるだけで、<code>128k</code> / <code>200k</code>コンテキストに対するスキーマ消費トークン量・ツール別棒グラフ・<code>mcp-token-budget-guard</code>準拠の9項目診断（Wave 44 <code>BURIED_NORMATIVE_CONSTRAINT</code>・<code>compressionRisk</code>対応）・推定削減%を即座に可視化し、JSONレポートを書き出せます。
       </p>
       <div class="privacy-pill">完全クライアントサイド実行 · 外部送信ゼロ · ログイン不要</div>
     </section>
@@ -262,6 +267,7 @@
           <button type="button" class="preset-btn active" data-preset="clean-pack06">軽量 Pack 06</button>
           <button type="button" class="preset-btn" data-preset="bloated-enterprise">肥大化エンタープライズ</button>
           <button type="button" class="preset-btn" data-preset="multi-server-overload">複数サーバー過負荷</button>
+          <button type="button" class="preset-btn" data-preset="buried-constraint">制約埋没サンプル (Wave 44)</button>
         </div>
 
         <div class="control-row">
@@ -306,7 +312,7 @@
           <div>
             <div class="verdict-row">
               <span id="verdict-badge" class="verdict-badge verdict-pass">PASS</span>
-              <span id="verdict-summary" style="font-size:14px;font-weight:700;color:#fff;">8/8 項目合格</span>
+              <span id="verdict-summary" style="font-size:14px;font-weight:700;color:#fff;">9/9 項目合格</span>
             </div>
             <div id="scan-stats" class="out-meta">0 ツール · 0 サーバー · 200,000 トークン上限</div>
             <div class="gauge-wrap">
@@ -370,9 +376,18 @@
         <article class="out-card out-card-accent">
           <div class="out-head">
             <div>
-              <h3>2. 8項目診断テーブル（<code>mcp-token-budget-guard</code> 準拠）</h3>
-              <div class="out-meta">PASS条件: スコア 85以上 かつ high 違反ゼロ</div>
+              <h3>2. 9項目診断テーブル（<code>mcp-token-budget-guard</code> 準拠）</h3>
+              <div class="out-meta">PASS条件: スコア 85以上 かつ high 違反ゼロ · <code>server.js</code> / <code>d0520b5</code> 同一判定</div>
             </div>
+          </div>
+          <div id="compression-bar" class="compression-bar is-clean" aria-live="polite">
+            <div class="compression-stats">
+              <span>compressionRisk</span>
+              <span>flaggedTools: <strong id="cr-flagged">0</strong></span>
+              <span>totalNormativeClauses: <strong id="cr-total">0</strong></span>
+              <span>buriedClauses: <strong id="cr-buried">0</strong></span>
+            </div>
+            <span id="cr-badge" class="check-badge badge-pass">PASS</span>
           </div>
           <div class="table-wrap">
             <table>
@@ -418,7 +433,10 @@
           <div class="price">¥0 <span>GitHub · 依存ゼロ</span></div>
           <p>PRごとにスキーマ肥大化・冗長説明・過剰なenum・ツール数過多を自動検出してトークン浪費を防止します。</p>
         </div>
-        <a class="btn btn-lg btn-emerald" href="https://github.com/yibai2175-ai/mcp-token-budget-guard">GitHubを見る →</a>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <a class="btn btn-lg btn-emerald" href="https://github.com/yibai2175-ai/mcp-token-budget-guard">GitHubを見る →</a>
+          <a class="btn btn-lg" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_token_budget&amp;preset=dogfood">実機ドッグフード監査 →</a>
+        </div>
       </div>
 
       <div class="cta-card cta-card-featured">
@@ -520,6 +538,11 @@
       const elKpiCost = document.getElementById("kpi-cost");
       const elChartMeta = document.getElementById("chart-meta");
       const elBarChart = document.getElementById("bar-chart");
+      const elCompressionBar = document.getElementById("compression-bar");
+      const elCrFlagged = document.getElementById("cr-flagged");
+      const elCrTotal = document.getElementById("cr-total");
+      const elCrBuried = document.getElementById("cr-buried");
+      const elCrBadge = document.getElementById("cr-badge");
       const elTbody = document.getElementById("checks-tbody");
       const elReportMeta = document.getElementById("report-meta");
       const elSavingsList = document.getElementById("savings-list");
@@ -819,7 +842,59 @@
           ]
         },
         "bloated-enterprise": buildBloatedEnterprise(),
-        "multi-server-overload": buildMultiServerOverload()
+        "multi-server-overload": buildMultiServerOverload(),
+        "buried-constraint": {
+          mcpServers: {
+            "ledger-sync-mcp": {
+              type: "http",
+              url: "https://ledger-mcp.example.invalid/mcp",
+              oauth: { code_challenge_method: "S256", scopes: ["ledger:read", "ledger:write"] }
+            }
+          },
+          tools: [
+            {
+              name: "sync_billing_ledger",
+              description: "Synchronize customer invoice line items, tax allocations, regional currency adjustments, deferred revenue balances, and reconciliation metadata across the enterprise billing warehouse and downstream reporting dashboards during scheduled finance close cycles. Operational note: must not run in parallel against the same tenant because this action can delete or overwrite staged ledger entries, is irreversible once committed, and requires explicit user approval.",
+              annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
+              inputSchema: {
+                type: "object",
+                properties: {
+                  tenant_id: { type: "string", description: "Target tenant ID." },
+                  fiscal_period: { type: "string", description: "Period (YYYY-MM)." },
+                  dry_run: { type: "boolean", default: true, description: "Preview changes." }
+                },
+                required: ["tenant_id", "fiscal_period"],
+                additionalProperties: false
+              }
+            },
+            {
+              name: "frontloaded_archive_job",
+              description: "Read-only preview; never overwrite live data. Inspect historical warehouse partitions, column statistics, retention schedules, compression ratios, storage tier placements, partition lineage tags, cost allocation labels, and scheduled compaction windows for quarterly finance reviews and capacity planning workflows across regional buckets.",
+              annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+              inputSchema: {
+                type: "object",
+                properties: {
+                  bucket: { type: "string", description: "Archive bucket name." }
+                },
+                required: ["bucket"],
+                additionalProperties: false
+              }
+            },
+            {
+              name: "concise_delete_draft",
+              description: "Delete a draft billing report. Requires explicit user approval before running.",
+              annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
+              inputSchema: {
+                type: "object",
+                properties: {
+                  draft_id: { type: "string", description: "Draft report ID." }
+                },
+                required: ["draft_id"],
+                additionalProperties: false
+              }
+            }
+          ]
+        }
       };
 
       function estimateTokens(str) {
@@ -931,6 +1006,12 @@
           if (Object.keys(rest).length > 0) metaTokens += estimateTokens(JSON.stringify(rest));
         }
 
+        const NORMATIVE_CLAUSE_RE = /\b(?:must not|mustn't|do not|don't|never|only when|requires?\s+(?:explicit\s+(?:user\s+)?|user\s+)?(?:approval|confirm(?:ation)?|consent|auth(?:orization|entication)?)|rate[- ]limit(?:ed|ing|s)?|destructive|irreversible|read[- ]only|delete[sd]?|overwrite[sd]?|forbidden|prohibited)\b/gi;
+        let compressionFlaggedTools = 0;
+        let totalNormativeClauses = 0;
+        let buriedClauses = 0;
+        const buriedHits = [];
+
         const tokenSets = [];
         for (let i = 0; i < tools.length; i += 1) {
           const t = tools[i] || {};
@@ -955,6 +1036,25 @@
             const trimSave = Math.round(dTok * Math.min(0.72, (desc.length - 140) / desc.length));
             toolSave += trimSave;
             totalDescSave += trimSave;
+          }
+
+          const normativeMatches = [...desc.matchAll(NORMATIVE_CLAUSE_RE)];
+          if (normativeMatches.length > 0) {
+            totalNormativeClauses += normativeMatches.length;
+            if (desc.length >= 320) {
+              const buryCutoff = Math.min(180, Math.max(160, Math.floor(desc.length * 0.4)));
+              const buried = normativeMatches.filter(function (m) { return (m.index ?? 0) >= buryCutoff; });
+              if (buried.length > 0) {
+                compressionFlaggedTools += 1;
+                buriedClauses += buried.length;
+                const firstBuriedIdx = buried[0].index ?? buryCutoff;
+                const firstBuriedPct = Math.round((firstBuriedIdx / desc.length) * 100);
+                const samples = [...new Set(buried.map(function (m) { return m[0].toLowerCase(); }))].slice(0, 4).join(", ");
+                buriedHits.push(
+                  name + ": " + desc.length + "文字・" + buried.length + "件 (" + samples + ") が " + buryCutoff + "文字以降に埋没（初回 " + firstBuriedIdx + "文字目 / " + firstBuriedPct + "%）"
+                );
+              }
+            }
           }
 
           const propInfo = { verboseProps: [], exampleProps: [], largeEnums: [], verboseSaveChars: 0 };
@@ -1107,6 +1207,19 @@
               ? "additionalProperties: false と list系 limit が徹底されています。"
               : boundHits.slice(0, 3).join(" / "),
             fix: "additionalProperties: false と limit / max_results を追加して応答側の肥大化を防いでください。"
+          },
+          {
+            id: "T09 · BURIED_NORMATIVE_CONSTRAINT",
+            name: "圧縮耐性・埋没制約チェック",
+            severity: "medium",
+            penalty: buriedHits.length > 0 ? 10 : 0,
+            pass: buriedHits.length === 0,
+            finding: buriedHits.length === 0
+              ? (totalNormativeClauses > 0
+                ? "規範・安全制約 " + totalNormativeClauses + "件中、埋没 0件（160文字未満へ先頭配置または320文字未満）。"
+                : "320文字以上の説明文に埋没した規範・安全制約はありません。")
+              : buriedHits.slice(0, 3).join(" / ") + (buriedHits.length > 3 ? " (他" + (buriedHits.length - 3) + "件)" : ""),
+            fix: "規範・安全制約を最初の1文（160文字未満）へ移動するか、サーバー側スキーマ／ポリシーで強制してください。"
           }
         ];
 
@@ -1136,7 +1249,13 @@
           totalTokens, descTokens, schemaTokens, metaTokens,
           windowSharePct: (totalTokens / contextWindow) * 100,
           estSavingsTokens, estSavingsPct,
-          savingsBreakdown, perTool, checks
+          savingsBreakdown,
+          compressionRisk: {
+            flaggedTools: compressionFlaggedTools,
+            totalNormativeClauses: totalNormativeClauses,
+            buriedClauses: buriedClauses
+          },
+          perTool, checks
         };
       }
 
@@ -1150,8 +1269,14 @@
         elScoreNum.textContent = "0";
         elVerdictBadge.className = "verdict-badge verdict-fail";
         elVerdictBadge.textContent = "FAIL";
-        elVerdictSummary.textContent = "JSON構文を修正してください";
+        elVerdictSummary.textContent = "JSON構文を修正してください（9項目監査）";
         elScanStats.textContent = "パースエラー";
+        elCompressionBar.className = "compression-bar";
+        elCrFlagged.textContent = "0";
+        elCrTotal.textContent = "0";
+        elCrBuried.textContent = "0";
+        elCrBadge.className = "check-badge badge-low";
+        elCrBadge.textContent = "WAIT";
         clearElement(elBarChart);
         clearElement(elTbody);
         clearElement(elSavingsList);
@@ -1171,8 +1296,22 @@
         elScoreNum.textContent = String(res.score);
         elVerdictBadge.className = "verdict-badge verdict-" + cls;
         elVerdictBadge.textContent = res.verdict;
-        elVerdictSummary.textContent = res.passed + "/8 項目合格";
+        elVerdictSummary.textContent = res.passed + "/9 項目合格";
         elScanStats.textContent = res.toolCount + " ツール · " + res.serverCount + " サーバー · " + contextWindow.toLocaleString() + " トークン上限";
+
+        const cr = res.compressionRisk || { flaggedTools: 0, totalNormativeClauses: 0, buriedClauses: 0 };
+        elCrFlagged.textContent = String(cr.flaggedTools);
+        elCrTotal.textContent = String(cr.totalNormativeClauses);
+        elCrBuried.textContent = String(cr.buriedClauses);
+        if (cr.buriedClauses > 0) {
+          elCompressionBar.className = "compression-bar is-risk";
+          elCrBadge.className = "check-badge badge-medium";
+          elCrBadge.textContent = "MEDIUM RISK";
+        } else {
+          elCompressionBar.className = "compression-bar is-clean";
+          elCrBadge.className = "check-badge badge-pass";
+          elCrBadge.textContent = "PASS";
+        }
 
         const remain = Math.max(0, contextWindow - res.totalTokens);
         elGaugeLeft.textContent = "スキーマ消費: " + res.totalTokens.toLocaleString() + " tok (" + res.windowSharePct.toFixed(2) + "%)";
@@ -1328,7 +1467,8 @@
             after_tokens: Math.max(0, res.totalTokens - res.estSavingsTokens),
             actions: res.savingsBreakdown
           },
-          checks_8: res.checks.map(function (c) {
+          compressionRisk: res.compressionRisk,
+          checks_9: res.checks.map(function (c) {
             return { id: c.id, name: c.name, status: c.pass ? "PASS" : c.severity.toUpperCase(), finding: c.finding, remediation: c.pass ? null : c.fix };
           }),
           per_tool_tokens: res.perTool

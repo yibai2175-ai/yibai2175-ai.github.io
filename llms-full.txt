@@ -89,7 +89,7 @@ Plus `#linter` — Deterministic 9-check Physics LaTeX Auto-Fixer with 3-state v
 3. **`yibai2175-ai/mcp-client-config-doctor`** — https://github.com/yibai2175-ai/mcp-client-config-doctor
    Zero-dependency Node 22 ESM CLI, library, and composite GitHub Action diagnosing and auto-fixing (`--fix`) Claude Desktop, Claude Code, Cursor & Windsurf MCP configs across 9 checks plus non-scoring `SSRF_METADATA_TARGET` advisory parity scanning `mcpServers`+`servers`+`env` (commit `f9e3361`, `58/58` tests + `17/17` self-test, CI `51850751645`) (#13).
 4. **`yibai2175-ai/arxiv-latex-preflight`** — https://github.com/yibai2175-ai/arxiv-latex-preflight
-   Pure-Python stdlib CLI (`arxiv_preflight`) & composite GitHub Action checking arXiv LaTeX submission bundles across 10 deterministic checks (#14).
+   Pure-Python stdlib CLI (`arxiv_preflight`) & composite GitHub Action checking arXiv LaTeX submission bundles across 10 deterministic checks plus shell-escape (`\immediate\write18`, `\input{|...}`, unsafe `\openout`) and local-path/PII/SSRF URL leak checks (commit `70ae8d2`, CI `51855506614`, `51/51` tests PASS Py 3.11–3.13) (#14).
 5. **`yibai2175-ai/mcp-token-budget-guard`** — https://github.com/yibai2175-ai/mcp-token-budget-guard
    Zero-dependency Node 22 ESM CLI, library, and composite GitHub Action auditing MCP `tools/list` JSON and `.mcp.json` across 8 token-budget checks plus non-scoring `SSRF_METADATA_TARGET` advisory parity (commit `623d46b`, `46/46` tests + `5/5` self-test, CI `51841815033`) (#11).
 6. **`yibai2175-ai/stem-animation-qa-cli`** — https://github.com/yibai2175-ai/stem-animation-qa-cli
@@ -105,7 +105,7 @@ Plus `#linter` — Deterministic 9-check Physics LaTeX Auto-Fixer with 3-state v
 11. **`yibai2175-ai/mcp-oauth21-starter`** — https://github.com/yibai2175-ai/mcp-oauth21-starter
     Standalone MIT OAuth 2.1 + RFC 9728 starter template (Node 22 + Cloudflare Worker, commit `d3c4ea8`, `60/60` tests PASS, `validateOAuthConfigUrls` SSRF guard + `ALLOW_PRIVATE_OAUTH_URLS=1`) with public read-only Hacker News / Algolia JSON API MCP reader tools.
 12. **`yibai2175-ai/mcp-rfc9728-probe`** — https://github.com/yibai2175-ai/mcp-rfc9728-probe
-    Standalone zero-dependency Node 22 CLI and reusable composite GitHub Action probing any Streamable HTTP MCP endpoint across 10 RFC 9728 / OAuth 2.1 / CORS / tool-annotation compliance checks.
+    Standalone zero-dependency Node 22 CLI and reusable composite GitHub Action probing any Streamable HTTP MCP endpoint across 10 RFC 9728 / OAuth 2.1 / CORS / tool-annotation compliance checks plus 3 additive advisory checks (`HTTPS_DOWNGRADE_REDIRECT`, `BROWSER_ORIGIN_BLOCKED`, `SSRF_METADATA_TARGET`), pre-flight SSRF egress guard (`validateProbeTargetUrl`, `--allow-private`), and redirect/PRM zone-ID checks (commit `8a977c1`, CI `51855820595`, `42/42` tests PASS).
 13. **`yibai2175-ai/custom-gpt-to-skill-md`** — https://github.com/yibai2175-ai/custom-gpt-to-skill-md
     Standalone zero-dependency Node 22 CLI converting Custom GPT JSON exports, Markdown prompts, and Gemini Gem dumps into portable YAML-frontmatter `SKILL.md`, `CLAUDE.md`, Cursor `.mdc`, and `.mcp.json` (commit `8369604`, `33/33` tests + `5/5` self-test, `SSRF_METADATA_TARGET` advisory parity).
 14. **`yibai2175-ai/physics-latex-referee`** — https://github.com/yibai2175-ai/physics-latex-referee
@@ -158,7 +158,7 @@ Plus `#linter` — Deterministic 9-check Physics LaTeX Auto-Fixer with 3-state v
 17. https://yibai2175-ai.github.io/lorenz-and-double-slit-lab/ — Twin-RK4 3D Lorenz chaotic attractor & 2D double-slit wave interference guide.
 18. https://yibai2175-ai.github.io/custom-gpt-to-skill-md/ — Convert Custom GPTs & Gemini Gems into portable `SKILL.md` (`hreflang` paired with `/jp/custom-gpt-to-skill-md/`).
 19. https://yibai2175-ai.github.io/double-pendulum-and-fourier-lab/ — Double pendulum chaos & complex Fourier epicycles guide.
-20. https://yibai2175-ai.github.io/mcp-compliance-checklist/ — 2026 MCP Connector Compliance & Security Audit Checklist (`mcp-rfc9728-probe` commit `57e4675` — 10 core checks + 3 additive advisory checks: `HTTPS_DOWNGRADE_REDIRECT`, `BROWSER_ORIGIN_BLOCKED`, `SSRF_METADATA_TARGET`).
+20. https://yibai2175-ai.github.io/mcp-compliance-checklist/ — 2026 MCP Connector Compliance & Security Audit Checklist (`mcp-rfc9728-probe` commit `8a977c1`, CI `51855820595`, `42/42` tests PASS — 10 core checks + 3 additive advisory checks: `HTTPS_DOWNGRADE_REDIRECT`, `BROWSER_ORIGIN_BLOCKED`, `SSRF_METADATA_TARGET` + pre-flight SSRF egress guard `validateProbeTargetUrl` / `--allow-private`).
 21. https://yibai2175-ai.github.io/openapi-to-mcp-converter/ — OpenAPI 3.x to Streamable HTTP MCP converter & 9-check linter guide.
 22. https://yibai2175-ai.github.io/free-physics-simulation-lab/ — Directory of all 22 free 60fps browser simulations (`hreflang` paired with `/jp/free-physics-lab/`).
 23. https://yibai2175-ai.github.io/rfc-9728-oauth-mcp-guide/ — RFC 9728 Protected Resource Metadata, `401 WWW-Authenticate`, and PKCE `S256` guide.

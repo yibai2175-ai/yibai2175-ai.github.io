@@ -348,7 +348,7 @@
           <h2>Run <code>arxiv-latex-preflight</code> in CI</h2>
           <div class="price">Free <span>GitHub · Pure Python</span></div>
           <p>
-            Zero-dependency Python stdlib CLI and composite GitHub Action running these exact 10 checks on full multi-file submission directories, real <code>.bib</code>/<code>.bbl</code> files, and on-disk asset sizes.
+            Zero-dependency Python stdlib CLI and composite GitHub Action running these exact 10 checks on full multi-file submission directories, real <code>.bib</code>/<code>.bbl</code> files, and on-disk asset sizes. Commit <code>70ae8d2</code> (CI <code>51855506614</code>, <code>51/51</code> tests PASS across Python 3.11–3.13) adds shell-escape (<code>\immediate\write18</code>, <code>\input{|...}</code>, unsafe <code>\openout</code>) and local-path/PII/SSRF URL leak checks.
           </p>
         </div>
         <div class="cta-btns">

@@ -95,9 +95,9 @@ Plus `#linter` — Deterministic 9-check Physics LaTeX Auto-Fixer with 3-state v
 6. **`yibai2175-ai/stem-animation-qa-cli`** — https://github.com/yibai2175-ai/stem-animation-qa-cli
    Pure-Python QA CLI & composite GitHub Action validating STEM animation scripts & render manifests across 5 modules (#12).
 7. **`yibai2175-ai/mcp-security-audit`** — https://github.com/yibai2175-ai/mcp-security-audit
-   Zero-dependency Node 22 CLI, ESM library, and composite GitHub Action auditing `.mcp.json` configs and `tools/list` JSON payloads across 10 deterministic security checks (#9).
+   Zero-dependency Node 22 CLI, ESM library, and composite GitHub Action auditing `.mcp.json` configs and `tools/list` JSON payloads across 10 deterministic security checks plus non-scoring `SSRF_METADATA_TARGET` advisory parity (commit `4ee13fa`, `48/48` tests + `7/7` self-test, CI `51846907278`) (#9).
 8. **`yibai2175-ai/sympy-physics-verifier`** — https://github.com/yibai2175-ai/sympy-physics-verifier
-   Python 3.12 + SymPy CLI and composite GitHub Action providing deterministic symbolic verification modules (#10).
+   Python 3.11–3.13 + SymPy CLI and composite GitHub Action providing deterministic symbolic verification modules with a 3-state symbolic residual engine (`VERIFIED`/`REFUTED`/`UNDECIDED` + actionable hint + `--strict`; commit `c08d273`, `40/40` tests, CI `51846930339`) (#10).
 9. **`yibai2175-ai/actionbridge-mcp`** — https://github.com/yibai2175-ai/actionbridge-mcp
    Offline 9-check OpenAPI-to-MCP CLI linter, 9-file Node 22 + Cloudflare Worker bundle exporter, deterministic 9-check physics LaTeX linter, and live Cloud Run **22-tool** remote MCP server (`v2.2.0`, live serving `actionbridge-mcp-00077-zzk` at `ec59d9c`: `608/608` tests / `53` suites, `44` base + `11` live `ssrf_imds` presets, `io.github.yibai2175-ai/actionbridge-mcp`; GitHub `main` `624a175` CI `51841799372` green: `632/632` tests / `55` suites, `18/18` Domain 1 SSRF parity, `13` `ssrf_imds` presets staged in repo).
 10. **`yibai2175-ai/openapi-to-mcp-ts`** — https://github.com/yibai2175-ai/openapi-to-mcp-ts

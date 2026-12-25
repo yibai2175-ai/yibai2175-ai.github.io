@@ -270,13 +270,30 @@
       </div>
     </div>
 
-    <div class="code-box"># 1. Connect to ActionBridge Remote MCP v1.9.0 (8 live read-only tools)
+    <div class="code-box"># 1. Connect to ActionBridge Remote MCP v2.2.0 (22 live read-only tools, 44 presets, rev 00050-zn7)
 claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp
 
 # 2. Run the zero-dependency MIT CLI locally or in CI
 git clone https://github.com/yibai2175-ai/mcp-token-budget-guard.git
 node mcp-token-budget-guard/bin/mcp-token-budget-guard.mjs examples/bloated-enterprise-tools.json
 node mcp-token-budget-guard/bin/mcp-token-budget-guard.mjs --self-test</div>
+
+    <h2>Wave 42 Self-Dogfood Audit: <code>actionbridge-mcp v2.2.0</code> (<code>00050-zn7</code>)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Metric</th><th>Before</th><th>After (Live <code>00050-zn7</code>)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>audit_mcp_token_budget</code> total tokens</td><td><code>8,785</code></td><td><code>5,883</code> (<code>-33.0%</code>)</td></tr>
+          <tr><td>Audit score &amp; verdict</td><td><code>0/100 FAIL</code></td><td><code>95/100 PASS</code></td></tr>
+          <tr><td>High / Medium findings</td><td>Flagged</td><td><code>0</code> high · <code>0</code> medium</td></tr>
+          <tr><td>Verbose descriptions / Unbounded fields</td><td>Flagged</td><td><code>0</code> verbose descriptions · <code>0</code> unbounded fields</td></tr>
+          <tr><td><code>initialize.instructions</code> length</td><td><code>1,806</code> chars</td><td><code>975</code> chars</td></tr>
+          <tr><td>Live endpoints &amp; directory</td><td>—</td><td><code>22</code> read-only tools · <code>44</code> presets · <a href="https://glama.ai/mcp/connectors/io.github.yibai2175-ai/actionbridge-mcp">Glama MCP Connector</a> (TDQS <code>4.2/5.0</code>)</td></tr>
+        </tbody>
+      </table>
+    </div>
 
     <h2>Pair Token Efficiency with 10-Check Security &amp; Pack 06 v5.0</h2>
     <p>
@@ -314,7 +331,7 @@ node mcp-token-budget-guard/bin/mcp-token-budget-guard.mjs --self-test</div>
     </div>
     <div class="faq-item">
       <h3>Is <code>audit_mcp_token_budget</code> free to call on the public <code>/mcp</code> server?</h3>
-      <p>Yes. All 8 tools on <code>https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp</code> are read-only, deterministic, and require no API key.</p>
+      <p>Yes. All 22 tools on <code>https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp</code> (<code>v2.2.0</code>, <code>44</code> presets, Cloud Run <code>00050-zn7</code>) are read-only, deterministic, and require no API key.</p>
     </div>
 
     <h2>Related Guides &amp; Tools</h2>

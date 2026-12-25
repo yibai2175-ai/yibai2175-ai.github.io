@@ -193,13 +193,30 @@
     </div>
 
     <h2>CLI・ライブMCPでの実行例</h2>
-    <div class="code-box"># 1. 認証不要の公開Remote MCP v1.9.0（全8ツール稼働中）
+    <div class="code-box"># 1. 認証不要の公開Remote MCP v2.2.0（22ライブツール・44プリセット・Cloud Run 00050-zn7）
 claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp
 
 # 2. MIT公開CLIでローカル／GitHub Actions自動検査（終了コード 0/1/2）
 git clone https://github.com/yibai2175-ai/mcp-token-budget-guard.git
 node mcp-token-budget-guard/bin/mcp-token-budget-guard.mjs examples/bloated-enterprise-tools.json
 node mcp-token-budget-guard/bin/mcp-token-budget-guard.mjs --self-test</div>
+
+    <h2>Wave 42 自社ドッグフーディング監査：<code>actionbridge-mcp v2.2.0</code>（<code>00050-zn7</code>）</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>指標</th><th>改修前</th><th>改修後（稼働中 <code>00050-zn7</code>）</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>audit_mcp_token_budget</code> 合計トークン</td><td><code>8,785</code></td><td><code>5,883</code>（<code>-33.0%</code>）</td></tr>
+          <tr><td>監査スコア・判定</td><td><code>0/100 FAIL</code></td><td><code>95/100 PASS</code></td></tr>
+          <tr><td>High / Medium 指摘件数</td><td>検出あり</td><td>High <code>0</code> · Medium <code>0</code></td></tr>
+          <tr><td>冗長な説明文 / 無制限フィールド</td><td>検出あり</td><td>冗長説明 <code>0</code> · 無制限フィールド <code>0</code></td></tr>
+          <tr><td><code>initialize.instructions</code> 文字数</td><td><code>1,806</code> 文字</td><td><code>975</code> 文字</td></tr>
+          <tr><td>公開エンドポイント・一覧</td><td>—</td><td><code>22</code> 読取専用ツール · <code>44</code> プリセット · <a href="https://glama.ai/mcp/connectors/io.github.yibai2175-ai/actionbridge-mcp">Glama MCP コネクター</a>（TDQS <code>4.2/5.0</code>）</td></tr>
+        </tbody>
+      </table>
+    </div>
 
     <h2>軽量＆監査済みテンプレート・48h移行代行</h2>
     <div class="grid">

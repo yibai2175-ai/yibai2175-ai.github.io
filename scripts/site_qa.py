@@ -24,6 +24,14 @@ BASE_URL = "https://yibai2175-ai.github.io"
 ROOT = Path(__file__).resolve().parent.parent
 
 EXPECTED_HTML_COUNT = 133
+STANDALONE_DEMO_PREFIX = "demos/newyear-2027/"
+EXPECTED_DEMO_HTMLS = (
+    "demos/newyear-2027/index.html",
+    "demos/newyear-2027/standard.html",
+    "demos/newyear-2027/keepsake.html",
+    "demos/newyear-2027/cn-standard.html",
+    "demos/newyear-2027/cn-keepsake.html",
+)
 EXPECTED_OG_SIZE = (1200, 630)
 EXPECTED_SITEMAP_COUNT = 135
 EXPECTED_RECIPROCAL_HREFLANG = 60
@@ -181,9 +189,24 @@ def page_url_for_html(path: Path) -> str:
 def main() -> int:
     errors: list[str] = []
     files = iter_repo_files()
-    html_files = [p for p in files if p.suffix.lower() == ".html"]
+    all_html_files = [p for p in files if p.suffix.lower() == ".html"]
+    demo_html_files = [
+        p for p in all_html_files if p.relative_to(ROOT).as_posix().startswith(STANDALONE_DEMO_PREFIX)
+    ]
+    html_files = [
+        p for p in all_html_files if not p.relative_to(ROOT).as_posix().startswith(STANDALONE_DEMO_PREFIX)
+    ]
 
-    # 1. Exact HTML count & JSON-LD validity
+    demo_rels = tuple(sorted(p.relative_to(ROOT).as_posix() for p in demo_html_files))
+    if demo_rels != tuple(sorted(EXPECTED_DEMO_HTMLS)):
+        errors.append(f"DEMO_HTMLS={demo_rels} (expected {sorted(EXPECTED_DEMO_HTMLS)})")
+    demo_index = ROOT / "demos/newyear-2027/index.html"
+    if demo_index.is_file():
+        demo_idx_txt = demo_index.read_text(encoding="utf-8")
+        if not re.search(r'<meta[^>]+name=["\']robots["\'][^>]+content=["\'][^"\']*noindex[^"\']*nofollow', demo_idx_txt, re.I):
+            errors.append("DEMO_INDEX_MISSING_NOINDEX_NOFOLLOW")
+
+    # 1. Exact main-site HTML count & JSON-LD validity
     if len(html_files) != EXPECTED_HTML_COUNT:
         errors.append(f"HTML_COUNT={len(html_files)} (expected {EXPECTED_HTML_COUNT})")
 
@@ -290,7 +313,7 @@ def main() -> int:
         except UnicodeDecodeError:
             continue
 
-        if not rel.startswith("jp/"):
+        if not rel.startswith("jp/") and not rel.startswith(STANDALONE_DEMO_PREFIX):
             match = CJK_RE.search(txt)
             if match:
                 non_jp_cjk.append(f"{rel} (char U+{ord(match.group(0)):04X})")

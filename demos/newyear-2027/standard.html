@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight-gold">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>Happy New Year 2027</title>
+  <style>
+    :root,
+    [data-theme="midnight-gold"] {
+      --bg-top: #050814;
+      --bg-mid: #0c1428;
+      --bg-bottom: #1b1726;
+      --horizon-glow: rgba(245, 196, 81, 0.14);
+      --aurora-a: rgba(91, 192, 235, 0.12);
+      --aurora-b: rgba(245, 196, 81, 0.10);
+      --accent: #f5c451;
+      --accent-soft: #fff3c4;
+      --accent-secondary: #5bc0eb;
+      --text-primary: #faf6eb;
+      --text-secondary: rgba(250, 246, 235, 0.72);
+      --text-muted: rgba(250, 246, 235, 0.50);
+      --surface: rgba(16, 22, 40, 0.54);
+      --surface-strong: rgba(14, 19, 36, 0.76);
+      --border: rgba(245, 196, 81, 0.22);
+      --border-subtle: rgba(255, 255, 255, 0.11);
+      --shadow-glow: 0 18px 60px rgba(0, 0, 0, 0.52), 0 0 42px rgba(245, 196, 81, 0.08);
+      --btn-bg: linear-gradient(135deg, #f5c451 0%, #e6a930 100%);
+      --btn-text: #171207;
+      --year-gradient: linear-gradient(180deg, #fff9e3 0%, #f5c451 58%, #c98c2b 100%);
+    }
+
+    [data-theme="arctic-blue"] {
+      --bg-top: #040b16;
+      --bg-mid: #091b30;
+      --bg-bottom: #102a43;
+      --horizon-glow: rgba(123, 223, 242, 0.16);
+      --aurora-a: rgba(123, 223, 242, 0.15);
+      --aurora-b: rgba(167, 199, 231, 0.12);
+      --accent: #7bdff2;
+      --accent-soft: #eaf9fd;
+      --accent-secondary: #a7c7e7;
+      --text-primary: #f2f9fd;
+      --text-secondary: rgba(242, 249, 253, 0.74);
+      --text-muted: rgba(242, 249, 253, 0.50);
+      --surface: rgba(11, 29, 50, 0.56);
+      --surface-strong: rgba(9, 24, 42, 0.78);
+      --border: rgba(123, 223, 242, 0.24);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --shadow-glow: 0 18px 60px rgba(0, 0, 0, 0.52), 0 0 44px rgba(123, 223, 242, 0.10);
+      --btn-bg: linear-gradient(135deg, #8be4f5 0%, #58b8d6 100%);
+      --btn-text: #061826;
+      --year-gradient: linear-gradient(180deg, #f5fcff 0%, #9ee7f6 58%, #4da7c9 100%);
+    }
+
+    [data-theme="warm-crimson"] {
+      --bg-top: #10060a;
+      --bg-mid: #220c15;
+      --bg-bottom: #33131e;
+      --horizon-glow: rgba(224, 90, 109, 0.16);
+      --aurora-a: rgba(242, 184, 128, 0.13);
+      --aurora-b: rgba(224, 90, 109, 0.13);
+      --accent: #f2b880;
+      --accent-soft: #ffece0;
+      --accent-secondary: #e05a6d;
+      --text-primary: #fdf5f0;
+      --text-secondary: rgba(253, 245, 240, 0.74);
+      --text-muted: rgba(253, 245, 240, 0.52);
+      --surface: rgba(38, 15, 25, 0.56);
+      --surface-strong: rgba(31, 11, 19, 0.78);
+      --border: rgba(242, 184, 128, 0.24);
+      --border-subtle: rgba(255, 232, 220, 0.12);
+      --shadow-glow: 0 18px 60px rgba(0, 0, 0, 0.55), 0 0 44px rgba(224, 90, 109, 0.11);
+      --btn-bg: linear-gradient(135deg, #f5c391 0%, #dc7c6d 100%);
+      --btn-text: #220b12;
+      --year-gradient: linear-gradient(180deg, #fff4eb 0%, #f2b880 56%, #cf5c6e 100%);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-top);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      touch-action: manipulation;
+    }
+
+    body {
+      position: relative;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background:
+        radial-gradient(ellipse 85% 45% at 50% 100%, var(--horizon-glow) 0%, transparent 72%),
+        radial-gradient(ellipse 55% 40% at 18% 18%, var(--aurora-a) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 38% at 84% 26%, var(--aurora-b) 0%, transparent 72%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 56%, var(--bg-bottom) 100%);
+      overflow-x: hidden;
+    }
+
+    #fireworksCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+
+    .horizon-arc {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 220px;
+      background: radial-gradient(ellipse 68% 82% at 50% 100%, var(--horizon-glow) 0%, transparent 74%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding:
+        max(16px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(22px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+      pointer-events: none;
+    }
+
+    .interactive {
+      pointer-events: auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      flex-wrap: wrap;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent-soft);
+      opacity: 0.88;
+      padding: 6px 2px;
+      white-space: nowrap;
+    }
+
+    .brand-star {
+      color: var(--accent);
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.18s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--border);
+      background: var(--surface-strong);
+      transform: translateY(-1px);
+    }
+
+    .ctrl-btn:active {
+      transform: translateY(0) scale(0.97);
+    }
+
+    .ctrl-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .ctrl-btn.is-active {
+      border-color: var(--border);
+      color: var(--accent-soft);
+    }
+
+    .ctrl-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .ctrl-btn.is-active .ctrl-dot {
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 36px 0 28px;
+      gap: 20px;
+      width: 100%;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--accent-soft);
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      overflow-wrap: anywhere;
+    }
+
+    .eyebrow-sep {
+      color: var(--accent);
+      opacity: 0.85;
+    }
+
+    .hero-year {
+      font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+      font-size: clamp(4.2rem, 17vw, 8.8rem);
+      font-weight: 700;
+      line-height: 0.94;
+      letter-spacing: -0.02em;
+      background: var(--year-gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.42));
+      user-select: none;
+    }
+
+    .headline {
+      font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+      font-size: clamp(1.55rem, 4.8vw, 2.55rem);
+      font-weight: 600;
+      line-height: 1.22;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      max-width: 18ch;
+      overflow-wrap: break-word;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    .subheadline {
+      font-size: clamp(0.92rem, 2.5vw, 1.06rem);
+      line-height: 1.5;
+      color: var(--text-secondary);
+      max-width: 40ch;
+      overflow-wrap: break-word;
+    }
+
+    .countdown-panel {
+      width: 100%;
+      max-width: 580px;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .countdown-panel.is-hidden {
+      display: none;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(8px, 2.5vw, 16px);
+      width: 100%;
+    }
+
+    .time-tile {
+      position: relative;
+      padding: clamp(14px, 3vw, 22px) clamp(6px, 1.5vw, 12px);
+      border-radius: 18px;
+      border: 1px solid var(--border-subtle);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, var(--surface) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow-glow);
+      overflow: hidden;
+    }
+
+    .time-tile::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 16%;
+      right: 16%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0.65;
+    }
+
+    .time-value {
+      display: block;
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(1.75rem, 6.2vw, 3.05rem);
+      font-weight: 600;
+      line-height: 1.05;
+      color: var(--accent-soft);
+      letter-spacing: -0.02em;
+    }
+
+    .time-value.is-ticking {
+      animation: softPulse 0.32s ease;
+    }
+
+    @keyframes softPulse {
+      0% { transform: scale(1); opacity: 0.92; }
+      50% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .time-label {
+      display: block;
+      margin-top: 7px;
+      font-size: clamp(0.62rem, 1.8vw, 0.72rem);
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .tz-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .tz-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.85;
+    }
+
+    .finale-card {
+      width: 100%;
+      max-width: 560px;
+      margin-top: 6px;
+      padding: clamp(28px, 6vw, 44px) clamp(20px, 5vw, 38px);
+      border-radius: 26px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, var(--surface-strong) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: var(--shadow-glow);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      animation: finaleReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .finale-card.is-visible {
+      display: flex;
+    }
+
+    @keyframes finaleReveal {
+      from { opacity: 0; transform: translateY(18px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .finale-crest {
+      font-size: 0.74rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .finale-title {
+      font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+      font-size: clamp(1.45rem, 4.4vw, 2.15rem);
+      font-weight: 600;
+      line-height: 1.28;
+      color: var(--text-primary);
+      overflow-wrap: break-word;
+    }
+
+    .finale-message {
+      font-size: clamp(0.96rem, 2.5vw, 1.08rem);
+      line-height: 1.68;
+      color: var(--text-secondary);
+      max-width: 44ch;
+      overflow-wrap: break-word;
+    }
+
+    .finale-signature {
+      margin-top: 2px;
+      font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      font-style: italic;
+      font-size: 1.02rem;
+      color: var(--accent-soft);
+      opacity: 0.92;
+    }
+
+    .finale-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .primary-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 26px;
+      border-radius: 999px;
+      border: none;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    .primary-btn:active {
+      transform: translateY(0) scale(0.97);
+    }
+
+    .primary-btn:focus-visible {
+      outline: 2px solid var(--accent-soft);
+      outline-offset: 3px;
+    }
+
+    .ghost-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 20px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .ghost-btn:hover {
+      border-color: var(--border);
+      color: var(--text-primary);
+    }
+
+    .footer-hint {
+      text-align: center;
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding-top: 8px;
+      opacity: 0.85;
+    }
+
+    @media (max-width: 420px) {
+      .ctrl-btn {
+        padding: 7px 11px;
+        font-size: 0.72rem;
+      }
+      .time-tile {
+        border-radius: 14px;
+      }
+      .eyebrow {
+        font-size: 0.7rem;
+        padding: 6px 13px;
+        letter-spacing: 0.09em;
+      }
+      .stage {
+        padding: 24px 0 20px;
+        gap: 16px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .time-value.is-ticking,
+      .finale-card {
+        animation: none;
+      }
+      .ctrl-btn,
+      .primary-btn {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="horizon-arc" aria-hidden="true"></div>
+  <canvas id="fireworksCanvas" aria-label="Interactive fireworks night sky"></canvas>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-mark">
+        <span class="brand-star" aria-hidden="true">&#10022;</span>
+        <span id="brandYear">2027</span>
+      </div>
+      <div class="topbar-controls interactive">
+        <button type="button" class="ctrl-btn" id="previewFinaleBtn" aria-pressed="false">
+          Preview Finale
+        </button>
+        <button type="button" class="ctrl-btn" id="audioToggleBtn" aria-pressed="false">
+          <span class="ctrl-dot" aria-hidden="true"></span>
+          <span id="audioToggleLabel">Sound Off</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage" id="mainStage">
+      <div class="eyebrow" id="recipientBadge">
+        <span id="toLabel">To Alex</span>
+        <span class="eyebrow-sep" id="eyebrowSep" aria-hidden="true">&middot;</span>
+        <span id="fromLabel">From Sam</span>
+      </div>
+
+      <div class="hero-year" id="heroYear" aria-hidden="true">2027</div>
+      <h1 class="headline" id="headlineText">Welcome to 2027</h1>
+      <p class="subheadline" id="subheadlineText">Tap anywhere to launch fireworks</p>
+
+      <section class="countdown-panel interactive" id="countdownPanel" aria-label="New Year countdown">
+        <div class="countdown-grid">
+          <div class="time-tile">
+            <span class="time-value" id="cdDays">00</span>
+            <span class="time-label">Days</span>
+          </div>
+          <div class="time-tile">
+            <span class="time-value" id="cdHours">00</span>
+            <span class="time-label">Hours</span>
+          </div>
+          <div class="time-tile">
+            <span class="time-value" id="cdMinutes">00</span>
+            <span class="time-label">Min</span>
+          </div>
+          <div class="time-tile">
+            <span class="time-value" id="cdSeconds">00</span>
+            <span class="time-label">Sec</span>
+          </div>
+        </div>
+        <div class="tz-pill">
+          <span class="tz-dot" aria-hidden="true"></span>
+          <span id="tzLabel">Local Time</span>
+        </div>
+      </section>
+
+      <section class="finale-card interactive" id="finaleCard" aria-live="polite" aria-label="Celebration message">
+        <div class="finale-crest" aria-hidden="true">&#10022; 2027 &#10022;</div>
+        <h2 class="finale-title" id="finaleTitle">Here is to another bright year together.</h2>
+        <p class="finale-message" id="finaleMessage">Thank you for every small laugh, late-night talk, and quiet moment in 2026.</p>
+        <div class="finale-signature" id="finaleSignature">&mdash; Sam</div>
+        <div class="finale-actions">
+          <button type="button" class="primary-btn" id="replayBtn">Replay Fireworks</button>
+          <button type="button" class="ghost-btn" id="backToCountdownBtn" style="display: none;">Back to Countdown</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-hint">
+      Tap anywhere on the night sky to celebrate
+    </footer>
+  </div>
+
+  <script>
+// ===== EDIT ONLY THIS BLOCK (只需修改这一段) =====
+const CARD_CONFIG = {
+  theme: "midnight-gold", // Options: "midnight-gold" | "arctic-blue" | "warm-crimson"
+  meta: {
+    pageTitle: "Happy New Year 2027",
+    targetDatetimeISO: "2027-01-01T00:00:00",
+    timezoneLabel: "Local Time",
+    showCountdownAfterZero: false
+  },
+  recipient: {
+    toName: "Alex",
+    fromName: "Sam",
+    headline: "Welcome to 2027",
+    subheadline: "Tap anywhere to launch fireworks"
+  },
+  finale: {
+    title: "Here is to another bright year together.",
+    message: "Thank you for every small laugh, late-night talk, and quiet moment in 2026.",
+    buttonLabel: "Replay Fireworks"
+  },
+  fireworks: {
+    primaryColor: "#F5C451",
+    secondaryColor: "#FFF3C4",
+    accentColor: "#5BC0EB",
+    burstDensity: "medium",
+    autoLaunchIntervalMs: 2200
+  },
+  audio: {
+    enabled: true,
+    src: "",
+    startMuted: true,
+    labelOn: "Sound On",
+    labelOff: "Sound Off"
+  },
+  // Keepsake tier only (ignored in Standard)
+  memoryCards: [
+    {
+      date: "2026-03",
+      title: "First road trip",
+      caption: "Rain on the windshield, terrible coffee, best playlist.",
+      imageSrc: ""
+    },
+    {
+      date: "2026-08",
+      title: "Summer rooftop",
+      caption: "Watching the city lights turn on one by one.",
+      imageSrc: ""
+    },
+    {
+      date: "2026-12",
+      title: "Right now",
+      caption: "Ready for whatever 2027 brings next.",
+      imageSrc: ""
+    }
+  ]
+};
+// ===== END OF EDIT BLOCK =====
+
+(function () {
+  "use strict";
+
+  const THEME_PRESETS = {
+    "midnight-gold": ["#F5C451", "#FFF3C4", "#5BC0EB"],
+    "arctic-blue": ["#7BDFF2", "#EAF9FD", "#A7C7E7"],
+    "warm-crimson": ["#F2B880", "#FFECE0", "#E05A6D"]
+  };
+
+  const DENSITY_MAP = {
+    low: 38,
+    medium: 64,
+    high: 96
+  };
+
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const root = document.documentElement;
+  const configTheme = THEME_PRESETS[CARD_CONFIG.theme] ? CARD_CONFIG.theme : "midnight-gold";
+  root.setAttribute("data-theme", configTheme);
+
+  const meta = CARD_CONFIG.meta || {};
+  const recipient = CARD_CONFIG.recipient || {};
+  const finale = CARD_CONFIG.finale || {};
+  const fwCfg = CARD_CONFIG.fireworks || {};
+  const audioCfg = CARD_CONFIG.audio || {};
+
+  // Parse ISO-like datetime safely across Chromium, Firefox, and Safari/WebKit
+  function parseTargetDate(str) {
+    if (!str || typeof str !== "string") return NaN;
+    const trimmed = str.trim();
+    const direct = Date.parse(trimmed);
+    if (!Number.isNaN(direct)) return direct;
+    const normalized = trimmed.replace(" ", "T");
+    const m = normalized.match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+    if (m) {
+      return new Date(
+        Number(m[1]),
+        Number(m[2]) - 1,
+        Number(m[3]),
+        Number(m[4] || 0),
+        Number(m[5] || 0),
+        Number(m[6] || 0)
+      ).getTime();
+    }
+    return NaN;
+  }
+
+  function extractYear(str) {
+    const m = String(str || "").match(/\b(20\d{2})\b/);
+    return m ? m[1] : "2027";
+  }
+
+  // Apply text config safely using textContent
+  const displayYear = extractYear(meta.targetDatetimeISO);
+  document.title = meta.pageTitle || ("Happy New Year " + displayYear);
+  document.getElementById("brandYear").textContent = displayYear;
+  document.getElementById("heroYear").textContent = displayYear;
+  document.querySelector(".finale-crest").textContent = "\u2726 " + displayYear + " \u2726";
+
+  const toName = (recipient.toName || "").trim();
+  const fromName = (recipient.fromName || "").trim();
+  const toLabel = document.getElementById("toLabel");
+  const fromLabel = document.getElementById("fromLabel");
+  const eyebrowSep = document.getElementById("eyebrowSep");
+  const recipientBadge = document.getElementById("recipientBadge");
+
+  if (toName && fromName) {
+    toLabel.textContent = "To " + toName;
+    fromLabel.textContent = "From " + fromName;
+  } else if (toName) {
+    toLabel.textContent = "To " + toName;
+    fromLabel.style.display = "none";
+    eyebrowSep.style.display = "none";
+  } else if (fromName) {
+    toLabel.style.display = "none";
+    eyebrowSep.style.display = "none";
+    fromLabel.textContent = "From " + fromName;
+  } else {
+    recipientBadge.style.display = "none";
+  }
+
+  document.getElementById("headlineText").textContent = recipient.headline || ("Welcome to " + displayYear);
+  document.getElementById("subheadlineText").textContent = recipient.subheadline || "Tap anywhere to launch fireworks";
+  document.getElementById("tzLabel").textContent = meta.timezoneLabel || "Local Time";
+  document.getElementById("finaleTitle").textContent = finale.title || "";
+  document.getElementById("finaleMessage").textContent = finale.message || "";
+  document.getElementById("replayBtn").textContent = finale.buttonLabel || "Replay Fireworks";
+
+  const finaleSignature = document.getElementById("finaleSignature");
+  if (fromName) {
+    finaleSignature.textContent = "\u2014 " + fromName;
+  } else {
+    finaleSignature.style.display = "none";
+  }
+
+  // Audio Manager (graceful offline fallback + optional Web Audio chimes)
+  const audioToggleBtn = document.getElementById("audioToggleBtn");
+  const audioToggleLabel = document.getElementById("audioToggleLabel");
+  let soundEnabled = false;
+  let audioEl = null;
+  let audioCtx = null;
+
+  function updateAudioUI() {
+    audioToggleBtn.classList.toggle("is-active", soundEnabled);
+    audioToggleBtn.setAttribute("aria-pressed", String(soundEnabled));
+    audioToggleLabel.textContent = soundEnabled
+      ? (audioCfg.labelOn || "Sound On")
+      : (audioCfg.labelOff || "Sound Off");
+    root.setAttribute("data-sound-state", soundEnabled ? "on" : "off");
+  }
+
+  function ensureAudioContext() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") {
+        const res = audioCtx.resume();
+        if (res && typeof res.catch === "function") res.catch(function () {});
+      }
+      return audioCtx;
+    } catch (_err) {
+      return null;
+    }
+  }
+
+  function playChime(freq, duration, volume) {
+    if (!soundEnabled) return;
+    try {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.005, now + duration);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.04);
+    } catch (_err) {
+      // Silently degrade when Web Audio is unavailable
+    }
+  }
+
+  function playBurstSound() {
+    if (!soundEnabled || (audioCfg.src && audioCfg.src.trim() !== "")) return;
+    const pentatonic = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+    const base = pentatonic[Math.floor(Math.random() * pentatonic.length)];
+    playChime(base, 0.55, 0.032);
+  }
+
+  function playToggleChord() {
+    if (audioCfg.src && audioCfg.src.trim() !== "") return;
+    playChime(523.25, 0.7, 0.03);
+    setTimeout(function () { playChime(659.25, 0.8, 0.028); }, 90);
+    setTimeout(function () { playChime(783.99, 1.0, 0.025); }, 180);
+  }
+
+  if (audioCfg.enabled === false) {
+    audioToggleBtn.style.display = "none";
+  } else {
+    // Keep audio muted until user tap (required by browser autoplay policy)
+    soundEnabled = false;
+    updateAudioUI();
+    audioToggleBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      soundEnabled = !soundEnabled;
+      updateAudioUI();
+      if (soundEnabled) {
+        if (audioCfg.src && audioCfg.src.trim() !== "") {
+          try {
+            if (!audioEl) {
+              audioEl = document.createElement("audio");
+              audioEl.loop = true;
+              audioEl.preload = "none";
+              audioEl.setAttribute("playsinline", "");
+              audioEl.src = audioCfg.src.trim();
+              audioEl.addEventListener("error", function () {
+                // Keep UI responsive without throwing errors if offline or missing file
+              });
+            }
+            const p = audioEl.play();
+            if (p && typeof p.catch === "function") p.catch(function () {});
+          } catch (_err) {
+            // Silent graceful fallback
+          }
+        } else {
+          playToggleChord();
+        }
+      } else if (audioEl) {
+        try {
+          audioEl.pause();
+        } catch (_err) {}
+      }
+    });
+  }
+
+  // Countdown & Finale Controller
+  const targetMs = parseTargetDate(meta.targetDatetimeISO);
+  const cdDays = document.getElementById("cdDays");
+  const cdHours = document.getElementById("cdHours");
+  const cdMinutes = document.getElementById("cdMinutes");
+  const cdSeconds = document.getElementById("cdSeconds");
+  const countdownPanel = document.getElementById("countdownPanel");
+  const finaleCard = document.getElementById("finaleCard");
+  const previewFinaleBtn = document.getElementById("previewFinaleBtn");
+  const backToCountdownBtn = document.getElementById("backToCountdownBtn");
+  const replayBtn = document.getElementById("replayBtn");
+
+  let isReachedZero = false;
+  let isPreviewFinale = false;
+  let hasTriggeredZeroSalvo = false;
+  let lastSecText = "";
+
+  function pad2(n) {
+    return String(Math.max(0, Math.floor(n))).padStart(2, "0");
+  }
+
+  function syncViewState() {
+    const showFinale = isReachedZero || isPreviewFinale;
+    finaleCard.classList.toggle("is-visible", showFinale);
+    if (showFinale) {
+      const keepCountdown = isReachedZero && Boolean(meta.showCountdownAfterZero);
+      countdownPanel.classList.toggle("is-hidden", !keepCountdown);
+    } else {
+      countdownPanel.classList.remove("is-hidden");
+    }
+
+    previewFinaleBtn.style.display = isReachedZero ? "none" : "inline-flex";
+    previewFinaleBtn.classList.toggle("is-active", isPreviewFinale);
+    previewFinaleBtn.setAttribute("aria-pressed", String(isPreviewFinale));
+    previewFinaleBtn.textContent = isPreviewFinale ? "Back to Countdown" : "Preview Finale";
+    backToCountdownBtn.style.display = (!isReachedZero && isPreviewFinale) ? "inline-flex" : "none";
+    root.setAttribute("data-finale-open", String(showFinale));
+  }
+
+  function updateCountdown() {
+    if (Number.isNaN(targetMs)) {
+      cdDays.textContent = "00";
+      cdHours.textContent = "00";
+      cdMinutes.textContent = "00";
+      cdSeconds.textContent = "00";
+      return;
+    }
+
+    const diff = targetMs - Date.now();
+    if (diff <= 0) {
+      cdDays.textContent = "00";
+      cdHours.textContent = "00";
+      cdMinutes.textContent = "00";
+      cdSeconds.textContent = "00";
+      isReachedZero = true;
+      syncViewState();
+      if (!hasTriggeredZeroSalvo) {
+        hasTriggeredZeroSalvo = true;
+        launchSalvo(5);
+      }
+      return;
+    }
+
+    const totalSec = Math.floor(diff / 1000);
+    const days = Math.floor(totalSec / 86400);
+    const hours = Math.floor((totalSec % 86400) / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+
+    cdDays.textContent = days >= 100 ? String(days) : pad2(days);
+    cdHours.textContent = pad2(hours);
+    cdMinutes.textContent = pad2(mins);
+
+    const secStr = pad2(secs);
+    if (secStr !== lastSecText) {
+      lastSecText = secStr;
+      cdSeconds.textContent = secStr;
+      if (!reducedMotion) {
+        cdSeconds.classList.remove("is-ticking");
+        void cdSeconds.offsetWidth;
+        cdSeconds.classList.add("is-ticking");
+      }
+    }
+
+    root.setAttribute("data-countdown-sec", String(totalSec));
+  }
+
+  previewFinaleBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    isPreviewFinale = !isPreviewFinale;
+    syncViewState();
+    if (isPreviewFinale) launchSalvo(3);
+  });
+
+  backToCountdownBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    isPreviewFinale = false;
+    syncViewState();
+  });
+
+  replayBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    launchSalvo(5);
+  });
+
+  // Fireworks & Starfield Canvas Engine
+  const canvas = document.getElementById("fireworksCanvas");
+  const ctx = canvas.getContext("2d");
+  let viewW = window.innerWidth;
+  let viewH = window.innerHeight;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  let activePalette = [
+    fwCfg.primaryColor || THEME_PRESETS[configTheme][0],
+    fwCfg.secondaryColor || THEME_PRESETS[configTheme][1],
+    fwCfg.accentColor || THEME_PRESETS[configTheme][2]
+  ];
+
+  const densityKey = String(fwCfg.burstDensity || "medium").toLowerCase();
+  const baseParticles = reducedMotion
+    ? Math.max(20, Math.floor((DENSITY_MAP[densityKey] || 64) * 0.45))
+    : (DENSITY_MAP[densityKey] || 64);
+
+  const stars = [];
+  const rockets = [];
+  const particles = [];
+  const flashes = [];
+  let totalBursts = 0;
+
+  function initStars() {
+    stars.length = 0;
+    const count = Math.min(120, Math.max(55, Math.floor((viewW * viewH) / 11000)));
+    for (let i = 0; i < count; i++) {
+      stars.push({
+        x: Math.random() * viewW,
+        y: Math.random() * viewH * 0.88,
+        r: Math.random() * 1.45 + 0.35,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.018 + 0.006,
+        alpha: Math.random() * 0.55 + 0.25
+      });
+    }
+  }
+
+  function resizeCanvas() {
+    viewW = window.innerWidth;
+    viewH = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(viewW * dpr);
+    canvas.height = Math.floor(viewH * dpr);
+    canvas.style.width = viewW + "px";
+    canvas.style.height = viewH + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    initStars();
+  }
+
+  function pickColor() {
+    return activePalette[Math.floor(Math.random() * activePalette.length)];
+  }
+
+  function hexToRgba(hex, alpha) {
+    const clean = String(hex || "").replace("#", "");
+    if (clean.length === 3) {
+      const r = parseInt(clean[0] + clean[0], 16);
+      const g = parseInt(clean[1] + clean[1], 16);
+      const b = parseInt(clean[2] + clean[2], 16);
+      return "rgba(" + r + "," + g + "," + b + "," + alpha + ")";
+    }
+    if (clean.length === 6) {
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      return "rgba(" + r + "," + g + "," + b + "," + alpha + ")";
+    }
+    return "rgba(245,196,81," + alpha + ")";
+  }
+
+  function createBurst(x, y) {
+    const styleRoll = Math.random();
+    const primary = pickColor();
+    const secondary = activePalette[(activePalette.indexOf(primary) + 1) % activePalette.length];
+    const count = baseParticles + Math.floor(Math.random() * 14 - 7);
+
+    flashes.push({
+      x: x,
+      y: y,
+      r: 8,
+      maxR: 72 + Math.random() * 44,
+      color: primary,
+      alpha: 0.42
+    });
+
+    for (let i = 0; i < count; i++) {
+      let angle, speed, gravity, friction, decay, size;
+      let color = Math.random() < 0.72 ? primary : secondary;
+
+      if (styleRoll < 0.28) {
+        // Ring halo burst
+        angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.08;
+        speed = 2.6 + Math.random() * 1.1;
+        if (i % 4 === 0) {
+          speed *= 0.58;
+          color = secondary;
+        }
+        gravity = 0.032;
+        friction = 0.968;
+        decay = 0.012 + Math.random() * 0.008;
+        size = 1.9 + Math.random() * 1.2;
+      } else if (styleRoll < 0.56) {
+        // Graceful willow droop
+        angle = Math.random() * Math.PI * 2;
+        speed = Math.random() * 3.8 + 1.2;
+        gravity = 0.068;
+        friction = 0.958;
+        decay = 0.0085 + Math.random() * 0.006;
+        size = 1.6 + Math.random() * 1.1;
+      } else {
+        // Classic chrysanthemum burst
+        angle = Math.random() * Math.PI * 2;
+        speed = Math.pow(Math.random(), 0.55) * 4.8 + 0.8;
+        gravity = 0.045;
+        friction = 0.964;
+        decay = 0.011 + Math.random() * 0.009;
+        size = 1.7 + Math.random() * 1.6;
+      }
+
+      particles.push({
+        x: x,
+        y: y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        gravity: gravity,
+        friction: friction,
+        alpha: 1,
+        decay: decay,
+        size: size,
+        color: color,
+        sparkle: Math.random() < 0.26,
+        trail: [{ x: x, y: y }]
+      });
+    }
+
+    totalBursts += 1;
+    root.setAttribute("data-fireworks-bursts", String(totalBursts));
+    root.setAttribute("data-particles-active", String(particles.length));
+    playBurstSound();
+  }
+
+  function launchRocket(targetX, targetY) {
+    const startX = targetX !== undefined
+      ? Math.max(24, Math.min(viewW - 24, targetX + (Math.random() - 0.5) * 40))
+      : viewW * (0.14 + Math.random() * 0.72);
+    const destX = targetX !== undefined ? targetX : startX + (Math.random() - 0.5) * 60;
+    const destY = targetY !== undefined
+      ? Math.max(48, Math.min(viewH * 0.72, targetY))
+      : viewH * (0.14 + Math.random() * 0.34);
+
+    const startY = viewH + 10;
+    const steps = reducedMotion ? 16 : (26 + Math.floor(Math.random() * 10));
+    rockets.push({
+      x: startX,
+      y: startY,
+      vx: (destX - startX) / steps,
+      vy: (destY - startY) / steps,
+      targetY: destY,
+      color: pickColor(),
+      trail: []
+    });
+  }
+
+  function launchSalvo(count) {
+    for (let i = 0; i < count; i++) {
+      setTimeout(function () {
+        if (!document.hidden) launchRocket();
+      }, i * 240);
+    }
+  }
+
+  function handleUserTap(clientX, clientY) {
+    createBurst(clientX, clientY);
+    if (Math.random() < 0.55) {
+      launchRocket(
+        Math.max(36, Math.min(viewW - 36, clientX + (Math.random() - 0.5) * 140)),
+        Math.max(54, Math.min(viewH * 0.48, clientY - 60))
+      );
+    }
+  }
+
+  // Click anywhere outside interactive controls launches a celebratory burst
+  document.addEventListener("pointerdown", function (e) {
+    if (e.target && e.target.closest && e.target.closest("button, a, input, select, textarea, .interactive")) {
+      return;
+    }
+    handleUserTap(e.clientX, e.clientY);
+  });
+
+  // Expose lightweight read-only state hook for automated QA
+  window.__cardState = function () {
+    return {
+      theme: root.getAttribute("data-theme"),
+      bursts: totalBursts,
+      activeParticles: particles.length,
+      activeRockets: rockets.length,
+      finaleOpen: isReachedZero || isPreviewFinale,
+      soundEnabled: soundEnabled
+    };
+  };
+
+  let lastTime = 0;
+  function animate(now) {
+    const dt = lastTime ? Math.min(2, (now - lastTime) / 16.67) : 1;
+    lastTime = now;
+
+    ctx.clearRect(0, 0, viewW, viewH);
+
+    // Subtle twinkling stars
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
+      s.phase += s.speed * dt;
+      const a = s.alpha * (0.58 + 0.42 * Math.sin(s.phase));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 250, 238, " + a.toFixed(3) + ")";
+      ctx.fill();
+    }
+
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+
+    // Expanding soft burst glows
+    for (let i = flashes.length - 1; i >= 0; i--) {
+      const f = flashes[i];
+      f.r += (f.maxR - f.r) * 0.14 * dt;
+      f.alpha -= 0.022 * dt;
+      if (f.alpha <= 0.01) {
+        flashes.splice(i, 1);
+        continue;
+      }
+      const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+      g.addColorStop(0, hexToRgba(f.color, f.alpha));
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Rising rockets
+    for (let i = rockets.length - 1; i >= 0; i--) {
+      const r = rockets[i];
+      r.trail.push({ x: r.x, y: r.y });
+      if (r.trail.length > 10) r.trail.shift();
+
+      r.x += r.vx * dt;
+      r.y += r.vy * dt;
+
+      if (r.trail.length > 1) {
+        ctx.beginPath();
+        ctx.moveTo(r.trail[0].x, r.trail[0].y);
+        for (let t = 1; t < r.trail.length; t++) {
+          ctx.lineTo(r.trail[t].x, r.trail[t].y);
+        }
+        ctx.strokeStyle = hexToRgba(r.color, 0.55);
+        ctx.lineWidth = 2;
+        ctx.lineCap = "round";
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, 2.4, 0, Math.PI * 2);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fill();
+
+      if (r.y <= r.targetY) {
+        createBurst(r.x, r.y);
+        rockets.splice(i, 1);
+      }
+    }
+
+    // Firework particles with tapered luminous trails
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.trail.push({ x: p.x, y: p.y });
+      if (p.trail.length > 6) p.trail.shift();
+
+      p.vx *= Math.pow(p.friction, dt);
+      p.vy = p.vy * Math.pow(p.friction, dt) + p.gravity * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.alpha -= p.decay * dt;
+
+      if (p.alpha <= 0.015) {
+        particles.splice(i, 1);
+        continue;
+      }
+
+      const drawAlpha = p.sparkle && Math.random() < 0.35 ? p.alpha * 0.4 : p.alpha;
+      if (p.trail.length > 1) {
+        ctx.beginPath();
+        ctx.moveTo(p.trail[0].x, p.trail[0].y);
+        for (let t = 1; t < p.trail.length; t++) {
+          ctx.lineTo(p.trail[t].x, p.trail[t].y);
+        }
+        ctx.strokeStyle = hexToRgba(p.color, drawAlpha * 0.62);
+        ctx.lineWidth = p.size * 0.9;
+        ctx.lineCap = "round";
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = hexToRgba(p.color, drawAlpha);
+      ctx.fill();
+    }
+
+    ctx.restore();
+    root.setAttribute("data-particles-active", String(particles.length));
+
+    requestAnimationFrame(animate);
+  }
+
+  resizeCanvas();
+  window.addEventListener("resize", resizeCanvas);
+
+  syncViewState();
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
+  // Opening celebratory launch
+  root.setAttribute("data-fireworks-bursts", "0");
+  root.setAttribute("data-particles-active", "0");
+  setTimeout(function () {
+    if (!document.hidden) createBurst(viewW * 0.5, viewH * 0.28);
+  }, 260);
+  setTimeout(function () {
+    if (!document.hidden) launchRocket(viewW * 0.28, viewH * 0.24);
+  }, 680);
+
+  const intervalMs = Math.max(800, Number(fwCfg.autoLaunchIntervalMs) || 2200);
+  setInterval(function () {
+    if (!document.hidden) {
+      launchRocket();
+    }
+  }, intervalMs);
+
+  requestAnimationFrame(animate);
+})();
+  </script>
+</body>
+</html>

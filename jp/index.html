@@ -241,7 +241,8 @@
           <p>廃止対象となるCustom GPT ActionsやGemini Gemsを、スキーマ差分ガード・遅延計測・設定検証・トークン最適化＆10項目セキュリティ監査済みのOAuth 2.1 Remote MCPサーバーへ置き換えます。</p>
           <ul class="track-list">
             <li><a href="/jp/reports/mcp-2026-compliance-benchmark/"><strong>52社実測ベンチマーク（2026）：</strong> 228/379 PASS · 3/52 Full 7/7</a></li>
-            <li><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground">ライブ22ツール /playground（JSON-RPC実行）</a> · <a href="https://glama.ai/mcp/connectors/io.github.yibai2175-ai/actionbridge-mcp">Glama MCP コネクター</a></li>
+            <li><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground">ライブ22ツール /playground（44プリセット・JSON-RPC実行）</a> · <a href="https://glama.ai/mcp/connectors/io.github.yibai2175-ai/actionbridge-mcp">Glama MCP コネクター</a>（TDQS <code>4.2/5.0</code>）</li>
+            <li><strong>Wave 42 自社監査（<code>00050-zn7</code>）：</strong> <code>audit_mcp_token_budget</code> <code>8,785 &rarr; 5,883</code> トークン（<code>-33.0%</code>）、<code>0/100 FAIL &rarr; 95/100 PASS</code></li>
             <li><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=optimizer">Playground：トークン最適化</a> · <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=config">MCP設定ジェネレーター</a> · <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=headers">ヘッダー監査</a> · <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=sprint">スプリント診断</a></li>
             <li><a href="/jp/tools/">無料ブラウザツール全30種（完全日本語UI 30/30）</a></li>
             <li><a href="/jp/tools/mcp-compliance-readiness-scorecard/"><strong>新着ツール#30：</strong>MCP 本番レディネス・スコアカード（10項目セルフ監査）</a></li>
@@ -308,7 +309,7 @@
     </section>
 
     <section>
-      <div class="kicker">認証不要・読み取り専用の公開リモートMCPサーバー v2.2.0（22ツール稼働中 · 269/269テスト · Glama MCP コネクター）</div>
+      <div class="kicker">認証不要・読み取り専用の公開リモートMCPサーバー v2.2.0（22ツール・44プリセット · 5,883 tok / 95/100 PASS · Glama MCP コネクター）</div>
       <div class="code-box">claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp</div>
       <p style="color:var(--muted);font-size:14px;margin-top:-18px;">
         利用可能な22個の決定論的読み取り専用ツール：
@@ -334,7 +335,7 @@
         <code>design_mcp_oauth_scopes</code>（最小権限スコープ＆<code>403 insufficient_scope</code>設計）、
         <code>advise_mcp_client_registration</code>（DCR vs CIMD登録アドバイザー）、
         <code>score_mcp_readiness</code>（10項目本番レディネス・スコアカード／ツール#30同等）。
-        公式レジストリ識別子：<code>io.github.yibai2175-ai/actionbridge-mcp</code> · <a href="https://glama.ai/mcp/connectors/io.github.yibai2175-ai/actionbridge-mcp">Glama MCP コネクター</a>。
+        Cloud Run <code>00050-zn7</code> · 自社<code>audit_mcp_token_budget</code>監査：<code>8,785 &rarr; 5,883</code> トークン（<code>-33.0%</code>）、<code>0/100 FAIL &rarr; 95/100 PASS</code>（High <code>0</code>・Medium <code>0</code>・冗長説明 <code>0</code>・無制限フィールド <code>0</code>、<code>initialize.instructions</code> <code>1,806 &rarr; 975</code> 文字） · 公式レジストリ識別子：<code>io.github.yibai2175-ai/actionbridge-mcp</code> · <a href="https://glama.ai/mcp/connectors/io.github.yibai2175-ai/actionbridge-mcp">Glama MCP コネクター</a>（TDQS <code>4.2/5.0</code>）。
       </p>
     </section>
 
@@ -356,7 +357,7 @@
       <div class="card"><div><span class="tag tag-amber">JP · CONFIG DOCTOR</span><h3>MCP設定9項目診断＆自動修復</h3><p><code>mcp-client-config-doctor</code>・<code>diagnose_mcp_client_config</code>・無料修復ツール解説。</p></div><a href="/jp/mcp-config-doctor/">記事を読む →</a></div>
       <div class="card"><div><span class="tag tag-emerald">JP · ARXIV</span><h3>arXiv LaTeX投稿前10項目チェック</h3><p>第14 MITリポジトリ<code>arxiv-latex-preflight</code>・無料検査ツール・Pack 02 <code>v3.0</code>。</p></div><a href="/jp/arxiv-latex-preflight/">記事を読む →</a></div>
       <div class="card"><div><span class="tag tag-emerald">JP · LAB</span><h3>量子トンネル効果＆2D渦対合体</h3><p>モデル19・20とStarter <code>v4.0</code>（8シーンColab）解説。</p></div><a href="/jp/quantum-tunneling-lab/">記事を読む →</a></div>
-      <div class="card"><div><span class="tag tag-rose">JP · TOKEN BUDGET</span><h3>MCPトークン予算最適化8項目</h3><p><code>mcp-token-budget-guard</code>・無料計算機・<code>audit_mcp_token_budget</code>解説。</p></div><a href="/jp/mcp-token-budget/">記事を読む →</a></div>
+      <div class="card"><div><span class="tag tag-rose">JP · TOKEN BUDGET</span><h3>MCPトークン予算最適化8項目</h3><p><code>mcp-token-budget-guard</code>・<code>audit_mcp_token_budget</code>解説。<code>v2.2.0</code>（<code>00050-zn7</code>）実測：<code>8,785 &rarr; 5,883</code> tok（<code>-33.0%</code>）、<code>0/100 FAIL &rarr; 95/100 PASS</code>。</p></div><a href="/jp/mcp-token-budget/">記事を読む →</a></div>
       <div class="card"><div><span class="tag tag-amber">JP · PACK 06 v6.0</span><h3>Pack 06 カタログガイド</h3><p>22テンプレート / 66ツール（Schema Diff CI Guard・BibTeX監査MCP・AWS S3・BigQuery等）。</p></div><a href="/jp/pack06-20-mcp-templates/">詳細を見る →</a></div>
       <div class="card"><div><span class="tag tag-emerald">JP · LAB</span><h3>マクスウェルFDTD＆量子調和振動子</h3><p>モデル17・18解説、第12 MITリポジトリ<code>stem-animation-qa-cli</code>＆無料計算機。</p></div><a href="/jp/maxwell-quantum-lab/">記事を読む →</a></div>
       <div class="card"><div><span class="tag tag-rose">JP · SECURITY</span><h3>MCPセキュリティ監査10項目ガイド</h3><p><code>mcp-security-audit</code>・無料スキャナー・48h代行を解説。</p></div><a href="/jp/mcp-security-audit/">記事を読む →</a></div>
@@ -393,7 +394,7 @@
       <li><a href="https://github.com/yibai2175-ai/stem-animation-qa-cli">yibai2175-ai/stem-animation-qa-cli</a> — 純Python STEM動画QA CLI &amp; GitHub Action（5モジュール・MIT · #12）</li>
       <li><a href="https://github.com/yibai2175-ai/mcp-security-audit">yibai2175-ai/mcp-security-audit</a> — 10項目MCPセキュリティ監査CLI &amp; GitHub Action（MIT · #9）</li>
       <li><a href="https://github.com/yibai2175-ai/sympy-physics-verifier">yibai2175-ai/sympy-physics-verifier</a> — SymPy 4モジュール物理検証CLI &amp; GitHub Action（MIT · #10）</li>
-      <li><a href="https://github.com/yibai2175-ai/actionbridge-mcp">yibai2175-ai/actionbridge-mcp</a> — オフライン9チェックOpenAPI→MCP CLI &amp; ライブ22ツールRemote MCP <code>v2.2.0</code>（<code>269/269</code>テスト・MIT）· <a href="https://glama.ai/mcp/connectors/io.github.yibai2175-ai/actionbridge-mcp">Glama MCP コネクター</a></li>
+      <li><a href="https://github.com/yibai2175-ai/actionbridge-mcp">yibai2175-ai/actionbridge-mcp</a> — オフライン9チェックOpenAPI→MCP CLI &amp; ライブ22ツールRemote MCP <code>v2.2.0</code>（<code>44</code>プリセット・<code>00050-zn7</code>・<code>5,883</code> tok / <code>95/100 PASS</code>・<code>269/269</code>テスト・MIT）· <a href="https://glama.ai/mcp/connectors/io.github.yibai2175-ai/actionbridge-mcp">Glama MCP コネクター</a>（TDQS <code>4.2/5.0</code>）</li>
       <li><a href="https://github.com/yibai2175-ai/openapi-to-mcp-ts">yibai2175-ai/openapi-to-mcp-ts</a> — OpenAPI 3.0/3.1 → Zod/TypeScript MCP生成CLI（MIT）</li>
       <li><a href="https://github.com/yibai2175-ai/mcp-oauth21-starter">yibai2175-ai/mcp-oauth21-starter</a> — 単体OAuth 2.1 + RFC 9728スターター（MIT）</li>
       <li><a href="https://github.com/yibai2175-ai/mcp-rfc9728-probe">yibai2175-ai/mcp-rfc9728-probe</a> — RFC 9728 / OAuth 2.1 / CORS 10項目検査CLI（MIT）</li>

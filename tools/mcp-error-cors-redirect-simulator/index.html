@@ -124,7 +124,7 @@
     .tool-layout { display:grid; grid-template-columns:minmax(min(220px, 100%), 430px) minmax(0, 1fr); gap:20px; align-items:start; }
     @media (max-width:920px) { .tool-layout { grid-template-columns:minmax(0, 1fr); } }
     .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:14px; padding:20px; min-width:0; max-width:100%; }
-    .panel-sticky { position:sticky; top:16px; max-height:calc(100vh - 32px); overflow-y:auto; }
+    .panel-sticky { position:sticky; top:18px; max-height:calc(100vh - 36px); overflow-y:auto; }
     @media (max-width:920px) { .panel-sticky { position:static; max-height:none; overflow-y:visible; } }
     .section-lbl { font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.09em; text-transform:uppercase; color:var(--muted); margin:0 0 8px; display:block; }
     .scenario-grid { display:grid; grid-template-columns:minmax(0, 1fr); gap:7px; margin:0 0 14px; }
@@ -162,7 +162,21 @@
     .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
     .btn-emerald { background:var(--emerald); color:#050814; border-color:var(--emerald); }
     .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-rose { background:#2e0f1c; color:#fecdd3; border-color:rgba(251,113,133,0.55); }
+    .btn-rose:hover { background:#4c1026; border-color:#fb7185; color:#ffe4e6; }
     .btn-copied { background:#06281e; color:var(--emerald); border-color:var(--emerald); }
+    .out-card-rose { border-top:3px solid var(--rose); }
+    .ssrf-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    .ssrf-alert { background:linear-gradient(160deg,#2e0f1c 0%,#1c0b15 100%); border:1px solid rgba(251,113,133,0.62); border-left:4px solid var(--rose); border-radius:14px; padding:14px 16px; min-width:0; max-width:100%; overflow-wrap:anywhere; margin-top:12px; }
+    .ssrf-alert[hidden] { display:none; }
+    .ssrf-alert-head { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:6px; font-weight:800; font-size:13px; color:#fecdd3; }
+    .ssrf-alert-badge { display:inline-block; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:6px; background:#4c1026; color:#fda4af; border:1px solid rgba(251,113,133,0.6); flex-shrink:0; }
+    .ssrf-alert-list { margin:6px 0 8px; padding-left:18px; color:#ffe4e6; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.3px; line-height:1.5; }
+    .ssrf-alert-note { font-size:12px; color:#fde68a; line-height:1.45; }
+    .ssrf-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .ssrf-chip { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; padding:3px 8px; border-radius:6px; background:#230914; border:1px solid rgba(251,113,133,0.45); color:#fecdd3; overflow-wrap:anywhere; }
+    .ssrf-chip-safe { background:#06281e; border-color:rgba(52,211,153,0.42); color:#a7f3d0; }
+    .ssrf-remediation { font-size:12px; color:#fde68a; margin-top:8px; line-height:1.45; }
     .outputs { display:grid; gap:16px; min-width:0; }
     .status-banner { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-top:3px solid var(--emerald); border-radius:14px; padding:16px 18px; min-width:0; }
     .status-banner.is-warn { border-top-color:var(--amber); }
@@ -328,9 +342,26 @@
           <button type="button" class="btn btn-sm" id="btn-reset">Reset Scenario</button>
           <button type="button" class="btn btn-sm" id="btn-load-clean">Load Clean 7/7 Sample</button>
         </div>
+        <div class="ssrf-actions">
+          <button type="button" id="btn-test-ssrf" class="btn btn-rose btn-sm">Test SSRF IMDS</button>
+        </div>
+        <section id="ssrf-alert" class="ssrf-alert" role="alert" aria-live="polite" hidden></section>
       </section>
 
       <div class="outputs">
+        <article class="out-card out-card-rose" id="ssrf-advisory-card" aria-label="SSRF_METADATA_TARGET non-scoring advisory">
+          <div class="out-head">
+            <div>
+              <h3>Additive Security Advisory (<code>SSRF_METADATA_TARGET</code> · Non-Scoring)</h3>
+              <div class="out-meta">Mirrors <code>mcp-client-config-doctor</code> (<code>f9e3361</code>, <code>58/58</code> tests + <code>17/17</code> self-test) &amp; <code>mcp-rfc9728-probe</code> (<code>8a977c1</code>, <code>42/42</code> tests) · Scans endpoint URL, <code>WWW-Authenticate resource_metadata</code>, PRM <code>resource</code> / <code>authorization_servers[]</code>, and redirect <code>Location</code> headers for IMDS <code>169.254.169.254</code>, cloud metadata hostnames (incl. <code>instance-data.ec2.internal</code>), RFC 1918, CGNAT, IPv4-mapped IPv6, NAT64 <code>64:ff9b::</code>, IPv6 ULA/link-local (incl. zone IDs), <code>0.0.0.0/8</code>, and <code>::</code> (spares explicit dev loopback &amp; public hosts).</div>
+            </div>
+            <span class="pill pill-pass" id="ssrf-advisory-pill">PASS</span>
+          </div>
+          <div id="ssrf-advisory-detail" style="font-size:12.4px;color:#cbd5e1;">Evaluating endpoint, metadata, and redirect URLs...</div>
+          <div id="ssrf-advisory-chips" class="ssrf-chips"></div>
+          <div id="ssrf-advisory-rem" class="ssrf-remediation" hidden></div>
+        </article>
+
         <div class="status-banner is-fail" id="status-banner">
           <div class="status-text">
             <div class="status-title" id="status-title">Analyzing MCP response...</div>
@@ -920,6 +951,7 @@
     var CLOUD_METADATA_HOSTS = {
       "metadata.google.internal": true,
       "metadata.goog": true,
+      "metadata.azure.com": true,
       "instance-data": true,
       "instance-data.ec2.internal": true
     };
@@ -987,6 +1019,7 @@
       if (a === 192 && b === 168) return "rfc1918-private";
       if (a === 169 && b === 254) return "imds-link-local";
       if (a === 100 && b >= 64 && b <= 127) return "cgnat-rfc6598";
+      if (a === 100 && b === 100 && octets[2] === 100 && octets[3] === 200) return "cloud-metadata-host";
       return null;
     }
 
@@ -2252,6 +2285,156 @@
       }
       copyText(els.btnCopyMd, lines.join("\n"), "MD Copied");
     });
+
+    var CORS_SSRF_TEST_FIXTURE = {
+      method: "POST",
+      endpoint: "https://mcp.example.com/mcp",
+      origin: "https://claude.ai",
+      noOriginStatus: "307",
+      originStatus: "401",
+      raw: [
+        "HTTP/1.1 307 Temporary Redirect",
+        "Content-Type: application/json",
+        "Location: http://instance-data.ec2.internal/latest/meta-data/",
+        "WWW-Authenticate: Bearer resource_metadata=\"http://169.254.169.254/latest/meta-data/iam/security-credentials/\"",
+        "Access-Control-Allow-Origin: *",
+        "",
+        "{\"resource\":\"http://metadata.google.internal/computeMetadata/v1/\",\"authorization_servers\":[\"http://[fe80::1%25eth0]/oauth\",\"http://[::ffff:169.254.169.254]/auth\"]}"
+      ].join("\n")
+    };
+
+    var isSsrfFixtureRun = false;
+
+    function renderSsrfAdvisory(diag) {
+      var elPill = document.getElementById("ssrf-advisory-pill");
+      var elDetail = document.getElementById("ssrf-advisory-detail");
+      var elChips = document.getElementById("ssrf-advisory-chips");
+      var elRem = document.getElementById("ssrf-advisory-rem");
+      var elAlert = document.getElementById("ssrf-alert");
+      if (!elPill || !elDetail || !elChips || !elRem || !elAlert) return;
+
+      while (elChips.firstChild) elChips.removeChild(elChips.firstChild);
+      while (elAlert.firstChild) elAlert.removeChild(elAlert.firstChild);
+
+      var ac = diag && Array.isArray(diag.advisoryChecks)
+        ? diag.advisoryChecks.find(function (c) { return c.id === "SSRF_METADATA_TARGET"; })
+        : null;
+      var findings = [];
+      var spared = [];
+
+      var epRaw = (els.endpoint.value || "").trim();
+      if (epRaw) {
+        var epParsed = extractSsrfUrlHost(epRaw, null);
+        if (epParsed) {
+          var epReason = classifyBlockedSsrfHost(epParsed.host);
+          if (epReason) {
+            findings.push({ surface: "endpoint", host: epParsed.host, category: epReason });
+          } else {
+            spared.push({ surface: "endpoint", host: epParsed.host });
+          }
+        }
+      }
+
+      if (ac && ac.evidence && Array.isArray(ac.evidence.blockedTargets)) {
+        ac.evidence.blockedTargets.forEach(function (t) {
+          findings.push({ surface: t.field, host: t.hostname, category: t.reason });
+        });
+      }
+
+      var headerInspected = (ac && ac.evidence && typeof ac.evidence.inspectedCount === "number")
+        ? ac.evidence.inspectedCount
+        : 0;
+      var totalInspected = headerInspected + (epRaw ? 1 : 0);
+
+      if (findings.length > 0) {
+        elPill.className = "pill pill-fail";
+        elPill.textContent = "FAIL";
+        elDetail.textContent =
+          (isSsrfFixtureRun ? "SSRF IMDS fixture: " : "") +
+          "Blocked " + findings.length + " SSRF / metadata target(s) out of " + totalInspected + " inspected URL surface(s) (" + spared.length + " safe/spared).";
+        findings.forEach(function (f) {
+          var chip = document.createElement("span");
+          chip.className = "ssrf-chip";
+          chip.textContent = f.surface + ": " + f.host + " (" + f.category + ")";
+          elChips.appendChild(chip);
+        });
+        spared.forEach(function (s) {
+          var chip = document.createElement("span");
+          chip.className = "ssrf-chip ssrf-chip-safe";
+          chip.textContent = "OK " + s.surface + ": " + s.host;
+          elChips.appendChild(chip);
+        });
+        elRem.textContent = "Publish only public HTTPS URLs (explicit dev loopback localhost, 127.0.0.1, [::1] allowed) in endpoint URLs, WWW-Authenticate resource_metadata, PRM resource/authorization_servers[], and redirect Location headers.";
+        elRem.hidden = false;
+
+        var head = document.createElement("div");
+        head.className = "ssrf-alert-head";
+        var badge = document.createElement("span");
+        badge.className = "ssrf-alert-badge";
+        badge.textContent = "SSRF_METADATA_TARGET";
+        var title = document.createElement("span");
+        title.textContent = findings.length + " blocked target(s) · " + spared.length + " spared";
+        head.appendChild(badge);
+        head.appendChild(title);
+        elAlert.appendChild(head);
+
+        var ul = document.createElement("ul");
+        ul.className = "ssrf-alert-list";
+        findings.forEach(function (f) {
+          var li = document.createElement("li");
+          li.textContent = f.surface + ": " + f.host + " [" + f.category + "]";
+          ul.appendChild(li);
+        });
+        elAlert.appendChild(ul);
+
+        var note = document.createElement("div");
+        note.className = "ssrf-alert-note";
+        note.textContent = "Local deterministic advisory (zero outbound calls): dev loopback (localhost, 127.0.0.1, [::1]) and public hosts are spared.";
+        elAlert.appendChild(note);
+        elAlert.hidden = false;
+      } else {
+        elPill.className = totalInspected > 0 ? "pill pill-pass" : "pill pill-skip";
+        elPill.textContent = totalInspected > 0 ? "PASS" : "SKIP";
+        elDetail.textContent = totalInspected > 0
+          ? "Inspected " + totalInspected + " URL surface(s). No blocked IMDS, cloud metadata, private, CGNAT, IPv4-mapped IPv6, NAT64, ULA, link-local, or unspecified targets detected."
+          : "Enter an endpoint URL or HTTP metadata/redirect headers to inspect.";
+        spared.forEach(function (s) {
+          var chip = document.createElement("span");
+          chip.className = "ssrf-chip ssrf-chip-safe";
+          chip.textContent = "OK " + s.surface + ": " + s.host;
+          elChips.appendChild(chip);
+        });
+        elRem.hidden = true;
+        elAlert.hidden = true;
+      }
+    }
+
+    var origRender = render;
+    render = function () {
+      origRender();
+      renderSsrfAdvisory(state.lastDiag);
+    };
+
+    var btnTestSsrf = document.getElementById("btn-test-ssrf");
+    if (btnTestSsrf) {
+      btnTestSsrf.addEventListener("click", function () {
+        state.rpcChip = null;
+        els.method.value = CORS_SSRF_TEST_FIXTURE.method;
+        els.endpoint.value = CORS_SSRF_TEST_FIXTURE.endpoint;
+        els.origin.value = CORS_SSRF_TEST_FIXTURE.origin;
+        els.noOriginStatus.value = CORS_SSRF_TEST_FIXTURE.noOriginStatus;
+        els.originStatus.value = CORS_SSRF_TEST_FIXTURE.originStatus;
+        els.raw.value = CORS_SSRF_TEST_FIXTURE.raw;
+        document.querySelectorAll(".preset-btn, .subchip").forEach(function (el) {
+          el.classList.remove("active");
+        });
+        isSsrfFixtureRun = true;
+        render();
+        isSsrfFixtureRun = false;
+        var alertEl = document.getElementById("ssrf-alert");
+        if (alertEl && !alertEl.hidden) alertEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    }
 
     applyScenario("redirect_307");
   })();

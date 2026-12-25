@@ -80,7 +80,7 @@ Plus `#linter` — Deterministic 9-check Physics LaTeX Auto-Fixer with 3-state v
 
 ---
 
-## 3. Open-Source GitHub Repositories (16 MIT Repos)
+## 3. Open-Source GitHub Repositories (18 MIT Repos — 17 detailed below)
 
 1. **`yibai2175-ai/mcp-server-benchmark`** — https://github.com/yibai2175-ai/mcp-server-benchmark
    Zero-dependency Node 22 CLI (`bin/mcp-server-benchmark.mjs`), ESM library (`src/index.mjs`), and composite GitHub Action (`action.yml`) benchmarking Streamable HTTP MCP server latency (`p50/p95/p99`), schema token payload, throughput, RFC 9728 overhead, CORS & SLA score (commit `2963437`, `49/49` tests PASS, `14/14` self-test, outbound SSRF egress guard `fetchCount === 0` + `--allow-private`) (#15).
@@ -111,9 +111,13 @@ Plus `#linter` — Deterministic 9-check Physics LaTeX Auto-Fixer with 3-state v
 14. **`yibai2175-ai/physics-latex-referee`** — https://github.com/yibai2175-ai/physics-latex-referee
     Standalone deterministic 9-check physics LaTeX linter & auto-fixer CLI (`--fix`, `--json`, `--markdown`, `--strict`) plus reusable composite GitHub Action with Check #9 `NUMERIC_IDENTITY_SANITY` exact BigInt rational bounds for quantum trace/purity, Lorentz factor/`v/c`, and negative variance/uncertainty (never auto-fixed; commit `2c7a730`, `+36` new cases / `85` static asserts / `124` runtime asserts, Node 20 & 22 CI `51850393625`).
 15. **`yibai2175-ai/python-stem-physics-animations`** — https://github.com/yibai2175-ai/python-stem-physics-animations
-    Pure-Python zero-TeXLive physics & math animation teasers incl. double pendulum chaos & Lorenz strange attractor (`v1.3.0`).
+    Pure-Python zero-TeXLive physics & math animation teasers incl. double pendulum chaos & Lorenz strange attractor (`v1.3.0`; commit `1288b2e`, CI `51862462963` `success`, `25/25` tests PASS, `+11`).
 16. **`yibai2175-ai/visual-algorithms-python`** — https://github.com/yibai2175-ai/visual-algorithms-python
-    8×8 2D DCT wave synthesis, Fourier epicycles DFT, double-slit wave interference, PRNG spectral artifacts, thin-lens bokeh & visual algorithms teasers (`v1.2.0`).
+    8×8 2D DCT wave synthesis, Fourier epicycles DFT, double-slit wave interference, PRNG spectral artifacts, thin-lens bokeh & visual algorithms teasers (`v1.2.0`; commit `f2219a5`, CI `51862462332` `success`, `25/25` tests PASS, `+11`).
+17. **`yibai2175-ai/bibtex-citation-auditor`** — https://github.com/yibai2175-ai/bibtex-citation-auditor
+    Pure-Python 3.10+ stdlib CLI, library & composite GitHub Action catching fake DOIs, syntax bugs & broken `\cite{}` refs plus `BIB010`–`BIB013` (duplicate DOI/arXiv, SSRF/local-path leak, malformed arXiv ID, placeholder/stub; commit `1570397`, CI `51862394165`, `58/58` tests PASS Py 3.11–3.13, `+20`, `--markdown`, `--autofix`, `--fix`) (#18).
+
+Wave 104 note: EN/JP mirrors of Tool #26 (`mcp-error-cors-redirect-simulator`) and Tool #30 (`mcp-compliance-readiness-scorecard`) carry non-scoring `SSRF_METADATA_TARGET` advisory UI (`#btn-test-ssrf` + `#ssrf-alert`) and `.panel-sticky` (`max-height: calc(100vh - 36px)`) parity alongside synced Wave 103 OSS stats (`bibtex-citation-auditor` `1570397`, `python-stem-physics-animations` `1288b2e`, `visual-algorithms-python` `f2219a5`). Live Cloud Run remains `actionbridge-mcp-00077-zzk` (`ec59d9c`, `608/608`, `53` suites) while GitHub `main` is `624a175` (`632/632`, `55` suites, CI `51841799372`).
 
 ---
 

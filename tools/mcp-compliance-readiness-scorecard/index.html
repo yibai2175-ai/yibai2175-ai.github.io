@@ -124,7 +124,7 @@
     .tool-layout { display:grid; grid-template-columns:minmax(min(220px, 100%), 360px) minmax(0, 1fr); gap:20px; align-items:start; }
     @media (max-width:980px) { .tool-layout { grid-template-columns:minmax(0, 1fr); } }
     .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:14px; padding:20px; min-width:0; max-width:100%; }
-    .panel-sticky { position:sticky; top:16px; max-height:calc(100vh - 32px); overflow-y:auto; }
+    .panel-sticky { position:sticky; top:18px; max-height:calc(100vh - 36px); overflow-y:auto; }
     @media (max-width:980px) { .panel-sticky { position:static; max-height:none; overflow-y:visible; } }
     .section-lbl { font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.09em; text-transform:uppercase; color:var(--muted); margin:0 0 8px; display:block; }
     .preset-grid { display:grid; grid-template-columns:minmax(0, 1fr); gap:7px; margin:0 0 16px; }
@@ -145,7 +145,24 @@
     .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
     .btn-emerald { background:var(--emerald); color:#050814; border-color:var(--emerald); }
     .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-rose { background:#2e0f1c; color:#fecdd3; border-color:rgba(251,113,133,0.55); }
+    .btn-rose:hover { background:#4c1026; border-color:#fb7185; color:#ffe4e6; }
     .btn-copied { background:#06281e; color:var(--emerald); border-color:var(--emerald); }
+    .out-card-rose { border-top:3px solid var(--rose); }
+    .ssrf-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    .ssrf-alert { background:linear-gradient(160deg,#2e0f1c 0%,#1c0b15 100%); border:1px solid rgba(251,113,133,0.62); border-left:4px solid var(--rose); border-radius:14px; padding:14px 16px; min-width:0; max-width:100%; overflow-wrap:anywhere; margin-top:12px; }
+    .ssrf-alert[hidden] { display:none; }
+    .ssrf-alert-head { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:6px; font-weight:800; font-size:13px; color:#fecdd3; }
+    .ssrf-alert-badge { display:inline-block; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:6px; background:#4c1026; color:#fda4af; border:1px solid rgba(251,113,133,0.6); flex-shrink:0; }
+    .ssrf-alert-list { margin:6px 0 8px; padding-left:18px; color:#ffe4e6; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.3px; line-height:1.5; }
+    .ssrf-alert-note { font-size:12px; color:#fde68a; line-height:1.45; }
+    .ssrf-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .ssrf-chip { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; padding:3px 8px; border-radius:6px; background:#230914; border:1px solid rgba(251,113,133,0.45); color:#fecdd3; overflow-wrap:anywhere; }
+    .ssrf-chip-safe { background:#06281e; border-color:rgba(52,211,153,0.42); color:#a7f3d0; }
+    .ssrf-remediation { font-size:12px; color:#fde68a; margin-top:8px; line-height:1.45; }
+    .pill-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.45); min-width:56px; text-align:center; flex-shrink:0; }
+    .pill-fail { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.55); min-width:56px; text-align:center; flex-shrink:0; }
+    .pill-skip { background:#102546; color:var(--cyan); border:1px solid rgba(56,189,248,0.4); min-width:56px; text-align:center; flex-shrink:0; }
     .bar-list { display:grid; gap:6px; margin-top:14px; padding-top:12px; border-top:1px solid var(--border); }
     .bar-row { display:grid; grid-template-columns:minmax(0, 1fr) 44px; gap:6px; align-items:center; font-size:11px; color:var(--muted); }
     .bar-name { overflow-wrap:anywhere; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -332,11 +349,28 @@
           <button type="button" class="btn btn-primary btn-sm" id="btn-copy-md-side">Copy MD</button>
           <button type="button" class="btn btn-sm" id="btn-copy-json-side">Copy JSON</button>
         </div>
+        <div class="ssrf-actions">
+          <button type="button" id="btn-test-ssrf" class="btn btn-rose btn-sm">Test SSRF IMDS</button>
+        </div>
+        <section id="ssrf-alert" class="ssrf-alert" role="alert" aria-live="polite" hidden></section>
 
         <div class="bar-list" id="bar-list" aria-label="Score contribution by dimension"></div>
       </section>
 
       <div class="outputs">
+        <article class="out-card out-card-rose" id="ssrf-advisory-card" aria-label="SSRF_METADATA_TARGET non-scoring advisory">
+          <div class="out-head">
+            <div>
+              <h3>Additive Security Advisory (<code>SSRF_METADATA_TARGET</code> · Non-Scoring)</h3>
+              <div class="out-meta">Mirrors <code>mcp-client-config-doctor</code> (<code>f9e3361</code>, <code>58/58</code> tests + <code>17/17</code> self-test) &amp; <code>mcp-rfc9728-probe</code> (<code>8a977c1</code>, <code>42/42</code> tests) · Scans server endpoint URL and SSRF fixture surfaces for IMDS <code>169.254.169.254</code>, cloud metadata hostnames (incl. <code>instance-data.ec2.internal</code>), RFC 1918, CGNAT, IPv4-mapped IPv6, NAT64 <code>64:ff9b::</code>, IPv6 ULA/link-local (incl. zone IDs), <code>0.0.0.0/8</code>, and <code>::</code> (spares explicit dev loopback &amp; public hosts).</div>
+            </div>
+            <span class="pill pill-pass" id="ssrf-advisory-pill">PASS</span>
+          </div>
+          <div id="ssrf-advisory-detail" style="font-size:12.4px;color:#cbd5e1;">Evaluating server endpoint URL...</div>
+          <div id="ssrf-advisory-chips" class="ssrf-chips"></div>
+          <div id="ssrf-advisory-rem" class="ssrf-remediation" hidden></div>
+        </article>
+
         <div class="status-banner is-warn" id="status-banner">
           <div class="status-text">
             <div class="status-title" id="status-title">Evaluating MCP readiness...</div>
@@ -1230,6 +1264,7 @@
     function loadPreset(key) {
       var p = PRESETS[key];
       if (!p) return;
+      activeSsrfFixture = null;
       state.preset = key;
       state.statuses = Object.assign({}, p.statuses);
       state.advisory = Object.assign({}, p.advisory);
@@ -1255,7 +1290,263 @@
     els.env.addEventListener("change", render);
     els.owner.addEventListener("input", render);
 
+    var activeSsrfFixture = null;
+
+    var SCORECARD_SSRF_TEST_FIXTURE = [
+      { surface: "server_endpoint", url: "http://169.254.169.254/latest/meta-data/" },
+      { surface: "prm_resource", url: "http://metadata.google.internal/computeMetadata/v1/" },
+      { surface: "authorization_server", url: "http://instance-data.ec2.internal/latest/meta-data" },
+      { surface: "cimd_metadata_url", url: "http://[fe80::1%25eth0]/client.json" },
+      { surface: "redirect_uri", url: "http://[::ffff:169.254.169.254]/oauth/callback" }
+    ];
+
+    function classifyBlockedSsrfHost(rawHost) {
+      var h = String(rawHost || "").trim().toLowerCase().replace(/^\[|\]$/g, "").replace(/\.+$/, "");
+      if (!h) return { blocked: true, reason: "empty_host" };
+
+      function classifyIpv4(ip) {
+        var m = ip.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+        if (!m) return null;
+        var parts = [Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4])];
+        if (parts.some(function (n) { return !Number.isInteger(n) || n < 0 || n > 255; })) return null;
+        var a = parts[0], b = parts[1];
+        if (a === 0) return "unspecified_ipv4";
+        if (a === 127) return "loopback_ipv4";
+        if (a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) return "rfc1918_private";
+        if (a === 169 && b === 254) return "link_local_or_imds";
+        if (a === 100 && b >= 64 && b <= 127) return "cgnat_rfc6598";
+        if (a === 100 && b === 100 && parts[2] === 100 && parts[3] === 200) return "cloud_metadata_host";
+        return null;
+      }
+
+      if (h === "localhost" || h.endsWith(".localhost")) {
+        return { blocked: true, reason: "loopback_hostname" };
+      }
+      if (
+        h === "metadata.google.internal" ||
+        h.endsWith(".metadata.google.internal") ||
+        h === "metadata.goog" ||
+        h.endsWith(".metadata.goog") ||
+        h === "metadata.azure.com" ||
+        h.endsWith(".metadata.azure.com") ||
+        h === "instance-data" ||
+        h.endsWith(".instance-data") ||
+        h === "instance-data.ec2.internal" ||
+        h.endsWith(".instance-data.ec2.internal")
+      ) {
+        return { blocked: true, reason: "cloud_metadata_host" };
+      }
+
+      if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(h)) {
+        var r4 = classifyIpv4(h);
+        return r4 ? { blocked: true, reason: r4 } : { blocked: false, reason: null };
+      }
+
+      if (h.indexOf(":") !== -1) {
+        var addr = h.split("%")[0];
+        var trailingV4 = addr.match(/^(.*:)(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+        if (trailingV4) {
+          var octets = [Number(trailingV4[2]), Number(trailingV4[3]), Number(trailingV4[4]), Number(trailingV4[5])];
+          if (octets.some(function (n) { return !Number.isInteger(n) || n < 0 || n > 255; })) {
+            return { blocked: true, reason: "malformed_ipv6" };
+          }
+          var hi = (octets[0] << 8) | octets[1];
+          var lo = (octets[2] << 8) | octets[3];
+          addr = trailingV4[1] + hi.toString(16) + ":" + lo.toString(16);
+        }
+
+        var halves = addr.split("::");
+        if (halves.length > 2) return { blocked: true, reason: "malformed_ipv6" };
+        function parseGroups(seg) {
+          if (!seg) return [];
+          var parts = seg.split(":");
+          var nums = [];
+          for (var pi = 0; pi < parts.length; pi++) {
+            if (!/^[0-9a-f]{1,4}$/.test(parts[pi])) return null;
+            nums.push(parseInt(parts[pi], 16));
+          }
+          return nums;
+        }
+        var left = parseGroups(halves[0]);
+        var right = halves.length === 2 ? parseGroups(halves[1]) : [];
+        if (!left || !right) return { blocked: true, reason: "malformed_ipv6" };
+
+        var groups;
+        if (halves.length === 2) {
+          var missing = 8 - left.length - right.length;
+          if (missing < 1) return { blocked: true, reason: "malformed_ipv6" };
+          groups = left.concat(Array(missing).fill(0), right);
+        } else {
+          if (left.length !== 8) return { blocked: true, reason: "malformed_ipv6" };
+          groups = left;
+        }
+
+        if (groups.every(function (g) { return g === 0; })) return { blocked: true, reason: "unspecified_ipv6" };
+        if (groups.slice(0, 7).every(function (g) { return g === 0; }) && groups[7] === 1) return { blocked: true, reason: "loopback_ipv6" };
+
+        var isV4Mapped = groups.slice(0, 5).every(function (g) { return g === 0; }) && groups[5] === 0xffff;
+        if (isV4Mapped) {
+          var emb = [(groups[6] >> 8) & 0xff, groups[6] & 0xff, (groups[7] >> 8) & 0xff, groups[7] & 0xff];
+          var mr = classifyIpv4(emb.join("."));
+          return mr ? { blocked: true, reason: "ipv4_mapped_" + mr } : { blocked: false, reason: null };
+        }
+        var isNat64 = groups[0] === 0x0064 && groups[1] === 0xff9b && groups.slice(2, 6).every(function (g) { return g === 0; });
+        if (isNat64) {
+          var nemb = [(groups[6] >> 8) & 0xff, groups[6] & 0xff, (groups[7] >> 8) & 0xff, groups[7] & 0xff];
+          var nr = classifyIpv4(nemb.join("."));
+          return nr ? { blocked: true, reason: "nat64_" + nr } : { blocked: false, reason: null };
+        }
+        if ((groups[0] & 0xfe00) === 0xfc00) return { blocked: true, reason: "ipv6_ula" };
+        if ((groups[0] & 0xffc0) === 0xfe80) return { blocked: true, reason: "ipv6_link_local" };
+      }
+
+      return { blocked: false, reason: null };
+    }
+
+    function isSsrfAdvSparedLoopback(host) {
+      var lower = String(host || "").trim().toLowerCase().replace(/\.+$/, "");
+      return lower === "localhost" || lower === "127.0.0.1" || lower === "::1" || lower === "[::1]";
+    }
+
+    function classifySsrfAdvCategory(reason) {
+      var r = String(reason || "");
+      if (r === "link_local_or_imds") return "imds-link-local";
+      if (r === "cloud_metadata_host") return "cloud-metadata-host";
+      if (r === "rfc1918_private") return "rfc1918-private";
+      if (r === "cgnat_rfc6598") return "cgnat-rfc6598";
+      if (r.indexOf("ipv4_mapped_") === 0) return "ipv4-mapped-ipv6";
+      if (r.indexOf("nat64_") === 0) return "nat64-rfc6052";
+      if (r === "ipv6_ula") return "ipv6-ula";
+      if (r === "ipv6_link_local") return "ipv6-link-local";
+      if (r === "unspecified_ipv4" || r === "unspecified_ipv6") return "unspecified";
+      if (r === "loopback_ipv4" || r === "loopback_ipv6" || r === "loopback_hostname") return "loopback-bypass";
+      if (r === "malformed_ipv6") return "malformed-ipv6";
+      return r.replace(/_/g, "-") || "ssrf-blocked";
+    }
+
+    function extractHostFromUrl(rawUrl) {
+      var s = String(rawUrl || "").trim();
+      if (!s) return null;
+      try {
+        return new URL(s).hostname;
+      } catch (_err) {
+        var zm = s.match(/^(?:https?|wss?):\/\/(\[[0-9a-f:.]+%(?:25)?[a-z0-9_.-]+\])(?::\d+)?(?:[/?#]|$)/i);
+        if (zm) return zm[1];
+        var hm = s.match(/^(?:https?|wss?):\/\/([^/?#:]+)/i);
+        return hm ? hm[1] : null;
+      }
+    }
+
+    function renderSsrfAdvisory(isFixtureRun) {
+      var elPill = document.getElementById("ssrf-advisory-pill");
+      var elDetail = document.getElementById("ssrf-advisory-detail");
+      var elChips = document.getElementById("ssrf-advisory-chips");
+      var elRem = document.getElementById("ssrf-advisory-rem");
+      var elAlert = document.getElementById("ssrf-alert");
+      if (!elPill || !elDetail || !elChips || !elRem || !elAlert) return;
+
+      while (elChips.firstChild) elChips.removeChild(elChips.firstChild);
+      while (elAlert.firstChild) elAlert.removeChild(elAlert.firstChild);
+
+      var surfaces = activeSsrfFixture
+        ? activeSsrfFixture.slice()
+        : [{ surface: "server_endpoint", url: (els.server.value || "").trim() }];
+
+      var findings = [];
+      var spared = [];
+      for (var i = 0; i < surfaces.length; i += 1) {
+        var s = surfaces[i];
+        if (!s.url) continue;
+        var host = extractHostFromUrl(s.url);
+        if (!host) continue;
+        if (isSsrfAdvSparedLoopback(host)) {
+          spared.push({ surface: s.surface, host: host });
+          continue;
+        }
+        var cls = classifyBlockedSsrfHost(host);
+        if (cls.blocked) {
+          findings.push({ surface: s.surface, host: host, category: classifySsrfAdvCategory(cls.reason) });
+        } else {
+          spared.push({ surface: s.surface, host: host });
+        }
+      }
+
+      var inspected = findings.length + spared.length;
+      if (findings.length > 0) {
+        elPill.className = "pill pill-fail";
+        elPill.textContent = "FAIL";
+        elDetail.textContent =
+          (isFixtureRun || activeSsrfFixture ? "SSRF IMDS fixture: " : "") +
+          "Blocked " + findings.length + " SSRF / metadata target(s) out of " + inspected + " audited URL(s) (" + spared.length + " safe/spared).";
+        findings.forEach(function (f) {
+          var chip = document.createElement("span");
+          chip.className = "ssrf-chip";
+          chip.textContent = f.surface + ": " + f.host + " (" + f.category + ")";
+          elChips.appendChild(chip);
+        });
+        spared.forEach(function (sp) {
+          var chip = document.createElement("span");
+          chip.className = "ssrf-chip ssrf-chip-safe";
+          chip.textContent = "OK " + sp.surface + ": " + sp.host;
+          elChips.appendChild(chip);
+        });
+        elRem.textContent = "Publish only public HTTPS URLs for MCP endpoints, PRM resource, authorization servers, CIMD metadata, and OAuth redirect URIs (explicit dev loopback localhost, 127.0.0.1, [::1] allowed). Weighted 10-dimension score remains independent.";
+        elRem.hidden = false;
+
+        var head = document.createElement("div");
+        head.className = "ssrf-alert-head";
+        var badge = document.createElement("span");
+        badge.className = "ssrf-alert-badge";
+        badge.textContent = "SSRF_METADATA_TARGET";
+        var title = document.createElement("span");
+        title.textContent = findings.length + " blocked target(s) · " + spared.length + " spared";
+        head.appendChild(badge);
+        head.appendChild(title);
+        elAlert.appendChild(head);
+
+        var ul = document.createElement("ul");
+        ul.className = "ssrf-alert-list";
+        findings.forEach(function (f) {
+          var li = document.createElement("li");
+          li.textContent = f.surface + ": " + f.host + " [" + f.category + "]";
+          ul.appendChild(li);
+        });
+        elAlert.appendChild(ul);
+
+        var note = document.createElement("div");
+        note.className = "ssrf-alert-note";
+        note.textContent = "Local deterministic advisory (zero outbound calls): dev loopback (localhost, 127.0.0.1, [::1]) and public hosts are spared.";
+        elAlert.appendChild(note);
+        elAlert.hidden = false;
+      } else {
+        elPill.className = inspected > 0 ? "pill pill-pass" : "pill pill-skip";
+        elPill.textContent = inspected > 0 ? "PASS" : "SKIP";
+        elDetail.textContent = inspected > 0
+          ? "Inspected " + inspected + " endpoint URL(s). No blocked IMDS, cloud metadata, private, CGNAT, IPv4-mapped IPv6, NAT64, ULA, link-local, or unspecified targets detected."
+          : "Enter a server endpoint URL (https://...) to inspect.";
+        spared.forEach(function (sp) {
+          var chip = document.createElement("span");
+          chip.className = "ssrf-chip ssrf-chip-safe";
+          chip.textContent = "OK " + sp.surface + ": " + sp.host;
+          elChips.appendChild(chip);
+        });
+        elRem.hidden = true;
+        elAlert.hidden = true;
+      }
+    }
+
+    var origRender = render;
+    render = function () {
+      origRender();
+      renderSsrfAdvisory(Boolean(activeSsrfFixture));
+    };
+
+    els.server.addEventListener("input", function () {
+      activeSsrfFixture = null;
+    });
+
     els.btnAllPass.addEventListener("click", function () {
+      activeSsrfFixture = null;
       state.preset = "hardened_reference";
       DIMENSIONS.forEach(function (d) { state.statuses[d.id] = "pass"; });
       ADVISORY_CHECKS.forEach(function (chk) { state.advisory[chk.id] = "pass"; });
@@ -1263,7 +1554,26 @@
     });
 
     els.btnReset.addEventListener("click", function () {
+      activeSsrfFixture = null;
       loadPreset(state.preset);
+    });
+
+    var btnTestSsrf = document.getElementById("btn-test-ssrf");
+    if (btnTestSsrf) {
+      btnTestSsrf.addEventListener("click", function () {
+        activeSsrfFixture = SCORECARD_SSRF_TEST_FIXTURE;
+        els.server.value = SCORECARD_SSRF_TEST_FIXTURE[0].url;
+        state.advisory.ssrf_metadata_target = "fail";
+        render();
+        var alertEl = document.getElementById("ssrf-alert");
+        if (alertEl && !alertEl.hidden) alertEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    }
+
+    document.querySelectorAll(".preset-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        activeSsrfFixture = null;
+      });
     });
 
     els.btnCopyMdSide.addEventListener("click", function () {

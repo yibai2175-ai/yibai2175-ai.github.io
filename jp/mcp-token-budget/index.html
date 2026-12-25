@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MCPトークン予算最適化ガイド：スキーマ肥大化・埋没制約を防ぐ9項目チェック | ActionBridge Labs</title>
-  <meta name="description" content="Claude Code・Cursor向けMCPサーバーのtools/listおよび.mcp.jsonから不要なコンテキスト消費と埋没制約を検出する9項目決定論的監査ガイド。mcp-token-budget-guard（d0520b5）、公開/mcpツールaudit_mcp_token_budget（actionbridge-mcp-00070-zs4）、無料計算機/jp/tools/mcp-token-budget-calculator/、Pack 06 v5.0（約¥2,900）、$149移行代行（約¥22,500）。" />
+  <meta name="description" content="Claude Code・Cursor向けMCPサーバーのtools/listおよび.mcp.jsonから不要なコンテキスト消費と埋没制約を検出する9項目決定論的監査ガイド。mcp-token-budget-guard（d0520b5）、公開/mcpツールaudit_mcp_token_budget（actionbridge-mcp-00071-nc2）、無料計算機/jp/tools/mcp-token-budget-calculator/、Pack 06 v5.0（約¥2,900）、$149移行代行（約¥22,500）。" />
   <link rel="canonical" href="https://yibai2175-ai.github.io/jp/mcp-token-budget/" />
   <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/mcp-token-budget/" />
   <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/mcp-token-budget-optimization/" />
@@ -27,7 +27,7 @@
     "@context": "https://schema.org",
     "@type": "TechArticle",
     "headline": "MCPトークン予算最適化：スキーマ肥大化と埋没制約を防ぐ9項目決定論的監査",
-    "description": "tools/list JSONと.mcp.json設定を9項目（Wave 44 BURIED_NORMATIVE_CONSTRAINT・compressionRisk対応）で監査するmcp-token-budget-guard（d0520b5、28/28 PASS）、無料ブラウザ計算機/tools/mcp-token-budget-calculator/、公開/mcpツールaudit_mcp_token_budget（actionbridge-mcp-00070-zs4、459+ PASS）、Pack 06 v5.0（約¥2,900）、48hスプリント（約¥22,500）の日本語解説。",
+    "description": "tools/list JSONと.mcp.json設定を9項目（Wave 44 BURIED_NORMATIVE_CONSTRAINT・compressionRisk対応）で監査するmcp-token-budget-guard（d0520b5、28/28 PASS）、無料ブラウザ計算機/tools/mcp-token-budget-calculator/、公開/mcpツールaudit_mcp_token_budget（actionbridge-mcp-00071-nc2、479+ PASS）、Pack 06 v5.0（約¥2,900）、48hスプリント（約¥22,500）の日本語解説。",
     "url": "https://yibai2175-ai.github.io/jp/mcp-token-budget/",
     "mainEntityOfPage": "https://yibai2175-ai.github.io/jp/mcp-token-budget/",
     "inLanguage": "ja",
@@ -195,7 +195,7 @@
     </div>
 
     <h2>CLI・ライブMCPでの実行例</h2>
-    <div class="code-box"># 1. 認証不要の公開Remote MCP v2.2.0（22ライブツール・44プリセット・Cloud Run actionbridge-mcp-00070-zs4）
+    <div class="code-box"># 1. 認証不要の公開Remote MCP v2.2.0（22ライブツール・44プリセット・Cloud Run actionbridge-mcp-00071-nc2）
 claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp
 
 # 2. MIT公開CLIでローカル／GitHub Actions自動検査（commit d0520b5・28/28 セルフテスト PASS・終了コード 0/1/2）
@@ -203,11 +203,11 @@ git clone https://github.com/yibai2175-ai/mcp-token-budget-guard.git
 node mcp-token-budget-guard/bin/mcp-token-budget-guard.mjs examples/bloated-enterprise-tools.json
 node mcp-token-budget-guard/bin/mcp-token-budget-guard.mjs --self-test</div>
 
-    <h2>Wave 44 自社ドッグフーディング・圧縮耐性監査：<code>actionbridge-mcp-00070-zs4</code></h2>
+    <h2>Wave 44 自社ドッグフーディング・圧縮耐性監査：<code>actionbridge-mcp-00071-nc2</code></h2>
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th>指標</th><th>改修前</th><th>改修後（稼働中 <code>actionbridge-mcp-00070-zs4</code>）</th></tr>
+          <tr><th>指標</th><th>改修前</th><th>改修後（稼働中 <code>actionbridge-mcp-00071-nc2</code>）</th></tr>
         </thead>
         <tbody>
           <tr><td><code>audit_mcp_token_budget</code> 合計トークン</td><td><code>8,785</code></td><td><code>5,883</code>（<code>-33.0%</code>）</td></tr>
@@ -216,7 +216,7 @@ node mcp-token-budget-guard/bin/mcp-token-budget-guard.mjs --self-test</div>
           <tr><td>High / Medium 指摘件数</td><td>検出あり</td><td>High <code>0</code> · Medium <code>0</code></td></tr>
           <tr><td>冗長な説明文 / 無制限フィールド</td><td>検出あり</td><td>冗長説明 <code>0</code> · 無制限フィールド <code>0</code></td></tr>
           <tr><td><code>initialize.instructions</code> 文字数</td><td><code>1,806</code> 文字</td><td><code>975</code> 文字</td></tr>
-          <tr><td>自動テスト検証結果</td><td>—</td><td><code>actionbridge-mcp</code>（<code>ea24bb2</code>）: <code>459/459</code> PASS（<code>44</code>スイート） · <code>mcp-token-budget-guard</code>（<code>d0520b5</code>）: <code>28/28</code> PASS</td></tr>
+          <tr><td>自動テスト検証結果</td><td>—</td><td><code>actionbridge-mcp</code>（<code>8dba034</code>）: <code>479/479</code> PASS（<code>45</code>スイート） · <code>mcp-token-budget-guard</code>（<code>d0520b5</code>）: <code>28/28</code> PASS</td></tr>
           <tr><td>再現URL・公開一覧</td><td>—</td><td><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_token_budget&amp;preset=dogfood">/playground?tool=audit_mcp_token_budget&amp;preset=dogfood</a> · <a href="https://glama.ai/mcp/connectors/io.github.yibai2175-ai/actionbridge-mcp">Glama MCP コネクター</a></td></tr>
         </tbody>
       </table>
@@ -251,7 +251,7 @@ node mcp-token-budget-guard/bin/mcp-token-budget-guard.mjs --self-test</div>
     </div>
     <div class="faq-item">
       <h3>第8公開<code>/mcp</code>ツール<code>audit_mcp_token_budget</code>は無料ですか？</h3>
-      <p>はい。<code>actionbridge-mcp-00070-zs4</code>（<code>459+</code>テストPASS）上でAPIキー不要・読み取り専用で、スコア（0–100）・判定・推定トークン数・削減余地%・<code>compressionRisk</code>を返します。</p>
+      <p>はい。<code>actionbridge-mcp-00071-nc2</code>（<code>479+</code>テストPASS）上でAPIキー不要・読み取り専用で、スコア（0–100）・判定・推定トークン数・削減余地%・<code>compressionRisk</code>を返します。</p>
     </div>
 
     <h2>関連ガイド・ツール</h2>

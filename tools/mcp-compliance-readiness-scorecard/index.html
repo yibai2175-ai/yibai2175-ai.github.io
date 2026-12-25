@@ -4,14 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MCP Production Readiness Scorecard (10-Dimension Self-Audit) | ActionBridge Labs</title>
-  <meta name="description" content="100% client-side 10-dimension MCP production readiness self-audit scorecard (0-100 weighted score) plus 3 additive Wave 44-51 edge and compression advisory checks (HTTPS_DOWNGRADE_REDIRECT, BROWSER_ORIGIN_BLOCKED, BURIED_NORMATIVE_CONSTRAINT). Includes 5 presets, remediation roadmap linked to free tools #21-#29 and live /playground runners, and Markdown/JSON export." />
+  <meta name="description" content="100% client-side 10-dimension MCP production readiness self-audit scorecard (0-100 weighted score) plus 4 additive Wave 44-79 edge, SSRF, and compression advisory checks (HTTPS_DOWNGRADE_REDIRECT, BROWSER_ORIGIN_BLOCKED, BURIED_NORMATIVE_CONSTRAINT, SSRF_METADATA_TARGET — Probe 57e4675). Includes 5 presets, remediation roadmap linked to free tools #21-#29 and live /playground runners, and Markdown/JSON export." />
   <link rel="canonical" href="https://yibai2175-ai.github.io/tools/mcp-compliance-readiness-scorecard/" />
   <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/tools/mcp-compliance-readiness-scorecard/" />
   <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/tools/mcp-compliance-readiness-scorecard/" />
   <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/tools/mcp-compliance-readiness-scorecard/" />
   <meta property="og:site_name" content="Yibai Studio x ActionBridge Labs" />
   <meta property="og:title" content="MCP Production Readiness Scorecard (10-Dimension Self-Audit)" />
-  <meta property="og:description" content="Weighted 0-100 offline self-audit across 10 MCP compliance dimensions plus 3 additive Wave 44-51 advisory checks (HTTPS_DOWNGRADE_REDIRECT, BROWSER_ORIGIN_BLOCKED, BURIED_NORMATIVE_CONSTRAINT). 5 presets, remediation links to tools #21-#29, and Markdown/JSON reports." />
+  <meta property="og:description" content="Weighted 0-100 offline self-audit across 10 MCP compliance dimensions plus 4 additive Wave 44-79 advisory checks (HTTPS_DOWNGRADE_REDIRECT, BROWSER_ORIGIN_BLOCKED, BURIED_NORMATIVE_CONSTRAINT, SSRF_METADATA_TARGET — Probe 57e4675). 5 presets, remediation links to tools #21-#29, and Markdown/JSON reports." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://yibai2175-ai.github.io/tools/mcp-compliance-readiness-scorecard/" />
   <meta property="og:image" content="https://yibai2175-ai.github.io/assets/og/og-tools-en.png" />
@@ -19,7 +19,7 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="MCP Production Readiness Scorecard (10-Dimension Self-Audit) | ActionBridge Labs" />
-  <meta name="twitter:description" content="Free offline 10-dimension MCP compliance self-audit (0-100 weighted score) + 3 Wave 44-51 advisory checks, 5 presets, remediation links to tools #21-#29, and Markdown/JSON report export." />
+  <meta name="twitter:description" content="Free offline 10-dimension MCP compliance self-audit (0-100 weighted score) + 4 Wave 44-79 advisory checks (incl. SSRF_METADATA_TARGET, Probe 57e4675), 5 presets, remediation links to tools #21-#29, and Markdown/JSON report export." />
   <meta name="twitter:image" content="https://yibai2175-ai.github.io/assets/og/og-tools-en.png" />
   <script type="application/ld+json">
   {
@@ -33,7 +33,7 @@
     "browserRequirements": "Requires JavaScript",
     "isAccessibleForFree": true,
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "description": "100% client-side offline self-audit scorecard scoring MCP servers 0-100 across 10 weighted compliance dimensions, plus 3 additive Wave 44-51 edge and compression advisory checks: HTTPS_DOWNGRADE_REDIRECT, BROWSER_ORIGIN_BLOCKED, and BURIED_NORMATIVE_CONSTRAINT.",
+    "description": "100% client-side offline self-audit scorecard scoring MCP servers 0-100 across 10 weighted compliance dimensions, plus 4 additive Wave 44-79 edge, SSRF, and compression advisory checks (Probe 57e4675): HTTPS_DOWNGRADE_REDIRECT, BROWSER_ORIGIN_BLOCKED, BURIED_NORMATIVE_CONSTRAINT, and SSRF_METADATA_TARGET.",
     "author": {
       "@type": "Organization",
       "name": "ActionBridge Labs",
@@ -47,7 +47,7 @@
     },
     "featureList": [
       "10 weighted interactive compliance dimensions toggleable between Pass, Partial, Fail, and N/A (0-100 score)",
-      "3 additive Wave 44-51 Edge & Compression Advisory Check toggles: HTTPS_DOWNGRADE_REDIRECT, BROWSER_ORIGIN_BLOCKED, and BURIED_NORMATIVE_CONSTRAINT",
+      "4 additive Wave 44-79 Edge, SSRF & Compression Advisory Check toggles: HTTPS_DOWNGRADE_REDIRECT, BROWSER_ORIGIN_BLOCKED, BURIED_NORMATIVE_CONSTRAINT, and SSRF_METADATA_TARGET (Probe 57e4675)",
       "5 built-in presets: MVP Local Prototype, Public OAuth SaaS MCP, Legacy SSE Upgrade, Enterprise High-Compliance MCP, and Hardened Reference (100/100)",
       "Prioritized remediation roadmap linking directly to matching free companion tools #21 through #29 and live /playground runners",
       "Copyable and downloadable Markdown and JSON self-audit report export including advisory check results with zero network calls"
@@ -288,7 +288,7 @@
     </p>
     <div class="badge-row">
       <span class="badge b-emerald">100% Client-Side · Zero Network Calls</span>
-      <span class="badge b-cyan">10 Weighted Dimensions + 3 Advisory Checks</span>
+      <span class="badge b-cyan">10 Weighted Dimensions + 4 Advisory Checks</span>
       <span class="badge b-amber">Linked to Tools #21-#29 · MD / JSON Export</span>
     </div>
     <div class="safety-note" role="note">
@@ -378,17 +378,18 @@
           <div class="dim-list" id="dim-list"></div>
         </section>
 
-        <section class="out-card adv-card" aria-label="Wave 44-51 Edge and Compression Advisory Checks">
+        <section class="out-card adv-card" aria-label="Wave 44-79 Edge, SSRF and Compression Advisory Checks">
           <div class="out-head">
             <div>
-              <h3>Advisory · Wave 44–51 Edge &amp; Compression Checks (Additive)</h3>
-              <div class="out-meta">3 real-world probe checks — tracked separately from the 0–100 weighted core score and included in Markdown/JSON exports</div>
+              <h3>Advisory · Wave 44–79 Edge, SSRF &amp; Compression Checks (Additive)</h3>
+              <div class="out-meta">4 real-world probe checks (Probe 57e4675 + Wave 44) — tracked separately from the 0–100 weighted core score and included in Markdown/JSON exports</div>
             </div>
-            <span class="badge b-amber" id="adv-badge">3 FAIL</span>
+            <span class="badge b-amber" id="adv-badge">4 FAIL</span>
           </div>
           <div class="adv-list" id="adv-list"></div>
           <div class="adv-runner-bar" aria-label="Live /playground runner links">
             <a class="btn btn-primary btn-sm" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_http_headers&amp;preset=advisory&amp;autorun=1">Run audit_mcp_http_headers (advisory) &rarr;</a>
+            <a class="btn btn-amber btn-sm" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_http_headers&amp;preset=ssrf_imds&amp;autorun=1">Run audit_mcp_http_headers (ssrf_imds) &rarr;</a>
             <a class="btn btn-emerald btn-sm" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_token_budget&amp;preset=dogfood">Run audit_mcp_token_budget (dogfood) &rarr;</a>
           </div>
         </section>
@@ -630,7 +631,7 @@
       {
         id: "https_downgrade",
         code: "HTTPS_DOWNGRADE_REDIRECT",
-        area: "Edge / Probe 3e58d9b",
+        area: "Edge / Probe 57e4675",
         title: "Trailing-Slash Plaintext Downgrade",
         criteria: "HTTPS /mcp/ must NOT return HTTP 301/302/307/308 redirecting to plaintext http:// (common behind Uvicorn/Render/FastAPI when X-Forwarded-Proto is not trusted).",
         fix: "Trust forwarded proxy headers (e.g., uvicorn --proxy-headers --forwarded-allow-ips='*' or FastAPI redirect_slashes=False) and return HTTP 308 directly to https://.../mcp or HTTP 404 on /mcp/.",
@@ -643,7 +644,7 @@
       {
         id: "browser_origin_blocked",
         code: "BROWSER_ORIGIN_BLOCKED",
-        area: "Edge / Probe 3e58d9b",
+        area: "Edge / Probe 57e4675",
         title: "Browser Origin Rejected with HTTP 403",
         criteria: "When no-Origin POST returns 200/204/401, POST with Origin: https://claude.ai (or https://chatgpt.com) must NOT be blocked with HTTP 403 by a strict CORS/Origin allowlist.",
         fix: "Allow https://claude.ai (and https://chatgpt.com for web clients) in your CORS/Origin middleware instead of returning HTTP 403, and expose Mcp-Session-Id.",
@@ -665,6 +666,19 @@
         toolPath: "/tools/mcp-token-budget-calculator/",
         runnerLabel: "audit_mcp_token_budget (dogfood)",
         runnerUrl: "https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_token_budget&preset=dogfood"
+      },
+      {
+        id: "ssrf_metadata_target",
+        code: "SSRF_METADATA_TARGET",
+        area: "Edge / Probe 57e4675",
+        title: "Metadata / Discovery URL Points to Blocked SSRF Target",
+        criteria: "WWW-Authenticate resource_metadata, PRM resource, PRM authorization_servers[], and redirect Location headers must NOT target IMDS (169.254.0.0/16), cloud metadata hostnames (metadata.google.internal, metadata.goog, instance-data.ec2.internal), RFC 1918, CGNAT (100.64.0.0/10), IPv4-mapped IPv6 (::ffff:0:0/96), NAT64 (64:ff9b::/96), IPv6 ULA (fc00::/7), or IPv6 link-local (fe80::/10).",
+        fix: "Publish only public HTTPS URLs (or explicit dev loopback: localhost, 127.0.0.1, [::1]) in OAuth discovery, PRM metadata, and redirect Location headers; validate resolved IP bytes before server-side fetches.",
+        toolNum: "#26",
+        toolName: "CORS & 308 Simulator",
+        toolPath: "/tools/mcp-error-cors-redirect-simulator/",
+        runnerLabel: "audit_mcp_http_headers (ssrf_imds)",
+        runnerUrl: "https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_http_headers&preset=ssrf_imds&autorun=1"
       }
     ];
 
@@ -680,7 +694,8 @@
         advisory: {
           https_downgrade: "skip",
           browser_origin_blocked: "skip",
-          buried_normative: "pass"
+          buried_normative: "pass",
+          ssrf_metadata_target: "skip"
         }
       },
       public_oauth_saas: {
@@ -694,7 +709,8 @@
         advisory: {
           https_downgrade: "fail",
           browser_origin_blocked: "fail",
-          buried_normative: "fail"
+          buried_normative: "fail",
+          ssrf_metadata_target: "fail"
         }
       },
       legacy_sse_upgrade: {
@@ -708,7 +724,8 @@
         advisory: {
           https_downgrade: "fail",
           browser_origin_blocked: "fail",
-          buried_normative: "skip"
+          buried_normative: "skip",
+          ssrf_metadata_target: "fail"
         }
       },
       enterprise_high_compliance: {
@@ -722,7 +739,8 @@
         advisory: {
           https_downgrade: "pass",
           browser_origin_blocked: "pass",
-          buried_normative: "fail"
+          buried_normative: "fail",
+          ssrf_metadata_target: "pass"
         }
       },
       hardened_reference: {
@@ -736,7 +754,8 @@
         advisory: {
           https_downgrade: "pass",
           browser_origin_blocked: "pass",
-          buried_normative: "pass"
+          buried_normative: "pass",
+          ssrf_metadata_target: "pass"
         }
       }
     };
@@ -939,7 +958,7 @@
       lines.push("- **Weighted Score:** **" + scoreStr + "** (" + audit.tier + ")");
       lines.push("- **Earned / Applicable Weight:** " + audit.earnedWeight + " / " + audit.applicableWeight + " pts");
       lines.push("- **Summary:** " + audit.counts.pass + " Pass | " + audit.counts.partial + " Partial | " + audit.counts.fail + " Fail | " + audit.counts.na + " N/A");
-      lines.push("- **Wave 44-51 Advisory Checks:** " + audit.advisoryCounts.pass + " Pass | " + audit.advisoryCounts.fail + " Fail | " + audit.advisoryCounts.skip + " Skip");
+      lines.push("- **Wave 44-79 Advisory Checks:** " + audit.advisoryCounts.pass + " Pass | " + audit.advisoryCounts.fail + " Fail | " + audit.advisoryCounts.skip + " Skip");
       lines.push("");
       lines.push("## 10-Dimension Results");
       lines.push("");
@@ -950,7 +969,7 @@
         lines.push("| " + r.dim.num + " | " + r.dim.title + " | " + r.dim.weight + " | " + STATUS_LABELS[r.status] + " | " + maxStr + " |");
       });
       lines.push("");
-      lines.push("## Wave 44-51 Edge & Compression Advisory Checks");
+      lines.push("## Wave 44-79 Edge & Compression Advisory Checks");
       lines.push("");
       lines.push("| Check Code | Area | Status | Remediation | Live Runner |");
       lines.push("|---|---|---|---|---|");
@@ -968,7 +987,7 @@
           lines.push((idx + 1) + ". **[" + prio + " | +" + item.gain + " pts]** " + item.dim.title + " — " + item.dim.fix + " Tool " + item.dim.toolNum + ": " + BASE_URL + item.dim.toolPath);
         });
         audit.advisoryOpen.forEach(function (chk, idx) {
-          lines.push((audit.roadmap.length + idx + 1) + ". **[ADV FAIL | Wave 44-51]** `" + chk.code + "` — " + chk.fix + " Tool " + chk.toolNum + ": " + BASE_URL + chk.toolPath + " | Live: " + chk.runnerUrl);
+          lines.push((audit.roadmap.length + idx + 1) + ". **[ADV FAIL | Wave 44-79]** `" + chk.code + "` — " + chk.fix + " Tool " + chk.toolNum + ": " + BASE_URL + chk.toolPath + " | Live: " + chk.runnerUrl);
         });
       }
       lines.push("");
@@ -1094,7 +1113,7 @@
         });
       });
 
-      // Additive Wave 44-51 advisory checks
+      // Additive Wave 44-79 advisory checks
       if (audit.advisoryCounts.fail > 0) {
         els.advBadge.className = "badge b-amber";
         els.advBadge.textContent = audit.advisoryCounts.fail + " FAIL";
@@ -1103,7 +1122,7 @@
         els.advBadge.textContent = "ALL SKIP";
       } else {
         els.advBadge.className = "badge b-emerald";
-        els.advBadge.textContent = audit.advisoryCounts.pass + "/3 PASS";
+        els.advBadge.textContent = audit.advisoryCounts.pass + "/" + ADVISORY_CHECKS.length + " PASS";
       }
 
       els.advList.innerHTML = audit.advisoryRows.map(function (r) {
@@ -1182,7 +1201,7 @@
         els.roadMeta.textContent = "0 open remediation or advisory items across " + (10 - audit.counts.na) + " applicable dimension(s)";
         els.roadList.innerHTML = '<li class="road-item all-ok">All applicable dimensions and advisory checks pass. No open remediation actions remain.</li>';
       } else {
-        els.roadMeta.textContent = audit.roadmap.length + " core item(s) + " + audit.advisoryOpen.length + " Wave 44-51 advisory fail(s)";
+        els.roadMeta.textContent = audit.roadmap.length + " core item(s) + " + audit.advisoryOpen.length + " Wave 44-79 advisory fail(s)";
         els.roadList.innerHTML = allRoadHtml.join("");
       }
 

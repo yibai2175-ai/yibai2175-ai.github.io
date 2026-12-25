@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MCP 本番レディネス・スコアカード（10項目セルフ監査） | ActionBridge Labs</title>
-  <meta name="description" content="完全クライアントサイド・外部送信ゼロ。MCPサーバーの本番準拠状況を10項目（重み付き0〜100点）で自己診断し、さらにWave 44〜51の実測アドバイザリー検査3項目（HTTPS_DOWNGRADE_REDIRECT・BROWSER_ORIGIN_BLOCKED・BURIED_NORMATIVE_CONSTRAINT）を追加搭載。5プリセット・無料ツール#21〜#29連携ロードマップ・ライブ/playgroundリンク・Markdown/JSON出力対応。" />
+  <meta name="description" content="完全クライアントサイド・外部送信ゼロ。MCPサーバーの本番準拠状況を10項目（重み付き0〜100点）で自己診断し、さらにWave 44〜79の実測アドバイザリー検査4項目（HTTPS_DOWNGRADE_REDIRECT・BROWSER_ORIGIN_BLOCKED・BURIED_NORMATIVE_CONSTRAINT・SSRF_METADATA_TARGET — Probe 57e4675）を追加搭載。5プリセット・無料ツール#21〜#29連携ロードマップ・ライブ/playgroundリンク・Markdown/JSON出力対応。" />
   <link rel="canonical" href="https://yibai2175-ai.github.io/jp/tools/mcp-compliance-readiness-scorecard/" />
   <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/tools/mcp-compliance-readiness-scorecard/" />
   <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/tools/mcp-compliance-readiness-scorecard/" />
@@ -12,7 +12,7 @@
   <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
   <meta property="og:locale" content="ja_JP" />
   <meta property="og:title" content="MCP 本番レディネス・スコアカード（10項目セルフ監査）" />
-  <meta property="og:description" content="ブラウザ完結・外部送信ゼロ。10項目・重み付き0〜100点＋Wave 44〜51アドバイザリー3項目（HTTPS_DOWNGRADE_REDIRECT・BROWSER_ORIGIN_BLOCKED・BURIED_NORMATIVE_CONSTRAINT）でMCP本番準拠度を採点。5プリセット、ツール#21〜#29直リンク、Markdown/JSONレポート出力。" />
+  <meta property="og:description" content="ブラウザ完結・外部送信ゼロ。10項目・重み付き0〜100点＋Wave 44〜79アドバイザリー4項目（HTTPS_DOWNGRADE_REDIRECT・BROWSER_ORIGIN_BLOCKED・BURIED_NORMATIVE_CONSTRAINT・SSRF_METADATA_TARGET — Probe 57e4675）でMCP本番準拠度を採点。5プリセット、ツール#21〜#29直リンク、Markdown/JSONレポート出力。" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://yibai2175-ai.github.io/jp/tools/mcp-compliance-readiness-scorecard/" />
   <meta property="og:image" content="https://yibai2175-ai.github.io/assets/og/og-tools-jp.png" />
@@ -20,7 +20,7 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="MCP 本番レディネス・スコアカード（10項目セルフ監査） | ActionBridge Labs" />
-  <meta name="twitter:description" content="完全日本語UI・外部通信ゼロ。10項目セルフ監査（0〜100点）＋Wave 44〜51アドバイザリー3項目、5プリセット、無料ツール#21〜#29修正ロードマップ、Markdown/JSON出力。" />
+  <meta name="twitter:description" content="完全日本語UI・外部通信ゼロ。10項目セルフ監査（0〜100点）＋Wave 44〜79アドバイザリー4項目（SSRF_METADATA_TARGET含む・Probe 57e4675）、5プリセット、無料ツール#21〜#29修正ロードマップ、Markdown/JSON出力。" />
   <meta name="twitter:image" content="https://yibai2175-ai.github.io/assets/og/og-tools-jp.png" />
   <script type="application/ld+json">
   {
@@ -34,7 +34,7 @@
     "browserRequirements": "Requires JavaScript",
     "isAccessibleForFree": true,
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "description": "ブラウザ内で100%ローカル動作するMCPサーバー本番レディネス自己診断スコアカード。10項目の重み付き0〜100点評価に加え、Wave 44〜51のエッジ・圧縮耐性アドバイザリー3項目（HTTPS_DOWNGRADE_REDIRECT、BROWSER_ORIGIN_BLOCKED、BURIED_NORMATIVE_CONSTRAINT）を追加評価し、修正ロードマップとMarkdown/JSONレポートを出力します。",
+    "description": "ブラウザ内で100%ローカル動作するMCPサーバー本番レディネス自己診断スコアカード。10項目の重み付き0〜100点評価に加え、Wave 44〜79のエッジ・SSRF・圧縮耐性アドバイザリー4項目（Probe 57e4675：HTTPS_DOWNGRADE_REDIRECT、BROWSER_ORIGIN_BLOCKED、BURIED_NORMATIVE_CONSTRAINT、SSRF_METADATA_TARGET）を追加評価し、修正ロードマップとMarkdown/JSONレポートを出力します。",
     "author": {
       "@type": "Organization",
       "name": "ActionBridge Labs",
@@ -48,7 +48,7 @@
     },
     "featureList": [
       "10項目のインタラクティブな準拠性評価（Pass / Partial / Fail / N/A切替、重み付き0〜100点採点）",
-      "Wave 44〜51 エッジ・圧縮耐性アドバイザリー3項目のトグル評価（HTTPS_DOWNGRADE_REDIRECT・BROWSER_ORIGIN_BLOCKED・BURIED_NORMATIVE_CONSTRAINT）",
+      "Wave 44〜79 エッジ・SSRF・圧縮耐性アドバイザリー4項目のトグル評価（HTTPS_DOWNGRADE_REDIRECT・BROWSER_ORIGIN_BLOCKED・BURIED_NORMATIVE_CONSTRAINT・SSRF_METADATA_TARGET — Probe 57e4675）",
       "5つの実践プリセット（MVPローカル試作、公開OAuth SaaS MCP、旧SSE移行、エンタープライズ高準拠、Hardened Reference 100/100）",
       "優先度付き修正ロードマップ（関連する無料日本語ツール #21〜#29 およびライブ /playground への直接リンク付き）",
       "コピー・ダウンロード対応のMarkdown / JSONセルフ監査レポート出力（アドバイザリー検査結果含む・外部送信ゼロ）"
@@ -289,7 +289,7 @@
     </p>
     <div class="badge-row">
       <span class="badge b-emerald">完全クライアントサイド・外部送信ゼロ</span>
-      <span class="badge b-cyan">重み付き10項目 + アドバイザリー3項目</span>
+      <span class="badge b-cyan">重み付き10項目 + アドバイザリー4項目</span>
       <span class="badge b-amber">ツール#21〜#29連携・MD / JSON出力</span>
     </div>
     <div class="safety-note" role="note">
@@ -379,17 +379,18 @@
           <div class="dim-list" id="dim-list"></div>
         </section>
 
-        <section class="out-card adv-card" aria-label="Wave 44〜51 エッジ・圧縮耐性アドバイザリー検査">
+        <section class="out-card adv-card" aria-label="Wave 44〜79 エッジ・SSRF・圧縮耐性アドバイザリー検査">
           <div class="out-head">
             <div>
-              <h3>アドバイザリー · Wave 44〜51 エッジ・圧縮耐性検査（追加3項目）</h3>
-              <div class="out-meta">実測プローブ由来の3項目 — 0〜100点のコアスコアとは別枠で記録し、Markdown/JSONレポートに含めます</div>
+              <h3>アドバイザリー · Wave 44〜79 エッジ・SSRF・圧縮耐性検査（追加4項目）</h3>
+              <div class="out-meta">実測プローブ由来の4項目（Probe 57e4675 + Wave 44）— 0〜100点のコアスコアとは別枠で記録し、Markdown/JSONレポートに含めます</div>
             </div>
-            <span class="badge b-amber" id="adv-badge">3 FAIL</span>
+            <span class="badge b-amber" id="adv-badge">4 FAIL</span>
           </div>
           <div class="adv-list" id="adv-list"></div>
           <div class="adv-runner-bar" aria-label="ライブ /playground ランナーリンク">
             <a class="btn btn-primary btn-sm" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_http_headers&amp;preset=advisory&amp;autorun=1">audit_mcp_http_headers（advisory）を実行 →</a>
+            <a class="btn btn-amber btn-sm" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_http_headers&amp;preset=ssrf_imds&amp;autorun=1">audit_mcp_http_headers（ssrf_imds）を実行 →</a>
             <a class="btn btn-emerald btn-sm" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_token_budget&amp;preset=dogfood">audit_mcp_token_budget（dogfood）を実行 →</a>
           </div>
         </section>
@@ -631,7 +632,7 @@
       {
         id: "https_downgrade",
         code: "HTTPS_DOWNGRADE_REDIRECT",
-        area: "Edge / Probe 3e58d9b",
+        area: "Edge / Probe 57e4675",
         title: "末尾スラッシュでの HTTPS → HTTP ダウングレード",
         criteria: "HTTPS の /mcp/ が平文 http:// へリダイレクト（301/302/307/308）しないこと（Uvicorn/Render/FastAPI が X-Forwarded-Proto 未信頼時に発生）。",
         fix: "転送ヘッダーを信頼（uvicorn --proxy-headers --forwarded-allow-ips='*' または FastAPI redirect_slashes=False）し、https://.../mcp への HTTP 308 または /mcp/ で HTTP 404 を返す。",
@@ -644,7 +645,7 @@
       {
         id: "browser_origin_blocked",
         code: "BROWSER_ORIGIN_BLOCKED",
-        area: "Edge / Probe 3e58d9b",
+        area: "Edge / Probe 57e4675",
         title: "ブラウザ Origin ヘッダーを HTTP 403 で拒否",
         criteria: "OriginなしPOSTが200/204/401を返す場合、Origin: https://claude.ai（または https://chatgpt.com）付きPOSTが厳格なCORS/Origin許可リストでHTTP 403遮断されないこと。",
         fix: "HTTP 403を返すのではなく、CORS/Originミドルウェアで https://claude.ai（Webクライアント対応時は https://chatgpt.com も）を許可し、Mcp-Session-Id を公開する。",
@@ -666,6 +667,19 @@
         toolPath: "/jp/tools/mcp-token-budget-calculator/",
         runnerLabel: "audit_mcp_token_budget（dogfood）",
         runnerUrl: "https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_token_budget&preset=dogfood"
+      },
+      {
+        id: "ssrf_metadata_target",
+        code: "SSRF_METADATA_TARGET",
+        area: "Edge / Probe 57e4675",
+        title: "メタデータ / ディスカバリー URL がブロック対象 SSRF 先を参照",
+        criteria: "WWW-Authenticate resource_metadata・PRM resource・PRM authorization_servers[]・リダイレクト Location が IMDS（169.254.0.0/16）・クラウドメタデータホスト（metadata.google.internal, metadata.goog, instance-data.ec2.internal）・RFC 1918・CGNAT（100.64.0.0/10）・IPv4射影IPv6（::ffff:0:0/96）・NAT64（64:ff9b::/96）・IPv6 ULA（fc00::/7）・IPv6リンクローカル（fe80::/10）を指さないこと。",
+        fix: "OAuthディスカバリー・PRMメタデータ・Locationヘッダーには公開HTTPS URL（開発時ループバックは localhost / 127.0.0.1 / [::1] のみ）を使用し、サーバー側フェッチ前に解決済みIPバイト列を検証する。",
+        toolNum: "#26",
+        toolName: "CORS & 308シミュレーター",
+        toolPath: "/jp/tools/mcp-error-cors-redirect-simulator/",
+        runnerLabel: "audit_mcp_http_headers（ssrf_imds）",
+        runnerUrl: "https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_http_headers&preset=ssrf_imds&autorun=1"
       }
     ];
 
@@ -681,7 +695,8 @@
         advisory: {
           https_downgrade: "skip",
           browser_origin_blocked: "skip",
-          buried_normative: "pass"
+          buried_normative: "pass",
+          ssrf_metadata_target: "skip"
         }
       },
       public_oauth_saas: {
@@ -695,7 +710,8 @@
         advisory: {
           https_downgrade: "fail",
           browser_origin_blocked: "fail",
-          buried_normative: "fail"
+          buried_normative: "fail",
+          ssrf_metadata_target: "fail"
         }
       },
       legacy_sse_upgrade: {
@@ -709,7 +725,8 @@
         advisory: {
           https_downgrade: "fail",
           browser_origin_blocked: "fail",
-          buried_normative: "skip"
+          buried_normative: "skip",
+          ssrf_metadata_target: "fail"
         }
       },
       enterprise_high_compliance: {
@@ -723,7 +740,8 @@
         advisory: {
           https_downgrade: "pass",
           browser_origin_blocked: "pass",
-          buried_normative: "fail"
+          buried_normative: "fail",
+          ssrf_metadata_target: "pass"
         }
       },
       hardened_reference: {
@@ -737,7 +755,8 @@
         advisory: {
           https_downgrade: "pass",
           browser_origin_blocked: "pass",
-          buried_normative: "pass"
+          buried_normative: "pass",
+          ssrf_metadata_target: "pass"
         }
       }
     };
@@ -942,7 +961,7 @@
       lines.push("- **重み付きスコア:** **" + scoreStr + "** (" + audit.tier + ")");
       lines.push("- **獲得 / 対象配点:** " + audit.earnedWeight + " / " + audit.applicableWeight + " pts");
       lines.push("- **集計:** 合格 " + audit.counts.pass + " | 一部 " + audit.counts.partial + " | 要修正 " + audit.counts.fail + " | 対象外 " + audit.counts.na);
-      lines.push("- **Wave 44〜51 アドバイザリー検査:** 合格 " + audit.advisoryCounts.pass + " | 要修正 " + audit.advisoryCounts.fail + " | 対象外 " + audit.advisoryCounts.skip);
+      lines.push("- **Wave 44〜79 アドバイザリー検査:** 合格 " + audit.advisoryCounts.pass + " | 要修正 " + audit.advisoryCounts.fail + " | 対象外 " + audit.advisoryCounts.skip);
       lines.push("");
       lines.push("## 10項目 評価結果");
       lines.push("");
@@ -953,7 +972,7 @@
         lines.push("| " + r.dim.num + " | " + r.dim.title + " | " + r.dim.weight + " | " + STATUS_LABELS[r.status] + " (" + STATUS_LABELS_JP[r.status] + ") | " + maxStr + " |");
       });
       lines.push("");
-      lines.push("## Wave 44〜51 エッジ・圧縮耐性アドバイザリー検査");
+      lines.push("## Wave 44〜79 エッジ・圧縮耐性アドバイザリー検査");
       lines.push("");
       lines.push("| 検査コード | 領域 | 状態 | 修正手順 | ライブ検証 |");
       lines.push("|---|---|---|---|---|");
@@ -971,7 +990,7 @@
           lines.push((idx + 1) + ". **[" + prio + " | +" + item.gain + " pts]** " + item.dim.title + " — " + item.dim.fix + " ツール " + item.dim.toolNum + ": " + BASE_URL + item.dim.toolPath);
         });
         audit.advisoryOpen.forEach(function (chk, idx) {
-          lines.push((audit.roadmap.length + idx + 1) + ". **[ADV FAIL | Wave 44〜51]** `" + chk.code + "` — " + chk.fix + " ツール " + chk.toolNum + ": " + BASE_URL + chk.toolPath + " | Live: " + chk.runnerUrl);
+          lines.push((audit.roadmap.length + idx + 1) + ". **[ADV FAIL | Wave 44〜79]** `" + chk.code + "` — " + chk.fix + " ツール " + chk.toolNum + ": " + BASE_URL + chk.toolPath + " | Live: " + chk.runnerUrl);
         });
       }
       lines.push("");
@@ -1103,7 +1122,7 @@
         els.advBadge.textContent = "ALL SKIP";
       } else {
         els.advBadge.className = "badge b-emerald";
-        els.advBadge.textContent = audit.advisoryCounts.pass + "/3 PASS";
+        els.advBadge.textContent = audit.advisoryCounts.pass + "/" + ADVISORY_CHECKS.length + " PASS";
       }
 
       els.advList.innerHTML = audit.advisoryRows.map(function (r) {
@@ -1181,7 +1200,7 @@
         els.roadMeta.textContent = "対象 " + (10 - audit.counts.na) + "項目・アドバイザリーすべて合格・未対応 0件";
         els.roadList.innerHTML = '<li class="road-item all-ok">対象となる全項目およびアドバイザリー検査に合格しています。残りの修正項目はありません。</li>';
       } else {
-        els.roadMeta.textContent = "コア " + audit.roadmap.length + "件 + Wave 44〜51 アドバイザリー要修正 " + audit.advisoryOpen.length + "件";
+        els.roadMeta.textContent = "コア " + audit.roadmap.length + "件 + Wave 44〜79 アドバイザリー要修正 " + audit.advisoryOpen.length + "件";
         els.roadList.innerHTML = allRoadHtml.join("");
       }
 

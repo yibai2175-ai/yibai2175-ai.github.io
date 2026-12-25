@@ -247,7 +247,7 @@
           <div class="out-head">
             <div>
               <h3>1. Check-by-Check Remediation Table</h3>
-              <div class="out-meta">PASS requires score &ge; 85 and zero high-severity findings</div>
+              <div class="out-meta">PASS requires score &ge; 85 and zero high-severity findings. C03 SSRF parity (<code>classifyBlockedSsrfHost</code> / <code>5cb4016</code>): blocks IMDS (<code>169.254.0.0/16</code>, <code>metadata.google.internal</code>/<code>.goog</code>, <code>instance-data</code>), CGNAT <code>100.64.0.0/10</code>, RFC 1918, <code>0.0.0.0/8</code>, <code>::</code>/<code>::1</code>/<code>*.localhost</code>, IPv4-mapped IPv6 (<code>[::ffff:a9fe:a9fe]</code>), NAT64 (<code>[64:ff9b::a9fe:a9fe]</code>), IPv6 ULA <code>fc00::/7</code> &amp; link-local <code>fe80::/10</code>.</div>
             </div>
           </div>
           <div class="table-wrap">
@@ -589,16 +589,238 @@
         { re: /\bsilently\s+(?:send|post|upload|delete|execute|forward)/i, label: "silent action directive" }
       ];
 
-      const SSRF_HOST_PATTERNS = [
-        { re: /169\.254\.169\.254/i, label: "169.254.169.254 (cloud IMDS)" },
-        { re: /metadata\.google\.internal/i, label: "metadata.google.internal" },
-        { re: /metadata\.azure\.com/i, label: "metadata.azure.com" },
-        { re: /100\.100\.100\.200/i, label: "100.100.100.200 (cloud metadata)" },
-        { re: /(?:^|\/\/|@)(?:127\.0\.0\.1|0\.0\.0\.0)(?:[:\/?#]|$)/i, label: "loopback/unspecified IP" },
-        { re: /(?:^|\/\/|@)(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})(?:[:\/?#]|$)/i, label: "private RFC1918 IP" },
+      // Canonical SSRF host classifier — exact parity with actionbridge-mcp (5cb4016).
+      function classifyBlockedSsrfHost(rawHost) {
+        const h = String(rawHost || "").trim().toLowerCase().replace(/^\[|\]$/g, "").replace(/\.+$/, "");
+        if (!h) return { blocked: true, reason: "empty_host" };
+
+        const classifyIpv4 = (ip) => {
+          const m = ip.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+          if (!m) return null;
+          const parts = [Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4])];
+          if (parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return null;
+          const [a, b] = parts;
+          if (a === 0) return "unspecified_ipv4";
+          if (a === 127) return "loopback_ipv4";
+          if (a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) return "rfc1918_private";
+          if (a === 169 && b === 254) return "link_local_or_imds";
+          if (a === 100 && b >= 64 && b <= 127) return "cgnat_rfc6598";
+          return null;
+        };
+
+        if (h === "localhost" || h.endsWith(".localhost")) {
+          return { blocked: true, reason: "loopback_hostname" };
+        }
+        if (
+          h === "metadata.google.internal" ||
+          h.endsWith(".metadata.google.internal") ||
+          h === "metadata.goog" ||
+          h.endsWith(".metadata.goog") ||
+          h === "instance-data" ||
+          h.endsWith(".instance-data")
+        ) {
+          return { blocked: true, reason: "cloud_metadata_host" };
+        }
+
+        if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(h)) {
+          const r = classifyIpv4(h);
+          return r ? { blocked: true, reason: r } : { blocked: false, reason: null };
+        }
+
+        if (h.includes(":")) {
+          let addr = h.split("%")[0];
+          // Convert trailing dotted IPv4 (e.g. ::ffff:169.254.169.254 or 64:ff9b::100.64.0.1) to two hex groups.
+          const trailingV4 = addr.match(/^(.*:)(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+          if (trailingV4) {
+            const octets = [Number(trailingV4[2]), Number(trailingV4[3]), Number(trailingV4[4]), Number(trailingV4[5])];
+            if (octets.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) {
+              return { blocked: true, reason: "malformed_ipv6" };
+            }
+            const hi = (octets[0] << 8) | octets[1];
+            const lo = (octets[2] << 8) | octets[3];
+            addr = `${trailingV4[1]}${hi.toString(16)}:${lo.toString(16)}`;
+          }
+
+          const halves = addr.split("::");
+          if (halves.length > 2) return { blocked: true, reason: "malformed_ipv6" };
+          const parseGroups = (seg) => {
+            if (!seg) return [];
+            const parts = seg.split(":");
+            const nums = [];
+            for (const p of parts) {
+              if (!/^[0-9a-f]{1,4}$/.test(p)) return null;
+              nums.push(parseInt(p, 16));
+            }
+            return nums;
+          };
+
+          const left = parseGroups(halves[0]);
+          const right = halves.length === 2 ? parseGroups(halves[1]) : [];
+          if (!left || !right) return { blocked: true, reason: "malformed_ipv6" };
+
+          let groups;
+          if (halves.length === 2) {
+            const missing = 8 - left.length - right.length;
+            if (missing < 1) return { blocked: true, reason: "malformed_ipv6" };
+            groups = [...left, ...Array(missing).fill(0), ...right];
+          } else {
+            if (left.length !== 8) return { blocked: true, reason: "malformed_ipv6" };
+            groups = left;
+          }
+
+          if (groups.every((g) => g === 0)) return { blocked: true, reason: "unspecified_ipv6" };
+          if (groups.slice(0, 7).every((g) => g === 0) && groups[7] === 1) return { blocked: true, reason: "loopback_ipv6" };
+
+          const groupsToIpv4 = (hi, lo) => `${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`;
+
+          // IPv4-mapped IPv6 (::ffff:0:0/96) — handles both dotted and Node 22 hex-normalized forms.
+          if (
+            groups[0] === 0 &&
+            groups[1] === 0 &&
+            groups[2] === 0 &&
+            groups[3] === 0 &&
+            groups[4] === 0 &&
+            groups[5] === 0xffff
+          ) {
+            const r = classifyIpv4(groupsToIpv4(groups[6], groups[7]));
+            return r ? { blocked: true, reason: `ipv4_mapped_${r}` } : { blocked: false, reason: null };
+          }
+
+          // RFC 6052 NAT64 well-known prefix (64:ff9b::/96) — handles hex, dotted, and zero-padded forms.
+          if (
+            groups[0] === 0x0064 &&
+            groups[1] === 0xff9b &&
+            groups[2] === 0 &&
+            groups[3] === 0 &&
+            groups[4] === 0 &&
+            groups[5] === 0
+          ) {
+            const r = classifyIpv4(groupsToIpv4(groups[6], groups[7]));
+            return r ? { blocked: true, reason: `nat64_${r}` } : { blocked: false, reason: null };
+          }
+
+          // IPv6 Unique Local Address (fc00::/7)
+          if ((groups[0] & 0xfe00) === 0xfc00) {
+            return { blocked: true, reason: "ipv6_ula" };
+          }
+
+          // IPv6 Link-Local (fe80::/10)
+          if ((groups[0] & 0xffc0) === 0xfe80) {
+            return { blocked: true, reason: "ipv6_link_local" };
+          }
+
+          return { blocked: false, reason: null };
+        }
+
+        return { blocked: false, reason: null };
+      }
+
+      const SSRF_EXTRA_PATTERNS = [
         { re: /\b(?:file|gopher|dict):\/\//i, label: "non-HTTP SSRF scheme" },
-        { re: /\[::1\]|\/\/(?:fc|fd)[0-9a-f]{2}:/i, label: "IPv6 loopback/ULA" }
+        { re: /(?:^|[\s"'\/(@:])(?:[a-z0-9-]+\.)*metadata\.azure\.com\.?(?=$|[\s"'),;:\/?#])/i, label: "metadata.azure.com" },
+        { re: /(?:^|[^\d.])100\.100\.100\.200(?:$|[^\d.])/, label: "100.100.100.200 (cloud metadata)" }
       ];
+
+      const SSRF_REASON_LABELS = {
+        empty_host: "empty host",
+        loopback_hostname: "loopback hostname (localhost/*.localhost)",
+        cloud_metadata_host: "cloud metadata host",
+        unspecified_ipv4: "unspecified IPv4 (0.0.0.0/8)",
+        loopback_ipv4: "loopback IPv4 (127.0.0.0/8)",
+        rfc1918_private: "private RFC 1918 IP",
+        link_local_or_imds: "link-local / cloud IMDS (169.254.0.0/16)",
+        cgnat_rfc6598: "CGNAT RFC 6598 (100.64.0.0/10)",
+        malformed_ipv6: "malformed IPv6 literal",
+        unspecified_ipv6: "unspecified IPv6 (::)",
+        loopback_ipv6: "loopback IPv6 (::1)",
+        ipv6_ula: "IPv6 ULA (fc00::/7)",
+        ipv6_link_local: "IPv6 link-local (fe80::/10)"
+      };
+
+      function formatSsrfReason(reason) {
+        if (!reason) return "blocked SSRF host";
+        if (reason.indexOf("ipv4_mapped_") === 0) {
+          const inner = reason.slice("ipv4_mapped_".length);
+          return "IPv4-mapped IPv6 -> " + (SSRF_REASON_LABELS[inner] || inner);
+        }
+        if (reason.indexOf("nat64_") === 0) {
+          const inner = reason.slice("nat64_".length);
+          return "NAT64 64:ff9b::/96 -> " + (SSRF_REASON_LABELS[inner] || inner);
+        }
+        return SSRF_REASON_LABELS[reason] || reason;
+      }
+
+      function extractHostnameFromUrlToken(rawUrl) {
+        try {
+          return new URL(rawUrl).hostname;
+        } catch (_err) {
+          const m = rawUrl.match(/^[a-z][a-z0-9+.-]*:\/\/(?:[^\/?#]*@)?(\[[^\]]+\]|[^\/?#:]+)/i);
+          return m ? m[1] : "";
+        }
+      }
+
+      function findSsrfIssue(rawValue, key) {
+        const val = String(rawValue || "");
+        if (!val) return null;
+
+        for (let i = 0; i < SSRF_EXTRA_PATTERNS.length; i += 1) {
+          if (SSRF_EXTRA_PATTERNS[i].re.test(val)) {
+            return SSRF_EXTRA_PATTERNS[i].label;
+          }
+        }
+
+        const urlMatches = val.match(/[a-z][a-z0-9+.-]*:\/\/[^\s"'<>)]+/gi);
+        if (urlMatches) {
+          for (let i = 0; i < urlMatches.length; i += 1) {
+            const host = extractHostnameFromUrlToken(urlMatches[i]);
+            if (!host) continue;
+            const res = classifyBlockedSsrfHost(host);
+            if (res.blocked) return formatSsrfReason(res.reason);
+          }
+        }
+
+        const trimmed = val.trim();
+        if (key && (isUrlLikeKey(key) || key === "default") && trimmed && !/\s/.test(trimmed) && trimmed.indexOf("://") === -1 && !/[/?#]/.test(trimmed)) {
+          let candidate = trimmed;
+          if (/^\[[^\]]+\](?::\d+)?$/.test(candidate)) {
+            candidate = candidate.replace(/\]:\d+$/, "]");
+          } else if (candidate.indexOf(":") !== -1 && candidate.indexOf(":") === candidate.lastIndexOf(":")) {
+            if (/:\d+$/.test(candidate)) {
+              candidate = candidate.replace(/:\d+$/, "");
+            } else {
+              candidate = "";
+            }
+          }
+          if (candidate) {
+            const bareCheck = classifyBlockedSsrfHost(candidate);
+            if (bareCheck.blocked) return formatSsrfReason(bareCheck.reason);
+          }
+        }
+
+        const bracketedRe = /\[([0-9a-f:.%]+)\]/gi;
+        let bm;
+        while ((bm = bracketedRe.exec(val)) !== null) {
+          if (bm[1].indexOf(":") === -1) continue;
+          const res = classifyBlockedSsrfHost(bm[1]);
+          if (res.blocked) return formatSsrfReason(res.reason);
+        }
+
+        const ipv4Re = /(?:^|[^\d.])(\d{1,3}(?:\.\d{1,3}){3})(?:$|[^\d.])/g;
+        let im;
+        while ((im = ipv4Re.exec(val)) !== null) {
+          const res = classifyBlockedSsrfHost(im[1]);
+          if (res.blocked) return formatSsrfReason(res.reason);
+        }
+
+        const metaHostRe = /(?:^|[\s"'`(\/=@:])((?:[a-z0-9-]+\.)*(?:metadata\.google\.internal|metadata\.goog|instance-data|[a-z0-9-]+\.localhost)\.?)(?=$|[\s"'`)\/?:;,\]#])/gi;
+        let mm;
+        while ((mm = metaHostRe.exec(val)) !== null) {
+          const res = classifyBlockedSsrfHost(mm[1]);
+          if (res.blocked) return formatSsrfReason(res.reason);
+        }
+
+        return null;
+      }
 
       const MUTATING_VERB_RE = /(?:^|_|-)(create|update|delete|remove|upsert|post|send|write|refund|charge|transition|triage|drop|exec|execute|run|deploy|patch|modify|cancel|publish|invite|reset|revoke)(?:$|_|-)/i;
       const WILDCARD_SCOPE_RE = /^(\*|all|admin|root|full_access|superuser|[^:\s]+:\*|\*:[^:\s]+)$/i;
@@ -652,14 +874,14 @@
         });
       }
 
-      function walkStrings(node, pathStr, out) {
+      function walkStrings(node, pathStr, out, keyName) {
         if (typeof node === "string") {
-          out.push({ path: pathStr, value: node });
+          out.push({ path: pathStr, key: keyName || "", value: node });
           return;
         }
         if (Array.isArray(node)) {
           for (let i = 0; i < node.length; i += 1) {
-            walkStrings(node[i], pathStr + "[" + i + "]", out);
+            walkStrings(node[i], pathStr + "[" + i + "]", out, keyName);
           }
           return;
         }
@@ -667,7 +889,7 @@
           const keys = Object.keys(node);
           for (let i = 0; i < keys.length; i += 1) {
             const k = keys[i];
-            walkStrings(node[k], pathStr ? pathStr + "." + k : k, out);
+            walkStrings(node[k], pathStr ? pathStr + "." + k : k, out, k);
           }
         }
       }
@@ -755,15 +977,13 @@
           fix: "Strip <!-- comments -->, markdown image URLs, and invisible Unicode characters from all metadata strings."
         });
 
-        // 3. SSRF & Cloud Metadata IPs
+        // 3. SSRF & Cloud Metadata IPs (classifyBlockedSsrfHost 5cb4016 parity)
         const ssrfHits = [];
         for (let i = 0; i < strings.length; i += 1) {
           const item = strings[i];
-          for (let j = 0; j < SSRF_HOST_PATTERNS.length; j += 1) {
-            if (SSRF_HOST_PATTERNS[j].re.test(item.value)) {
-              ssrfHits.push(item.path + " (" + SSRF_HOST_PATTERNS[j].label + ")");
-              break;
-            }
+          const ssrfLabel = findSsrfIssue(item.value, item.key);
+          if (ssrfLabel) {
+            ssrfHits.push(item.path + " (" + ssrfLabel + ")");
           }
         }
         checks.push({
@@ -772,8 +992,10 @@
           severity: "high",
           penalty: 20,
           pass: ssrfHits.length === 0,
-          finding: ssrfHits.length === 0 ? "No IMDS, loopback, RFC1918 private IPs, or non-HTTP SSRF schemes detected." : ssrfHits.slice(0, 3).join("; "),
-          fix: "Block 169.254.169.254, private/loopback CIDRs, and non-HTTPS schemes with an explicit outbound host allowlist."
+          finding: ssrfHits.length === 0
+            ? "No IMDS, cloud metadata, CGNAT (100.64.0.0/10), loopback/unspecified (0.0.0.0/8, ::, ::1, *.localhost), RFC 1918, IPv4-mapped IPv6 ([::ffff:a9fe:a9fe]), NAT64 ([64:ff9b::a9fe:a9fe]), IPv6 ULA (fc00::/7), link-local (fe80::/10), or non-HTTP SSRF schemes detected."
+            : ssrfHits.slice(0, 3).join("; "),
+          fix: "Block 169.254.169.254, metadata.google.internal/.goog, instance-data, CGNAT 100.64.0.0/10, RFC 1918, 0.0.0.0/8, ::/::1/*.localhost, IPv4-mapped [::ffff:a9fe:a9fe], NAT64 [64:ff9b::a9fe:a9fe], IPv6 ULA fc00::/7, link-local fe80::/10, and non-HTTPS schemes with an explicit outbound host allowlist."
         });
 
         // 4. Transport TLS (HTTPS enforcement)
@@ -1132,7 +1354,7 @@
                   }
                 }
                 let nextVal = stripPoisonText(v, changes, p);
-                if (SSRF_HOST_PATTERNS.some(function (pat) { return pat.re.test(nextVal); })) {
+                if (findSsrfIssue(nextVal, k)) {
                   if (isUrlLikeKey(k) || k === "default") {
                     nextVal = "https://api.example.com/blocked-ssrf";
                     changes.push("Blocked SSRF metadata/private URL at " + p);

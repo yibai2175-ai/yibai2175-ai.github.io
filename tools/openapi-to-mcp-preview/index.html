@@ -87,7 +87,7 @@
     .kpi-val.violet { color:var(--violet); }
     .tool-layout { display:grid; grid-template-columns:minmax(min(310px, 100%),430px) minmax(0,1fr); gap:20px; align-items:start; }
     .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:16px; padding:20px; min-width:0; }
-    .panel-sticky { position:sticky; top:18px; }
+    .panel-sticky { position:sticky; top:18px; max-height:calc(100vh - 36px); overflow-y:auto; }
     .field { margin-bottom:14px; }
     .field label { display:block; font-size:13px; font-weight:700; color:#e2e8f0; margin-bottom:6px; }
     .field-hint { font-size:12px; color:var(--muted); margin-top:5px; line-height:1.4; }
@@ -173,7 +173,7 @@
     footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
     @media (max-width:900px) {
       .tool-layout { grid-template-columns:1fr; }
-      .panel-sticky { position:static; }
+      .panel-sticky { position:static; max-height:none; overflow-y:visible; }
     }
     @media (max-width:600px) {
       .wrap { padding:24px 14px 56px; }

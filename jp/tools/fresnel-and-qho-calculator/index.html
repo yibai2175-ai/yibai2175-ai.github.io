@@ -127,7 +127,7 @@
     .tab-panel.active { display:block; }
     .tool-layout { display:grid; grid-template-columns:minmax(min(290px, 100%),360px) minmax(0,1fr); gap:20px; align-items:start; }
     .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:16px; padding:20px; min-width:0; }
-    .panel-sticky { position:sticky; top:18px; }
+    .panel-sticky { position:sticky; top:18px; max-height:calc(100vh - 36px); overflow-y:auto; }
     .field { margin-bottom:15px; }
     .field-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap; }
     .field label { font-size:13px; font-weight:700; color:#e2e8f0; }
@@ -212,7 +212,7 @@
     footer { margin-top:52px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
     @media (max-width:960px) {
       .tool-layout { grid-template-columns:1fr; }
-      .panel-sticky { position:static; }
+      .panel-sticky { position:static; max-height:none; overflow-y:visible; }
       .sub-grid { grid-template-columns:1fr; }
       .kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
     }

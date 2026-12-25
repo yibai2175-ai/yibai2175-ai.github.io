@@ -84,7 +84,7 @@
     .status-emerald { color:var(--emerald); }
     .tool-layout { display:grid; grid-template-columns:minmax(min(290px, 100%),380px) 1fr; gap:20px; align-items:start; }
     .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:16px; padding:20px; }
-    .panel-sticky { position:sticky; top:18px; }
+    .panel-sticky { position:sticky; top:18px; max-height:calc(100vh - 36px); overflow-y:auto; }
     .field { margin-bottom:18px; }
     .field-top { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; }
     .field label { font-size:13px; font-weight:700; color:#e2e8f0; }
@@ -155,7 +155,7 @@
     }
     @media (max-width:860px) {
       .tool-layout { grid-template-columns:1fr; }
-      .panel-sticky { position:static; }
+      .panel-sticky { position:static; max-height:none; overflow-y:visible; }
     }
     @media (max-width:600px) {
       .wrap { padding:24px 14px 56px; }

@@ -139,6 +139,12 @@
     .pkce-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; }
     .notice-bar { margin-top:10px; padding:9px 12px; border-radius:9px; font-size:12.5px; background:#2a1d06; border:1px solid rgba(245,158,11,0.45); color:#fde68a; display:none; overflow-wrap:anywhere; }
     .notice-bar.visible { display:block; }
+    .ssrf-banner { display:none; padding:12px 14px; border-radius:12px; font-size:12.5px; line-height:1.5; background:#2a1708; border:1px solid rgba(251,113,133,0.55); border-left:4px solid var(--rose); color:#fecdd3; overflow-wrap:anywhere; }
+    .ssrf-banner.visible { display:block; }
+    .ssrf-banner-head { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:6px; font-weight:700; color:#fff; }
+    .ssrf-banner ul { margin:4px 0 0; padding-left:18px; }
+    .ssrf-banner li { margin:2px 0; }
+    .ssrf-banner-note { margin-top:6px; font-size:12px; color:#fde68a; }
     .booth-note { margin-top:18px; background:#081a30; border:1px solid rgba(56,189,248,0.3); border-left:4px solid var(--amber); border-radius:12px; padding:12px 15px; font-size:13px; color:#e2e8f0; overflow-wrap:anywhere; }
     .cta-band { margin-top:26px; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px, 100%),1fr)); gap:14px; }
     .cta-card { background:linear-gradient(160deg,#12203f 0%,#0b152a 100%); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; min-width:0; overflow-wrap:anywhere; }
@@ -230,6 +236,7 @@
       </section>
 
       <section class="outputs" aria-label="生成結果">
+        <div id="ssrf-warning-banner" class="ssrf-banner" role="alert" aria-live="polite"></div>
         <article class="out-card out-card-accent">
           <div class="out-head">
             <div>
@@ -379,6 +386,7 @@
       const elServerName = document.getElementById("server-name");
       const elSlugPreview = document.getElementById("slug-preview");
       const elResourceNotice = document.getElementById("resource-notice");
+      const elSsrfBanner = document.getElementById("ssrf-warning-banner");
       const elComplianceList = document.getElementById("compliance-list");
       const elMetaPathLabel = document.getElementById("metadata-path-label");
 
@@ -436,6 +444,209 @@
         return result;
       }
 
+      const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
+      function isLoopbackHost(hostname) {
+        const lower = String(hostname || "").toLowerCase();
+        return LOOPBACK_HOSTS.has(lower) || lower.endsWith(".localhost");
+      }
+
+      function classifyBlockedSsrfHost(rawHost) {
+        const h = String(rawHost || "").trim().toLowerCase().replace(/^\[|\]$/g, "").replace(/\.+$/, "");
+        if (!h) return { blocked: true, reason: "empty_host" };
+
+        const classifyIpv4 = (ip) => {
+          const m = ip.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+          if (!m) return null;
+          const parts = [Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4])];
+          if (parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return null;
+          const [a, b] = parts;
+          if (a === 0) return "unspecified_ipv4";
+          if (a === 127) return "loopback_ipv4";
+          if (a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) return "rfc1918_private";
+          if (a === 169 && b === 254) return "link_local_or_imds";
+          if (a === 100 && b >= 64 && b <= 127) return "cgnat_rfc6598";
+          return null;
+        };
+
+        if (h === "localhost" || h.endsWith(".localhost")) {
+          return { blocked: true, reason: "loopback_hostname" };
+        }
+        if (
+          h === "metadata.google.internal" ||
+          h.endsWith(".metadata.google.internal") ||
+          h === "metadata.goog" ||
+          h.endsWith(".metadata.goog") ||
+          h === "instance-data" ||
+          h.endsWith(".instance-data")
+        ) {
+          return { blocked: true, reason: "cloud_metadata_host" };
+        }
+
+        if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(h)) {
+          const r = classifyIpv4(h);
+          return r ? { blocked: true, reason: r } : { blocked: false, reason: null };
+        }
+
+        if (h.includes(":")) {
+          let addr = h.split("%")[0];
+          const trailingV4 = addr.match(/^(.*:)(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+          if (trailingV4) {
+            const octets = [Number(trailingV4[2]), Number(trailingV4[3]), Number(trailingV4[4]), Number(trailingV4[5])];
+            if (octets.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) {
+              return { blocked: true, reason: "malformed_ipv6" };
+            }
+            const hi = (octets[0] << 8) | octets[1];
+            const lo = (octets[2] << 8) | octets[3];
+            addr = trailingV4[1] + hi.toString(16) + ":" + lo.toString(16);
+          }
+
+          const halves = addr.split("::");
+          if (halves.length > 2) return { blocked: true, reason: "malformed_ipv6" };
+          const parseGroups = (seg) => {
+            if (!seg) return [];
+            const parts = seg.split(":");
+            const nums = [];
+            for (let i = 0; i < parts.length; i += 1) {
+              if (!/^[0-9a-f]{1,4}$/.test(parts[i])) return null;
+              nums.push(parseInt(parts[i], 16));
+            }
+            return nums;
+          };
+
+          const left = parseGroups(halves[0]);
+          const right = halves.length === 2 ? parseGroups(halves[1]) : [];
+          if (!left || !right) return { blocked: true, reason: "malformed_ipv6" };
+
+          let groups;
+          if (halves.length === 2) {
+            const missing = 8 - left.length - right.length;
+            if (missing < 1) return { blocked: true, reason: "malformed_ipv6" };
+            groups = left.concat(Array(missing).fill(0), right);
+          } else {
+            if (left.length !== 8) return { blocked: true, reason: "malformed_ipv6" };
+            groups = left;
+          }
+
+          if (groups.every((g) => g === 0)) return { blocked: true, reason: "unspecified_ipv6" };
+          if (groups.slice(0, 7).every((g) => g === 0) && groups[7] === 1) return { blocked: true, reason: "loopback_ipv6" };
+
+          const groupsToIpv4 = (hi, lo) => (hi >> 8) + "." + (hi & 255) + "." + (lo >> 8) + "." + (lo & 255);
+
+          // IPv4-mapped IPv6 (::ffff:0:0/96) — handles both dotted and Node 22 hex-normalized forms.
+          if (
+            groups[0] === 0 &&
+            groups[1] === 0 &&
+            groups[2] === 0 &&
+            groups[3] === 0 &&
+            groups[4] === 0 &&
+            groups[5] === 0xffff
+          ) {
+            const r = classifyIpv4(groupsToIpv4(groups[6], groups[7]));
+            return r ? { blocked: true, reason: "ipv4_mapped_" + r } : { blocked: false, reason: null };
+          }
+
+          // RFC 6052 NAT64 well-known prefix (64:ff9b::/96) — handles hex, dotted, and zero-padded forms.
+          if (
+            groups[0] === 0x0064 &&
+            groups[1] === 0xff9b &&
+            groups[2] === 0 &&
+            groups[3] === 0 &&
+            groups[4] === 0 &&
+            groups[5] === 0
+          ) {
+            const r = classifyIpv4(groupsToIpv4(groups[6], groups[7]));
+            return r ? { blocked: true, reason: "nat64_" + r } : { blocked: false, reason: null };
+          }
+
+          // IPv6 Unique Local Address (fc00::/7)
+          if ((groups[0] & 0xfe00) === 0xfc00) {
+            return { blocked: true, reason: "ipv6_ula" };
+          }
+
+          // IPv6 Link-Local (fe80::/10)
+          if ((groups[0] & 0xffc0) === 0xfe80) {
+            return { blocked: true, reason: "ipv6_link_local" };
+          }
+
+          return { blocked: false, reason: null };
+        }
+
+        return { blocked: false, reason: null };
+      }
+
+      function auditSsrfUrls(rawResource, parsedRes, authorizationServers, parsedIss, rawIssuer, metadataUrl) {
+        const hits = [];
+        const checkSsrfUrl = (field, rawUrl) => {
+          if (!rawUrl) return;
+          const u = parseUrlSafe(String(rawUrl));
+          if (!u) return;
+          const isRemoteProto =
+            u.protocol === "http:" ||
+            u.protocol === "https:" ||
+            u.protocol === "ws:" ||
+            u.protocol === "wss:";
+          if (!isRemoteProto || isLoopbackHost(u.hostname)) return;
+          const res = classifyBlockedSsrfHost(u.hostname);
+          if (res.blocked) {
+            hits.push({
+              field: field,
+              url: String(rawUrl),
+              hostname: u.hostname,
+              reason: res.reason
+            });
+          }
+        };
+
+        if (parsedRes) {
+          checkSsrfUrl("resource", rawResource);
+        }
+        if (Array.isArray(authorizationServers)) {
+          for (let i = 0; i < authorizationServers.length; i += 1) {
+            if (i === 0 && !parsedIss && !rawIssuer && !parsedRes) continue;
+            checkSsrfUrl("authorization_servers[" + i + "]", authorizationServers[i]);
+          }
+        }
+        if (parsedRes && metadataUrl) {
+          checkSsrfUrl("resource_metadata", metadataUrl);
+        }
+        return hits;
+      }
+
+      function renderSsrfBanner(hits) {
+        while (elSsrfBanner.firstChild) {
+          elSsrfBanner.removeChild(elSsrfBanner.firstChild);
+        }
+        if (!hits || hits.length === 0) {
+          elSsrfBanner.classList.remove("visible");
+          return;
+        }
+        const head = document.createElement("div");
+        head.className = "ssrf-banner-head";
+        const badge = document.createElement("span");
+        badge.className = "check-badge badge-fail";
+        badge.textContent = "SSRF_PRIVATE_REMOTE_URL";
+        const title = document.createElement("span");
+        title.textContent = "警告: 非ループバックのプライベート / IMDS / CGNAT / NAT64 / 予約済みホストを検出 (" + hits.length + "件)";
+        head.appendChild(badge);
+        head.appendChild(title);
+        elSsrfBanner.appendChild(head);
+
+        const ul = document.createElement("ul");
+        for (let i = 0; i < hits.length; i += 1) {
+          const h = hits[i];
+          const li = document.createElement("li");
+          li.textContent = h.field + ": " + h.hostname + " (" + h.reason + ") — " + h.url;
+          ul.appendChild(li);
+        }
+        elSsrfBanner.appendChild(ul);
+
+        const note = document.createElement("div");
+        note.className = "ssrf-banner-note";
+        note.textContent = "非ブロッキング警告: 生成結果はそのまま表示されます。本番公開前に公開HTTPSエンドポイント（または開発用ループバック: localhost, 127.0.0.1, [::1], *.localhost）へ切り替えてください。";
+        elSsrfBanner.appendChild(note);
+        elSsrfBanner.classList.add("visible");
+      }
+
       function addCheckItem(level, label, detail) {
         const li = document.createElement("li");
         li.className = "check-item";
@@ -489,7 +700,7 @@
 
         const noticeMessages = [];
         if (hadTrailingSlash) noticeMessages.push("末尾スラッシュを自動除去し、RFC 9728正規URIに統一しました: " + canonicalResource);
-        if (parsedRes && parsedRes.protocol !== "https:" && parsedRes.hostname !== "localhost" && parsedRes.hostname !== "127.0.0.1") {
+        if (parsedRes && parsedRes.protocol !== "https:" && !isLoopbackHost(parsedRes.hostname)) {
           noticeMessages.push("非HTTPSスキームが検出されました。本番Remote MCPでは https:// が必須です。");
         }
         if (noticeMessages.length > 0) {
@@ -530,13 +741,16 @@
         cursorObj.mcpServers[slug] = { url: canonicalResource, type: "http" };
         outCursorJson.textContent = JSON.stringify(cursorObj, null, 2);
 
+        const ssrfHits = auditSsrfUrls(rawResource, parsedRes, rfcDoc.authorization_servers, parsedIss, rawIssuer, metadataUrl);
+        renderSsrfBanner(ssrfHits);
+
         updatePkceQueryOnly(canonicalResource, scopes);
 
         while (elComplianceList.firstChild) elComplianceList.removeChild(elComplianceList.firstChild);
 
         if (!parsedRes) addCheckItem("FAIL", "Resource URL", "有効な絶対URLを入力してください");
         else if (parsedRes.protocol === "https:") addCheckItem("PASS", "TLS / HTTPS", "HTTPSオリジン確認済");
-        else if (parsedRes.hostname === "localhost" || parsedRes.hostname === "127.0.0.1") addCheckItem("WARN", "TLS / HTTPS", "開発用localhost HTTP（本番はHTTPS必須）");
+        else if (isLoopbackHost(parsedRes.hostname)) addCheckItem("WARN", "TLS / HTTPS", "開発用localhost HTTP（本番はHTTPS必須）");
         else addCheckItem("FAIL", "TLS / HTTPS", "Remote MCPにはHTTPSが必要です");
 
         if (hadTrailingSlash) addCheckItem("WARN", "正規URI", "末尾スラッシュを除去済: " + canonicalResource);
@@ -544,8 +758,11 @@
         else if (parsedRes) addCheckItem("WARN", "正規URI", "独自パス指定（トークンaud完全一致を確認）");
 
         if (!parsedIss) addCheckItem("FAIL", "認可Issuer", "有効なIssuer URLを入力してください");
-        else if (parsedIss.protocol === "https:" || parsedIss.hostname === "localhost" || parsedIss.hostname === "127.0.0.1") addCheckItem("PASS", "認可Issuer", "有効 (" + canonicalIssuer + ")");
+        else if (parsedIss.protocol === "https:" || isLoopbackHost(parsedIss.hostname)) addCheckItem("PASS", "認可Issuer", "有効 (" + canonicalIssuer + ")");
         else addCheckItem("FAIL", "認可Issuer", "Issuer URLはHTTPS必須です");
+
+        if (ssrfHits.length > 0) addCheckItem("WARN", "SSRF_PRIVATE_REMOTE_URL", ssrfHits.map((h) => h.field + "=" + h.hostname + " (" + h.reason + ")").join("; "));
+        else addCheckItem("PASS", "SSRF_PRIVATE_REMOTE_URL", "非ループバックのプライベート/IMDS/CGNAT/NAT64/予約ホストは未検出");
 
         if (scopes.length > 0) addCheckItem("PASS", "スコープ", scopes.length + " 個のスコープを公開");
         else addCheckItem("WARN", "スコープ", "未指定（mcp:read等の明示推奨）");

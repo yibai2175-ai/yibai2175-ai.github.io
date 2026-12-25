@@ -63,14 +63,18 @@
     .b-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.35); }
     .b-cyan { background:#0e2545; color:var(--cyan); border:1px solid rgba(56,189,248,0.35); }
     .panel { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:22px; min-width:0; max-width:100%; }
-    .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px, 100%),1fr)); gap:14px; }
+    .tool-layout { display:grid; grid-template-columns:minmax(min(290px, 100%),380px) minmax(0,1fr); gap:20px; align-items:start; margin-top:10px; }
+    .panel-sticky { position:sticky; top:18px; max-height:calc(100vh - 36px); overflow-y:auto; margin-bottom:0; }
+    .outputs { display:grid; gap:16px; min-width:0; }
+    .outputs .panel { margin-bottom:0; }
+    .form-grid { display:grid; grid-template-columns:1fr; gap:14px; }
     .field { display:flex; flex-direction:column; gap:6px; min-width:0; }
     .field label { font-size:12.5px; font-weight:700; color:#e2e8f0; }
     .field input[type="text"], .field input[type="url"], .field textarea { width:100%; max-width:100%; min-width:0; background:#030a18; color:#f1f5f9; border:1px solid var(--border); border-radius:9px; padding:10px 12px; font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px; }
     .field textarea { min-height:74px; resize:vertical; }
     .field input:focus, .field textarea:focus { outline:2px solid rgba(56,189,248,0.45); border-color:var(--cyan); }
     .hint { font-size:11.5px; color:var(--muted); }
-    .toggle-row { display:flex; flex-direction:column; align-items:flex-start; gap:10px; margin-top:14px; font-size:13.5px; color:#e2e8f0; }
+    .toggle-row { display:flex; flex-direction:column; align-items:flex-start; gap:10px; margin-top:14px; font-size:13px; color:#e2e8f0; }
     .toggle-row label { display:flex; align-items:flex-start; flex-wrap:nowrap; gap:8px; cursor:pointer; width:100%; min-width:0; }
     .toggle-row label input[type="checkbox"] { flex-shrink:0; margin:4px 0 0; }
     .toggle-row label .toggle-text { min-width:0; line-height:1.5; overflow-wrap:anywhere; }
@@ -86,7 +90,27 @@
     .btn-primary { background:var(--cyan); color:#050814; border-color:var(--cyan); }
     .btn-accent { background:var(--emerald); color:#050814; border-color:var(--emerald); }
     .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
+    .btn-rose { background:#2e0f1c; color:#fda4af; border-color:rgba(251,113,133,0.48); }
+    .btn-rose:hover { background:#4c1026; border-color:#fb7185; color:#ffe4e6; }
     .btn-sm { padding:6px 12px; font-size:12px; border-radius:8px; }
+    .out-card-rose { border-top:3px solid var(--rose); }
+    .ssrf-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .ssrf-alert { background:linear-gradient(160deg,#2e0f1c 0%,#1c0b15 100%); border:1px solid rgba(251,113,133,0.62); border-left:4px solid var(--rose); border-radius:14px; padding:14px 16px; min-width:0; max-width:100%; overflow-wrap:anywhere; margin-top:12px; }
+    .ssrf-alert[hidden] { display:none; }
+    .ssrf-alert-head { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:6px; font-weight:800; font-size:13px; color:#fecdd3; }
+    .ssrf-alert-badge { display:inline-block; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:6px; background:#4c1026; color:#fda4af; border:1px solid rgba(251,113,133,0.6); flex-shrink:0; }
+    .ssrf-alert-list { margin:6px 0 8px; padding-left:18px; color:#ffe4e6; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.3px; line-height:1.5; }
+    .ssrf-alert-note { font-size:12px; color:#fde68a; line-height:1.45; }
+    .ssrf-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .ssrf-chip { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; padding:3px 8px; border-radius:6px; background:#230914; border:1px solid rgba(251,113,133,0.45); color:#fecdd3; overflow-wrap:anywhere; }
+    .ssrf-chip-safe { background:#06281e; border-color:rgba(52,211,153,0.42); color:#a7f3d0; }
+    .ssrf-remediation { font-size:12px; color:#fde68a; margin-top:8px; line-height:1.45; }
+    .out-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:8px; }
+    .out-meta { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; color:var(--muted); overflow-wrap:anywhere; margin-top:4px; }
+    .pill { flex-shrink:0; display:inline-block; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:6px; min-width:56px; text-align:center; }
+    .pill-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.45); }
+    .pill-fail { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.55); }
+    .pill-skip { background:#102546; color:var(--cyan); border:1px solid rgba(56,189,248,0.4); }
     .warn-box { background:#2c0d19; border:1px solid rgba(251,113,133,0.4); color:#fecdd3; border-radius:10px; padding:10px 14px; font-size:13px; margin-top:12px; overflow-wrap:anywhere; }
     .checklist { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(240px, 100%),1fr)); gap:12px; margin:16px 0 8px; }
     .chk-card { background:var(--panel-alt); border:1px solid var(--border); border-radius:12px; padding:14px; min-width:0; }
@@ -100,6 +124,10 @@
     .pill-link:hover { border-color:var(--cyan); text-decoration:none; }
     .hidden { display:none !important; }
     footer { margin-top:46px; padding-top:18px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    @media (max-width:860px) {
+      .tool-layout { grid-template-columns:1fr; }
+      .panel-sticky { position:static; max-height:none; overflow-y:visible; }
+    }
     @media (max-width:600px) {
       .wrap { padding:20px 14px 48px; }
       .panel { padding:14px; }
@@ -134,58 +162,79 @@
       <span class="badge b-cyan">17.9% RFC 9728 不一致</span>
     </div>
 
-    <div class="panel">
-      <h3>1. MCPエンドポイント設定</h3>
-      <div class="form-grid">
-        <div class="field">
-          <label for="inp-mcp-url">正規MCP URL</label>
-          <input id="inp-mcp-url" type="url" value="https://mcp.example.com/mcp" placeholder="https://mcp.example.com/mcp" />
-          <span class="hint">末尾スラッシュは自動除去し、RFC 9728の完全一致を保証します。</span>
+    <main class="tool-layout">
+      <div class="panel panel-sticky">
+        <h3>1. MCPエンドポイント設定</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label for="inp-mcp-url">正規MCP URL</label>
+            <input id="inp-mcp-url" type="url" value="https://mcp.example.com/mcp" placeholder="https://mcp.example.com/mcp" />
+            <span class="hint">末尾スラッシュは自動除去し、RFC 9728の完全一致を保証します。</span>
+          </div>
+          <div class="field" id="issuer-wrap">
+            <label for="inp-issuer">OAuth Issuer URL（RFC 9728）</label>
+            <input id="inp-issuer" type="url" value="https://auth.example.com" placeholder="https://auth.example.com" />
+            <span class="hint"><code>/.well-known/oauth-protected-resource</code> の <code>authorization_servers</code> に出力されます。</span>
+          </div>
+          <div class="field">
+            <label for="inp-origins">許可Origin（カンマまたは改行区切り）</label>
+            <textarea id="inp-origins" placeholder="https://claude.ai">https://claude.ai, https://yibai2175-ai.github.io</textarea>
+            <span class="hint">認証不要の公開サーバーでは <code>*</code> も利用可能です。</span>
+          </div>
+          <div class="field" id="scopes-wrap">
+            <label for="inp-scopes">対応OAuthスコープ</label>
+            <input id="inp-scopes" type="text" value="mcp:tools" placeholder="mcp:tools mcp:read" />
+            <span class="hint">スペースまたはカンマ区切りで指定してください。</span>
+          </div>
         </div>
-        <div class="field" id="issuer-wrap">
-          <label for="inp-issuer">OAuth Issuer URL（RFC 9728）</label>
-          <input id="inp-issuer" type="url" value="https://auth.example.com" placeholder="https://auth.example.com" />
-          <span class="hint"><code>/.well-known/oauth-protected-resource</code> の <code>authorization_servers</code> に出力されます。</span>
+        <div class="toggle-row">
+          <label><input type="checkbox" id="inp-oauth" checked /><span class="toggle-text">OAuth保護モード（RFC 9728メタデータ ＆ <code class="nowrap-num">401</code> チャレンジを含む）</span></label>
+          <label><input type="checkbox" id="inp-creds" /><span class="toggle-text"><code>Access-Control-Allow-Credentials: true</code> を付与（個別Origin指定時のみ）</span></label>
         </div>
-        <div class="field">
-          <label for="inp-origins">許可Origin（カンマまたは改行区切り）</label>
-          <textarea id="inp-origins" placeholder="https://claude.ai">https://claude.ai, https://yibai2175-ai.github.io</textarea>
-          <span class="hint">認証不要の公開サーバーでは <code>*</code> も利用可能です。</span>
+        <div class="ssrf-actions">
+          <button type="button" id="btn-test-ssrf" class="btn btn-rose btn-sm">SSRF IMDS テスト</button>
         </div>
-        <div class="field" id="scopes-wrap">
-          <label for="inp-scopes">対応OAuthスコープ</label>
-          <input id="inp-scopes" type="text" value="mcp:tools" placeholder="mcp:tools mcp:read" />
-          <span class="hint">スペースまたはカンマ区切りで指定してください。</span>
-        </div>
+        <section id="ssrf-alert" class="ssrf-alert" role="alert" aria-live="polite" hidden></section>
+        <div id="gen-error" class="warn-box hidden" role="alert"></div>
       </div>
-      <div class="toggle-row">
-        <label><input type="checkbox" id="inp-oauth" checked /><span class="toggle-text">OAuth保護モード（RFC 9728メタデータ ＆ <code class="nowrap-num">401</code> チャレンジを含む）</span></label>
-        <label><input type="checkbox" id="inp-creds" /><span class="toggle-text"><code>Access-Control-Allow-Credentials: true</code> を付与（個別Origin指定時のみ）</span></label>
-      </div>
-      <div id="gen-error" class="warn-box hidden" role="alert"></div>
-    </div>
 
-    <div class="panel">
-      <h3>2. スタックを選択してコードをコピー</h3>
-      <div class="tabs" role="tablist" aria-label="出力スタック選択">
-        <button type="button" class="tab-btn active" data-stack="express">Express / Node 22</button>
-        <button type="button" class="tab-btn" data-stack="worker">Cloudflare Worker (TS)</button>
-        <button type="button" class="tab-btn" data-stack="fastapi">FastAPI / Starlette (Python)</button>
-      </div>
-      <div class="code-head">
-        <code id="code-title">Express / Node 22 (express_mcp_middleware.mjs)</code>
-        <button type="button" class="btn btn-primary btn-sm" id="btn-copy-code">コードをコピー</button>
-      </div>
-      <pre class="code-box" id="code-output"></pre>
-    </div>
+      <section class="outputs" aria-label="生成コードとアドバイザリ">
+        <article class="panel out-card-rose" id="ssrf-advisory-card" aria-label="SSRF_METADATA_TARGET 非採点アドバイザリ">
+          <div class="out-head">
+            <div>
+              <h3 style="margin:0;">追加セキュリティ・アドバイザリ（<code>SSRF_METADATA_TARGET</code> · スコア非影響）</h3>
+              <div class="out-meta"><code>mcp-client-config-doctor</code>（<code>f9e3361</code>・<code>58/58</code>テスト＋<code>17/17</code>セルフテスト）互換 · 正規MCP URL・OAuth Issuer・許可Originから IMDS <code>169.254.169.254</code>・クラウドメタデータ（<code>instance-data.ec2.internal</code>含む）・RFC 1918・CGNAT・IPv4射影IPv6（16進/ドット表記）・NAT64 <code>64:ff9b::</code>・IPv6 ULA/リンクローカル（ゾーンID含む）・<code>0.0.0.0/8</code>・<code>::</code> を検出します（明示的ループバックと公開ホストは除外）。</div>
+            </div>
+            <span class="pill pill-pass" id="ssrf-advisory-pill">PASS</span>
+          </div>
+          <div id="ssrf-advisory-detail" style="font-size:12.4px;color:#cbd5e1;">MCPエンドポイント・Issuer・Originを検証しています...</div>
+          <div id="ssrf-advisory-chips" class="ssrf-chips"></div>
+          <div id="ssrf-advisory-rem" class="ssrf-remediation" hidden></div>
+        </article>
 
-    <div class="panel">
-      <div class="code-head">
-        <h3 style="margin:0;">3. コピペ検証用 <code>curl</code> コマンド</h3>
-        <button type="button" class="btn btn-sm" id="btn-copy-curl">curl をコピー</button>
-      </div>
-      <pre class="code-box" id="curl-output"></pre>
-    </div>
+        <div class="panel">
+          <h3>2. スタックを選択してコードをコピー</h3>
+          <div class="tabs" role="tablist" aria-label="出力スタック選択">
+            <button type="button" class="tab-btn active" data-stack="express">Express / Node 22</button>
+            <button type="button" class="tab-btn" data-stack="worker">Cloudflare Worker (TS)</button>
+            <button type="button" class="tab-btn" data-stack="fastapi">FastAPI / Starlette (Python)</button>
+          </div>
+          <div class="code-head">
+            <code id="code-title">Express / Node 22 (express_mcp_middleware.mjs)</code>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-copy-code">コードをコピー</button>
+          </div>
+          <pre class="code-box" id="code-output"></pre>
+        </div>
+
+        <div class="panel">
+          <div class="code-head">
+            <h3 style="margin:0;">3. コピペ検証用 <code>curl</code> コマンド</h3>
+            <button type="button" class="btn btn-sm" id="btn-copy-curl">curl をコピー</button>
+          </div>
+          <pre class="code-box" id="curl-output"></pre>
+        </div>
+      </section>
+    </main>
 
     <h2>このツールで解消できる4大失敗（40社実測データ）</h2>
     <div class="checklist">
@@ -696,6 +745,7 @@
     }
 
     function render() {
+      renderSsrfAdvForCors();
       var cfg = readConfig();
       if (!cfg) return;
       var issuerWrap = document.getElementById("issuer-wrap");
@@ -760,6 +810,272 @@
     document.getElementById("btn-copy-curl").addEventListener("click", function () {
       copyText(document.getElementById("curl-output").textContent, this, I18N.copyCurl);
     });
+
+    // Non-scoring SSRF_METADATA_TARGET advisory parity (mcp-client-config-doctor f9e3361)
+    function isSsrfAdvSparedLoopback(host) {
+      var lower = String(host || "").trim().toLowerCase().replace(/\.+$/, "");
+      return lower === "localhost" || lower.endsWith(".localhost") || lower === "127.0.0.1" || lower === "::1" || lower === "[::1]";
+    }
+
+    function extractSsrfAdvHost(rawUrl) {
+      var s = String(rawUrl || "").trim();
+      if (!s || s === "*") return null;
+      try {
+        var u = new URL(s);
+        if (u.protocol !== "http:" && u.protocol !== "https:" && u.protocol !== "ws:" && u.protocol !== "wss:") return null;
+        return { url: s, host: u.hostname };
+      } catch (_err) {
+        var zm = s.match(/^(https?|wss?):\/\/(\[[0-9a-f:.]+%(?:25)?[a-z0-9_.-]+\])(?::\d+)?(?:[/?#]|$)/i);
+        if (zm) return { url: s, host: zm[2] };
+        return null;
+      }
+    }
+
+    function classifySsrfAdvCategory(reason) {
+      var r = String(reason || "");
+      if (r === "link_local_or_imds") return "imds-link-local";
+      if (r === "cloud_metadata_host") return "cloud-metadata-host";
+      if (r === "rfc1918_private") return "rfc1918-private";
+      if (r === "cgnat_rfc6598") return "cgnat-rfc6598";
+      if (r.indexOf("ipv4_mapped_") === 0) return "ipv4-mapped-ipv6";
+      if (r.indexOf("nat64_") === 0) return "nat64-rfc6052";
+      if (r === "ipv6_ula") return "ipv6-ula";
+      if (r === "ipv6_link_local") return "ipv6-link-local";
+      if (r === "unspecified_ipv4" || r === "unspecified_ipv6") return "unspecified";
+      if (r === "loopback_ipv4" || r === "loopback_ipv6" || r === "loopback_hostname") return "loopback-bypass";
+      if (r === "malformed_ipv6") return "malformed-ipv6";
+      return r.replace(/_/g, "-") || "ssrf-blocked";
+    }
+
+    function classifySsrfAdvHost(rawHost) {
+      var h = String(rawHost || "").trim().toLowerCase().replace(/^\[|\]$/g, "").replace(/\.+$/, "");
+      if (!h) return { blocked: true, reason: "empty_host" };
+
+      var classifyIpv4 = function (ip) {
+        var m = ip.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+        if (!m) return null;
+        var parts = [Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4])];
+        if (parts.some(function (n) { return !Number.isInteger(n) || n < 0 || n > 255; })) return null;
+        var a = parts[0], b = parts[1];
+        if (a === 0) return "unspecified_ipv4";
+        if (a === 127) return "loopback_ipv4";
+        if (a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) return "rfc1918_private";
+        if (a === 169 && b === 254) return "link_local_or_imds";
+        if (a === 100 && b >= 64 && b <= 127) return "cgnat_rfc6598";
+        return null;
+      };
+
+      if (h === "localhost" || h.endsWith(".localhost")) return { blocked: true, reason: "loopback_hostname" };
+      if (
+        h === "metadata.google.internal" ||
+        h.endsWith(".metadata.google.internal") ||
+        h === "metadata.goog" ||
+        h.endsWith(".metadata.goog") ||
+        h === "instance-data" ||
+        h.endsWith(".instance-data") ||
+        h === "instance-data.ec2.internal" ||
+        h.endsWith(".instance-data.ec2.internal")
+      ) {
+        return { blocked: true, reason: "cloud_metadata_host" };
+      }
+      if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(h)) {
+        var rv4 = classifyIpv4(h);
+        return rv4 ? { blocked: true, reason: rv4 } : { blocked: false, reason: null };
+      }
+      if (h.indexOf(":") !== -1) {
+        var addr = h.split("%")[0];
+        var trailingV4 = addr.match(/^(.*:)(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+        if (trailingV4) {
+          var octets = [Number(trailingV4[2]), Number(trailingV4[3]), Number(trailingV4[4]), Number(trailingV4[5])];
+          if (octets.some(function (n) { return !Number.isInteger(n) || n < 0 || n > 255; })) return { blocked: true, reason: "malformed_ipv6" };
+          var hi = (octets[0] << 8) | octets[1];
+          var lo = (octets[2] << 8) | octets[3];
+          addr = trailingV4[1] + hi.toString(16) + ":" + lo.toString(16);
+        }
+        var halves = addr.split("::");
+        if (halves.length > 2) return { blocked: true, reason: "malformed_ipv6" };
+        var parseGroups = function (seg) {
+          if (!seg) return [];
+          var parts = seg.split(":");
+          var nums = [];
+          for (var i = 0; i < parts.length; i += 1) {
+            if (!/^[0-9a-f]{1,4}$/.test(parts[i])) return null;
+            nums.push(parseInt(parts[i], 16));
+          }
+          return nums;
+        };
+        var left = parseGroups(halves[0]);
+        var right = halves.length === 2 ? parseGroups(halves[1]) : [];
+        if (!left || !right) return { blocked: true, reason: "malformed_ipv6" };
+        var groups;
+        if (halves.length === 2) {
+          var missing = 8 - left.length - right.length;
+          if (missing < 1) return { blocked: true, reason: "malformed_ipv6" };
+          groups = left.concat(Array(missing).fill(0), right);
+        } else {
+          if (left.length !== 8) return { blocked: true, reason: "malformed_ipv6" };
+          groups = left;
+        }
+        if (groups.every(function (g) { return g === 0; })) return { blocked: true, reason: "unspecified_ipv6" };
+        if (groups.slice(0, 7).every(function (g) { return g === 0; }) && groups[7] === 1) return { blocked: true, reason: "loopback_ipv6" };
+        var groupsToIpv4 = function (gHi, gLo) {
+          return (gHi >> 8) + "." + (gHi & 255) + "." + (gLo >> 8) + "." + (gLo & 255);
+        };
+        if (groups[0] === 0 && groups[1] === 0 && groups[2] === 0 && groups[3] === 0 && groups[4] === 0 && groups[5] === 0xffff) {
+          var rm = classifyIpv4(groupsToIpv4(groups[6], groups[7]));
+          return rm ? { blocked: true, reason: "ipv4_mapped_" + rm } : { blocked: false, reason: null };
+        }
+        if (groups[0] === 0x0064 && groups[1] === 0xff9b && groups[2] === 0 && groups[3] === 0 && groups[4] === 0 && groups[5] === 0) {
+          var rn = classifyIpv4(groupsToIpv4(groups[6], groups[7]));
+          return rn ? { blocked: true, reason: "nat64_" + rn } : { blocked: false, reason: null };
+        }
+        if ((groups[0] & 0xfe00) === 0xfc00) return { blocked: true, reason: "ipv6_ula" };
+        if ((groups[0] & 0xffc0) === 0xfe80) return { blocked: true, reason: "ipv6_link_local" };
+        return { blocked: false, reason: null };
+      }
+      return { blocked: false, reason: null };
+    }
+
+    function renderSsrfAdvForCors() {
+      var elPill = document.getElementById("ssrf-advisory-pill");
+      var elDetail = document.getElementById("ssrf-advisory-detail");
+      var elChips = document.getElementById("ssrf-advisory-chips");
+      var elRem = document.getElementById("ssrf-advisory-rem");
+      var elAlert = document.getElementById("ssrf-alert");
+      if (!elPill || !elDetail || !elChips || !elRem || !elAlert) return;
+
+      var rawMcp = (document.getElementById("inp-mcp-url").value || "").trim();
+      var rawIssuer = (document.getElementById("inp-issuer").value || "").trim();
+      var rawOrigins = (document.getElementById("inp-origins").value || "").trim();
+      var oauthMode = Boolean(document.getElementById("inp-oauth").checked);
+
+      var surfaces = [];
+      if (rawMcp) surfaces.push({ surface: "mcpUrl", url: rawMcp });
+      if (oauthMode && rawIssuer) surfaces.push({ surface: "issuerUrl", url: rawIssuer });
+      rawOrigins.split(/[\n,]+/).forEach(function (tok, idx) {
+        var val = tok.trim();
+        if (val && val !== "*") surfaces.push({ surface: "allowedOrigins[" + idx + "]", url: val });
+      });
+
+      var findings = [];
+      var spared = [];
+      var inspected = 0;
+
+      for (var i = 0; i < surfaces.length; i += 1) {
+        var item = surfaces[i];
+        var parsed = extractSsrfAdvHost(item.url);
+        if (!parsed) continue;
+        inspected += 1;
+        if (isSsrfAdvSparedLoopback(parsed.host)) {
+          spared.push({ surface: item.surface, host: parsed.host, kind: "dev-loopback" });
+          continue;
+        }
+        var cls = classifySsrfAdvHost(parsed.host);
+        if (cls.blocked) {
+          findings.push({
+            surface: item.surface,
+            url: item.url,
+            host: parsed.host,
+            reason: cls.reason,
+            category: classifySsrfAdvCategory(cls.reason)
+          });
+        } else {
+          spared.push({ surface: item.surface, host: parsed.host, kind: "public" });
+        }
+      }
+
+      while (elChips.firstChild) elChips.removeChild(elChips.firstChild);
+      while (elAlert.firstChild) elAlert.removeChild(elAlert.firstChild);
+
+      if (findings.length > 0) {
+        elPill.className = "pill pill-fail";
+        elPill.textContent = "FAIL";
+        elDetail.textContent =
+          "検査対象 " + inspected + " 件中 " + findings.length + " 件のSSRF・メタデータ宛先を検出しました（許可・除外 " + spared.length + " 件）。";
+        findings.forEach(function (f) {
+          var chip = document.createElement("span");
+          chip.className = "ssrf-chip";
+          chip.textContent = f.surface + ": " + f.host + " (" + f.category + ")";
+          elChips.appendChild(chip);
+        });
+        spared.forEach(function (s) {
+          var chip = document.createElement("span");
+          chip.className = "ssrf-chip ssrf-chip-safe";
+          chip.textContent = "OK " + s.surface + ": " + s.host;
+          elChips.appendChild(chip);
+        });
+        elRem.textContent = "公開HTTPS（または明示的な開発ループバック: localhost、127.0.0.1、[::1]）のみ許可してください。既存のExpress・Worker・FastAPI・curl生成コードは変更されていません。";
+        elRem.hidden = false;
+
+        var head = document.createElement("div");
+        head.className = "ssrf-alert-head";
+        var badge = document.createElement("span");
+        badge.className = "ssrf-alert-badge";
+        badge.textContent = "SSRF_METADATA_TARGET";
+        var title = document.createElement("span");
+        title.textContent = "検出 " + findings.length + " 件 · 許可/除外 " + spared.length + " 件";
+        head.appendChild(badge);
+        head.appendChild(title);
+        elAlert.appendChild(head);
+
+        var ul = document.createElement("ul");
+        ul.className = "ssrf-alert-list";
+        findings.slice(0, 12).forEach(function (f) {
+          var li = document.createElement("li");
+          li.textContent = f.surface + ": " + f.host + " [" + f.category + "]";
+          ul.appendChild(li);
+        });
+        elAlert.appendChild(ul);
+
+        var note = document.createElement("div");
+        note.className = "ssrf-alert-note";
+        note.textContent = "非採点アドバイザリ: 開発用ループバック（localhost・127.0.0.1・[::1]）と公開ホストは除外されます。既存の生成コード・curlコマンドは変更されません。";
+        elAlert.appendChild(note);
+        elAlert.hidden = false;
+      } else {
+        elPill.className = inspected > 0 ? "pill pill-pass" : "pill pill-skip";
+        elPill.textContent = inspected > 0 ? "PASS" : "SKIP";
+        elDetail.textContent = inspected > 0
+          ? inspected + " 件のURLを検査しました。IMDS・クラウドメタデータ・プライベート・CGNAT・IPv4射影IPv6・NAT64・ULA・リンクローカル・未指定アドレスは検出されていません。"
+          : "検査可能な http(s)/ws(s) URL がありません。";
+        spared.forEach(function (s) {
+          var chip = document.createElement("span");
+          chip.className = "ssrf-chip ssrf-chip-safe";
+          chip.textContent = "OK " + s.surface + ": " + s.host;
+          elChips.appendChild(chip);
+        });
+        elRem.hidden = true;
+        elAlert.hidden = true;
+      }
+    }
+
+    var btnTestSsrf = document.getElementById("btn-test-ssrf");
+    if (btnTestSsrf) {
+      btnTestSsrf.addEventListener("click", function () {
+        document.getElementById("inp-mcp-url").value = "http://169.254.169.254/latest/meta-data/mcp";
+        document.getElementById("inp-issuer").value = "http://metadata.google.internal/computeMetadata/v1";
+        document.getElementById("inp-origins").value = [
+          "http://instance-data.ec2.internal",
+          "http://10.0.0.5:8080",
+          "http://100.64.0.10",
+          "http://[::ffff:169.254.169.254]",
+          "http://[::ffff:a9fe:a9fe]",
+          "http://[64:ff9b::169.254.169.254]",
+          "http://[fd00::1]",
+          "http://[fe80::1%25eth0]",
+          "http://0.0.0.0:8080",
+          "http://[::]:8080",
+          "http://localhost:3000",
+          "http://127.0.0.1:8787",
+          "http://[::1]:8787",
+          "https://api.example.com"
+        ].join(", ");
+        document.getElementById("inp-oauth").checked = true;
+        render();
+        var alertEl = document.getElementById("ssrf-alert");
+        if (alertEl && !alertEl.hidden) alertEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    }
 
     render();
   })();

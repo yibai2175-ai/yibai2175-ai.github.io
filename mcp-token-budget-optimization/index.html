@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MCP Token Budget Optimization: 9 Checks for Schema Bloat &amp; Buried Constraints | ActionBridge Labs</title>
-  <meta name="description" content="Cut MCP tool schema token waste and buried safety constraints across Claude Code, Cursor, and enterprise agents with 9 deterministic checks incl. Wave 44 BURIED_NORMATIVE_CONSTRAINT. Links mcp-token-budget-guard (d0520b5), live /mcp tool audit_mcp_token_budget (actionbridge-mcp-00077-zzk), free /tools/mcp-token-budget-calculator/, Pack 06 v7.2 ($19 w/ MCP19), and $149 Sprint." />
+  <meta name="description" content="Cut MCP tool schema token waste and buried safety constraints across Claude Code, Cursor, and enterprise agents with 9 deterministic checks incl. Wave 44 BURIED_NORMATIVE_CONSTRAINT. Links mcp-token-budget-guard (623d46b), live /mcp tool audit_mcp_token_budget (actionbridge-mcp-00077-zzk), free /tools/mcp-token-budget-calculator/, Pack 06 v7.2 ($19 w/ MCP19), and $149 Sprint." />
   <link rel="canonical" href="https://yibai2175-ai.github.io/mcp-token-budget-optimization/" />
   <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/mcp-token-budget-optimization/" />
   <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/mcp-token-budget/" />
@@ -26,7 +26,7 @@
     "@context": "https://schema.org",
     "@type": "TechArticle",
     "headline": "MCP Token Budget Optimization: 9 Deterministic Checks to Eliminate Tool Schema Bloat & Buried Constraints",
-    "description": "Engineering guide detailing 9 deterministic token-budget and compression-survival checks (including BURIED_NORMATIVE_CONSTRAINT and compressionRisk) for Model Context Protocol (MCP) tools/list payloads and .mcp.json configs, referencing mcp-token-budget-guard (d0520b5, 28/28 PASS), free browser calculator /tools/mcp-token-budget-calculator/, live /mcp tool audit_mcp_token_budget (actionbridge-mcp-00077-zzk, 608+ PASS), Pack 06 v7.2 (20 templates / 60 tools), and the $149 48h Sprint.",
+    "description": "Engineering guide detailing 9 deterministic token-budget and compression-survival checks (including BURIED_NORMATIVE_CONSTRAINT and compressionRisk) for Model Context Protocol (MCP) tools/list payloads and .mcp.json configs, referencing mcp-token-budget-guard (623d46b, 46/46 tests, SSRF_METADATA_TARGET parity), free browser calculator /tools/mcp-token-budget-calculator/, live /mcp tool audit_mcp_token_budget (actionbridge-mcp-00077-zzk, 608+ PASS), Pack 06 v7.2 (20 templates / 60 tools), and the $149 48h Sprint.",
     "url": "https://yibai2175-ai.github.io/mcp-token-budget-optimization/",
     "mainEntityOfPage": "https://yibai2175-ai.github.io/mcp-token-budget-optimization/",
     "datePublished": "2026-12-21",
@@ -70,7 +70,7 @@
         "name": "What are the 3 ways to run the 9-check token budget audit?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Use the zero-backend browser calculator at /tools/mcp-token-budget-calculator/, invoke the 8th live read-only /mcp tool audit_mcp_token_budget on actionbridge-mcp (actionbridge-mcp-00077-zzk), or run the MIT repository yibai2175-ai/mcp-token-budget-guard (d0520b5) locally or as a composite GitHub Action in CI."
+          "text": "Use the zero-backend browser calculator at /tools/mcp-token-budget-calculator/, invoke the 8th live read-only /mcp tool audit_mcp_token_budget on actionbridge-mcp (actionbridge-mcp-00077-zzk), or run the MIT repository yibai2175-ai/mcp-token-budget-guard (623d46b) locally or as a composite GitHub Action in CI."
         }
       },
       {
@@ -155,7 +155,7 @@
       <div class="kicker">Track A · 11th MIT Repo · 8th Live /mcp Tool</div>
       <h1>MCP Token Budget Optimization: 9 Deterministic Checks to Eliminate Schema Bloat</h1>
       <p class="lead">
-        Connected Model Context Protocol (MCP) servers pay a hidden tax on every turn: bloated <code>tools/list</code> descriptions, deeply nested schemas, unpaginated list endpoints, buried safety constraints, and 40+ overlapping tools quietly drain your 128k or 200k context window. Use our 9-check deterministic framework—across the MIT repo <code>mcp-token-budget-guard</code> (<code>d0520b5</code>), free browser calculator, and live <code>/mcp</code> tool <code>audit_mcp_token_budget</code>—to cut token overhead before it hits production.
+        Connected Model Context Protocol (MCP) servers pay a hidden tax on every turn: bloated <code>tools/list</code> descriptions, deeply nested schemas, unpaginated list endpoints, buried safety constraints, and 40+ overlapping tools quietly drain your 128k or 200k context window. Use our 9-check deterministic framework—across the MIT repo <code>mcp-token-budget-guard</code> (<code>623d46b</code>), free browser calculator, and live <code>/mcp</code> tool <code>audit_mcp_token_budget</code>—to cut token overhead before it hits production.
       </p>
       <div class="cta-row">
         <a class="btn btn-primary" href="/tools/mcp-token-budget-calculator/">Open Token Budget Calculator →</a>
@@ -170,7 +170,7 @@
     </section>
 
     <h2>The 9 Deterministic Token-Budget &amp; Compression-Survival Checks</h2>
-    <p>Every check below runs identically in the zero-dependency Node 22 CLI/GitHub Action (<code>yibai2175-ai/mcp-token-budget-guard</code>, <code>d0520b5</code>), the client-side browser calculator (<code>/tools/mcp-token-budget-calculator/</code>), and the 8th live read-only <code>/mcp</code> tool (<code>audit_mcp_token_budget</code>).</p>
+    <p>Every check below runs identically in the zero-dependency Node 22 CLI/GitHub Action (<code>yibai2175-ai/mcp-token-budget-guard</code>, <code>623d46b</code>), the client-side browser calculator (<code>/tools/mcp-token-budget-calculator/</code>), and the 8th live read-only <code>/mcp</code> tool (<code>audit_mcp_token_budget</code>).</p>
     <div class="table-wrap">
       <table>
         <thead>
@@ -272,7 +272,7 @@
         <div>
           <span class="tag tag-violet">OPTION 3 · 11TH MIT REPO</span>
           <h3>CLI &amp; GitHub Action</h3>
-          <p>Zero-dependency Node 22 ESM CLI, library, and composite GitHub Action at commit <code>d0520b5</code> with 3 fixtures (<code>clean-slim</code>, <code>bloated-enterprise</code>, <code>overloaded-mcp-json</code>) and <code>28/28</code> self-test assertions PASS.</p>
+          <p>Zero-dependency Node 22 ESM CLI, library, and composite GitHub Action at commit <code>623d46b</code> (CI <code>51841815033</code>) with 3 fixtures (<code>clean-slim</code>, <code>bloated-enterprise</code>, <code>overloaded-mcp-json</code>), non-scoring <code>SSRF_METADATA_TARGET</code> advisory parity, <code>46/46</code> tests, and <code>5/5</code> self-test assertions PASS.</p>
         </div>
         <a class="btn" href="https://github.com/yibai2175-ai/mcp-token-budget-guard">View on GitHub →</a>
       </div>
@@ -281,7 +281,7 @@
     <div class="code-box"># 1. Connect to ActionBridge Remote MCP v2.2.0 (22 live read-only tools, 44 presets, rev actionbridge-mcp-00077-zzk)
 claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp
 
-# 2. Run the zero-dependency MIT CLI locally or in CI (commit d0520b5, 28/28 self-tests PASS)
+# 2. Run the zero-dependency MIT CLI locally or in CI (commit 623d46b, 46/46 tests + 5/5 self-test PASS, CI 51841815033)
 git clone https://github.com/yibai2175-ai/mcp-token-budget-guard.git
 node mcp-token-budget-guard/bin/mcp-token-budget-guard.mjs examples/bloated-enterprise-tools.json
 node mcp-token-budget-guard/bin/mcp-token-budget-guard.mjs --self-test</div>
@@ -299,7 +299,7 @@ node mcp-token-budget-guard/bin/mcp-token-budget-guard.mjs --self-test</div>
           <tr><td>High / Medium findings</td><td>Flagged</td><td><code>0</code> high · <code>0</code> medium</td></tr>
           <tr><td>Verbose descriptions / Unbounded fields</td><td>Flagged</td><td><code>0</code> verbose descriptions · <code>0</code> unbounded fields</td></tr>
           <tr><td><code>initialize.instructions</code> length</td><td><code>1,806</code> chars</td><td><code>975</code> chars</td></tr>
-          <tr><td>Automated test suites</td><td>—</td><td><code>actionbridge-mcp</code> (<code>ec59d9c</code>): <code>608/608</code> PASS (<code>53</code> suites) · <code>mcp-token-budget-guard</code> (<code>d0520b5</code>): <code>28/28</code> PASS</td></tr>
+          <tr><td>Automated test suites</td><td>—</td><td><code>actionbridge-mcp</code> (<code>ec59d9c</code>): <code>608/608</code> PASS (<code>53</code> suites) · <code>mcp-token-budget-guard</code> (<code>623d46b</code>, CI <code>51841815033</code>): <code>46/46</code> tests + <code>5/5</code> self-test PASS</td></tr>
           <tr><td>Reproduce &amp; directory</td><td>—</td><td><a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_token_budget&amp;preset=dogfood">/playground?tool=audit_mcp_token_budget&amp;preset=dogfood</a> · <a href="https://glama.ai/mcp/connectors/io.github.yibai2175-ai/actionbridge-mcp">Glama MCP Connector</a></td></tr>
         </tbody>
       </table>

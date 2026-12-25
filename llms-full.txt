@@ -91,7 +91,7 @@ Plus `#linter` — Deterministic 9-check Physics LaTeX Auto-Fixer with 3-state v
 4. **`yibai2175-ai/arxiv-latex-preflight`** — https://github.com/yibai2175-ai/arxiv-latex-preflight
    Pure-Python stdlib CLI (`arxiv_preflight`) & composite GitHub Action checking arXiv LaTeX submission bundles across 10 deterministic checks (#14).
 5. **`yibai2175-ai/mcp-token-budget-guard`** — https://github.com/yibai2175-ai/mcp-token-budget-guard
-   Zero-dependency Node 22 ESM CLI, library, and composite GitHub Action auditing MCP `tools/list` JSON and `.mcp.json` across 8 token-budget checks (#11).
+   Zero-dependency Node 22 ESM CLI, library, and composite GitHub Action auditing MCP `tools/list` JSON and `.mcp.json` across 8 token-budget checks plus non-scoring `SSRF_METADATA_TARGET` advisory parity (commit `623d46b`, `46/46` tests + `5/5` self-test, CI `51841815033`) (#11).
 6. **`yibai2175-ai/stem-animation-qa-cli`** — https://github.com/yibai2175-ai/stem-animation-qa-cli
    Pure-Python QA CLI & composite GitHub Action validating STEM animation scripts & render manifests across 5 modules (#12).
 7. **`yibai2175-ai/mcp-security-audit`** — https://github.com/yibai2175-ai/mcp-security-audit
@@ -99,7 +99,7 @@ Plus `#linter` — Deterministic 9-check Physics LaTeX Auto-Fixer with 3-state v
 8. **`yibai2175-ai/sympy-physics-verifier`** — https://github.com/yibai2175-ai/sympy-physics-verifier
    Python 3.12 + SymPy CLI and composite GitHub Action providing deterministic symbolic verification modules (#10).
 9. **`yibai2175-ai/actionbridge-mcp`** — https://github.com/yibai2175-ai/actionbridge-mcp
-   Offline 9-check OpenAPI-to-MCP CLI linter, 9-file Node 22 + Cloudflare Worker bundle exporter, deterministic 9-check physics LaTeX linter, and live Cloud Run **22-tool** remote MCP server (`v2.2.0`, commit `ec59d9c`, `44` presets, `actionbridge-mcp-00077-zzk`, `608/608` tests / `53` suites, `io.github.yibai2175-ai/actionbridge-mcp`).
+   Offline 9-check OpenAPI-to-MCP CLI linter, 9-file Node 22 + Cloudflare Worker bundle exporter, deterministic 9-check physics LaTeX linter, and live Cloud Run **22-tool** remote MCP server (`v2.2.0`, live serving `actionbridge-mcp-00077-zzk` at `ec59d9c`: `608/608` tests / `53` suites, `44` base + `11` live `ssrf_imds` presets, `io.github.yibai2175-ai/actionbridge-mcp`; GitHub `main` `624a175` CI `51841799372` green: `632/632` tests / `55` suites, `18/18` Domain 1 SSRF parity, `13` `ssrf_imds` presets staged in repo).
 10. **`yibai2175-ai/openapi-to-mcp-ts`** — https://github.com/yibai2175-ai/openapi-to-mcp-ts
     Zero-dependency Node 22 CLI, ESM library, and GitHub Action converting OpenAPI 3.0/3.1 JSON/YAML into `tools.json`, TypeScript `schemas.zod.ts`, and Streamable HTTP `mcp-handler.mjs` scaffold with `--dry-run-guard`.
 11. **`yibai2175-ai/mcp-oauth21-starter`** — https://github.com/yibai2175-ai/mcp-oauth21-starter

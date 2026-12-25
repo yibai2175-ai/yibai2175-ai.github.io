@@ -132,6 +132,22 @@
     .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
     .btn-amber:hover { background:#fbbf24; border-color:#fbbf24; }
     .btn-copied { background:#06281e; border-color:var(--emerald); color:var(--emerald); }
+    .btn-rose { background:#2e0f1c; color:#fda4af; border-color:rgba(251,113,133,0.48); }
+    .btn-rose:hover { background:#4c1026; border-color:#fb7185; color:#ffe4e6; }
+    .out-card-rose { border-top:3px solid var(--rose); }
+    .ssrf-alert { background:linear-gradient(160deg,#2e0f1c 0%,#1c0b15 100%); border:1px solid rgba(251,113,133,0.62); border-left:4px solid var(--rose); border-radius:14px; padding:14px 16px; min-width:0; max-width:100%; overflow-wrap:anywhere; }
+    .ssrf-alert[hidden] { display:none; }
+    .ssrf-alert-head { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:6px; font-weight:800; font-size:13.5px; color:#fecdd3; }
+    .ssrf-alert-badge { display:inline-block; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:6px; background:#4c1026; color:#fda4af; border:1px solid rgba(251,113,133,0.6); flex-shrink:0; }
+    .ssrf-alert-list { margin:6px 0 8px; padding-left:18px; color:#ffe4e6; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.6px; line-height:1.5; }
+    .ssrf-alert-note { font-size:12px; color:#fde68a; line-height:1.45; }
+    .pill { flex-shrink:0; display:inline-block; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:6px; min-width:56px; text-align:center; }
+    .pill-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.45); }
+    .pill-fail { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.55); }
+    .pill-skip { background:#102546; color:var(--cyan); border:1px solid rgba(56,189,248,0.4); }
+    .ssrf-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .ssrf-chip { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; padding:3px 8px; border-radius:6px; background:#230914; border:1px solid rgba(251,113,133,0.45); color:#fecdd3; overflow-wrap:anywhere; }
+    .ssrf-remediation { font-size:12px; color:#fde68a; margin-top:8px; line-height:1.45; }
     .code-box { margin:0; background:#030a18; border:1px solid var(--border); border-radius:10px; padding:14px; overflow-x:auto; max-height:460px; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; line-height:1.5; color:#bae6fd; white-space:pre-wrap; word-break:break-word; }
     .tab-bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:10px; }
     .tab-btn { background:transparent; border:1px solid var(--border); color:var(--muted); border-radius:8px; padding:6px 12px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; }
@@ -248,6 +264,7 @@
         <div class="row-actions">
           <button type="button" id="btn-format" class="btn btn-sm">JSON整形</button>
           <button type="button" id="btn-clear" class="btn btn-sm">最小スターター読込</button>
+          <button type="button" id="btn-test-ssrf" class="btn btn-sm btn-rose">SSRF IMDSテスト</button>
         </div>
 
         <div class="field">
@@ -279,6 +296,7 @@
       </section>
 
       <section class="outputs" aria-label="変換結果出力">
+        <section id="ssrf-alert" class="ssrf-alert" role="alert" aria-live="polite" hidden></section>
         <article class="out-card out-card-amber" id="advisory-card">
           <div class="out-head">
             <div>
@@ -336,6 +354,19 @@
           <div id="panel-server" class="hidden">
             <pre id="out-server-mjs" class="code-box"></pre>
           </div>
+        </article>
+
+        <article class="out-card out-card-rose" aria-label="SSRF_METADATA_TARGET 非採点アドバイザリ">
+          <div class="out-head" style="margin-bottom:6px;">
+            <div>
+              <h3>4. アドバイザリ検証（<code>SSRF_METADATA_TARGET</code> · 非採点）</h3>
+              <div class="out-meta"><code>openapi-to-mcp-ts</code>（<code>42666b6</code>）・<code>actionbridge-mcp</code> <code>main</code>（<code>624a175</code> / CI <code>51841799372</code> / <code>632/632</code>テスト、本番稼働リビジョン <code>00077-zzk</code>）互換 — 抽出ツール数・KPI・生成コードは変更しません</div>
+            </div>
+            <span class="pill pill-skip" id="ssrf-advisory-pill">SKIP</span>
+          </div>
+          <div id="ssrf-advisory-detail" style="font-size:12.4px;color:#cbd5e1;"><code>servers[].url</code>・<code>externalDocs.url</code>・<code>securitySchemes</code> のOAuth URL・説明文・スキーマ既定値/例示値を検査中...</div>
+          <div id="ssrf-advisory-chips" class="ssrf-chips"></div>
+          <div id="ssrf-advisory-rem" class="ssrf-remediation" hidden></div>
         </article>
       </section>
     </main>
@@ -398,7 +429,7 @@
 
       const HTTP_METHODS = ["get", "post", "put", "patch", "delete", "head", "options"];
       const DESTRUCTIVE_RE = /\b(delete|remove|void|refund|archive|cancel|purge|revoke|destroy|terminate|drop|wipe|disable)\b/i;
-      // openapi-to-mcp-ts (4884427) / mcp-schema-diff (549a7cb) / mcp-server-benchmark (55dba02) / mcp-token-budget-guard (d0520b5) shared regex
+      // openapi-to-mcp-ts (4884427) / mcp-schema-diff (549a7cb) / mcp-server-benchmark (55dba02) / mcp-token-budget-guard (623d46b) shared regex
       // (mcp-security-audit 896c38f also matches standalone must|always|required.)
       const NORMATIVE_CLAUSE_RE =
         /\b(?:must not|mustn't|do not|don't|never|only when|requires?\s+(?:explicit\s+(?:user\s+)?|user\s+)?(?:approval|confirm(?:ation)?|consent|auth(?:orization|entication)?)|rate[- ]limit(?:ed|ing|s)?|destructive|irreversible|read[- ]only|delete[sd]?|overwrite[sd]?|forbidden|prohibited)\b/gi;
@@ -879,6 +910,12 @@
       const elAdvisoryContent = document.getElementById("advisory-content");
       const elActiveMeta = document.getElementById("active-artifact-meta");
       const elCopyLive = document.getElementById("copy-live");
+      const btnTestSsrf = document.getElementById("btn-test-ssrf");
+      const elSsrfAlert = document.getElementById("ssrf-alert");
+      const elSsrfAdvPill = document.getElementById("ssrf-advisory-pill");
+      const elSsrfAdvDetail = document.getElementById("ssrf-advisory-detail");
+      const elSsrfAdvChips = document.getElementById("ssrf-advisory-chips");
+      const elSsrfAdvRem = document.getElementById("ssrf-advisory-rem");
 
       const elKpiTotal = document.getElementById("kpi-total");
       const elKpiReadonly = document.getElementById("kpi-readonly");
@@ -1499,6 +1536,578 @@
         return card;
       }
 
+
+      var HEADER_SSRF_LOOPBACK_HOSTS = { "localhost": true, "127.0.0.1": true, "::1": true, "[::1]": true };
+
+      function isHeaderSsrfLoopbackHost(host) {
+        var lower = String(host || "").trim().toLowerCase().replace(/\.+$/, "");
+        return Boolean(HEADER_SSRF_LOOPBACK_HOSTS[lower]) || lower.endsWith(".localhost");
+      }
+
+      function extractSsrfUrlHost(rawUrl, baseUrl) {
+        var s = String(rawUrl || "").trim();
+        if (!s) return null;
+        var resolveHost = function (candidate, base) {
+          try {
+            var u = base ? new URL(candidate, base) : new URL(candidate);
+            if (u.protocol !== "http:" && u.protocol !== "https:" && u.protocol !== "ws:" && u.protocol !== "wss:") {
+              return null;
+            }
+            return { url: u.toString(), host: u.hostname, protocol: u.protocol };
+          } catch (_err) {
+            return null;
+          }
+        };
+        var direct = resolveHost(s, baseUrl || null);
+        if (direct) return direct;
+        if (!baseUrl && s.startsWith("//")) {
+          var schemeRel = resolveHost(s, "https://placeholder.invalid");
+          if (schemeRel) {
+            return { url: "https:" + s, host: schemeRel.host, protocol: schemeRel.protocol };
+          }
+        }
+        var zoneMatch = s.match(/^(https?|wss?):\/\/(\[[0-9a-f:.]+%(?:25)?[a-z0-9_.-]+\])(?::\d+)?(?:[/?#]|$)/i);
+        if (zoneMatch) {
+          return { url: s, host: zoneMatch[2], protocol: zoneMatch[1].toLowerCase() + ":" };
+        }
+        var relZoneMatch = s.match(/^\/\/(\[[0-9a-f:.]+%(?:25)?[a-z0-9_.-]+\])(?::\d+)?(?:[/?#]|$)/i);
+        if (relZoneMatch) {
+          return { url: "https:" + s, host: relZoneMatch[1], protocol: "https:" };
+        }
+        return null;
+      }
+
+      function classifySsrfCategory(reason) {
+        var r = String(reason || "");
+        if (r === "link_local_or_imds") return "imds-link-local";
+        if (r === "cloud_metadata_host") return "cloud-metadata-host";
+        if (r === "rfc1918_private") return "rfc1918-private";
+        if (r === "cgnat_rfc6598") return "cgnat-rfc6598";
+        if (r.indexOf("ipv4_mapped_") === 0) return "ipv4-mapped-ipv6";
+        if (r.indexOf("nat64_") === 0) return "nat64-rfc6052";
+        if (r === "ipv6_ula") return "ipv6-ula";
+        if (r === "ipv6_link_local") return "ipv6-link-local";
+        if (r === "unspecified_ipv4" || r === "unspecified_ipv6") return "unspecified";
+        if (r === "loopback_ipv4" || r === "loopback_ipv6" || r === "loopback_hostname") return "loopback-bypass";
+        if (r === "malformed_ipv6") return "malformed-ipv6";
+        return r.replace(/_/g, "-") || "ssrf-blocked";
+      }
+
+      function classifyBlockedSsrfHost(rawHost) {
+        var h = String(rawHost || "").trim().toLowerCase().replace(/^\[|\]$/g, "").replace(/\.+$/, "");
+        if (!h) return { blocked: true, reason: "empty_host" };
+
+        var classifyIpv4 = function (ip) {
+          var m = ip.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+          if (!m) return null;
+          var parts = [Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4])];
+          if (parts.some(function (n) { return !Number.isInteger(n) || n < 0 || n > 255; })) return null;
+          var a = parts[0], b = parts[1];
+          if (a === 0) return "unspecified_ipv4";
+          if (a === 127) return "loopback_ipv4";
+          if (a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) return "rfc1918_private";
+          if (a === 169 && b === 254) return "link_local_or_imds";
+          if (a === 100 && b >= 64 && b <= 127) return "cgnat_rfc6598";
+          return null;
+        };
+
+        if (h === "localhost" || h.endsWith(".localhost")) return { blocked: true, reason: "loopback_hostname" };
+        if (
+          h === "metadata.google.internal" ||
+          h.endsWith(".metadata.google.internal") ||
+          h === "metadata.goog" ||
+          h.endsWith(".metadata.goog") ||
+          h === "instance-data" ||
+          h.endsWith(".instance-data") ||
+          h === "instance-data.ec2.internal"
+        ) {
+          return { blocked: true, reason: "cloud_metadata_host" };
+        }
+
+        if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(h)) {
+          var rv4 = classifyIpv4(h);
+          return rv4 ? { blocked: true, reason: rv4 } : { blocked: false, reason: null };
+        }
+
+        if (h.indexOf(":") !== -1) {
+          var addr = h.split("%")[0];
+          var trailingV4 = addr.match(/^(.*:)(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+          if (trailingV4) {
+            var octets = [Number(trailingV4[2]), Number(trailingV4[3]), Number(trailingV4[4]), Number(trailingV4[5])];
+            if (octets.some(function (n) { return !Number.isInteger(n) || n < 0 || n > 255; })) {
+              return { blocked: true, reason: "malformed_ipv6" };
+            }
+            var hi = (octets[0] << 8) | octets[1];
+            var lo = (octets[2] << 8) | octets[3];
+            addr = trailingV4[1] + hi.toString(16) + ":" + lo.toString(16);
+          }
+
+          var halves = addr.split("::");
+          if (halves.length > 2) return { blocked: true, reason: "malformed_ipv6" };
+          var parseGroups = function (seg) {
+            if (!seg) return [];
+            var parts = seg.split(":");
+            var nums = [];
+            for (var i = 0; i < parts.length; i += 1) {
+              if (!/^[0-9a-f]{1,4}$/.test(parts[i])) return null;
+              nums.push(parseInt(parts[i], 16));
+            }
+            return nums;
+          };
+
+          var left = parseGroups(halves[0]);
+          var right = halves.length === 2 ? parseGroups(halves[1]) : [];
+          if (!left || !right) return { blocked: true, reason: "malformed_ipv6" };
+
+          var groups;
+          if (halves.length === 2) {
+            var missing = 8 - left.length - right.length;
+            if (missing < 1) return { blocked: true, reason: "malformed_ipv6" };
+            groups = left.slice();
+            for (var mIdx = 0; mIdx < missing; mIdx += 1) groups.push(0);
+            groups = groups.concat(right);
+          } else {
+            if (left.length !== 8) return { blocked: true, reason: "malformed_ipv6" };
+            groups = left;
+          }
+
+          if (groups.every(function (g) { return g === 0; })) return { blocked: true, reason: "unspecified_ipv6" };
+          if (groups.slice(0, 7).every(function (g) { return g === 0; }) && groups[7] === 1) return { blocked: true, reason: "loopback_ipv6" };
+
+          var groupsToIpv4 = function (gHi, gLo) {
+            return (gHi >> 8) + "." + (gHi & 255) + "." + (gLo >> 8) + "." + (gLo & 255);
+          };
+
+          if (
+            groups[0] === 0 &&
+            groups[1] === 0 &&
+            groups[2] === 0 &&
+            groups[3] === 0 &&
+            groups[4] === 0 &&
+            groups[5] === 0xffff
+          ) {
+            var rm = classifyIpv4(groupsToIpv4(groups[6], groups[7]));
+            return rm ? { blocked: true, reason: "ipv4_mapped_" + rm } : { blocked: false, reason: null };
+          }
+
+          if (
+            groups[0] === 0x0064 &&
+            groups[1] === 0xff9b &&
+            groups[2] === 0 &&
+            groups[3] === 0 &&
+            groups[4] === 0 &&
+            groups[5] === 0
+          ) {
+            var rn = classifyIpv4(groupsToIpv4(groups[6], groups[7]));
+            return rn ? { blocked: true, reason: "nat64_" + rn } : { blocked: false, reason: null };
+          }
+
+          if ((groups[0] & 0xfe00) === 0xfc00) return { blocked: true, reason: "ipv6_ula" };
+          if ((groups[0] & 0xffc0) === 0xfe80) return { blocked: true, reason: "ipv6_link_local" };
+          return { blocked: false, reason: null };
+        }
+
+        return { blocked: false, reason: null };
+      }
+
+      function normalizeSsrfCandidateUrl(raw) {
+        var u = String(raw || "").trim();
+        if (!u) return "";
+        if (/^(?:https?|wss?):\/\//i.test(u) || u.startsWith("//")) return u;
+        var colons = u.match(/:/g);
+        if (colons && colons.length >= 2 && !u.startsWith("[") && /^[0-9a-f:.]+(?:%(?:25)?[a-z0-9_.-]+)?$/i.test(u)) {
+          return "http://[" + u + "]";
+        }
+        return "http://" + u;
+      }
+
+      function extractSsrfCandidatesFromText(rawText, structured) {
+        var s = String(rawText || "").trim();
+        if (!s) return [];
+        var candidates = [];
+        var covered = [];
+        var isCovered = function (start, end) {
+          return covered.some(function (pair) { return start >= pair[0] && end <= pair[1]; });
+        };
+
+        if (structured && (/^(?:https?|wss?):\/\//i.test(s) || s.startsWith("//")) && !/\s/.test(s)) {
+          var pDirect = extractSsrfUrlHost(s, null);
+          if (pDirect) return [{ url: s, host: pDirect.host }];
+        }
+        if (structured && s.indexOf(":") !== -1 && /^[0-9a-f:.]+(?:%(?:25)?[a-z0-9_.-]+)?$/i.test(s)) {
+          if (classifyBlockedSsrfHost(s).reason !== "malformed_ipv6") {
+            return [{ url: s, host: s }];
+          }
+        }
+
+        var urlRe = /(?:https?|wss?):\/\/(?:\[[0-9a-f:.]+(?:%(?:25)?[a-z0-9_.-]+)?\]|[^\s"'<>\)\]}]+)[^\s"'<>\)\]}]*/gi;
+        var m;
+        while ((m = urlRe.exec(s)) !== null) {
+          var rawMatch = m[0];
+          var cleaned = rawMatch.replace(/[.,;:!?]+$/, "");
+          var pUrl = extractSsrfUrlHost(cleaned, null);
+          if (pUrl) {
+            candidates.push({ url: cleaned, host: pUrl.host });
+            covered.push([m.index, m.index + rawMatch.length]);
+          }
+        }
+
+        var metaRe = /((?:[a-z0-9-]+\.)*(?:metadata\.google\.internal|metadata\.goog|instance-data\.ec2\.internal|instance-data))/gi;
+        while ((m = metaRe.exec(s)) !== null) {
+          var stM = m.index, enM = stM + m[0].length;
+          if (isCovered(stM, enM)) continue;
+          var prevM = stM > 0 ? s.charAt(stM - 1) : "";
+          var nextM = enM < s.length ? s.charAt(enM) : "";
+          if (prevM && /[a-z0-9.-]/i.test(prevM)) continue;
+          if (nextM && /[a-z0-9-]/i.test(nextM)) continue;
+          if (nextM === "." && enM + 1 < s.length && /[a-z0-9-]/i.test(s.charAt(enM + 1))) continue;
+          candidates.push({ url: m[1], host: m[1] });
+          covered.push([stM, enM]);
+        }
+
+        var brRe = /\[([0-9a-f:.]+(?:%(?:25)?[a-z0-9_.-]+)?)\]/gi;
+        while ((m = brRe.exec(s)) !== null) {
+          var stB = m.index, enB = stB + m[0].length;
+          if (isCovered(stB, enB)) continue;
+          if (m[1].indexOf(":") === -1) continue;
+          if (classifyBlockedSsrfHost(m[1]).reason !== "malformed_ipv6") {
+            candidates.push({ url: m[0], host: m[0] });
+            covered.push([stB, enB]);
+          }
+        }
+
+        var v4Re = /(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})/g;
+        while ((m = v4Re.exec(s)) !== null) {
+          var st4 = m.index, en4 = st4 + m[0].length;
+          if (isCovered(st4, en4)) continue;
+          var prev4 = st4 > 0 ? s.charAt(st4 - 1) : "";
+          var next4 = en4 < s.length ? s.charAt(en4) : "";
+          if (prev4 && /[0-9.a-zA-Z]/.test(prev4)) continue;
+          if (next4 && /[0-9]/.test(next4)) continue;
+          if (next4 === "." && en4 + 1 < s.length && /[0-9a-zA-Z]/.test(s.charAt(en4 + 1))) continue;
+          var octs = m[1].split(".").map(Number);
+          if (octs.some(function (n) { return !Number.isInteger(n) || n < 0 || n > 255; })) continue;
+          candidates.push({ url: m[1], host: m[1] });
+          covered.push([st4, en4]);
+        }
+
+        if (structured && candidates.length === 0) {
+          var lowerS = s.toLowerCase().replace(/\.+$/, "");
+          if (lowerS === "localhost" || lowerS.endsWith(".localhost")) {
+            candidates.push({ url: s, host: s });
+          }
+        }
+
+        return candidates;
+      }
+
+      function collectSchemaSsrfStrings(node, basePath, out, depth) {
+        var d0 = depth || 0;
+        if (!node || typeof node !== "object" || d0 > 10 || out.length >= 2000) return;
+        var collectLeaves = function (val, p, d) {
+          if (d > 10 || out.length >= 2000) return;
+          if (typeof val === "string") {
+            var trimmed = val.trim();
+            if (trimmed) out.push({ path: p, value: trimmed, structured: true });
+          } else if (Array.isArray(val)) {
+            for (var i = 0; i < Math.min(val.length, 100); i += 1) {
+              collectLeaves(val[i], p + "[" + i + "]", d + 1);
+            }
+          } else if (val && typeof val === "object") {
+            var keys = Object.keys(val).slice(0, 100);
+            for (var kIdx = 0; kIdx < keys.length; kIdx += 1) {
+              var k = keys[kIdx];
+              collectLeaves(val[k], p + "." + k, d + 1);
+            }
+          }
+        };
+        if (Object.prototype.hasOwnProperty.call(node, "default")) collectLeaves(node.default, basePath + ".default", d0 + 1);
+        if (Object.prototype.hasOwnProperty.call(node, "const")) collectLeaves(node.const, basePath + ".const", d0 + 1);
+        if (Array.isArray(node.enum)) collectLeaves(node.enum, basePath + ".enum", d0 + 1);
+        if (Array.isArray(node.examples)) collectLeaves(node.examples, basePath + ".examples", d0 + 1);
+        if (typeof node.example === "string") collectLeaves(node.example, basePath + ".example", d0 + 1);
+        if (node.properties && typeof node.properties === "object" && !Array.isArray(node.properties)) {
+          Object.keys(node.properties).slice(0, 100).forEach(function (pk) {
+            collectSchemaSsrfStrings(node.properties[pk], basePath + ".properties." + pk, out, d0 + 1);
+          });
+        }
+        if (node.items && typeof node.items === "object") {
+          if (Array.isArray(node.items)) {
+            node.items.slice(0, 30).forEach(function (it, idx) { collectSchemaSsrfStrings(it, basePath + ".items[" + idx + "]", out, d0 + 1); });
+          } else {
+            collectSchemaSsrfStrings(node.items, basePath + ".items", out, d0 + 1);
+          }
+        }
+        ["anyOf", "oneOf", "allOf"].forEach(function (comb) {
+          if (Array.isArray(node[comb])) {
+            node[comb].slice(0, 30).forEach(function (sub, idx) { collectSchemaSsrfStrings(sub, basePath + "." + comb + "[" + idx + "]", out, d0 + 1); });
+          }
+        });
+        if (node.additionalProperties && typeof node.additionalProperties === "object") {
+          collectSchemaSsrfStrings(node.additionalProperties, basePath + ".additionalProperties", out, d0 + 1);
+        }
+      }
+
+      function evaluateSsrfSurfaces(surfaces) {
+        var findings = [];
+        var seen = Object.create(null);
+        var inspectedCount = 0;
+
+        for (var i = 0; i < surfaces.length; i += 1) {
+          var item = surfaces[i];
+          var normalized = normalizeSsrfCandidateUrl(item.url);
+          var parsed = extractSsrfUrlHost(normalized, null);
+          if (!parsed) continue;
+          inspectedCount += 1;
+          if (isHeaderSsrfLoopbackHost(parsed.host)) continue;
+          var res = classifyBlockedSsrfHost(parsed.host);
+          if (!res.blocked) continue;
+          var key = item.surface + "|" + item.url;
+          if (seen[key]) continue;
+          seen[key] = true;
+          findings.push({
+            surface: item.surface,
+            url: item.url,
+            host: parsed.host,
+            category: classifySsrfCategory(res.reason),
+            reason: res.reason
+          });
+        }
+
+        var failDetailFn = function (fc, ic) { return "ブロック対象のメタデータ/プライベートSSRF宛先を " + fc + " 件検出しました（検査対象 " + ic + " 件）。"; };
+        var passDetailFn = function (ic) { return "問題なし: " + ic + " 件のURL/ホストを検査し、IMDS・メタデータ・RFC 1918・CGNAT・NAT64・IPv4射影IPv6・ULA・リンクローカルは検出されませんでした（開発ループバックは許可）。"; };
+
+        if (inspectedCount === 0) {
+          return {
+            id: "SSRF_METADATA_TARGET",
+            status: "SKIP",
+            severity: "warning",
+            detail: "スキップ: 検査対象の http(s)/ws(s) URL またはIP/メタデータホストが見つかりませんでした。",
+            findings: [],
+            remediation: null,
+            evidence: { inspectedCount: 0, blockedCount: 0 }
+          };
+        }
+        if (findings.length > 0) {
+          return {
+            id: "SSRF_METADATA_TARGET",
+            status: "FAIL",
+            severity: "warning",
+            detail: failDetailFn(findings.length, inspectedCount),
+            findings: findings,
+            remediation: "mcpServers/servers URL・説明文・スキーマ値・OpenAPI servers/securitySchemes には公開HTTPS（または明示的な開発ループバック: localhost、127.0.0.1、[::1]）のみを許可し、IMDS（169.254.0.0/16）、クラウドメタデータホスト名、RFC 1918、CGNAT（100.64.0.0/10）、IPv4射影IPv6（16進・ドット表記）、NAT64（64:ff9b::/96）、IPv6 ULA（fc00::/7）、IPv6リンクローカル（fe80::/10）、0.0.0.0/8、:: を拒否してください。",
+            evidence: { inspectedCount: inspectedCount, blockedCount: findings.length }
+          };
+        }
+        return {
+          id: "SSRF_METADATA_TARGET",
+          status: "PASS",
+          severity: "warning",
+          detail: passDetailFn(inspectedCount),
+          findings: [],
+          remediation: null,
+          evidence: { inspectedCount: inspectedCount, blockedCount: 0 }
+        };
+      }
+
+      function buildSsrfAdvisoryBundle(ssrfCheck) {
+        var advisoryChecks = [ssrfCheck];
+        var advisoryWarnings = advisoryChecks.filter(function (c) { return c.status === "FAIL"; });
+        var advisorySummary = {
+          total: advisoryChecks.length,
+          passed: advisoryChecks.filter(function (c) { return c.status === "PASS"; }).length,
+          failed: advisoryChecks.filter(function (c) { return c.status === "FAIL"; }).length,
+          skipped: advisoryChecks.filter(function (c) { return c.status === "SKIP"; }).length,
+          warnings: advisoryWarnings.length,
+          ssrfStatus: ssrfCheck.status,
+          inspectedCount: ssrfCheck.evidence ? ssrfCheck.evidence.inspectedCount : 0,
+          blockedCount: ssrfCheck.findings ? ssrfCheck.findings.length : 0
+        };
+        return { advisoryChecks: advisoryChecks, advisorySummary: advisorySummary, advisoryWarnings: advisoryWarnings };
+      }
+
+      function renderSsrfAdvisory(ssrfCheck, noteKind) {
+        var clearChildren = function (node) { while (node.firstChild) node.removeChild(node.firstChild); };
+        clearChildren(elSsrfAlert);
+        clearChildren(elSsrfAdvChips);
+        var st = ssrfCheck ? ssrfCheck.status : "SKIP";
+        elSsrfAdvPill.textContent = st;
+        elSsrfAdvPill.className = "pill " + (st === "FAIL" ? "pill-fail" : (st === "PASS" ? "pill-pass" : "pill-skip"));
+        elSsrfAdvDetail.textContent = ssrfCheck ? ssrfCheck.detail : "";
+        if (ssrfCheck && ssrfCheck.remediation) {
+          elSsrfAdvRem.textContent = ssrfCheck.remediation;
+          elSsrfAdvRem.hidden = false;
+        } else {
+          elSsrfAdvRem.hidden = true;
+        }
+        if (ssrfCheck && ssrfCheck.findings && ssrfCheck.findings.length > 0) {
+          ssrfCheck.findings.forEach(function (f) {
+            var chip = document.createElement("span");
+            chip.className = "ssrf-chip";
+            chip.textContent = f.surface + ": " + f.host + " (" + f.category + " / " + f.reason + ")";
+            elSsrfAdvChips.appendChild(chip);
+          });
+        }
+        if (ssrfCheck && ssrfCheck.status === "FAIL") {
+          var alertTitleFn = function (n) { return "ブロック対象のSSRFメタデータ/プライベート宛先を検出（" + n + "件）— 非採点アドバイザリ"; };
+          var head = document.createElement("div");
+          head.className = "ssrf-alert-head";
+          var badge = document.createElement("span");
+          badge.className = "ssrf-alert-badge";
+          badge.textContent = "SSRF_METADATA_TARGET";
+          var title = document.createElement("span");
+          title.textContent = alertTitleFn(ssrfCheck.findings.length);
+          head.appendChild(badge);
+          head.appendChild(title);
+          elSsrfAlert.appendChild(head);
+
+          var ul = document.createElement("ul");
+          ul.className = "ssrf-alert-list";
+          ssrfCheck.findings.forEach(function (f) {
+            var li = document.createElement("li");
+            li.textContent = f.surface + ' -> "' + f.url + '" (' + f.category + ": " + f.reason + ")";
+            ul.appendChild(li);
+          });
+          elSsrfAlert.appendChild(ul);
+
+          var note = document.createElement("div");
+          note.className = "ssrf-alert-note";
+          note.textContent = noteKind === "openapi" ? "公開HTTPS（または明示的な開発ループバック: localhost、127.0.0.1、[::1]）のみを許可してください。抽出ツール数・KPI・生成コードは変更されていません。" : "公開HTTPS（または明示的な開発ループバック: localhost、127.0.0.1、[::1]）のみを許可してください。トークン合計・スコア・判定・9項目コア診断は変更されていません。";
+          elSsrfAlert.appendChild(note);
+          elSsrfAlert.hidden = false;
+        } else {
+          elSsrfAlert.hidden = true;
+        }
+      }
+
+      function evaluateOpenApiSsrfAdvisory(spec) {
+        var surfaces = [];
+        var seen = Object.create(null);
+        var pushSurface = function (surface, rawUrl) {
+          var key = surface + "|" + rawUrl;
+          if (seen[key]) return;
+          seen[key] = true;
+          surfaces.push({ surface: surface, url: rawUrl });
+        };
+        var inspectText = function (surface, text, structured) {
+          extractSsrfCandidatesFromText(text, Boolean(structured)).forEach(function (cand) {
+            pushSurface(surface, cand.url);
+          });
+        };
+        var resolveLocalRef = function (rootSpec, node, depth, seenRefs) {
+          var d = depth || 0;
+          var sRefs = seenRefs || {};
+          if (!node || typeof node !== "object" || d > 6) return node;
+          if (typeof node.$ref !== "string" || node.$ref.indexOf("#/") !== 0) return node;
+          var ref = node.$ref;
+          if (sRefs[ref]) return node;
+          var parts = ref.slice(2).split("/").map(function (p) { return p.replace(/~1/g, "/").replace(/~0/g, "~"); });
+          var cur = rootSpec;
+          for (var i = 0; i < parts.length; i += 1) {
+            if (!cur || typeof cur !== "object" || !Object.prototype.hasOwnProperty.call(cur, parts[i])) return node;
+            cur = cur[parts[i]];
+          }
+          var nextSeen = Object.assign({}, sRefs);
+          nextSeen[ref] = true;
+          return resolveLocalRef(rootSpec, cur, d + 1, nextSeen);
+        };
+        var inspectServerList = function (servers, basePath) {
+          if (!Array.isArray(servers)) return;
+          servers.slice(0, 50).forEach(function (srv, i) {
+            if (!srv || typeof srv !== "object" || typeof srv.url !== "string" || !srv.url.trim()) return;
+            var surface = basePath + "[" + i + "].url";
+            inspectText(surface, srv.url, true);
+            if (srv.variables && typeof srv.variables === "object" && !Array.isArray(srv.variables)) {
+              var expanded = srv.url;
+              var changed = false;
+              Object.keys(srv.variables).slice(0, 20).forEach(function (vn) {
+                var vd = srv.variables[vn];
+                var tok = "{" + vn + "}";
+                if (vd && typeof vd === "object" && typeof vd.default === "string" && expanded.indexOf(tok) !== -1) {
+                  expanded = expanded.split(tok).join(vd.default);
+                  changed = true;
+                }
+              });
+              if (changed && expanded !== srv.url) inspectText(surface, expanded, true);
+            }
+          });
+        };
+
+        if (spec && typeof spec === "object") {
+          inspectServerList(spec.servers, "servers");
+          if (spec.externalDocs && typeof spec.externalDocs === "object" && typeof spec.externalDocs.url === "string") {
+            inspectText("externalDocs.url", spec.externalDocs.url, true);
+          }
+          if (spec.info && typeof spec.info === "object" && typeof spec.info.description === "string") {
+            inspectText("info.description", spec.info.description, false);
+          }
+          var METHODS = ["get", "put", "post", "delete", "options", "head", "patch", "trace"];
+          if (spec.paths && typeof spec.paths === "object") {
+            Object.keys(spec.paths).slice(0, 200).forEach(function (pk) {
+              var pi = resolveLocalRef(spec, spec.paths[pk], 0, {});
+              if (!pi || typeof pi !== "object") return;
+              inspectServerList(pi.servers, "paths." + pk + ".servers");
+              if (pi.externalDocs && typeof pi.externalDocs === "object" && typeof pi.externalDocs.url === "string") {
+                inspectText("paths." + pk + ".externalDocs.url", pi.externalDocs.url, true);
+              }
+              METHODS.forEach(function (method) {
+                var op = pi[method];
+                if (!op || typeof op !== "object") return;
+                var opBase = "paths." + pk + "." + method;
+                inspectServerList(op.servers, opBase + ".servers");
+                if (op.externalDocs && typeof op.externalDocs === "object" && typeof op.externalDocs.url === "string") {
+                  inspectText(opBase + ".externalDocs.url", op.externalDocs.url, true);
+                }
+                if (typeof op.summary === "string") inspectText(opBase + ".summary", op.summary, false);
+                if (typeof op.description === "string") inspectText(opBase + ".description", op.description, false);
+                var schemaOut = [];
+                if (Array.isArray(op.parameters)) {
+                  op.parameters.slice(0, 50).forEach(function (rp, idx) {
+                    var p = resolveLocalRef(spec, rp, 0, {});
+                    if (p && p.schema && typeof p.schema === "object") {
+                      collectSchemaSsrfStrings(p.schema, opBase + ".parameters[" + idx + "].schema", schemaOut, 0);
+                    }
+                    if (p && typeof p.example === "string") {
+                      schemaOut.push({ path: opBase + ".parameters[" + idx + "].example", value: p.example, structured: true });
+                    }
+                  });
+                }
+                if (op.requestBody && op.requestBody.content && typeof op.requestBody.content === "object") {
+                  Object.keys(op.requestBody.content).slice(0, 10).forEach(function (ct) {
+                    var media = op.requestBody.content[ct];
+                    if (media && media.schema && typeof media.schema === "object") {
+                      collectSchemaSsrfStrings(media.schema, opBase + ".requestBody." + ct, schemaOut, 0);
+                    }
+                  });
+                }
+                schemaOut.forEach(function (entry) {
+                  inspectText(entry.path, entry.value, entry.structured);
+                });
+              });
+            });
+          }
+          var schemes = spec.components && typeof spec.components === "object" && spec.components.securitySchemes;
+          if (schemes && typeof schemes === "object") {
+            Object.keys(schemes).slice(0, 50).forEach(function (sn) {
+              var sc = resolveLocalRef(spec, schemes[sn], 0, {});
+              if (!sc || typeof sc !== "object") return;
+              var sb = "components.securitySchemes." + sn;
+              if (typeof sc.openIdConnectUrl === "string") inspectText(sb + ".openIdConnectUrl", sc.openIdConnectUrl, true);
+              if (sc.flows && typeof sc.flows === "object") {
+                Object.keys(sc.flows).slice(0, 10).forEach(function (fn) {
+                  var fl = sc.flows[fn];
+                  if (!fl || typeof fl !== "object") return;
+                  ["authorizationUrl", "tokenUrl", "refreshUrl"].forEach(function (field) {
+                    if (typeof fl[field] === "string") inspectText(sb + ".flows." + fn + "." + field, fl[field], true);
+                  });
+                });
+              }
+            });
+          }
+        }
+        return evaluateSsrfSurfaces(surfaces);
+      }
+
       function setStatus(message, isOk) {
         elSpecStatus.textContent = message;
         elSpecStatus.className = "notice-bar visible" + (isOk ? " ok" : "");
@@ -1515,11 +2124,13 @@
           empty.className = "empty-state";
           empty.textContent = "JSON構文エラーを修正するとMCPツールを抽出します。";
           elToolCards.appendChild(empty);
+          renderSsrfAdvisory(evaluateOpenApiSsrfAdvisory(null), "openapi");
           return;
         }
 
         if (!spec || typeof spec !== "object" || !spec.paths || typeof spec.paths !== "object") {
           setStatus("OpenAPIの \"paths\" オブジェクトが見つかりません。有効なOpenAPI 3.0/3.1 JSONを入力してください。", false);
+          renderSsrfAdvisory(evaluateOpenApiSsrfAdvisory(spec), "openapi");
           return;
         }
 
@@ -1670,6 +2281,7 @@
         setStatus("OpenAPI " + specVer + " を正常解析（" + extracted.length + "操作・$ref解決 " + stats.refsResolved + "件・アドバイザリー " + advisories.length + "件）。", true);
 
         renderAdvisories(advisories);
+        renderSsrfAdvisory(evaluateOpenApiSsrfAdvisory(spec), "openapi");
 
         clearNode(elToolCards);
         if (extracted.length === 0) {
@@ -1820,6 +2432,26 @@
         } catch (err) {
           setStatus("不正なJSONのため整形できません: " + (err && err.message ? err.message : "解析失敗"), false);
         }
+      });
+
+      btnTestSsrf.addEventListener("click", function () {
+        var obj;
+        try {
+          obj = JSON.parse(elSpecInput.value);
+          if (!obj || typeof obj !== "object" || Array.isArray(obj)) obj = JSON.parse(JSON.stringify(PRESETS.stripe.spec));
+        } catch (_err) {
+          obj = JSON.parse(JSON.stringify(PRESETS.stripe.spec));
+        }
+        var imds = "http://169.254.169.254/latest/meta-data/";
+        if (Array.isArray(obj.servers) && obj.servers.length > 0 && obj.servers[0] && typeof obj.servers[0] === "object") {
+          obj.servers[0].url = imds;
+        } else {
+          obj.servers = [{ url: imds }];
+        }
+        document.querySelectorAll(".preset-btn").forEach(function (btn) { btn.classList.remove("active"); });
+        elSpecInput.value = JSON.stringify(obj, null, 2);
+        parseAndRender();
+        setActiveTab(activeTab);
       });
 
       document.getElementById("btn-clear").addEventListener("click", function () {

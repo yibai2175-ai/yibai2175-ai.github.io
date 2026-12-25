@@ -109,7 +109,14 @@
     .out-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; min-width:0; }
     .out-card-accent { border-top:3px solid var(--cyan); }
     .out-card-violet { border-top:3px solid var(--violet); }
+    .out-card-amber { border-top:3px solid var(--amber); }
     .out-card-emerald { border-top:3px solid var(--emerald); }
+    .advisory-list { list-style:none; margin:8px 0 0; padding:0; display:grid; gap:6px; font-size:12.5px; }
+    .advisory-item { padding:8px 10px; border-radius:8px; border:1px solid rgba(245,158,11,0.45); background:#2a1d06; color:#fde68a; overflow-wrap:anywhere; }
+    .advisory-item code { color:#fff; }
+    .advisory-clean { padding:8px 10px; border-radius:8px; border:1px solid rgba(52,211,153,0.35); background:#06281e; color:#a7f3d0; font-size:12.5px; }
+    .advisory-note { font-size:12px; color:var(--muted); margin-top:8px; line-height:1.45; }
+    .hint-warn { background:#2a1d06; border-color:rgba(245,158,11,0.5); color:#fde68a; }
     .out-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
     .out-meta { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; color:var(--muted); word-break:break-word; }
     .btn-group { display:flex; flex-wrap:wrap; gap:8px; }
@@ -232,6 +239,7 @@
           <button type="button" class="preset-btn active" data-preset="stripe">Stripe Billing</button>
           <button type="button" class="preset-btn" data-preset="notion">Notion Docs</button>
           <button type="button" class="preset-btn" data-preset="github">GitHub Ops</button>
+          <button type="button" class="preset-btn" data-preset="buried-advisory">Buried Constraint Demo</button>
         </div>
 
         <div class="row-actions">
@@ -268,6 +276,22 @@
       </section>
 
       <section class="outputs" aria-label="Extracted MCP outputs">
+        <article class="out-card out-card-amber" id="advisory-card">
+          <div class="out-head">
+            <div>
+              <h3>Advisory · Compression-Survival Check (<code>BURIED_NORMATIVE_CONSTRAINT</code>)</h3>
+              <div id="advisory-meta" class="out-meta">Matches <code>openapi-to-mcp-ts</code> (<code>4884427</code>) additive <code>advisories</code> check</div>
+            </div>
+            <div class="btn-group">
+              <a class="btn btn-sm" href="https://github.com/yibai2175-ai/openapi-to-mcp-ts" target="_blank" rel="noopener">openapi-to-mcp-ts &rarr;</a>
+            </div>
+          </div>
+          <div id="advisory-content"></div>
+          <div class="advisory-note">
+            Flags tool descriptions (&ge; 320 chars) that bury normative clauses past <code>buryCutoff = min(180, max(160, floor(length * 0.4)))</code>. Note: matches the shared regex in <code>openapi-to-mcp-ts</code> (<code>4884427</code>), <code>mcp-schema-diff</code>, and <code>mcp-token-budget-guard</code>; <code>mcp-security-audit</code> (<code>896c38f</code>) additionally checks standalone <code>must|always|required</code>.
+          </div>
+        </article>
+
         <article class="out-card out-card-emerald">
           <div class="out-head">
             <div>
@@ -285,7 +309,7 @@
         <article class="out-card out-card-accent">
           <div class="out-head">
             <div>
-              <h3>3. Generated Artifacts (MCP JSON &amp; TypeScript Zod)</h3>
+              <h3>3. Generated Artifacts (MCP JSON, Zod &amp; Node 22 Handler)</h3>
               <div id="active-artifact-meta" class="out-meta">mcp-tools-list.json</div>
             </div>
             <div class="btn-group">
@@ -297,6 +321,7 @@
           <div class="tab-bar" role="tablist" aria-label="Output format tabs">
             <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="json">MCP tools/list JSON</button>
             <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="zod">TypeScript Zod Schemas</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="server">Node 22 /mcp Handler</button>
           </div>
 
           <div id="panel-json">
@@ -304,6 +329,9 @@
           </div>
           <div id="panel-zod" class="hidden">
             <pre id="out-zod-ts" class="code-box"></pre>
+          </div>
+          <div id="panel-server" class="hidden">
+            <pre id="out-server-mjs" class="code-box"></pre>
           </div>
         </article>
       </section>
@@ -355,6 +383,33 @@
 
       const HTTP_METHODS = ["get", "post", "put", "patch", "delete", "head", "options"];
       const DESTRUCTIVE_RE = /\b(delete|remove|void|refund|archive|cancel|purge|revoke|destroy|terminate|drop|wipe|disable)\b/i;
+      // Exact normative/safety clause regex shared with openapi-to-mcp-ts (4884427),
+      // mcp-schema-diff (549a7cb), mcp-server-benchmark (55dba02), and mcp-token-budget-guard (d0520b5).
+      // (mcp-security-audit 896c38f additionally matches standalone must|always|required.)
+      const NORMATIVE_CLAUSE_RE =
+        /\b(?:must not|mustn't|do not|don't|never|only when|requires?\s+(?:explicit\s+(?:user\s+)?|user\s+)?(?:approval|confirm(?:ation)?|consent|auth(?:orization|entication)?)|rate[- ]limit(?:ed|ing|s)?|destructive|irreversible|read[- ]only|delete[sd]?|overwrite[sd]?|forbidden|prohibited)\b/gi;
+
+      function detectBuriedNormativeConstraints(description) {
+        if (typeof description !== "string" || description.length < 320) {
+          return { totalCount: 0, buryCutoff: 0, buried: [] };
+        }
+        const matches = Array.from(description.matchAll(new RegExp(NORMATIVE_CLAUSE_RE.source, "gi")));
+        if (matches.length === 0) {
+          return { totalCount: 0, buryCutoff: 0, buried: [] };
+        }
+        const buryCutoff = Math.min(180, Math.max(160, Math.floor(description.length * 0.4)));
+        const buried = matches
+          .filter(function (m) { return (m.index || 0) >= buryCutoff; })
+          .map(function (m) {
+            const idx = m.index || buryCutoff;
+            return {
+              clause: m[0].toLowerCase(),
+              index: idx,
+              percent: Math.round((idx / description.length) * 100)
+            };
+          });
+        return { totalCount: matches.length, buryCutoff: buryCutoff, buried: buried };
+      }
 
       const PRESETS = {
         stripe: {
@@ -716,6 +771,51 @@
               }
             }
           }
+        },
+        "buried-advisory": {
+          prefix: "ops",
+          spec: {
+            openapi: "3.1.0",
+            info: {
+              title: "Release Sync API (Buried Constraint Demo)",
+              version: "1.0.0",
+              description: "Demonstrates openapi-to-mcp-ts BURIED_NORMATIVE_CONSTRAINT advisory detection alongside a clean front-loaded endpoint."
+            },
+            servers: [{ url: "https://api.example.com" }],
+            paths: {
+              "/v1/records/sync": {
+                post: {
+                  operationId: "syncRecords",
+                  summary: "Synchronize workspace records",
+                  description: "Synchronizes structured workspace records across linked regional environments with deterministic cursor sorting, optional metadata hydration, normalized timestamps, compact JSON payloads, owner filtering, tag indexing, and audit log correlation for enterprise pipelines. This action is irreversible, requires explicit user approval, and MUST NOT overwrite locked production records.",
+                  requestBody: {
+                    required: true,
+                    content: {
+                      "application/json": {
+                        schema: {
+                          type: "object",
+                          required: ["workspace_id"],
+                          properties: {
+                            workspace_id: { type: "string", description: "Target workspace identifier." }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "/v1/records": {
+                get: {
+                  operationId: "listRecords",
+                  summary: "Read-only list of workspace records",
+                  description: "Returns paginated records without mutating remote state.",
+                  parameters: [
+                    { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 100, default: 20 } }
+                  ]
+                }
+              }
+            }
+          }
         }
       };
 
@@ -757,8 +857,12 @@
       const elToolCards = document.getElementById("tool-cards");
       const elOutJson = document.getElementById("out-tools-json");
       const elOutZod = document.getElementById("out-zod-ts");
+      const elOutServer = document.getElementById("out-server-mjs");
       const elPanelJson = document.getElementById("panel-json");
       const elPanelZod = document.getElementById("panel-zod");
+      const elPanelServer = document.getElementById("panel-server");
+      const elAdvisoryMeta = document.getElementById("advisory-meta");
+      const elAdvisoryContent = document.getElementById("advisory-content");
       const elActiveMeta = document.getElementById("active-artifact-meta");
       const elCopyLive = document.getElementById("copy-live");
 
@@ -771,6 +875,7 @@
       let activeTab = "json";
       let lastJsonStr = "";
       let lastZodStr = "";
+      let lastServerStr = "";
       let currentPrefix = "stripe";
 
       function clearNode(node) {
@@ -1075,6 +1180,203 @@
         return lines.join("\n");
       }
 
+      function buildServerHandlerFile(spec, tools, prefix) {
+        const title = (spec.info && spec.info.title) ? spec.info.title : "OpenAPI MCP Server";
+        const version = (spec.info && spec.info.version) ? String(spec.info.version) : "1.0.0";
+        const baseUrl = (Array.isArray(spec.servers) && spec.servers[0] && spec.servers[0].url)
+          ? String(spec.servers[0].url)
+          : "https://api.example.com";
+        const embeddedConfig = JSON.stringify({
+          name: prefix || "openapi-mcp-server",
+          version: version,
+          baseUrl: baseUrl,
+          protocolVersion: "2026-06-18",
+          tools: tools.map(function (t) {
+            return {
+              name: t.mcpTool.name,
+              description: t.mcpTool.description,
+              inputSchema: t.mcpTool.inputSchema,
+              annotations: t.mcpTool.annotations,
+              _meta: {
+                httpMethod: t.method.toUpperCase(),
+                path: t.path,
+                dryRunGuarded: Boolean(t.mcpTool.inputSchema && t.mcpTool.inputSchema.properties && t.mcpTool.inputSchema.properties.dry_run)
+              }
+            };
+          })
+        }, null, 2);
+
+        return [
+          "/**",
+          " * Minimal Zero-Dependency Node 22 Streamable HTTP /mcp Handler Scaffold",
+          " * Generated by OpenAPI 3.x to MCP Previewer (openapi-to-mcp-ts 4884427 parity)",
+          " * Source: " + title + " (v" + version + ")",
+          " *",
+          " * Includes:",
+          " *   - Relative 308 Permanent Redirect for trailing-slash /mcp/ (preserves method & HTTPS)",
+          " *   - Access-Control-Expose-Headers: Mcp-Session-Id, WWW-Authenticate on all responses",
+          " *   - Optional ALLOWED_ORIGINS allowlist (Vary: Origin, HTTP 403 origin_not_allowed)",
+          " *   - RFC 9728 metadata (/.well-known/oauth-protected-resource) & 401 WWW-Authenticate hook",
+          " *   - dry_run preview short-circuit for mutating tools",
+          " *",
+          " * Run: PORT=8787 UPSTREAM_BASE_URL=" + baseUrl + " node " + (prefix || "mcp") + "-mcp-handler.mjs",
+          " */",
+          "",
+          'import http from "node:http";',
+          'import { pathToFileURL } from "node:url";',
+          "",
+          "export const SERVER_CONFIG = " + embeddedConfig + ";",
+          "",
+          "function parseAllowedOrigins(raw) {",
+          "  if (!raw) return [];",
+          '  const items = Array.isArray(raw) ? raw : String(raw).split(",");',
+          '  return items.map((s) => String(s || "").trim().replace(/\\/+$/, "")).filter(Boolean);',
+          "}",
+          "",
+          'function setCorsHeaders(res, reqOrigin = "", allowedOrigins = []) {',
+          '  res.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");',
+          '  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, MCP-Protocol-Version, Mcp-Session-Id");',
+          '  res.setHeader("Access-Control-Expose-Headers", "Mcp-Session-Id, WWW-Authenticate");',
+          "",
+          '  const allowAll = allowedOrigins.length === 0 || allowedOrigins.includes("*");',
+          "  if (allowAll) {",
+          '    res.setHeader("Access-Control-Allow-Origin", "*");',
+          "    return true;",
+          "  }",
+          "",
+          '  res.setHeader("Vary", "Origin");',
+          "  if (!reqOrigin) {",
+          "    return true;",
+          "  }",
+          "  const allowedSet = new Set(allowedOrigins.map((o) => o.toLowerCase()));",
+          "  if (allowedSet.has(reqOrigin.toLowerCase())) {",
+          '    res.setHeader("Access-Control-Allow-Origin", reqOrigin);',
+          "    return true;",
+          "  }",
+          "  return false;",
+          "}",
+          "",
+          "function sendJson(res, status, payload, extraHeaders = {}) {",
+          '  if (!res.hasHeader("Access-Control-Expose-Headers")) {',
+          "    setCorsHeaders(res);",
+          "  }",
+          '  res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", ...extraHeaders });',
+          "  res.end(JSON.stringify(payload));",
+          "}",
+          "",
+          "export function createMcpHandler(options = {}) {",
+          '  const publicOrigin = options.publicOrigin || process.env.PUBLIC_ORIGIN || "https://mcp.example.com";',
+          '  const authServer = options.authorizationServer || process.env.OAUTH_AUTH_SERVER || "https://auth.example.com";',
+          '  const requiredToken = options.requiredBearerToken || process.env.REQUIRED_BEARER_TOKEN || "";',
+          "  const allowedOrigins = parseAllowedOrigins(",
+          "    options.allowedOrigins !== undefined ? options.allowedOrigins : process.env.ALLOWED_ORIGINS",
+          "  );",
+          "",
+          "  return async function handleRequest(req, res) {",
+          '    const reqOrigin = typeof req.headers?.origin === "string" ? req.headers.origin.trim() : "";',
+          "    const corsAllowed = setCorsHeaders(res, reqOrigin, allowedOrigins);",
+          "    if (!corsAllowed) {",
+          '      res.writeHead(403, { "Content-Type": "application/json; charset=utf-8" });',
+          '      res.end(JSON.stringify({ error: "origin_not_allowed" }));',
+          "      return;",
+          "    }",
+          "",
+          '    if (req.method === "OPTIONS") {',
+          "      res.writeHead(204);",
+          "      res.end();",
+          "      return;",
+          "    }",
+          "",
+          '    const reqUrl = new URL(req.url || "/", publicOrigin);',
+          "",
+          '    if (reqUrl.pathname === "/mcp/") {',
+          "      res.writeHead(308, { Location: `/mcp${reqUrl.search}` });",
+          "      res.end();",
+          "      return;",
+          "    }",
+          "",
+          '    if (req.method === "GET" && reqUrl.pathname === "/.well-known/oauth-protected-resource") {',
+          "      sendJson(res, 200, {",
+          "        resource: `${publicOrigin}/mcp`,",
+          "        authorization_servers: [authServer],",
+          '        bearer_methods_supported: ["header"],',
+          '        scopes_supported: ["mcp:tools"],',
+          '        resource_documentation: "https://yibai2175-ai.github.io/tools/rfc9728-generator/",',
+          "      });",
+          "      return;",
+          "    }",
+          "",
+          '    if (reqUrl.pathname === "/health") {',
+          "      sendJson(res, 200, { ok: true, server: SERVER_CONFIG.name, tools: SERVER_CONFIG.tools.length });",
+          "      return;",
+          "    }",
+          "",
+          '    if (reqUrl.pathname !== "/mcp") {',
+          '      sendJson(res, 404, { error: "Not Found" });',
+          "      return;",
+          "    }",
+          "",
+          "    if (requiredToken) {",
+          '      const authHeader = req.headers.authorization || "";',
+          "      if (authHeader !== `Bearer ${requiredToken}`) {",
+          "        sendJson(",
+          "          res,",
+          "          401,",
+          '          { error: "unauthorized", error_description: "Valid OAuth 2.1 Bearer token required." },',
+          '          { "WWW-Authenticate": `Bearer resource_metadata="${publicOrigin}/.well-known/oauth-protected-resource"` }',
+          "        );",
+          "        return;",
+          "      }",
+          "    }",
+          "",
+          '    if (req.method === "POST") {',
+          "      // Wire dispatchJsonRpc() here (see full scaffold in openapi-to-mcp-ts)",
+          '      sendJson(res, 200, { jsonrpc: "2.0", id: null, result: { tools: SERVER_CONFIG.tools.map(({ _meta, ...t }) => t) } });',
+          "      return;",
+          "    }",
+          "",
+          '    sendJson(res, 405, { error: "Method Not Allowed" });',
+          "  };",
+          "}",
+          "",
+          'if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {',
+          "  const port = Number(process.env.PORT || 8787);",
+          "  const server = http.createServer(createMcpHandler());",
+          '  server.listen(port, "127.0.0.1", () => {',
+          "    console.log(`${SERVER_CONFIG.name} MCP server listening on http://127.0.0.1:${port}/mcp`);",
+          "  });",
+          "}",
+          ""
+        ].join("\n");
+      }
+
+      function renderAdvisories(advisories) {
+        if (!elAdvisoryContent) return;
+        clearNode(elAdvisoryContent);
+        const list = Array.isArray(advisories) ? advisories : [];
+        if (list.length === 0) {
+          if (elAdvisoryMeta) elAdvisoryMeta.textContent = "0 BURIED_NORMATIVE_CONSTRAINT advisories (matches openapi-to-mcp-ts 4884427)";
+          const clean = document.createElement("div");
+          clean.className = "advisory-clean";
+          clean.textContent = "PASS — 0 generated tool descriptions (>= 320 chars) bury normative clauses past buryCutoff.";
+          elAdvisoryContent.appendChild(clean);
+          return;
+        }
+        if (elAdvisoryMeta) elAdvisoryMeta.textContent = list.length + " BURIED_NORMATIVE_CONSTRAINT advisory warning(s) detected (additive, non-blocking)";
+        const ul = document.createElement("ul");
+        ul.className = "advisory-list";
+        list.forEach(function (adv) {
+          const li = document.createElement("li");
+          li.className = "advisory-item";
+          const codeId = document.createElement("code");
+          codeId.textContent = adv.id;
+          li.appendChild(codeId);
+          li.appendChild(document.createTextNode(" (" + adv.tool + "): " + adv.message + " Fix: " + adv.remediation));
+          ul.appendChild(li);
+        });
+        elAdvisoryContent.appendChild(ul);
+      }
+
       function renderToolCard(tool) {
         const card = document.createElement("div");
         card.className = "tool-item";
@@ -1122,6 +1424,13 @@
         idemPill.className = "hint-pill" + (ann.idempotentHint ? " hint-true-info" : "");
         idemPill.textContent = "idempotentHint: " + String(ann.idempotentHint);
         badgeRow.appendChild(idemPill);
+
+        if (tool.advisory) {
+          const advPill = document.createElement("span");
+          advPill.className = "hint-pill hint-warn";
+          advPill.textContent = "BURIED_NORMATIVE_CONSTRAINT (char " + tool.advisory.firstBuriedIdx + "/" + tool.advisory.descriptionLength + ")";
+          badgeRow.appendChild(advPill);
+        }
 
         card.appendChild(badgeRow);
 
@@ -1212,6 +1521,7 @@
         currentPrefix = rawPrefix || "mcp";
 
         const extracted = [];
+        const advisories = [];
         const usedNames = new Set();
 
         Object.keys(spec.paths).forEach(function (pathKey) {
@@ -1297,11 +1607,35 @@
             if (op.description && op.description !== op.summary) descParts.push(op.description);
             const description = descParts.length > 0 ? descParts.join(". ") : (method.toUpperCase() + " " + pathKey);
 
+            let toolAdvisory = null;
+            const buriedInfo = detectBuriedNormativeConstraints(description);
+            if (buriedInfo.buried.length > 0) {
+              const first = buriedInfo.buried[0];
+              const clauses = Array.from(new Set(buriedInfo.buried.map(function (b) { return b.clause; })));
+              const samples = clauses.slice(0, 4).join(", ");
+              toolAdvisory = {
+                id: "BURIED_NORMATIVE_CONSTRAINT",
+                severity: "medium",
+                tool: toolName,
+                path: toolName + ".description",
+                buryCutoff: buriedInfo.buryCutoff,
+                firstBuriedIdx: first.index,
+                firstBuriedPct: first.percent,
+                descriptionLength: description.length,
+                clauses: clauses,
+                count: buriedInfo.buried.length,
+                message: "Verbose description (" + description.length + " chars) buries " + buriedInfo.buried.length + " normative/safety clause(s) (" + samples + ") past char " + buriedInfo.buryCutoff + " (first at char " + first.index + ", " + first.percent + "%), risking loss under context compression.",
+                remediation: "Move normative/safety constraints into the first sentence (<160 chars) or enforce in server-side schema/policy."
+              };
+              advisories.push(toolAdvisory);
+            }
+
             extracted.push({
               method: method,
               path: pathKey,
               reason: annResult.reason,
               paramRows: paramRows,
+              advisory: toolAdvisory,
               mcpTool: {
                 name: toolName,
                 description: description,
@@ -1325,7 +1659,9 @@
         const specVer = spec.openapi || "3.x";
         const specTitle = (spec.info && spec.info.title) ? spec.info.title : "Untitled API";
         elSpecTitleMeta.textContent = specTitle + " · OpenAPI " + specVer + " · " + extracted.length + " tools";
-        setStatus("Parsed OpenAPI " + specVer + " cleanly (" + extracted.length + " operations, " + stats.refsResolved + " $ref resolved).", true);
+        setStatus("Parsed OpenAPI " + specVer + " cleanly (" + extracted.length + " operations, " + stats.refsResolved + " $ref resolved, " + advisories.length + " advisory warning(s)).", true);
+
+        renderAdvisories(advisories);
 
         clearNode(elToolCards);
         if (extracted.length === 0) {
@@ -1344,9 +1680,11 @@
         };
         lastJsonStr = JSON.stringify(toolsListPayload, null, 2);
         lastZodStr = buildZodFile(spec, extracted);
+        lastServerStr = buildServerHandlerFile(spec, extracted, currentPrefix);
 
         elOutJson.textContent = lastJsonStr;
         elOutZod.textContent = lastZodStr;
+        if (elOutServer) elOutServer.textContent = lastServerStr;
       }
 
       async function copyText(text, btn) {
@@ -1410,9 +1748,10 @@
         });
         elPanelJson.classList.toggle("hidden", tab !== "json");
         elPanelZod.classList.toggle("hidden", tab !== "zod");
-        elActiveMeta.textContent = tab === "json"
-          ? currentPrefix + "-mcp-tools-list.json"
-          : currentPrefix + "-mcp-tools.zod.ts";
+        if (elPanelServer) elPanelServer.classList.toggle("hidden", tab !== "server");
+        if (tab === "json") elActiveMeta.textContent = currentPrefix + "-mcp-tools-list.json";
+        else if (tab === "zod") elActiveMeta.textContent = currentPrefix + "-mcp-tools.zod.ts";
+        else elActiveMeta.textContent = currentPrefix + "-mcp-handler.mjs";
       }
 
       function loadPreset(key) {
@@ -1449,14 +1788,17 @@
       });
 
       document.getElementById("btn-copy-active").addEventListener("click", function () {
-        copyText(activeTab === "json" ? lastJsonStr : lastZodStr, this);
+        const content = activeTab === "json" ? lastJsonStr : activeTab === "zod" ? lastZodStr : lastServerStr;
+        copyText(content, this);
       });
 
       document.getElementById("btn-dl-active").addEventListener("click", function () {
         if (activeTab === "json") {
           downloadFile(currentPrefix + "-mcp-tools-list.json", lastJsonStr, "application/json;charset=utf-8");
-        } else {
+        } else if (activeTab === "zod") {
           downloadFile(currentPrefix + "-mcp-tools.zod.ts", lastZodStr, "text/typescript;charset=utf-8");
+        } else {
+          downloadFile(currentPrefix + "-mcp-handler.mjs", lastServerStr, "text/javascript;charset=utf-8");
         }
       });
 

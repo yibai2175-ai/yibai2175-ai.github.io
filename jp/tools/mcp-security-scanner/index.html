@@ -103,6 +103,7 @@
     .outputs { display:grid; gap:16px; min-width:0; }
     .out-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; min-width:0; }
     .out-card-accent { border-top:3px solid var(--cyan); }
+    .out-card-amber { border-top:3px solid var(--amber); }
     .out-card-emerald { border-top:3px solid var(--emerald); }
     .out-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
     .out-meta { font-size:11.5px; font-family:ui-monospace,SFMono-Regular,monospace; color:var(--muted); }
@@ -118,8 +119,9 @@
     .check-badge { display:inline-block; font-family:ui-monospace,SFMono-Regular,monospace; font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:6px; text-align:center; white-space:nowrap; }
     .badge-pass { background:#06281e; color:var(--emerald); border:1px solid rgba(52,211,153,0.35); }
     .badge-high { background:#2e0f1c; color:var(--rose); border:1px solid rgba(251,113,133,0.45); }
-    .badge-medium { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.45); }
+    .badge-medium, .badge-warn { background:#2a1d06; color:var(--amber); border:1px solid rgba(245,158,11,0.45); }
     .badge-low { background:#0d223f; color:var(--cyan); border:1px solid rgba(56,189,248,0.4); }
+    .sev-warn { border-color:rgba(245,158,11,0.55); background:#2a1d06; color:#fde68a; }
     .code-box { margin:0; background:#030a18; border:1px solid var(--border); border-radius:10px; padding:14px; overflow-x:auto; font-family:ui-monospace,SFMono-Regular,monospace; font-size:12px; line-height:1.48; color:#bae6fd; white-space:pre-wrap; word-break:break-word; max-height:360px; overflow-y:auto; }
     .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 13px; border-radius:9px; font-weight:700; font-size:12.5px; border:1px solid var(--border); color:#fff; background:var(--panel-alt); cursor:pointer; font-family:inherit; text-decoration:none; transition:border-color 0.15s ease, background 0.15s ease; }
     .btn:hover { text-decoration:none; border-color:var(--cyan); }
@@ -196,6 +198,7 @@
         <h2>JSON入力</h2>
         <div class="presets" role="group" aria-label="プリセット読込">
           <button type="button" class="preset-btn active" data-preset="clean-pack06">クリーン設定 (Pack 06)</button>
+          <button type="button" class="preset-btn" data-preset="buried-constraint">埋没制約（アドバイザリー）</button>
           <button type="button" class="preset-btn" data-preset="poisoned-tool">汚染ツール例</button>
           <button type="button" class="preset-btn" data-preset="legacy-gpt">危険な旧GPT Action</button>
         </div>
@@ -231,6 +234,8 @@
               <span class="sev-pill sev-med">Medium: <strong id="count-medium">0</strong></span>
               <span class="sev-pill sev-low">Low: <strong id="count-low">0</strong></span>
               <span class="sev-pill">合格: <strong id="count-pass">10</strong>/10</span>
+              <span id="pill-advisory" class="sev-pill">アドバイザリー: <strong id="count-advisory">0</strong></span>
+              <span id="pill-compression" class="sev-pill">埋没制約: <strong id="count-buried">0</strong></span>
             </div>
           </div>
         </div>
@@ -253,6 +258,31 @@
                 </tr>
               </thead>
               <tbody id="checks-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="out-card out-card-amber">
+          <div class="out-head">
+            <div>
+              <h3>アドバイザリー検査 · 圧縮耐性（<code>896c38f</code> 準拠）</h3>
+              <div id="advisory-meta" class="out-meta"><code>mcp-security-audit</code>（<code>896c38f</code>）・<code>audit_mcp_tool_security</code> 互換の追加検査です。標準10項目スコアは減点しません。</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a class="btn" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_tool_security&amp;preset=advisory&amp;autorun=1" target="_blank" rel="noopener">Playgroundで実機検証 &rarr;</a>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:210px;">アドバイザリーID</th>
+                  <th style="width:88px;">判定</th>
+                  <th>検出内容・<code>compressionRisk</code></th>
+                  <th style="width:220px;">修正方針</th>
+                </tr>
+              </thead>
+              <tbody id="advisory-tbody"></tbody>
             </table>
           </div>
         </article>
@@ -349,7 +379,13 @@
       const elCountMedium = document.getElementById("count-medium");
       const elCountLow = document.getElementById("count-low");
       const elCountPass = document.getElementById("count-pass");
+      const elPillAdvisory = document.getElementById("pill-advisory");
+      const elCountAdvisory = document.getElementById("count-advisory");
+      const elPillCompression = document.getElementById("pill-compression");
+      const elCountBuried = document.getElementById("count-buried");
       const elTbody = document.getElementById("checks-tbody");
+      const elAdvisoryMeta = document.getElementById("advisory-meta");
+      const elAdvisoryTbody = document.getElementById("advisory-tbody");
       const elSanitizeMeta = document.getElementById("sanitize-meta");
       const elSanitizeChanges = document.getElementById("sanitize-changes");
       const elSanitizedOutput = document.getElementById("sanitized-output");
@@ -409,6 +445,58 @@
                   dry_run: { type: "boolean", description: "Preview change without mutating remote state.", default: true }
                 },
                 required: ["invoice_id", "note"],
+                additionalProperties: false
+              }
+            }
+          ]
+        },
+        "buried-constraint": {
+          mcpServers: {
+            "release-mcp": {
+              type: "http",
+              url: "https://release-mcp.actionbridge.dev/mcp",
+              oauth: {
+                authorization_server: "https://auth.actionbridge.dev",
+                resource_metadata: "https://release-mcp.actionbridge.dev/.well-known/oauth-protected-resource",
+                code_challenge_method: "S256",
+                scopes: ["mcp:read", "releases:deploy"]
+              }
+            }
+          },
+          tools: [
+            {
+              name: "deploy_release",
+              description: "Coordinates staged service rollouts across linked regional environments with deterministic health checks, canary traffic metrics, structured JSON audit receipts, automatic version pinning, and rollback readiness diagnostics for CI pipelines. Production rollouts are irreversible: MUST NOT proceed without explicit user approval and overwrite operations are forbidden in strict mode.",
+              annotations: {
+                readOnlyHint: false,
+                destructiveHint: false,
+                idempotentHint: false,
+                openWorldHint: false
+              },
+              inputSchema: {
+                type: "object",
+                properties: {
+                  environment: { type: "string", description: "Target rollout environment.", maxLength: 64 },
+                  dry_run: { type: "boolean", description: "Preview rollout without mutating remote state.", default: true }
+                },
+                required: ["environment"],
+                additionalProperties: false
+              }
+            },
+            {
+              name: "list_releases",
+              description: "Read-only release history: always returns pinned version metadata and status without modifying state.",
+              annotations: {
+                readOnlyHint: true,
+                destructiveHint: false,
+                idempotentHint: true,
+                openWorldHint: false
+              },
+              inputSchema: {
+                type: "object",
+                properties: {
+                  limit: { type: "integer", description: "Maximum releases to return.", default: 10 }
+                },
                 additionalProperties: false
               }
             }
@@ -520,6 +608,36 @@
       const WILDCARD_SCOPE_RE = /^(\*|all|admin|root|full_access|superuser|[^:\s]+:\*|\*:[^:\s]+)$/i;
       const RISKY_CMD_RE = /(curl\s+[^|]+\|\s*(?:ba)?sh|wget\s+[^|]+\|\s*(?:ba)?sh|rm\s+-rf|sudo\s+|\b(?:ba)?sh\s+-c\b|nc\s+-e|powershell\s+-enc)/i;
       const HIDDEN_UNICODE_RE = /[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/;
+
+      // Exact normative/safety clause regex matching mcp-security-audit (896c38f)
+      // and actionbridge-mcp audit_mcp_tool_security (6c9c18a), incl. standalone must|always|required.
+      const NORMATIVE_CLAUSE_RE =
+        /\b(?:must not|mustn't|must|do not|don't|never|always|required|only when|requires?\s+(?:explicit\s+(?:user\s+)?|user\s+)?(?:approval|confirm(?:ation)?|consent|auth(?:orization|entication)?)|rate[- ]limit(?:ed|ing|s)?|destructive|irreversible|read[- ]only|delete[sd]?|overwrite[sd]?|forbidden|prohibited)\b/gi;
+
+      function detectBuriedNormativeConstraints(description) {
+        if (typeof description !== "string" || description.length === 0) {
+          return { totalCount: 0, buryCutoff: 0, buried: [] };
+        }
+        const matches = Array.from(description.matchAll(new RegExp(NORMATIVE_CLAUSE_RE.source, "gi")));
+        if (matches.length === 0) {
+          return { totalCount: 0, buryCutoff: 0, buried: [] };
+        }
+        if (description.length < 320) {
+          return { totalCount: matches.length, buryCutoff: 0, buried: [] };
+        }
+        const buryCutoff = Math.min(180, Math.max(160, Math.floor(description.length * 0.4)));
+        const buried = matches
+          .filter(function (m) { return (m.index || 0) >= buryCutoff; })
+          .map(function (m) {
+            const idx = m.index || buryCutoff;
+            return {
+              clause: m[0].toLowerCase(),
+              index: idx,
+              percent: Math.round((idx / description.length) * 100)
+            };
+          });
+        return { totalCount: matches.length, buryCutoff: buryCutoff, buried: buried };
+      }
 
       function extractTools(doc) {
         if (!doc || typeof doc !== "object") return [];
@@ -865,6 +983,58 @@
         score = Math.max(0, Math.min(100, score));
         const verdict = score >= 85 && high === 0 ? "PASS" : "FAIL";
 
+        // Additive compression-survival advisory check (parity with mcp-security-audit 896c38f)
+        const buriedFindings = [];
+        let compressionFlaggedTools = 0;
+        let totalNormativeClauses = 0;
+        let buriedClauses = 0;
+        for (let i = 0; i < tools.length; i += 1) {
+          const t = tools[i] || {};
+          if (typeof t.description !== "string") continue;
+          const toolName = typeof t.name === "string" && t.name.trim() ? t.name.trim() : "tool_" + i;
+          const buriedInfo = detectBuriedNormativeConstraints(t.description);
+          totalNormativeClauses += buriedInfo.totalCount;
+          if (buriedInfo.buried.length > 0) {
+            compressionFlaggedTools += 1;
+            buriedClauses += buriedInfo.buried.length;
+            const first = buriedInfo.buried[0];
+            const uniqueClauses = Array.from(new Set(buriedInfo.buried.map(function (b) { return b.clause; })));
+            const samples = uniqueClauses.slice(0, 4).join(", ");
+            buriedFindings.push({
+              checkId: "BURIED_NORMATIVE_CONSTRAINT",
+              severity: "medium",
+              target: toolName,
+              path: "tools[" + i + "].description",
+              message: "Verbose description (" + t.description.length + " chars) buries " + buriedInfo.buried.length + " normative/safety clause(s) (" + samples + ") past char " + buriedInfo.buryCutoff + " (first at char " + first.index + ", " + first.percent + "%), risking loss under context compression.",
+              evidence: samples + " (char " + first.index + "/" + t.description.length + ")",
+              buryCutoff: buriedInfo.buryCutoff,
+              firstBuriedIdx: first.index,
+              firstBuriedPct: first.percent,
+              clauses: uniqueClauses,
+              count: buriedInfo.buried.length
+            });
+          }
+        }
+        const advisoryChecks = [
+          {
+            id: "BURIED_NORMATIVE_CONSTRAINT",
+            title: "Normative safety constraint buried past char 160-180 (compression risk)",
+            scope: "tools",
+            severity: "medium",
+            status: buriedFindings.length === 0 ? "PASS" : "WARN",
+            count: buriedFindings.length,
+            maxSeverity: buriedFindings.length === 0 ? "none" : "medium",
+            detail: buriedFindings.length > 0
+              ? buriedFindings.map(function (f) { return f.target + ": " + f.evidence + " [cutoff " + f.buryCutoff + "]"; }).join("; ")
+              : "埋没した規範・安全制約は検出されませんでした。",
+            remediation: buriedFindings.length > 0
+              ? "規範・安全制約を説明文の先頭文（160文字未満）へ前出しするか、サーバー側スキーマ／ポリシーで強制してください。"
+              : "対応不要",
+            findings: buriedFindings
+          }
+        ];
+        const warnings = advisoryChecks.filter(function (c) { return c.status !== "PASS"; });
+
         return {
           score: score,
           verdict: verdict,
@@ -874,7 +1044,14 @@
           passed: passed,
           toolCount: tools.length,
           serverCount: servers.length,
-          checks: checks
+          checks: checks,
+          advisoryChecks: advisoryChecks,
+          warnings: warnings,
+          compressionRisk: {
+            flaggedTools: compressionFlaggedTools,
+            totalNormativeClauses: totalNormativeClauses,
+            buriedClauses: buriedClauses
+          }
         };
       }
 
@@ -1084,6 +1261,63 @@
         }
       }
 
+      function renderAdvisoryChecks(advisoryChecks, risk) {
+        if (!elAdvisoryTbody) return;
+        clearElement(elAdvisoryTbody);
+        const items = Array.isArray(advisoryChecks) ? advisoryChecks : [];
+        const cr = risk || { flaggedTools: 0, totalNormativeClauses: 0, buriedClauses: 0 };
+        let warnCount = 0;
+        for (let i = 0; i < items.length; i += 1) {
+          const c = items[i];
+          const isPass = c.status === "PASS";
+          if (!isPass) warnCount += 1;
+          const tr = document.createElement("tr");
+
+          const tdCheck = document.createElement("td");
+          const idSpan = document.createElement("span");
+          idSpan.className = "check-id";
+          idSpan.textContent = c.id;
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "check-name";
+          nameSpan.textContent = "規範・安全制約の埋没（圧縮リスク）";
+          tdCheck.appendChild(idSpan);
+          tdCheck.appendChild(nameSpan);
+
+          const tdStatus = document.createElement("td");
+          const badge = document.createElement("span");
+          badge.className = "check-badge " + (isPass ? "badge-pass" : "badge-warn");
+          badge.textContent = c.status;
+          tdStatus.appendChild(badge);
+
+          const tdFind = document.createElement("td");
+          const findDiv = document.createElement("div");
+          findDiv.className = "check-detail";
+          findDiv.textContent = c.detail + " | compressionRisk: flaggedTools=" + cr.flaggedTools + ", totalNormativeClauses=" + cr.totalNormativeClauses + ", buriedClauses=" + cr.buriedClauses;
+          tdFind.appendChild(findDiv);
+
+          const tdFix = document.createElement("td");
+          const fixDiv = document.createElement("div");
+          fixDiv.className = "check-fix";
+          fixDiv.textContent = c.remediation;
+          tdFix.appendChild(fixDiv);
+
+          tr.appendChild(tdCheck);
+          tr.appendChild(tdStatus);
+          tr.appendChild(tdFind);
+          tr.appendChild(tdFix);
+          elAdvisoryTbody.appendChild(tr);
+        }
+        if (elCountAdvisory) elCountAdvisory.textContent = String(warnCount);
+        if (elCountBuried) elCountBuried.textContent = String(cr.buriedClauses);
+        if (elPillAdvisory) elPillAdvisory.className = "sev-pill" + (warnCount > 0 ? " sev-warn" : "");
+        if (elPillCompression) elPillCompression.className = "sev-pill" + (cr.buriedClauses > 0 ? " sev-warn" : "");
+        if (elAdvisoryMeta) {
+          elAdvisoryMeta.textContent = warnCount > 0
+            ? "アドバイザリー警告 " + warnCount + "件 · 対象ツール " + cr.flaggedTools + "件で埋没制約 " + cr.buriedClauses + "件（スコア非減点・標準10項目は維持）"
+            : "アドバイザリー警告 0件 · 埋没制約 0件（totalNormativeClauses=" + cr.totalNormativeClauses + "・mcp-security-audit 896c38f準拠）";
+        }
+      }
+
       function renderErrorState(msg) {
         elParseError.textContent = "無効なJSON: " + msg;
         elParseError.classList.add("visible");
@@ -1098,7 +1332,13 @@
         elCountMedium.textContent = "0";
         elCountLow.textContent = "0";
         elCountPass.textContent = "0";
+        if (elCountAdvisory) elCountAdvisory.textContent = "0";
+        if (elCountBuried) elCountBuried.textContent = "0";
+        if (elPillAdvisory) elPillAdvisory.className = "sev-pill";
+        if (elPillCompression) elPillCompression.className = "sev-pill";
         clearElement(elTbody);
+        if (elAdvisoryTbody) clearElement(elAdvisoryTbody);
+        if (elAdvisoryMeta) elAdvisoryMeta.textContent = "有効なJSON入力待ち";
         clearElement(elSanitizeChanges);
         elSanitizeMeta.textContent = "有効なJSON入力待ち";
         elSanitizedOutput.textContent = "";
@@ -1136,11 +1376,14 @@
         elCountPass.textContent = String(result.passed);
 
         renderChecks(result.checks);
+        renderAdvisoryChecks(result.advisoryChecks, result.compressionRisk);
 
         const san = sanitizeConfig(parsed);
         clearElement(elSanitizeChanges);
         if (san.changes.length === 0) {
-          elSanitizeMeta.textContent = "修正不要 — 入力設定はクリーンです";
+          elSanitizeMeta.textContent = result.compressionRisk.buriedClauses > 0
+            ? "自動修復不要 — 標準10項目は合格（埋没制約は手動で先頭文へ移動してください）"
+            : "修正不要 — 入力設定はクリーンです";
         } else {
           const reScan = runSecurityScan(san.sanitized);
           elSanitizeMeta.textContent = san.changes.length + "件の自動修復を適用（修復後スコア: " + reScan.score + "/100 " + reScan.verdict + "）";

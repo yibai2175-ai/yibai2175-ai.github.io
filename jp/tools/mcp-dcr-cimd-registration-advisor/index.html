@@ -123,7 +123,7 @@
     .tool-layout { display:grid; grid-template-columns:minmax(min(220px, 100%), 385px) minmax(0, 1fr); gap:20px; align-items:start; }
     @media (max-width:980px) { .tool-layout { grid-template-columns:minmax(0, 1fr); } }
     .panel { background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-radius:14px; padding:20px; min-width:0; max-width:100%; }
-    .panel-sticky { position:sticky; top:16px; max-height:calc(100vh - 32px); overflow-y:auto; }
+    .panel-sticky { position:sticky; top:16px; max-height:calc(100vh - 36px); overflow-y:auto; }
     @media (max-width:980px) { .panel-sticky { position:static; max-height:none; overflow-y:visible; } }
     .section-lbl { font-size:11px; font-family:ui-monospace,SFMono-Regular,monospace; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); margin:0 0 8px; display:block; }
     .preset-grid { display:grid; grid-template-columns:minmax(0, 1fr); gap:7px; margin:0 0 14px; }
@@ -151,6 +151,17 @@
     .btn-amber { background:var(--amber); color:#050814; border-color:var(--amber); }
     .btn-rose { background:#2e0f1c; color:#fda4af; border-color:rgba(251,113,133,0.48); }
     .btn-copied { background:#06281e; color:var(--emerald); border-color:var(--emerald); }
+    .btn-rose:hover { background:#4c1026; border-color:#fb7185; color:#ffe4e6; }
+    .ssrf-alert { background:linear-gradient(160deg,#2e0f1c 0%,#1c0b15 100%); border:1px solid rgba(251,113,133,0.62); border-left:4px solid var(--rose); border-radius:14px; padding:14px 16px; min-width:0; max-width:100%; overflow-wrap:anywhere; }
+    .ssrf-alert[hidden] { display:none; }
+    .ssrf-alert-head { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:6px; font-weight:800; font-size:13.5px; color:#fecdd3; }
+    .ssrf-alert-badge { display:inline-block; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:6px; background:#4c1026; color:#fda4af; border:1px solid rgba(251,113,133,0.6); flex-shrink:0; }
+    .ssrf-alert-list { margin:6px 0 8px; padding-left:18px; color:#ffe4e6; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.6px; line-height:1.5; }
+    .ssrf-alert-note { font-size:12px; color:#fde68a; line-height:1.45; }
+    .pill-skip { background:#102546; color:var(--cyan); border:1px solid rgba(56,189,248,0.4); }
+    .ssrf-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .ssrf-chip { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; padding:3px 8px; border-radius:6px; background:#230914; border:1px solid rgba(251,113,133,0.45); color:#fecdd3; overflow-wrap:anywhere; }
+    .ssrf-remediation { font-size:12px; color:#fde68a; margin-top:8px; line-height:1.45; }
     .outputs { display:grid; gap:16px; min-width:0; }
     .status-banner { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; background:linear-gradient(160deg,#0d1b36 0%,#081124 100%); border:1px solid var(--border); border-top:3px solid var(--emerald); border-radius:14px; padding:16px 18px; min-width:0; }
     .status-banner.is-warn { border-top-color:var(--amber); }
@@ -351,6 +362,8 @@ http://127.0.0.1:8787/callback</textarea>
           </div>
         </div>
 
+        <section id="ssrf-alert" class="ssrf-alert" role="alert" aria-live="polite" hidden></section>
+
         <div class="stat-row">
           <div class="stat-box">
             <div class="stat-val cyan" id="stat-mode">CIMD</div>
@@ -378,6 +391,19 @@ http://127.0.0.1:8787/callback</textarea>
             </div>
           </div>
           <ul class="chk-list" id="lint-list"></ul>
+        </section>
+
+        <section class="out-card" aria-label="SSRF_METADATA_TARGET 非採点アドバイザリ">
+          <div class="out-head" style="margin-bottom:6px;">
+            <div>
+              <h3>アドバイザリ検証（<code>SSRF_METADATA_TARGET</code> · 非採点）</h3>
+              <div class="out-meta"><code>advise_mcp_client_registration</code>（<code>ec59d9c</code>）互換 — コアの安全性スコアや8項目リンター判定は変更しません</div>
+            </div>
+            <span class="pill pill-skip" id="ssrf-advisory-pill">SKIP</span>
+          </div>
+          <div id="ssrf-advisory-detail" style="font-size:12.4px;color:#cbd5e1;"><code>client_id</code>・<code>issuer_url</code>・<code>redirect_uris</code> を検査中...</div>
+          <div id="ssrf-advisory-chips" class="ssrf-chips"></div>
+          <div id="ssrf-advisory-rem" class="ssrf-remediation" hidden></div>
         </section>
 
         <section class="out-card" aria-label="DCR vs CIMD vs 事前登録 比較表">
@@ -682,7 +708,12 @@ http://127.0.0.1:8787/callback</textarea>
       btnCopyJson: document.getElementById("btn-copy-json"),
       btnDownloadJson: document.getElementById("btn-download-json"),
       btnCopyCode: document.getElementById("btn-copy-code"),
-      btnCopyCurl: document.getElementById("btn-copy-curl")
+      btnCopyCurl: document.getElementById("btn-copy-curl"),
+      ssrfAlert: document.getElementById("ssrf-alert"),
+      ssrfAdvPill: document.getElementById("ssrf-advisory-pill"),
+      ssrfAdvDetail: document.getElementById("ssrf-advisory-detail"),
+      ssrfAdvChips: document.getElementById("ssrf-advisory-chips"),
+      ssrfAdvRem: document.getElementById("ssrf-advisory-rem")
     };
 
     function parseLines(raw) {
@@ -723,6 +754,296 @@ http://127.0.0.1:8787/callback</textarea>
         return u.origin + cleanPath;
       } catch (_e) {
         return "https://auth.example.com";
+      }
+    }
+
+
+    var HEADER_SSRF_LOOPBACK_HOSTS = { "localhost": true, "127.0.0.1": true, "::1": true, "[::1]": true };
+
+    function isHeaderSsrfLoopbackHost(host) {
+      var lower = String(host || "").trim().toLowerCase().replace(/\.+$/, "");
+      return Boolean(HEADER_SSRF_LOOPBACK_HOSTS[lower]) || lower.endsWith(".localhost");
+    }
+
+    function extractSsrfUrlHost(rawUrl, baseUrl) {
+      var s = String(rawUrl || "").trim();
+      if (!s) return null;
+      var resolveHost = function (candidate, base) {
+        try {
+          var u = base ? new URL(candidate, base) : new URL(candidate);
+          if (u.protocol !== "http:" && u.protocol !== "https:" && u.protocol !== "ws:" && u.protocol !== "wss:") {
+            return null;
+          }
+          return { url: u.toString(), host: u.hostname, protocol: u.protocol };
+        } catch (_err) {
+          return null;
+        }
+      };
+      var direct = resolveHost(s, baseUrl || null);
+      if (direct) return direct;
+      if (!baseUrl && s.startsWith("//")) {
+        var schemeRel = resolveHost(s, "https://placeholder.invalid");
+        if (schemeRel) {
+          return { url: "https:" + s, host: schemeRel.host, protocol: schemeRel.protocol };
+        }
+      }
+      var zoneMatch = s.match(/^(https?|wss?):\/\/(\[[0-9a-f:.]+%(?:25)?[a-z0-9_.-]+\])(?::\d+)?(?:[/?#]|$)/i);
+      if (zoneMatch) {
+        return { url: s, host: zoneMatch[2], protocol: zoneMatch[1].toLowerCase() + ":" };
+      }
+      var relZoneMatch = s.match(/^\/\/(\[[0-9a-f:.]+%(?:25)?[a-z0-9_.-]+\])(?::\d+)?(?:[/?#]|$)/i);
+      if (relZoneMatch) {
+        return { url: "https:" + s, host: relZoneMatch[1], protocol: "https:" };
+      }
+      return null;
+    }
+
+    function classifySsrfCategory(reason) {
+      var r = String(reason || "");
+      if (r === "link_local_or_imds") return "imds-link-local";
+      if (r === "cloud_metadata_host") return "cloud-metadata-host";
+      if (r === "rfc1918_private") return "rfc1918-private";
+      if (r === "cgnat_rfc6598") return "cgnat-rfc6598";
+      if (r.indexOf("ipv4_mapped_") === 0) return "ipv4-mapped-ipv6";
+      if (r.indexOf("nat64_") === 0) return "nat64-rfc6052";
+      if (r === "ipv6_ula") return "ipv6-ula";
+      if (r === "ipv6_link_local") return "ipv6-link-local";
+      if (r === "unspecified_ipv4" || r === "unspecified_ipv6") return "unspecified";
+      if (r === "loopback_ipv4" || r === "loopback_ipv6" || r === "loopback_hostname") return "loopback-bypass";
+      if (r === "malformed_ipv6") return "malformed-ipv6";
+      return r.replace(/_/g, "-") || "ssrf-blocked";
+    }
+
+    function classifyBlockedSsrfHost(rawHost) {
+      var h = String(rawHost || "").trim().toLowerCase().replace(/^\[|\]$/g, "").replace(/\.+$/, "");
+      if (!h) return { blocked: true, reason: "empty_host" };
+
+      var classifyIpv4 = function (ip) {
+        var m = ip.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+        if (!m) return null;
+        var parts = [Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4])];
+        if (parts.some(function (n) { return !Number.isInteger(n) || n < 0 || n > 255; })) return null;
+        var a = parts[0], b = parts[1];
+        if (a === 0) return "unspecified_ipv4";
+        if (a === 127) return "loopback_ipv4";
+        if (a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) return "rfc1918_private";
+        if (a === 169 && b === 254) return "link_local_or_imds";
+        if (a === 100 && b >= 64 && b <= 127) return "cgnat_rfc6598";
+        return null;
+      };
+
+      if (h === "localhost" || h.endsWith(".localhost")) {
+        return { blocked: true, reason: "loopback_hostname" };
+      }
+      if (
+        h === "metadata.google.internal" ||
+        h.endsWith(".metadata.google.internal") ||
+        h === "metadata.goog" ||
+        h.endsWith(".metadata.goog") ||
+        h === "instance-data" ||
+        h.endsWith(".instance-data") ||
+        h === "instance-data.ec2.internal"
+      ) {
+        return { blocked: true, reason: "cloud_metadata_host" };
+      }
+
+      if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(h)) {
+        var r4 = classifyIpv4(h);
+        return r4 ? { blocked: true, reason: r4 } : { blocked: false, reason: null };
+      }
+
+      if (h.indexOf(":") !== -1) {
+        var addr = h.split("%")[0];
+        var trailingV4 = addr.match(/^(.*:)(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+        if (trailingV4) {
+          var octets = [Number(trailingV4[2]), Number(trailingV4[3]), Number(trailingV4[4]), Number(trailingV4[5])];
+          if (octets.some(function (n) { return !Number.isInteger(n) || n < 0 || n > 255; })) {
+            return { blocked: true, reason: "malformed_ipv6" };
+          }
+          var hi = (octets[0] << 8) | octets[1];
+          var lo = (octets[2] << 8) | octets[3];
+          addr = trailingV4[1] + hi.toString(16) + ":" + lo.toString(16);
+        }
+
+        var halves = addr.split("::");
+        if (halves.length > 2) return { blocked: true, reason: "malformed_ipv6" };
+        var parseGroups = function (seg) {
+          if (!seg) return [];
+          var segParts = seg.split(":");
+          var nums = [];
+          for (var i = 0; i < segParts.length; i += 1) {
+            if (!/^[0-9a-f]{1,4}$/.test(segParts[i])) return null;
+            nums.push(parseInt(segParts[i], 16));
+          }
+          return nums;
+        };
+
+        var left = parseGroups(halves[0]);
+        var right = halves.length === 2 ? parseGroups(halves[1]) : [];
+        if (!left || !right) return { blocked: true, reason: "malformed_ipv6" };
+
+        var groups;
+        if (halves.length === 2) {
+          var missing = 8 - left.length - right.length;
+          if (missing < 1) return { blocked: true, reason: "malformed_ipv6" };
+          groups = left.slice();
+          for (var z = 0; z < missing; z += 1) groups.push(0);
+          groups = groups.concat(right);
+        } else {
+          if (left.length !== 8) return { blocked: true, reason: "malformed_ipv6" };
+          groups = left;
+        }
+
+        if (groups.every(function (g) { return g === 0; })) return { blocked: true, reason: "unspecified_ipv6" };
+        if (groups.slice(0, 7).every(function (g) { return g === 0; }) && groups[7] === 1) return { blocked: true, reason: "loopback_ipv6" };
+
+        var groupsToIpv4 = function (gHi, gLo) {
+          return (gHi >> 8) + "." + (gHi & 255) + "." + (gLo >> 8) + "." + (gLo & 255);
+        };
+
+        if (
+          groups[0] === 0 &&
+          groups[1] === 0 &&
+          groups[2] === 0 &&
+          groups[3] === 0 &&
+          groups[4] === 0 &&
+          groups[5] === 0xffff
+        ) {
+          var rm = classifyIpv4(groupsToIpv4(groups[6], groups[7]));
+          return rm ? { blocked: true, reason: "ipv4_mapped_" + rm } : { blocked: false, reason: null };
+        }
+
+        if (
+          groups[0] === 0x0064 &&
+          groups[1] === 0xff9b &&
+          groups[2] === 0 &&
+          groups[3] === 0 &&
+          groups[4] === 0 &&
+          groups[5] === 0
+        ) {
+          var rn = classifyIpv4(groupsToIpv4(groups[6], groups[7]));
+          return rn ? { blocked: true, reason: "nat64_" + rn } : { blocked: false, reason: null };
+        }
+
+        if ((groups[0] & 0xfe00) === 0xfc00) return { blocked: true, reason: "ipv6_ula" };
+        if ((groups[0] & 0xffc0) === 0xfe80) return { blocked: true, reason: "ipv6_link_local" };
+        return { blocked: false, reason: null };
+      }
+
+      return { blocked: false, reason: null };
+    }
+
+    function evaluateSsrfMetadataTargetAdvisory(opts) {
+      var o = opts || {};
+      var findings = [];
+      var seen = Object.create(null);
+      var inspectedCount = 0;
+
+      var inspectSurface = function (surface, rawUrl) {
+        var parsed = extractSsrfUrlHost(rawUrl, null);
+        if (!parsed) return;
+        inspectedCount += 1;
+        if (isHeaderSsrfLoopbackHost(parsed.host)) return;
+        var res = classifyBlockedSsrfHost(parsed.host);
+        if (!res.blocked) return;
+        var key = surface + "|" + parsed.url;
+        if (seen[key]) return;
+        seen[key] = true;
+        findings.push({
+          surface: surface,
+          url: parsed.url,
+          host: parsed.host,
+          category: classifySsrfCategory(res.reason),
+          reason: res.reason
+        });
+      };
+
+      if (o.clientId) inspectSurface("client_id", o.clientId);
+      if (o.issuerUrl) inspectSurface("issuer_url", o.issuerUrl);
+      (o.redirectUris || []).forEach(function (u) { inspectSurface("redirect_uri", u); });
+
+      if (inspectedCount === 0) {
+        return {
+          id: "SSRF_METADATA_TARGET",
+          status: "SKIP",
+          severity: "warning",
+          detail: "スキップ: client_id・issuer_url・redirect_uris に有効な http(s)/ws(s) URL が含まれていません。",
+          findings: [],
+          remediation: null,
+          evidence: { inspectedCount: 0, blockedTargets: [] }
+        };
+      }
+      if (findings.length > 0) {
+        return {
+          id: "SSRF_METADATA_TARGET",
+          status: "FAIL",
+          severity: "warning",
+          detail: "遮断対象のメタデータ/内部ネットワークSSRFターゲットを " + findings.length + " 箇所で検出（検査対象 " + inspectedCount + " 件）。",
+          findings: findings,
+          remediation: "client_id・issuer_url・redirect_uris には公開HTTPS（または開発用ループバック: localhost, 127.0.0.1, [::1]）のみ許可してください。IMDS（169.254.0.0/16）・クラウドメタデータホスト名・RFC 1918・CGNAT（100.64.0.0/10）・IPv4射影IPv6・NAT64（64:ff9b::/96）・IPv6 ULA（fc00::/7）・IPv6リンクローカル（fe80::/10）・0.0.0.0/8・:: を拒否してください。",
+          evidence: { inspectedCount: inspectedCount, blockedTargets: findings }
+        };
+      }
+      return {
+        id: "SSRF_METADATA_TARGET",
+        status: "PASS",
+        severity: "warning",
+        detail: "異常なし: " + inspectedCount + " 件のURLを検査し、IMDS・クラウドメタデータ・RFC 1918・CGNAT・NAT64・IPv4射影IPv6・ULA・リンクローカルは検出されませんでした（開発ループバックは除外）。",
+        findings: [],
+        remediation: null,
+        evidence: { inspectedCount: inspectedCount, blockedTargets: [] }
+      };
+    }
+
+    function renderSsrfAdvisory(ssrfCheck) {
+      while (els.ssrfAlert.firstChild) els.ssrfAlert.removeChild(els.ssrfAlert.firstChild);
+      while (els.ssrfAdvChips.firstChild) els.ssrfAdvChips.removeChild(els.ssrfAdvChips.firstChild);
+      var st = ssrfCheck ? ssrfCheck.status : "SKIP";
+      els.ssrfAdvPill.textContent = st;
+      els.ssrfAdvPill.className = "pill " + (st === "FAIL" ? "pill-fail" : (st === "PASS" ? "pill-pass" : "pill-skip"));
+      els.ssrfAdvDetail.textContent = ssrfCheck ? ssrfCheck.detail : "";
+      if (ssrfCheck && ssrfCheck.remediation) {
+        els.ssrfAdvRem.textContent = ssrfCheck.remediation;
+        els.ssrfAdvRem.hidden = false;
+      } else {
+        els.ssrfAdvRem.hidden = true;
+      }
+      if (ssrfCheck && ssrfCheck.findings && ssrfCheck.findings.length > 0) {
+        ssrfCheck.findings.forEach(function (f) {
+          var chip = document.createElement("span");
+          chip.className = "ssrf-chip";
+          chip.textContent = f.surface + ": " + f.host + " (" + f.category + " / " + f.reason + ")";
+          els.ssrfAdvChips.appendChild(chip);
+        });
+      }
+      if (ssrfCheck && ssrfCheck.status === "FAIL") {
+        var head = document.createElement("div");
+        head.className = "ssrf-alert-head";
+        var badge = document.createElement("span");
+        badge.className = "ssrf-alert-badge";
+        badge.textContent = "SSRF_METADATA_TARGET";
+        var title = document.createElement("span");
+        title.textContent = "遮断対象のSSRFメタデータ/内部URLを検出（" + ssrfCheck.findings.length + "件）— 非採点アドバイザリ";
+        head.appendChild(badge);
+        head.appendChild(title);
+        els.ssrfAlert.appendChild(head);
+
+        var ul = document.createElement("ul");
+        ul.className = "ssrf-alert-list";
+        ssrfCheck.findings.forEach(function (f) {
+          var li = document.createElement("li");
+          li.textContent = f.surface + ' -> "' + f.url + '" (' + f.category + ": " + f.reason + ")";
+          ul.appendChild(li);
+        });
+        els.ssrfAlert.appendChild(ul);
+
+        var note = document.createElement("div");
+        note.className = "ssrf-alert-note";
+        note.textContent = "client_id・issuer_url・redirect_uris には公開HTTPS（または明示的な開発ループバック: localhost, 127.0.0.1, [::1]）のみ許可してください。安全性スコアは変更されません。";
+        els.ssrfAlert.appendChild(note);
+        els.ssrfAlert.hidden = false;
+      } else {
+        els.ssrfAlert.hidden = true;
       }
     }
 
@@ -940,7 +1261,12 @@ http://127.0.0.1:8787/callback</textarea>
         findings: findings,
         cimdDoc: cimdDoc,
         dcrDoc: dcrDoc,
-        asMeta: asMeta
+        asMeta: asMeta,
+        advisoryChecks: [evaluateSsrfMetadataTargetAdvisory({
+          clientId: clientId,
+          issuerUrl: issuerRaw,
+          redirectUris: redirects
+        })]
       };
     }
 
@@ -1295,6 +1621,13 @@ http://127.0.0.1:8787/callback</textarea>
       r.findings.forEach(function (f) {
         lines.push("- **[" + f.level.toUpperCase() + "]** " + f.title + " — " + f.detail);
       });
+      if (r.advisoryChecks && r.advisoryChecks.length > 0) {
+        var sc = r.advisoryChecks[0];
+        lines.push("", "## 追加アドバイザリ（`SSRF_METADATA_TARGET` · 非採点）", "", "- **[" + sc.status + "]** " + sc.detail);
+        sc.findings.forEach(function (sf) {
+          lines.push("  - `" + sf.surface + "` -> `" + sf.url + "` (`" + sf.category + "` / `" + sf.reason + "`)");
+        });
+      }
       return lines.join("\n");
     }
 
@@ -1392,6 +1725,7 @@ http://127.0.0.1:8787/callback</textarea>
       else els.outCode.textContent = buildFastApiCode(r);
 
       els.outCurl.textContent = buildCurl(r);
+      renderSsrfAdvisory(r.advisoryChecks && r.advisoryChecks[0]);
       return r;
     }
 

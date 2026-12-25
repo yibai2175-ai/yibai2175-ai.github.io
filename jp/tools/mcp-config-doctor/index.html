@@ -333,8 +333,8 @@
         <article class="out-card out-card-accent">
           <div class="out-head">
             <div>
-              <h3>リモートURL アドバイザリ検査（<code>4f563c6</code>）</h3>
-              <div class="out-meta"><code>mcp-client-config-doctor</code> 追加ルール互換：<code>TRAILING_SLASH_REMOTE_URL</code>・<code>NON_LOOPBACK_HTTP_REMOTE_URL</code>（<code>url</code> / <code>serverUrl</code> / <code>httpUrl</code> / <code>baseUrl</code> / <code>endpoint</code> 対応、<code>localhost</code>・<code>127.0.0.1</code>・<code>[::1]</code> のループバックは許可）</div>
+              <h3>リモートURL アドバイザリ検査（<code>4f563c6</code>・<code>3889779</code>）</h3>
+              <div class="out-meta"><code>mcp-client-config-doctor</code> / <code>actionbridge-mcp</code> 追加ルール互換：<code>TRAILING_SLASH_REMOTE_URL</code>・<code>NON_LOOPBACK_HTTP_REMOTE_URL</code>・<code>SSRF_PRIVATE_REMOTE_URL</code>（<code>url</code> / <code>serverUrl</code> / <code>httpUrl</code> / <code>baseUrl</code> / <code>endpoint</code> 対応、<code>localhost</code>・<code>127.0.0.1</code>・<code>[::1]</code>・<code>*.localhost</code> のループバックは許可）</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <a class="btn" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tool=audit_mcp_http_headers&amp;preset=advisory&amp;autorun=1" target="_blank" rel="noopener">ライブHTTPヘッダー監査を実行 →</a>
@@ -607,6 +607,129 @@
       function isLoopbackHost(hostname) {
         const lower = String(hostname || "").toLowerCase();
         return LOOPBACK_HOSTS.has(lower) || lower.endsWith(".localhost");
+      }
+
+      function classifyBlockedSsrfHost(rawHost) {
+        const h = String(rawHost || "").trim().toLowerCase().replace(/^\[|\]$/g, "").replace(/\.+$/, "");
+        if (!h) return { blocked: true, reason: "empty_host" };
+
+        const classifyIpv4 = function (ip) {
+          const m = ip.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+          if (!m) return null;
+          const parts = [Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4])];
+          if (parts.some(function (n) { return !Number.isInteger(n) || n < 0 || n > 255; })) return null;
+          const a = parts[0];
+          const b = parts[1];
+          if (a === 0) return "unspecified_ipv4";
+          if (a === 127) return "loopback_ipv4";
+          if (a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) return "rfc1918_private";
+          if (a === 169 && b === 254) return "link_local_or_imds";
+          if (a === 100 && b >= 64 && b <= 127) return "cgnat_rfc6598";
+          return null;
+        };
+
+        if (h === "localhost" || h.endsWith(".localhost")) {
+          return { blocked: true, reason: "loopback_hostname" };
+        }
+        if (
+          h === "metadata.google.internal" ||
+          h.endsWith(".metadata.google.internal") ||
+          h === "metadata.goog" ||
+          h.endsWith(".metadata.goog") ||
+          h === "instance-data" ||
+          h.endsWith(".instance-data")
+        ) {
+          return { blocked: true, reason: "cloud_metadata_host" };
+        }
+
+        if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(h)) {
+          const r = classifyIpv4(h);
+          return r ? { blocked: true, reason: r } : { blocked: false, reason: null };
+        }
+
+        if (h.includes(":")) {
+          let addr = h.split("%")[0];
+          const trailingV4 = addr.match(/^(.*:)(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+          if (trailingV4) {
+            const octets = [Number(trailingV4[2]), Number(trailingV4[3]), Number(trailingV4[4]), Number(trailingV4[5])];
+            if (octets.some(function (n) { return !Number.isInteger(n) || n < 0 || n > 255; })) {
+              return { blocked: true, reason: "malformed_ipv6" };
+            }
+            const hi = (octets[0] << 8) | octets[1];
+            const lo = (octets[2] << 8) | octets[3];
+            addr = trailingV4[1] + hi.toString(16) + ":" + lo.toString(16);
+          }
+
+          const halves = addr.split("::");
+          if (halves.length > 2) return { blocked: true, reason: "malformed_ipv6" };
+          const parseGroups = function (seg) {
+            if (!seg) return [];
+            const parts = seg.split(":");
+            const nums = [];
+            for (let i = 0; i < parts.length; i += 1) {
+              if (!/^[0-9a-f]{1,4}$/.test(parts[i])) return null;
+              nums.push(parseInt(parts[i], 16));
+            }
+            return nums;
+          };
+
+          const left = parseGroups(halves[0]);
+          const right = halves.length === 2 ? parseGroups(halves[1]) : [];
+          if (!left || !right) return { blocked: true, reason: "malformed_ipv6" };
+
+          let groups;
+          if (halves.length === 2) {
+            const missing = 8 - left.length - right.length;
+            if (missing < 1) return { blocked: true, reason: "malformed_ipv6" };
+            groups = left.concat(new Array(missing).fill(0), right);
+          } else {
+            if (left.length !== 8) return { blocked: true, reason: "malformed_ipv6" };
+            groups = left;
+          }
+
+          if (groups.every(function (g) { return g === 0; })) return { blocked: true, reason: "unspecified_ipv6" };
+          if (groups.slice(0, 7).every(function (g) { return g === 0; }) && groups[7] === 1) return { blocked: true, reason: "loopback_ipv6" };
+
+          const groupsToIpv4 = function (hi, lo) {
+            return (hi >> 8) + "." + (hi & 255) + "." + (lo >> 8) + "." + (lo & 255);
+          };
+
+          if (
+            groups[0] === 0 &&
+            groups[1] === 0 &&
+            groups[2] === 0 &&
+            groups[3] === 0 &&
+            groups[4] === 0 &&
+            groups[5] === 0xffff
+          ) {
+            const r = classifyIpv4(groupsToIpv4(groups[6], groups[7]));
+            return r ? { blocked: true, reason: "ipv4_mapped_" + r } : { blocked: false, reason: null };
+          }
+
+          if (
+            groups[0] === 0x0064 &&
+            groups[1] === 0xff9b &&
+            groups[2] === 0 &&
+            groups[3] === 0 &&
+            groups[4] === 0 &&
+            groups[5] === 0
+          ) {
+            const r = classifyIpv4(groupsToIpv4(groups[6], groups[7]));
+            return r ? { blocked: true, reason: "nat64_" + r } : { blocked: false, reason: null };
+          }
+
+          if ((groups[0] & 0xfe00) === 0xfc00) {
+            return { blocked: true, reason: "ipv6_ula" };
+          }
+
+          if ((groups[0] & 0xffc0) === 0xfe80) {
+            return { blocked: true, reason: "ipv6_link_local" };
+          }
+
+          return { blocked: false, reason: null };
+        }
+
+        return { blocked: false, reason: null };
       }
 
       const SECRET_KEY_RE = /^(authorization|api[_-]?key|x-api-key|client_secret|access_token|auth_token|password|private_key|secret|token)$/i;
@@ -972,6 +1095,7 @@
         const trailingSlashHits = [];
         const nonLoopbackHttpHits = [];
         const allowedLoopbackHttp = [];
+        const privateSsrfRemoteHits = [];
         for (let i = 0; i < entries.length; i += 1) {
           const s = entries[i];
           for (let k = 0; k < URL_KEYS.length; k += 1) {
@@ -984,8 +1108,13 @@
             } catch (_err) {
               continue;
             }
+            const isRemoteProto =
+              parsedUrl.protocol === "http:" ||
+              parsedUrl.protocol === "https:" ||
+              parsedUrl.protocol === "ws:" ||
+              parsedUrl.protocol === "wss:";
             if (
-              (parsedUrl.protocol === "http:" || parsedUrl.protocol === "https:" || parsedUrl.protocol === "ws:" || parsedUrl.protocol === "wss:") &&
+              isRemoteProto &&
               parsedUrl.pathname.length > 1 &&
               parsedUrl.pathname.endsWith("/")
             ) {
@@ -999,6 +1128,20 @@
                 message: "サーバー \"" + s.name + "\" の \"" + urlKey + "\" が末尾スラッシュ付きURL \"" + parsedUrl.origin + parsedUrl.pathname + "\" です。307ダウングレードリダイレクトやセッション重複の原因になり得ます（実測 26/36 = 72.2%）。",
                 suggestion: "末尾スラッシュを削除（\"" + canonicalUrl + "\"）し、307リダイレクトやセッション重複を防止してください。"
               });
+            }
+            if (isRemoteProto && !isLoopbackHost(parsedUrl.hostname)) {
+              const ssrfCheck = classifyBlockedSsrfHost(parsedUrl.hostname);
+              if (ssrfCheck.blocked) {
+                privateSsrfRemoteHits.push({
+                  server: s.name,
+                  field: "mcpServers." + s.name + "." + urlKey,
+                  hostname: parsedUrl.hostname,
+                  url: rawUrl,
+                  reason: ssrfCheck.reason,
+                  message: "サーバー \"" + s.name + "\" の \"" + urlKey + "\" が非ループバックのプライベート/IMDS/CGNAT/NAT64/予約アドレス（\"" + parsedUrl.hostname + "\"、理由: " + ssrfCheck.reason + "）を指しています。",
+                  suggestion: "公開HTTPSエンドポイント（または明示的な開発用ループバック: localhost・127.0.0.1・[::1]・*.localhost）を使用してください。RFC 1918・169.254.0.0/16 IMDS・metadata.google.internal/metadata.goog/instance-data・CGNAT 100.64.0.0/10・IPv4射影IPv6 ::ffff:0:0/96・NAT64 64:ff9b::/96・ULA fc00::/7・リンクローカル fe80::/10・0.0.0.0/8・:: をブロックしてください。"
+                });
+              }
             }
             if (parsedUrl.protocol === "http:") {
               if (isLoopbackHost(parsedUrl.hostname)) {
@@ -1189,6 +1332,20 @@
             count: nonLoopbackHttpHits.length,
             allowedLoopback: allowedLoopbackHttp,
             findings: nonLoopbackHttpHits
+          },
+          {
+            id: "SSRF_PRIVATE_REMOTE_URL",
+            title: "プライベート / IMDS / CGNAT / NAT64 リモートMCP URL（SSRFリスク）",
+            status: privateSsrfRemoteHits.length > 0 ? "FAIL" : "PASS",
+            severity: "high",
+            count: privateSsrfRemoteHits.length,
+            detail: privateSsrfRemoteHits.length > 0
+              ? privateSsrfRemoteHits.map(function (h) { return h.field + ": " + h.url + " (" + h.reason + ")"; }).join("; ")
+              : "プライベート/IMDS/CGNAT/NAT64/予約アドレスの非ループバック・リモートMCP URLは検出されませんでした。",
+            remediation: privateSsrfRemoteHits.length > 0
+              ? "プライベート/IMDS/CGNAT/NAT64/ULA/リンクローカルのリモートMCP URL（RFC 1918・169.254.0.0/16・metadata.google.internal/metadata.goog/instance-data・CGNAT 100.64.0.0/10・IPv4射影IPv6 ::ffff:0:0/96・NAT64 64:ff9b::/96・ULA fc00::/7・リンクローカル fe80::/10・0.0.0.0/8・::）を公開HTTPSエンドポイントまたは明示的なローカル開発用ループバックへ置き換えてください。"
+              : null,
+            findings: privateSsrfRemoteHits
           }
         ];
         const warnings = advisoryChecks
@@ -1199,8 +1356,9 @@
           score -= Math.min(20, trailingSlashHits.length * 10);
         }
         score = Math.max(0, Math.min(100, score));
+        const hasScoringAdvisoryWarning = trailingSlashHits.length > 0 || nonLoopbackHttpHits.length > 0;
         const verdict = (score >= 85 && high === 0)
-          ? (warnings.length > 0 ? "WARN" : "PASS")
+          ? (hasScoringAdvisoryWarning ? "WARN" : "PASS")
           : "FAIL";
 
         return {
@@ -1482,6 +1640,8 @@
             findDiv.textContent = "全リモートURLがHTTPSです。許可されたループバック http://: " + chk.allowedLoopback.map(function (h) { return h.server; }).join(", ");
           } else if (chk.id === "TRAILING_SLASH_REMOTE_URL") {
             findDiv.textContent = "末尾スラッシュ付きのリモートMCP URLは検出されませんでした。";
+          } else if (chk.id === "SSRF_PRIVATE_REMOTE_URL") {
+            findDiv.textContent = "プライベート/IMDS/CGNAT/NAT64/予約アドレスの非ループバック・リモートMCP URLは検出されませんでした。";
           } else {
             findDiv.textContent = "非ループバックの平文 http:// リモートMCP URLは検出されませんでした。";
           }

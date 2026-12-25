@@ -926,7 +926,7 @@
 
       var SSRF_SCHEME_OR_META_RE = /\b(?:file|gopher|dict):\/\/|\b(?:169\.254\.169\.254|metadata\.google\.internal|metadata\.goog|instance-data)\b/i;
       var SSRF_URL_RE = /https?:\/\/(?:\[[^\s"'<>)\]]+\]|[^\s"'<>)\]}]+)[^\s"'<>)\]}]*/gi;
-      var SSRF_BARE_IPV6_RE = /\[((?:::1|::ffff:|64:ff9b:|f[cd][0-9a-f]{0,2}:|fe80:)[0-9a-f:.%]*)\]/gi;
+      var SSRF_BARE_IPV6_RE = /\[((?:::1|::ffff:|64:ff9b:|f[cd][0-9a-f]{0,2}:|fe80:)[0-9a-f:.]*(?:%(?:25)?[a-z0-9_.-]+)?)\]/gi;
       function containsBlockedSsrfLiteral(text) {
         var s = String(text || "");
         if (!s) return false;

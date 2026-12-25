@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>LaTeX SI単位スタイルガイド：8項目検査＆siunitx \qty{} 自動修復 | Yibai Studio</title>
-  <meta name="description" content="物理・工学LaTeX原稿のSI単位表記ミスとsiunitx \qty{}を8項目で自動検査・修復する日本語ガイド。第16 MITリポジトリlatex-si-units-auditor、第10公開/mcpツールaudit_si_units_latex、無料ツール/tools/si-units-latex-checker/、Pack 02 v3.0、Pack 04 v2.0（CALC14）、Mega-Bundle v6.4 Master（約¥6,800 / BUNDLE45）。" />
+  <meta name="description" content="物理・工学LaTeX原稿のSI単位表記ミスとsiunitx \qty{}を8項目で自動検査・修復する日本語ガイド。第16 MITリポジトリlatex-si-units-auditor、第10公開/mcpツールaudit_si_units_latex、無料ツール/tools/si-units-latex-checker/、Pack 02 v4.1、Pack 04 v2.0（CALC14）、Mega-Bundle v6.5（約¥6,800 / BUNDLE45）。" />
   <link rel="canonical" href="https://yibai2175-ai.github.io/jp/latex-si-units-guide/" />
   <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/latex-si-units-guide/" />
   <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/latex-si-units-style-guide/" />
@@ -21,13 +21,13 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://yibai2175-ai.github.io/assets/og/og-hub-jp.png" />
   <meta name="twitter:title" content="LaTeX SI単位8項目監査ガイド（日本語版） | Yibai Studio" />
-  <meta name="twitter:description" content="latex-si-units-auditor、audit_si_units_latex、Pack 02 v3.0、Pack 04 v2.0（CALC14）、Mega-Bundle v6.4 Master（約¥6,800）。" />
+  <meta name="twitter:description" content="latex-si-units-auditor、audit_si_units_latex、Pack 02 v4.1、Pack 04 v2.0（CALC14）、Mega-Bundle v6.5（約¥6,800）。" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "TechArticle",
     "headline": "LaTeX SI単位スタイルガイド：8項目検査＆siunitx \\qty{} 自動修復",
-    "description": "第16 MITリポジトリlatex-si-units-auditor、第10公開/mcpツールaudit_si_units_latex、無料ツール/tools/si-units-latex-checker/、Pack 02 v3.0（8 SymPy + arXiv Preflight）、Pack 04 v2.0（CALC14）、Mega-Bundle v6.4 Master（約¥6,800）によるSI単位監査ガイド。",
+    "description": "第16 MITリポジトリlatex-si-units-auditor、第10公開/mcpツールaudit_si_units_latex、無料ツール/tools/si-units-latex-checker/、Pack 02 v4.1（8 SymPy + arXiv Preflight）、Pack 04 v2.0（CALC14）、Mega-Bundle v6.5（約¥6,800）によるSI単位監査ガイド。",
     "url": "https://yibai2175-ai.github.io/jp/latex-si-units-guide/",
     "mainEntityOfPage": "https://yibai2175-ai.github.io/jp/latex-si-units-guide/",
     "inLanguage": "ja",
@@ -76,10 +76,10 @@
       },
       {
         "@type": "Question",
-        "name": "Pack 02 v3.0・Pack 04 v2.0・Mega-Bundle v6.4 Masterの価格目安は？",
+        "name": "Pack 02 v4.1・Pack 04 v2.0・Mega-Bundle v6.5の価格目安は？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Pack 02 v3.0は約¥3,600 ($24)、Pack 04 v2.0は約¥2,100 ($14 w/ CALC14)、全5パック収録のMega-Bundle v6.4 Masterは約¥6,800 ($45 w/ BUNDLE45) です（米ドル建てGumroad決済）。"
+          "text": "Pack 02 v4.1は約¥3,600 ($24)、Pack 04 v2.0は約¥2,100 ($14 w/ CALC14)、全5パック収録のMega-Bundle v6.5は約¥6,800 ($45 w/ BUNDLE45) です（米ドル建てGumroad決済）。"
         }
       }
     ]
@@ -159,8 +159,8 @@
       <div class="cta-row">
         <a class="btn btn-accent" href="/tools/si-units-latex-checker/">SI単位オートフィクサーを開く →</a>
         <a class="btn" href="https://github.com/yibai2175-ai/latex-si-units-auditor">MIT版 latex-si-units-auditor →</a>
-        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Mega-Bundle v6.4 Master（約¥6,800）→</a>
-        <a class="btn" href="https://yibai4.gumroad.com/l/lekie">Pack 02 v3.0（約¥3,600）→</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Mega-Bundle v6.5（約¥6,800）→</a>
+        <a class="btn" href="https://yibai4.gumroad.com/l/lekie">Pack 02 v4.1（約¥3,600）→</a>
       </div>
       <div class="callout">
         <strong>ActionBridge MCP v2.1.0：</strong> 第10公開ツール<code>audit_si_units_latex</code>を認証不要・読み取り専用で提供中。Claude Code・Cursor・<a href="/tools/mcp-jsonrpc-tester/">JSON-RPC 2.0テスター</a>から即呼び出せます。
@@ -202,12 +202,12 @@ python3 -m si_auditor examples/sloppy_si.tex --fix --format json</div>
     <div class="grid">
       <div class="card">
         <div>
-          <span class="tag tag-emerald">PACK 02 · v3.0 · 8 SYMPY</span>
+          <span class="tag tag-emerald">PACK 02 · v4.1 · 8 SYMPY</span>
           <h3>AI Physics Referee SymPyスイート</h3>
           <p><strong>8本のSymPy物理検証</strong>＋9チェックLaTeX審判＋arXivプレフライト検証＋SI単位衛生ワークフロー。</p>
           <div class="price">約¥3,600 ($24) <span>買い切り</span></div>
         </div>
-        <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/lekie">Pack 02 v3.0を見る →</a>
+        <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/lekie">Pack 02 v4.1を見る →</a>
       </div>
       <div class="card">
         <div>
@@ -221,11 +221,11 @@ python3 -m si_auditor examples/sloppy_si.tex --fix --format json</div>
       <div class="card card-featured">
         <div>
           <span class="tag tag-amber">最推奨 · 全5パック</span>
-          <h3>All-Access Mega-Bundle v6.4 Master</h3>
+          <h3>All-Access Mega-Bundle v6.5</h3>
           <p>Pack 01〜05のすべてを一括収録（Pack 02・04を含む検証済みColab付き）。</p>
           <div class="price">約¥6,800 ($45) <span>コード BUNDLE45（通常 $59 / 約¥9,000）</span></div>
         </div>
-        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Mega-Bundle v6.4 Masterを入手 →</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Mega-Bundle v6.5を入手 →</a>
       </div>
     </div>
 

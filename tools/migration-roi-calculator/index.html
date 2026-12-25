@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Custom GPT &amp; Gemini Gem to MCP Migration ROI Calculator | ActionBridge Labs</title>
-  <meta name="description" content="Calculate DIY engineering hours &amp; cost to migrate retired Custom GPTs and Gemini Gems to OAuth 2.1 Remote MCP vs. Pack 06 v6.0 ($19 w/ MCP19) and our 48h Done-For-You Migration Sprint ($149). Includes live Dec 2026 / Feb 2027 cutoff tracker and 1-click Slack/Jira Executive Markdown Brief." />
+  <meta name="description" content="Calculate DIY engineering hours &amp; cost to migrate retired Custom GPTs and Gemini Gems to OAuth 2.1 Remote MCP vs. Pack 06 v7.2 ($19 w/ MCP19) and our 48h Done-For-You Migration Sprint ($149). Includes live Dec 2026 / Feb 2027 cutoff tracker and 1-click Slack/Jira Executive Markdown Brief." />
   <link rel="canonical" href="https://yibai2175-ai.github.io/tools/migration-roi-calculator/" />
   <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/tools/migration-roi-calculator/" />
   <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/tools/migration-roi-calculator/" />
@@ -31,7 +31,7 @@
     "operatingSystem": "Any (client-side web browser)",
     "browserRequirements": "Requires JavaScript",
     "isAccessibleForFree": true,
-    "description": "Zero-backend ROI calculator comparing DIY engineering hours and cost for migrating Custom GPTs and Gemini Gems to OAuth 2.1 Remote MCP against Pack 06 v6.0 ($19 w/ MCP19) and the 48h Done-For-You Migration Sprint ($149). Generates a copy-ready Executive Markdown Brief for Slack and Jira.",
+    "description": "Zero-backend ROI calculator comparing DIY engineering hours and cost for migrating Custom GPTs and Gemini Gems to OAuth 2.1 Remote MCP against Pack 06 v7.2 ($19 w/ MCP19) and the 48h Done-For-You Migration Sprint ($149). Generates a copy-ready Executive Markdown Brief for Slack and Jira.",
     "author": {
       "@type": "Organization",
       "name": "ActionBridge Labs",
@@ -50,7 +50,7 @@
     },
     "featureList": [
       "Live DIY migration hours and cost estimator by assistant count, tool count, auth mode, rate, and deployment target",
-      "Side-by-side comparison vs. Pack 06 v6.0 ($19 w/ MCP19) and 48h Done-For-You Migration Sprint ($149)",
+      "Side-by-side comparison vs. Pack 06 v7.2 ($19 w/ MCP19) and 48h Done-For-You Migration Sprint ($149)",
       "Live retirement deadline and risk indicator (Dec 2026 consumer / Feb 2027 Enterprise)",
       "1-click Copy Executive Markdown Brief formatted for Slack and Jira approval"
     ]
@@ -182,7 +182,7 @@
     <div class="breadcrumb"><a href="/">Home</a> / <a href="/guides/">Guides</a> / MCP Migration ROI Calculator</div>
 
     <section>
-      <div class="kicker">Executive Business Case · DIY vs. Pack 06 v6.0 vs. 48h Sprint</div>
+      <div class="kicker">Executive Business Case · DIY vs. Pack 06 v7.2 vs. 48h Sprint</div>
       <h1>Custom GPT &amp; Gemini Gem → MCP Migration ROI Calculator</h1>
       <p class="lead">
         Quantify engineering hours, security refactoring cost, retirement cutoff risk, and exact ROI for moving from retired Custom GPT Actions and Gemini Gems to OAuth 2.1 + RFC 9728 Remote MCP servers — then copy a ready-to-paste brief for Slack or Jira approval.
@@ -280,7 +280,7 @@
       <section class="results" aria-label="ROI results and comparison">
         <div class="savings-hero">
           <div>
-            <div class="risk-label" style="color:#a7f3d0;">Estimated Net Savings with Pack 06 v6.0 (incl. integration hours)</div>
+            <div class="risk-label" style="color:#a7f3d0;">Estimated Net Savings with Pack 06 v7.2 (incl. integration hours)</div>
             <div id="hero-savings" class="savings-amount">$0</div>
             <div id="hero-savings-sub" class="savings-sub">vs. DIY in-house engineering cost</div>
           </div>
@@ -310,8 +310,8 @@
 
           <article class="compare-card featured">
             <div>
-              <span class="tag tag-amber">PACK 06 v6.0 · 22 TEMPLATES / 66 TOOLS</span>
-              <h3>Pack 06 v6.0 Kit</h3>
+              <span class="tag tag-amber">PACK 06 v7.2 · 22 TEMPLATES / 66 TOOLS</span>
+              <h3>Pack 06 v7.2 Kit</h3>
               <div class="big-num">$19</div>
               <div class="sub-num">w/ code MCP19 (reg. $29)</div>
               <ul class="stat-list">
@@ -321,7 +321,7 @@
                 <li><span>Net Savings</span><strong id="p06-savings" style="color:var(--emerald);">$0</strong></li>
               </ul>
             </div>
-            <a class="btn btn-amber btn-block" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v6.0 ($19) →</a>
+            <a class="btn btn-amber btn-block" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v7.2 ($19) →</a>
           </article>
 
           <article class="compare-card sprint">
@@ -356,7 +356,7 @@
             </div>
             <div>
               <div class="bar-row-top">
-                <span>Pack 06 v6.0 ($19 w/ MCP19 + integration hours)</span>
+                <span>Pack 06 v7.2 ($19 w/ MCP19 + integration hours)</span>
                 <strong id="bar-label-p06">$0</strong>
               </div>
               <div class="bar-track"><div id="bar-fill-p06" class="bar-fill bar-pack06" style="width:20%;"></div></div>
@@ -390,7 +390,7 @@
             <li><strong>Assistant &amp; Tool Conversion:</strong> <code>4.0h</code> per assistant prompt/routing refactor + <code>1.5h</code> per OpenAPI action/tool schema &amp; error mapping.</li>
             <li><strong>Auth Refactoring:</strong> <code>static_api_key</code> (+6h + 0.6h/assistant for vaulting &amp; server-side key injection), <code>bearer</code> (+4h + 0.4h/assistant for per-user isolation), <code>oauth2</code> (+8h + 0.5h/assistant for PKCE <code>S256</code> upgrade &amp; canonical URI checks).</li>
             <li><strong>QA &amp; Security Buffer:</strong> 15% overhead across DIY subtotal for connector verification (Claude, ChatGPT, Cursor) and regression testing.</li>
-            <li><strong>Pack 06 v6.0 Integration Hours:</strong> Estimated at 15% of DIY hours (minimum <code>2.0h</code>) using the 22 pre-built OAuth 2.1 SaaS templates (Stripe, Notion, GitHub, Shopify, Postgres, Slack, Linear, HubSpot).</li>
+            <li><strong>Pack 06 v7.2 Integration Hours:</strong> Estimated at 15% of DIY hours (minimum <code>2.0h</code>) using the 22 pre-built OAuth 2.1 SaaS templates (Stripe, Notion, GitHub, Shopify, Postgres, Slack, Linear, HubSpot).</li>
             <li><strong>48h DFY Migration Sprint:</strong> Fixed <code>$149</code> per assistant migration (pilot = <code>$149</code> for 1st assistant) plus <code>1.0h</code> internal review &amp; handoff per assistant (capped realistically at <code>0.5h</code> each after the first).</li>
           </ul>
         </details>
@@ -621,7 +621,7 @@
         elRiskBadge.textContent = riskLabel;
 
         const recommendSprint = isConsumer || (assistants <= 2 && sprintEffective < pack06Effective);
-        elRecBadge.textContent = recommendSprint ? "FASTEST: 48h Sprint ($149)" : "BEST VALUE: Pack 06 v6.0 ($19)";
+        elRecBadge.textContent = recommendSprint ? "FASTEST: 48h Sprint ($149)" : "BEST VALUE: Pack 06 v7.2 ($19)";
 
         elHeroSavings.textContent = formatCurrency(pack06Savings);
         elHeroSavingsSub.textContent = pack06Pct + "% lower effective cost vs. DIY (" + formatCurrency(diyCost) + " · " + formatHours(diyHours) + ") — or " + formatCurrency(diyCost - pack06Cash) + " raw cash delta";
@@ -657,8 +657,8 @@
         elBarFillSprint.style.width = Math.max(2, (sprintEffective / maxCost) * 100).toFixed(1) + "%";
 
         const recLine = recommendSprint
-          ? "Approve a $149 48h Done-For-You Migration Sprint to unblock production immediately, paired with Pack 06 v6.0 ($19 w/ MCP19) for reusable internal templates."
-          : "Purchase Pack 06 v6.0 ($19 w/ promo code MCP19) to eliminate ~85% of OAuth 2.1 + RFC 9728 scaffolding time, and optionally book a $149 48h Sprint for the highest-priority assistant.";
+          ? "Approve a $149 48h Done-For-You Migration Sprint to unblock production immediately, paired with Pack 06 v7.2 ($19 w/ MCP19) for reusable internal templates."
+          : "Purchase Pack 06 v7.2 ($19 w/ promo code MCP19) to eliminate ~85% of OAuth 2.1 + RFC 9728 scaffolding time, and optionally book a $149 48h Sprint for the highest-priority assistant.";
 
         const briefLines = [
           "### MCP Migration Business Case (Custom GPTs / Gemini Gems -> OAuth 2.1 Remote MCP)",
@@ -677,13 +677,13 @@
           "| Option | Cash Outlay | Internal Hours | Effective Total Cost | Net Savings vs. DIY |",
           "| :--- | ---: | ---: | ---: | ---: |",
           "| DIY In-House Build | $0 | " + formatHours(diyHours) + " | " + formatCurrency(diyCost) + " | — |",
-          "| Pack 06 v6.0 (`MCP19`, reg. $29) | $19 | " + formatHours(pack06Hours) + " | " + formatCurrency(pack06Effective) + " | **" + formatCurrency(pack06Savings) + " (" + pack06Pct + "%)** |",
+          "| Pack 06 v7.2 (`MCP19`, reg. $29) | $19 | " + formatHours(pack06Hours) + " | " + formatCurrency(pack06Effective) + " | **" + formatCurrency(pack06Savings) + " (" + pack06Pct + "%)** |",
           "| 48h DFY Migration Sprint | " + formatCurrency(sprintPortfolioCash) + (assistants > 1 ? " ($149 pilot)" : "") + " | " + formatHours(sprintReviewHrs) + " | " + formatCurrency(sprintEffective) + " | **" + formatCurrency(sprintSavings) + "** |",
           "",
           "**Recommended Action**",
           recLine,
           "",
-          "- Pack 06 v6.0 ($19 w/ `MCP19`, 22 templates / 66 tools): https://yibai4.gumroad.com/l/wzhtph",
+          "- Pack 06 v7.2 ($19 w/ `MCP19`, 22 templates / 66 tools): https://yibai4.gumroad.com/l/wzhtph",
           "- 48h Done-For-You Migration Sprint ($149 fixed): https://yibai4.gumroad.com/l/tzjabr",
           "- Interactive RFC 9728 & PKCE S256 Generator: https://yibai2175-ai.github.io/tools/rfc9728-generator/"
         ];

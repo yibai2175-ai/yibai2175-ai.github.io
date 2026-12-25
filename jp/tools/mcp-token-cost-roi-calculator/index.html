@@ -80,7 +80,7 @@
         "name": "Pack 06（$19 w/ MCP19）と48h移行スプリント（$149）の回収日数は？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "各導入費用（Pack 06 v6.0 はコード MCP19 適用で $19、48h移行代行スプリントは固定 $149）を、選択した削減シナリオによる1日あたりの削減金額で割って算出しています。"
+          "text": "各導入費用（Pack 06 v7.2 はコード MCP19 適用で $19、48h移行代行スプリントは固定 $149）を、選択した削減シナリオによる1日あたりの削減金額で割って算出しています。"
         }
       },
       {
@@ -354,7 +354,7 @@
         <div class="payback-grid">
           <div class="payback-card pack">
             <div>
-              <span class="badge b-amber">PACK 06 v6.0 · $19 w/ MCP19</span>
+              <span class="badge b-amber">PACK 06 v7.2 · $19 w/ MCP19</span>
               <h3 style="margin-top:8px;">投資回収期間（DIYキット）</h3>
               <div class="payback-days kpi-amber" id="out-payback-pack">0.3 日</div>
               <p class="payback-meta" id="out-roi-pack">本番MCPテンプレート22種 / 66ツール · 初年度ROI: 131,657%</p>
@@ -405,7 +405,7 @@
       </div>
       <div class="cta-card">
         <div>
-          <span class="badge b-amber">PACK 06 v6.0 · MCP19</span>
+          <span class="badge b-amber">PACK 06 v7.2 · MCP19</span>
           <h3 style="margin-top:8px;">軽量MCPテンプレート22種（$19）</h3>
           <p>Node 22＋Cloudflare Worker 向けのOAuth 2.1サーバー群。簡潔なスキーマ・<code>additionalProperties: false</code>・RFC 9728完備。</p>
         </div>
@@ -652,7 +652,7 @@
         "- **削減シナリオ:** " + trimDesc,
         "- **トークン総量:** " + fmtTokens(monthlyTok) + "/月（" + fmtTokens(annualTok) + "/年）",
         "- **削減可能コスト:** " + fmtJpy(monthlySave) + "/月（" + fmtUsd(monthlySave) + "）｜**" + fmtJpy(annualSave) + "/年（" + fmtUsd(annualSave) + "）**",
-        "- **投資回収日数:** Pack 06 v6.0（`$19 w/ MCP19`）: **" + fmtPayback(packDays) + "**｜48h移行スプリント（`$149`）: **" + fmtPayback(sprintDays) + "**",
+        "- **投資回収日数:** Pack 06 v7.2（`$19 w/ MCP19`）: **" + fmtPayback(packDays) + "**｜48h移行スプリント（`$149`）: **" + fmtPayback(sprintDays) + "**",
         "- **基準データ:** 52社実測ベンチマーク（`55,767` tok / `97` ツール = 平均 `575` tok/tool・削減可能肥大 `23.7%`）",
         "- **関連リンク:** [オプティマイザ](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=optimizer)｜[ヘッダー監査](https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=headers)｜[Pack 06 (`MCP19`)](https://yibai4.gumroad.com/l/wzhtph)｜[$149 48h移行](https://yibai4.gumroad.com/l/tzjabr)｜[試算URL](" + url + ")"
       ].join("\n");

@@ -4,14 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MCP Schema Diff &amp; BibTeX Citation Auditor CI Guide | ActionBridge Labs</title>
-  <meta name="description" content="Catch breaking MCP tools/list changes, prompt-injection drift, and LLM-hallucinated DOIs in CI before production or arXiv submission. Explore Tools #18 &amp; #19 (/tools/mcp-schema-diff/, /tools/bibtex-citation-auditor/), MIT repos #17 &amp; #18, ActionBridge MCP v2.2.0 (12 tools), Pack 06 v6.0, Pack 02 v3.0, and Mega-Bundle v6.4 Master." />
+  <meta name="description" content="Catch breaking MCP tools/list changes, prompt-injection drift, and LLM-hallucinated DOIs in CI before production or arXiv submission. Explore Tools #18 &amp; #19 (/tools/mcp-schema-diff/, /tools/bibtex-citation-auditor/), MIT repos #17 &amp; #18, ActionBridge MCP v2.2.0 (12 tools), Pack 06 v7.2, Pack 02 v4.1, and Mega-Bundle v6.5." />
   <link rel="canonical" href="https://yibai2175-ai.github.io/guides/mcp-schema-diff-bibtex-ci/" />
   <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/guides/mcp-schema-diff-bibtex-ci/" />
   <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/guides/mcp-schema-diff-bibtex-ci/" />
   <link rel="alternate" hreflang="x-default" href="https://yibai2175-ai.github.io/guides/mcp-schema-diff-bibtex-ci/" />
   <meta property="og:site_name" content="Yibai Studio × ActionBridge Labs" />
   <meta property="og:title" content="MCP Schema Diff &amp; BibTeX Citation Auditor — CI Guardrails Guide" />
-  <meta property="og:description" content="Deterministic CI gates for MCP tools/list breaking changes + prompt-injection drift and LLM-hallucinated BibTeX DOIs. Links 2 new free browser tools, Pack 06 v6.0, Pack 02 v3.0 &amp; Mega-Bundle v6.4 Master." />
+  <meta property="og:description" content="Deterministic CI gates for MCP tools/list breaking changes + prompt-injection drift and LLM-hallucinated BibTeX DOIs. Links 2 new free browser tools, Pack 06 v7.2, Pack 02 v4.1 &amp; Mega-Bundle v6.5." />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://yibai2175-ai.github.io/guides/mcp-schema-diff-bibtex-ci/" />
   <meta property="og:image" content="https://yibai2175-ai.github.io/assets/og/og-guides-en.png" />
@@ -20,13 +20,13 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://yibai2175-ai.github.io/assets/og/og-guides-en.png" />
   <meta name="twitter:title" content="MCP Schema Diff &amp; BibTeX Citation Auditor CI Guide | ActionBridge Labs" />
-  <meta name="twitter:description" content="Free browser Tools #18 &amp; #19, MIT repos #17 &amp; #18, ActionBridge MCP v2.2.0 (12 live tools), Pack 06 v6.0 (22 templates / 66 tools) &amp; Mega-Bundle v6.4 Master ($45 w/ BUNDLE45)." />
+  <meta name="twitter:description" content="Free browser Tools #18 &amp; #19, MIT repos #17 &amp; #18, ActionBridge MCP v2.2.0 (12 live tools), Pack 06 v7.2 (22 templates / 66 tools) &amp; Mega-Bundle v6.5 ($45 w/ BUNDLE45)." />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "TechArticle",
     "headline": "MCP Schema Diff & BibTeX Citation Auditor: Deterministic CI Guardrails for Tools & Papers",
-    "description": "Engineering guide to catching breaking MCP tools/list schema changes, prompt-injection drift, duplicate/missing BibTeX fields, and hallucinated DOIs using Tools #18 & #19, ActionBridge MCP v2.2.0, Pack 06 v6.0, Pack 02 v3.0, and Mega-Bundle v6.4 Master.",
+    "description": "Engineering guide to catching breaking MCP tools/list schema changes, prompt-injection drift, duplicate/missing BibTeX fields, and hallucinated DOIs using Tools #18 & #19, ActionBridge MCP v2.2.0, Pack 06 v7.2, Pack 02 v4.1, and Mega-Bundle v6.5.",
     "url": "https://yibai2175-ai.github.io/guides/mcp-schema-diff-bibtex-ci/",
     "mainEntityOfPage": "https://yibai2175-ai.github.io/guides/mcp-schema-diff-bibtex-ci/",
     "datePublished": "2026-12-22",
@@ -75,10 +75,10 @@
       },
       {
         "@type": "Question",
-        "name": "What is included in Pack 06 v6.0 and Mega-Bundle v6.4 Master?",
+        "name": "What is included in Pack 06 v7.2 and Mega-Bundle v6.5?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Pack 06 v6.0 ($19 w/ MCP19, reg. $29) expands to 22 production OAuth 2.1 MCP server templates / 66 tools by adding 21_mcp_schema_diff_ci_guard and 22_bibtex_citation_auditor_mcp. All-Access Mega-Bundle v6.4 Master ($45 w/ BUNDLE45, reg. $59) combines Pack 01 v3.0, Pack 02 v3.0, Packs 03-05 v2.0, and Pack 06 v6.0."
+          "text": "Pack 06 v7.2 ($19 w/ MCP19, reg. $29) expands to 22 production OAuth 2.1 MCP server templates / 66 tools by adding 21_mcp_schema_diff_ci_guard and 22_bibtex_citation_auditor_mcp. All-Access Mega-Bundle v6.5 ($45 w/ BUNDLE45, reg. $59) combines Pack 01 v4.1, Pack 02 v4.1, Packs 03-05 v2.0, and Pack 06 v7.2."
         }
       }
     ]
@@ -153,7 +153,7 @@
         <a class="btn btn-primary" href="/tools/mcp-schema-diff/">Open MCP Schema Diff Tool →</a>
         <a class="btn btn-accent" href="/tools/bibtex-citation-auditor/">Open BibTeX Auditor Tool →</a>
         <a class="btn" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp">Live /mcp v2.2.0 (12 Tools) →</a>
-        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Mega-Bundle v6.4 Master ($45) →</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Mega-Bundle v6.5 ($45) →</a>
       </div>
     </section>
 
@@ -198,7 +198,7 @@ python3 -m bibtex_auditor paper.bib --tex main.tex --autofix --output paper.fixe
 # 3. Call both live via ActionBridge MCP v2.2.0 (zero API key)
 claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/mcp</div>
 
-    <h2>Production Kits: Pack 06 v6.0, Pack 02 v3.0 &amp; Mega-Bundle v6.4 Master</h2>
+    <h2>Production Kits: Pack 06 v7.2, Pack 02 v4.1 &amp; Mega-Bundle v6.5</h2>
     <div class="grid">
       <div class="card">
         <div>
@@ -207,27 +207,27 @@ claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq
           <p>Now <strong>22 templates / 66 tools</strong>—adding <code>21_mcp_schema_diff_ci_guard</code> and <code>22_bibtex_citation_auditor_mcp</code> with RFC 9728 metadata, PKCE <code>S256</code>, and Node 22 smoke tests.</p>
           <div class="price">$19 <span>w/ MCP19 (reg. $29)</span></div>
         </div>
-        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v6.0 →</a>
+        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v7.2 →</a>
       </div>
 
       <div class="card">
         <div>
-          <span class="tag tag-emerald">PACK 02 · v3.0 · 8 SYMPY</span>
+          <span class="tag tag-emerald">PACK 02 · v4.1 · 8 SYMPY</span>
           <h3>AI Physics Referee SymPy Suite v3.0</h3>
           <p>8 SymPy symbolic verifiers paired with offline 9-check LaTeX refereeing, arXiv preflight validation, and SI unit hygiene tooling for clean journal submissions.</p>
           <div class="price">$24 <span>One-time</span></div>
         </div>
-        <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/lekie">Get Pack 02 v3.0 →</a>
+        <a class="btn btn-accent" href="https://yibai4.gumroad.com/l/lekie">Get Pack 02 v4.1 →</a>
       </div>
 
       <div class="card card-featured">
         <div>
           <span class="tag tag-amber">BEST VALUE · ALL 6 PACKS</span>
-          <h3>All-Access Mega-Bundle v6.4 Master</h3>
-          <p>Everything in one download: Pack 01 v3.0 (10 scenes), Pack 02 v3.0 (8 SymPy), Packs 03–05 v2.0, and <strong>Pack 06 v6.0 (22 MCP templates / 66 tools)</strong>.</p>
+          <h3>All-Access Mega-Bundle v6.5</h3>
+          <p>Everything in one download: Pack 01 v4.1 (10 scenes), Pack 02 v4.1 (8 SymPy), Packs 03–05 v2.0, and <strong>Pack 06 v7.2 (22 MCP templates / 66 tools)</strong>.</p>
           <div class="price">$45 <span>w/ BUNDLE45 (reg. $59)</span></div>
         </div>
-        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Get Mega-Bundle v6.4 Master →</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/hrtmnw">Get Mega-Bundle v6.5 →</a>
       </div>
     </div>
 
@@ -237,8 +237,8 @@ claude mcp add --transport http actionbridge https://actionbridge-mcp-hf3mflzhvq
       <p>Yes. Both <code>mcp-schema-diff</code> (Node 22 stdlib) and <code>bibtex-citation-auditor</code> (Python 3.10+ stdlib) are zero-dependency MIT tools with ready-to-use GitHub Actions workflows that exit non-zero on breaking schema changes, prompt-injection alerts, or critical citation errors.</p>
     </div>
     <div class="faq-item">
-      <h3>Does Pack 06 v6.0 replace the free browser tools?</h3>
-      <p>No—all 30 browser tools remain free with zero login. Pack 06 v6.0 adds 22 production OAuth 2.1 Remote MCP server templates (66 tools) with RFC 9728, PKCE <code>S256</code>, Cloudflare Worker adapters, and smoke tests so teams can ship authenticated services immediately.</p>
+      <h3>Does Pack 06 v7.2 replace the free browser tools?</h3>
+      <p>No—all 30 browser tools remain free with zero login. Pack 06 v7.2 adds 22 production OAuth 2.1 Remote MCP server templates (66 tools) with RFC 9728, PKCE <code>S256</code>, Cloudflare Worker adapters, and smoke tests so teams can ship authenticated services immediately.</p>
     </div>
 
     <h2>Related Guides &amp; Tools</h2>

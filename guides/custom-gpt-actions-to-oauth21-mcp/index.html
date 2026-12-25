@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Custom GPT Actions &amp; Gemini Gems to OAuth 2.1 MCP Migration Guide (ROI + -65.3% Tokens) | ActionBridge Labs</title>
-  <meta name="description" content="Complete engineering migration checklist comparing retired Custom GPT Actions &amp; Gemini Gems vs OAuth 2.1 Remote MCP servers: 7-step architecture, token-budget bloat reduction (-49.7% / -65.3%), and DIY (Pack 06 v6.0 $19 w/ MCP19) vs Done-For-You ($149 48h Sprint) ROI matrix." />
+  <meta name="description" content="Complete engineering migration checklist comparing retired Custom GPT Actions &amp; Gemini Gems vs OAuth 2.1 Remote MCP servers: 7-step architecture, token-budget bloat reduction (-49.7% / -65.3%), and DIY (Pack 06 v7.2 $19 w/ MCP19) vs Done-For-You ($149 48h Sprint) ROI matrix." />
   <link rel="canonical" href="https://yibai2175-ai.github.io/guides/custom-gpt-actions-to-oauth21-mcp/" />
   <link rel="alternate" hreflang="en" href="https://yibai2175-ai.github.io/guides/custom-gpt-actions-to-oauth21-mcp/" />
   <link rel="alternate" hreflang="ja" href="https://yibai2175-ai.github.io/jp/guides/custom-gpt-actions-to-oauth21-mcp/" />
@@ -26,7 +26,7 @@
     "@context": "https://schema.org",
     "@type": "TechArticle",
     "headline": "Custom GPT Actions & Gemini Gems to OAuth 2.1 Remote MCP Server: 7-Step Migration & ROI Guide",
-    "description": "Engineering migration guide comparing retired OpenAI Custom GPT Actions and Google Gemini Gems against OAuth 2.1 PKCE S256 Remote MCP servers, including token-budget reduction (-49.7% / -65.3%), 7-step architecture, and DIY (Pack 06 v6.0, $19 w/ MCP19) vs 48h Done-For-You Sprint ($149) ROI matrix.",
+    "description": "Engineering migration guide comparing retired OpenAI Custom GPT Actions and Google Gemini Gems against OAuth 2.1 PKCE S256 Remote MCP servers, including token-budget reduction (-49.7% / -65.3%), 7-step architecture, and DIY (Pack 06 v7.2, $19 w/ MCP19) vs 48h Done-For-You Sprint ($149) ROI matrix.",
     "url": "https://yibai2175-ai.github.io/guides/custom-gpt-actions-to-oauth21-mcp/",
     "mainEntityOfPage": "https://yibai2175-ai.github.io/guides/custom-gpt-actions-to-oauth21-mcp/",
     "inLanguage": "en",
@@ -77,10 +77,10 @@
       },
       {
         "@type": "Question",
-        "name": "How do DIY (Pack 06 v6.0) and the $149 48h Sprint compare on ROI?",
+        "name": "How do DIY (Pack 06 v7.2) and the $149 48h Sprint compare on ROI?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Building RFC 9728, PKCE S256, CORS/308, Zod schemas, and CI probes from scratch typically takes 16–32 engineering hours ($1,920–$4,800 at $120–$150/hr). Pack 06 v6.0 ($19 w/ MCP19) reduces DIY effort to ~2–4 hours with 22 production templates / 66 tools, while the fixed-scope $149 48h Sprint delivers a verified 7/7 repo in two days with zero internal distraction."
+          "text": "Building RFC 9728, PKCE S256, CORS/308, Zod schemas, and CI probes from scratch typically takes 16–32 engineering hours ($1,920–$4,800 at $120–$150/hr). Pack 06 v7.2 ($19 w/ MCP19) reduces DIY effort to ~2–4 hours with 22 production templates / 66 tools, while the fixed-scope $149 48h Sprint delivers a verified 7/7 repo in two days with zero internal distraction."
         }
       },
       {
@@ -182,7 +182,7 @@
       <div class="cta-row">
         <a class="btn btn-primary" href="/tools/migration-roi-calculator/">Calculate Your Migration ROI →</a>
         <a class="btn btn-accent" href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=optimizer">Test Token Optimizer (-65.3%) →</a>
-        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v6.0 ($19 w/ MCP19) →</a>
+        <a class="btn btn-amber" href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v7.2 ($19 w/ MCP19) →</a>
         <a class="btn" href="https://yibai4.gumroad.com/l/tzjabr">$149 48h Sprint →</a>
       </div>
     </section>
@@ -321,7 +321,7 @@ npx github:yibai2175-ai/mcp-token-budget-guard ./mcp-src/tools.json --optimize-p
 npx github:yibai2175-ai/mcp-security-audit ./mcp-src/tools.json --markdown
 npx github:yibai2175-ai/mcp-rfc9728-probe https://mcp.your-domain.com/mcp --markdown</code></pre>
 
-    <h2>4. ROI Matrix: Scratch DIY vs. Pack 06 v6.0 ($19) vs. 48h Sprint ($149)</h2>
+    <h2>4. ROI Matrix: Scratch DIY vs. Pack 06 v7.2 ($19) vs. 48h Sprint ($149)</h2>
     <div class="table-wrap">
       <table>
         <thead>
@@ -342,7 +342,7 @@ npx github:yibai2175-ai/mcp-rfc9728-probe https://mcp.your-domain.com/mcp --mark
             <td>High chance of failing <code>Mcp-Session-Id</code> (84.6%), <code>/mcp/</code> (57.7%), or PRM (25.0%) on first ship.</td>
           </tr>
           <tr>
-            <td><strong>Pack 06 v6.0 (<code>MCP19</code>)</strong></td>
+            <td><strong>Pack 06 v7.2 (<code>MCP19</code>)</strong></td>
             <td><strong>$19</strong> <span style="color:var(--muted);">(reg. $29)</span></td>
             <td>2–4 hrs</td>
             <td>$259 – $619</td>
@@ -368,7 +368,7 @@ npx github:yibai2175-ai/mcp-rfc9728-probe https://mcp.your-domain.com/mcp --mark
           <p><strong>22 templates / 66 tools</strong> with Node 22 + Cloudflare Worker adapters, RFC 9728, PKCE <code>S256</code>, CORS/<code>308</code>, and automated self-tests.</p>
           <div class="price">$19 <span>w/ MCP19 (reg. $29)</span></div>
         </div>
-        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v6.0 →</a>
+        <a class="btn btn-primary" href="https://yibai4.gumroad.com/l/wzhtph">Get Pack 06 v7.2 →</a>
       </div>
 
       <div class="card card-featured">
@@ -402,8 +402,8 @@ npx github:yibai2175-ai/mcp-rfc9728-probe https://mcp.your-domain.com/mcp --mark
       <p>In our live <a href="https://actionbridge-mcp-hf3mflzhvq-de.a.run.app/playground?tab=optimizer"><code>/playground?tab=optimizer</code></a> trimmer, schemas drop from <code>2,563 → 1,290</code> tokens (<strong>−49.7%</strong>), or <code>889</code> tokens minified (<strong>−65.3%</strong>). On our 10-public-server subset, <code>13,206 / 55,767</code> tokens (<code>23.7%</code>) are saveable bloat.</p>
     </div>
     <div class="faq-item">
-      <h3>How do Pack 06 v6.0 ($19) and the $149 48h Sprint compare on ROI?</h3>
-      <p>Scratch DIY averages 16–32 hours ($1,920–$4,800). <a href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v6.0 (<code>$19 w/ MCP19</code>)</a> trims that to ~2–4 hours with 22 templates / 66 tools. The <a href="https://yibai4.gumroad.com/l/tzjabr"><code>$149</code> 48h Sprint</a> eliminates build risk completely with a 7/7 verified handoff.</p>
+      <h3>How do Pack 06 v7.2 ($19) and the $149 48h Sprint compare on ROI?</h3>
+      <p>Scratch DIY averages 16–32 hours ($1,920–$4,800). <a href="https://yibai4.gumroad.com/l/wzhtph">Pack 06 v7.2 (<code>$19 w/ MCP19</code>)</a> trims that to ~2–4 hours with 22 templates / 66 tools. The <a href="https://yibai4.gumroad.com/l/tzjabr"><code>$149</code> 48h Sprint</a> eliminates build risk completely with a 7/7 verified handoff.</p>
     </div>
     <div class="faq-item">
       <h3>What happens to our existing system prompt and custom instructions?</h3>
